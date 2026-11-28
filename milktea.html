@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>糯糯的奶茶店</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #f7ead9;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; }
+
+  /* ---------- 顶部 HUD ---------- */
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 0;
+    display: flex; flex-direction: column; gap: 6px;
+    pointer-events: none;
+  }
+  .hud-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .hud-row.right { justify-content: flex-end; }
+  .pill {
+    background: rgba(255, 252, 246, .94);
+    border: 2px solid #e8d5b5; border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; font-weight: 700; color: #7a5a34;
+    box-shadow: 0 2px 6px rgba(122, 90, 52, .12);
+    white-space: nowrap;
+  }
+  .pill.shop { font-size: 15px; font-weight: 900; color: #6d4c2f; background: #fff7e6; }
+  .pill.coin { color: #b57e10; }
+  .pill.time { color: #b3502e; }
+  .pill.stars { color: #e8a013; letter-spacing: 1px; }
+  #muteBtn { pointer-events: auto; cursor: pointer; }
+  #combo {
+    position: fixed; top: 108px; right: 10px; z-index: 11;
+    background: linear-gradient(135deg, #ffb84d, #ff8a3d);
+    color: #fff; font-weight: 900; font-size: 15px;
+    border-radius: 999px; padding: 7px 14px;
+    box-shadow: 0 4px 12px rgba(255, 138, 61, .45);
+    display: none; pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,.2);
+  }
+
+  /* ---------- 顾客订单气泡 ---------- */
+  #bubbles { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+  .bubble {
+    position: absolute; transform: translate(-50%, -100%);
+    background: #fffdf8; border: 2px solid #e8d5b5; border-radius: 14px;
+    padding: 6px 8px 7px; min-width: 92px; text-align: center;
+    box-shadow: 0 4px 10px rgba(122, 90, 52, .18);
+  }
+  .bubble:after {
+    content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px;
+    border: 6px solid transparent; border-top: 6px solid #fffdf8; border-bottom: 0;
+  }
+  .bubble.first { border-color: #ffb84d; box-shadow: 0 6px 16px rgba(255, 150, 50, .35); }
+  .bubble .rname { font-weight: 900; color: #6d4c2f; font-size: 13px; }
+  .bubble .ings { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
+  .ing-dot {
+    min-width: 17px; height: 17px; border-radius: 5px; padding: 0 2px;
+    color: #fff; font-size: 10px; line-height: 17px; font-weight: 800;
+    text-shadow: 0 1px 1px rgba(0,0,0,.3); box-sizing: border-box; text-align: center;
+  }
+  .bubble .pbar { height: 5px; background: #f0e2c8; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .bubble .pbar > i { display: block; height: 100%; background: #7fc97f; border-radius: 3px; transition: width .2s linear; }
+  .bubble .pbar > i.low { background: #ef6a5a; }
+
+  /* ---------- 底部操作区 ---------- */
+  #controls {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  #cupbar { display: flex; gap: 6px; align-items: center; justify-content: center; min-height: 30px; flex-wrap: wrap; }
+  #cupbar .lbl { font-size: 13px; font-weight: 800; color: #7a5a34; background: rgba(255,252,246,.9); padding: 4px 9px; border-radius: 999px; border: 2px solid #e8d5b5; }
+  .cup-chip {
+    font-size: 13px; font-weight: 800; color: #fff; border-radius: 999px; padding: 5px 11px;
+    text-shadow: 0 1px 1px rgba(0,0,0,.3); box-shadow: 0 2px 5px rgba(122,90,52,.25);
+  }
+  .cup-empty { font-size: 12px; color: #a68a5f; font-weight: 700; }
+  #btnrow { display: flex; gap: 12px; justify-content: center; }
+  .btn {
+    pointer-events: auto; cursor: pointer; border: none; outline: none;
+    border-radius: 18px; padding: 15px 30px; font-size: 18px; font-weight: 900;
+    font-family: inherit; letter-spacing: 1px;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:active { transform: scale(.93); }
+  .btn-serve { background: linear-gradient(180deg, #ffb84d, #ff8a3d); color: #fff; box-shadow: 0 6px 16px rgba(255, 138, 61, .5), inset 0 -3px 0 rgba(0,0,0,.12); }
+  .btn-dump { background: #fffdf8; color: #b3502e; border: 2.5px solid #eec9b8; box-shadow: 0 4px 10px rgba(122,90,52,.15); padding: 15px 22px; }
+  .btn-big { background: linear-gradient(180deg, #ffb84d, #ff8a3d); color: #fff; box-shadow: 0 6px 16px rgba(255, 138, 61, .5), inset 0 -3px 0 rgba(0,0,0,.12); font-size: 19px; padding: 15px 38px; }
+
+  /* ---------- 提示与面板 ---------- */
+  #toast {
+    position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%) scale(.9);
+    z-index: 26; background: rgba(90, 64, 32, .92); color: #fff7e6;
+    font-size: 16px; font-weight: 800; padding: 11px 20px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+    max-width: 86vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .panel {
+    position: fixed; inset: 0; z-index: 30; background: rgba(90, 64, 32, .38);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .panel.hidden { display: none; }
+  .card {
+    background: #fffaf0; border-radius: 24px; border: 3px solid #e8d5b5;
+    padding: 26px 24px; width: min(86vw, 340px); text-align: center;
+    box-shadow: 0 14px 40px rgba(90, 64, 32, .3);
+  }
+  .card h1 { margin: 0 0 6px; font-size: 26px; color: #6d4c2f; font-weight: 900; }
+  .card h2 { margin: 0 0 12px; font-size: 22px; color: #6d4c2f; font-weight: 900; }
+  .card p { margin: 6px 0; color: #97794e; font-size: 14px; line-height: 1.55; font-weight: 600; }
+  .stat-grid { display: flex; justify-content: space-around; margin: 16px 0 20px; }
+  .stat-grid .sv { font-size: 24px; font-weight: 900; color: #b57e10; }
+  .stat-grid .sl { font-size: 12px; color: #a68a5f; font-weight: 700; margin-top: 2px; }
+  .float-coin {
+    position: fixed; z-index: 25; font-weight: 900; font-size: 21px; color: #e8a013;
+    pointer-events: none; text-shadow: 0 2px 4px rgba(255,255,255,.8);
+    animation: floatUp .95s ease-out forwards;
+  }
+  @keyframes floatUp { to { transform: translateY(-64px); opacity: 0; } }
+  #selftest-result {
+    position: fixed; left: 8px; bottom: 8px; z-index: 99; background: #222; color: #7fc97f;
+    font: 12px monospace; padding: 6px 10px; border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="hud">
+  <div class="hud-row">
+    <span class="pill shop">糯糯的奶茶店</span>
+    <span class="pill" id="hudLevel">Lv.1</span>
+    <span class="pill stars" id="hudStars">★★★★★</span>
+    <span style="flex:1"></span>
+    <span class="pill" id="muteBtn">音效：开</span>
+  </div>
+  <div class="hud-row">
+    <span class="pill coin">金币 <span id="hudCoins">0</span></span>
+    <span class="pill">本日营业额 <span id="hudDayRev">0</span></span>
+    <span style="flex:1"></span>
+    <span class="pill time" id="hudTime">打烊中</span>
+  </div>
+</div>
+
+<div id="combo"></div>
+<div id="bubbles"></div>
+
+<div id="controls">
+  <div id="cupbar"><span class="lbl">调制杯</span><span class="cup-empty" id="cupEmpty">空的，点货架上的配料罐加料</span></div>
+  <div id="btnrow">
+    <button class="btn btn-dump" id="dumpBtn">倒掉</button>
+    <button class="btn btn-serve" id="serveBtn">出杯</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="panel" id="startPanel">
+  <div class="card">
+    <h1>糯糯的奶茶店</h1>
+    <p>顾客会排队点单，照着订单气泡点货架上的配料罐，<br>配齐 3 样就按「出杯」递过去赚钱啦。</p>
+    <p>做错会被扣耐心，顾客等太久会气跑哦。<br>连对有金币倍率，连对越多赚得越快！</p>
+    <div class="stat-grid">
+      <div><div class="sv" id="startCoins">0</div><div class="sl">金币</div></div>
+      <div><div class="sv" id="startLevel">Lv.1</div><div class="sl">店铺等级</div></div>
+      <div><div class="sv" id="startDay">第 1 天</div><div class="sl">营业天数</div></div>
+    </div>
+    <button class="btn btn-big" id="startBtn">开始营业</button>
+  </div>
+</div>
+
+<div class="panel hidden" id="settlePanel">
+  <div class="card">
+    <h2>打烊啦，今天辛苦了</h2>
+    <div class="stat-grid">
+      <div><div class="sv" id="settleRev">0</div><div class="sl">营业额</div></div>
+      <div><div class="sv" id="settleServed">0</div><div class="sl">服务人数</div></div>
+      <div><div class="sv" id="settlePerfect">0</div><div class="sl">完美杯数</div></div>
+    </div>
+    <p id="settleNote"></p>
+    <button class="btn btn-big" id="newDayBtn">开始新一天</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+"use strict";
+/* 老版本 iOS Safari 没有 CanvasRenderingContext2D.roundRect，补一个兜底 */
+if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+    this.rect(x, y, w, h);
+    return this;
+  };
+}
+/* ================================================================
+   糯糯的奶茶店 —— 纯逻辑段（状态机，可单测，不依赖 DOM / Three.js）
+   ================================================================ */
+// ==== PURE LOGIC START ====
+var INGREDIENTS = [
+  { id: "tea",   name: "茶",     color: 0xc98a3d, css: "#c98a3d" },
+  { id: "milk",  name: "奶",     color: 0xf7ead2, css: "#e8cf9f" },
+  { id: "soda",  name: "气泡水", color: 0x7fd4ff, css: "#5bb8e8" },
+  { id: "pearl", name: "珍珠",   color: 0x3a2a20, css: "#3a2a20" },
+  { id: "cocoa", name: "可可",   color: 0x6b4226, css: "#6b4226" },
+  { id: "ice",   name: "冰块",   color: 0xdff4ff, css: "#9fd4ef" },
+  { id: "melon", name: "西瓜",   color: 0xff5a76, css: "#ff5a76" },
+  { id: "orange",name: "橙子",   color: 0xff9f2e, css: "#ff9f2e" },
+  { id: "grape", name: "葡萄",   color: 0x8b5fc0, css: "#8b5fc0" },
+  { id: "mango", name: "芒果",   color: 0xffc93c, css: "#f5b91e" }
+];
+var ING_MAP = {};
+INGREDIENTS.forEach(function (g) { ING_MAP[g.id] = g; });
+
+var RECIPES = [
+  { id: "pearlmilk", name: "珍珠奶茶",   ings: ["tea", "milk", "pearl"],   price: 16 },
+  { id: "melonice",  name: "西瓜冰茶",   ings: ["tea", "melon", "ice"],    price: 14 },
+  { id: "orangesoda",name: "橙香气泡饮", ings: ["soda", "orange", "ice"],  price: 15 },
+  { id: "cocoamilk", name: "可可牛奶",   ings: ["milk", "cocoa", "pearl"], price: 17 },
+  { id: "grapetea",  name: "葡萄果茶",   ings: ["tea", "grape", "ice"],    price: 15 },
+  { id: "mangogreen",name: "芒果奶绿",   ings: ["tea", "milk", "mango"],   price: 16 }
+];
+
+var DAY_LENGTH = 90;                 // 一轮营业秒数
+var MAX_QUEUE = 4;                   // 排队上限
+var LEVEL_REVENUE = [0, 300, 800, 1500, 2500];  // 累计营业额门槛 → Lv.1..5
+
+function createCup() { return []; }
+
+// 往杯里加料：成功 {ok:true}；失败 {ok:false, reason:'full'|'dup'|'bad'}
+function cupAdd(cup, ingId) {
+  if (!ING_MAP[ingId]) return { ok: false, reason: "bad" };
+  if (cup.length >= 3) return { ok: false, reason: "full" };
+  if (cup.indexOf(ingId) >= 0) return { ok: false, reason: "dup" };
+  cup.push(ingId);
+  return { ok: true };
+}
+
+// 杯中配料与配方是否完全一致（不看顺序）
+function cupMatches(cup, recipe) {
+  if (!recipe || cup.length !== recipe.ings.length) return false;
+  var a = cup.slice().sort().join(",");
+  var b = recipe.ings.slice().sort().join(",");
+  return a === b;
+}
+
+// 连对倍率：0-2 连对 ×1，3-5 连对 ×2，6+ 连对 ×3
+function comboMult(combo) {
+  if (combo >= 6) return 3;
+  if (combo >= 3) return 2;
+  return 1;
+}
+
+function levelForRevenue(rev) {
+  var lv = 1;
+  for (var i = 0; i < LEVEL_REVENUE.length; i++) if (rev >= LEVEL_REVENUE[i]) lv = i + 1;
+  return Math.min(lv, 5);
+}
+function nextLevelGap(rev) {           // 距下一级还差多少（满级返回 0）
+  var lv = levelForRevenue(rev);
+  if (lv >= 5) return 0;
+  return LEVEL_REVENUE[lv] - rev;
+}
+function patienceForLevel(lv) { return Math.max(32, 46 - (lv - 1) * 3); }   // 顾客耐心（秒）
+function spawnIntervalForLevel(lv) { return Math.max(2.8, 6 - (lv - 1) * 0.7); }
+function servePayout(recipe, combo) { return recipe.price * comboMult(combo); }
+
+// 逻辑自检（浏览器 ?selftest=1 与 node 抽取共用）
+function runLogicTests() {
+  var lines = [], pass = 0, total = 0;
+  function eq(name, got, want) {
+    total++;
+    var ok = got === want;
+    if (ok) pass++;
+    lines.push((ok ? "PASS " : "FAIL ") + name + " got=" + JSON.stringify(got) + " want=" + JSON.stringify(want));
+  }
+  eq("配方数量", RECIPES.length, 6);
+  eq("配料数量", INGREDIENTS.length, 10);
+  var allValid = RECIPES.every(function (r) {
+    return r.ings.length === 3 && r.ings.every(function (id) { return !!ING_MAP[id]; });
+  });
+  eq("配方均为3样合法配料", allValid, true);
+
+  var cup = createCup();
+  eq("加茶成功", cupAdd(cup, "tea").ok, true);
+  eq("重复加茶被拒", cupAdd(cup, "tea").reason, "dup");
+  eq("非法配料被拒", cupAdd(cup, "zzz").reason, "bad");
+  cupAdd(cup, "milk"); cupAdd(cup, "pearl");
+  eq("杯满被拒", cupAdd(cup, "ice").reason, "full");
+  eq("珍珠奶茶对版", cupMatches(cup, RECIPES[0]), true);
+  eq("顺序无关", cupMatches(["pearl", "tea", "milk"], RECIPES[0]), true);
+  eq("错配方不对版", cupMatches(cup, RECIPES[1]), false);
+  eq("少一样不对版", cupMatches(["tea", "milk"], RECIPES[0]), false);
+
+  eq("combo 0 倍率", comboMult(0), 1);
+  eq("combo 2 倍率", comboMult(2), 1);
+  eq("combo 3 倍率", comboMult(3), 2);
+  eq("combo 5 倍率", comboMult(5), 2);
+  eq("combo 6 倍率", comboMult(6), 3);
+  eq("combo 12 倍率", comboMult(12), 3);
+
+  eq("营业额0等级", levelForRevenue(0), 1);
+  eq("营业额299等级", levelForRevenue(299), 1);
+  eq("营业额300等级", levelForRevenue(300), 2);
+  eq("营业额800等级", levelForRevenue(800), 3);
+  eq("营业额1500等级", levelForRevenue(1500), 4);
+  eq("营业额2500等级", levelForRevenue(2500), 5);
+  eq("营业额99999等级", levelForRevenue(99999), 5);
+  eq("距下一级差额", nextLevelGap(250), 50);
+  eq("满级差额", nextLevelGap(3000), 0);
+
+  eq("高级耐心更少", patienceForLevel(5) < patienceForLevel(1), true);
+  eq("高级来客更快", spawnIntervalForLevel(5) < spawnIntervalForLevel(1), true);
+  eq("出杯收益含倍率", servePayout(RECIPES[0], 3), RECIPES[0].price * 2);
+  return { pass: pass, total: total, lines: lines };
+}
+// ==== PURE LOGIC END ====
+
+/* ================================================================
+   游戏状态（金币/等级存 localStorage）
+   ================================================================ */
+var SAVE_KEY = "nuonuo-milktea-v1";
+var S = {
+  phase: "idle",            // idle | open | settling
+  day: 1, dayTime: DAY_LENGTH,
+  coins: 0, totalRevenue: 0, level: 1,
+  dayRevenue: 0, served: 0, perfect: 0, stars: 5,
+  combo: 0, cup: createCup(),
+  customers: [], spawnT: 0, settleT: -1,
+  muted: false
+};
+function saveGame() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      coins: S.coins, totalRevenue: S.totalRevenue, day: S.day, muted: S.muted
+    }));
+  } catch (e) {}
+}
+function loadGame() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    S.coins = d.coins | 0;
+    S.totalRevenue = d.totalRevenue | 0;
+    S.day = Math.max(1, d.day | 0 || 1);
+    S.muted = !!d.muted;
+    S.level = levelForRevenue(S.totalRevenue);
+  } catch (e) {}
+}
+
+/* ================================================================
+   音效：WebAudio 振荡器小声音（无音频文件）
+   ================================================================ */
+var AC = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (AC && AC.state === "suspended") AC.resume();
+  return AC;
+}
+function tone(freq, dur, type, vol, when, slideTo) {
+  if (S.muted) return;
+  var ac = audio(); if (!ac) return;
+  var t0 = ac.currentTime + (when || 0);
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+var sfx = {
+  pop:   function () { tone(520, 0.09, "sine", 0.18, 0, 880); },                 // 点配料「噗」
+  ding:  function () { tone(1046, 0.12, "sine", 0.16); tone(1568, 0.16, "sine", 0.12, 0.07); }, // 落杯「叮」
+  coin:  function () { tone(988, 0.09, "square", 0.07); tone(1319, 0.14, "square", 0.07, 0.07); },
+  good:  function () { tone(523, 0.11, "sine", 0.15); tone(659, 0.11, "sine", 0.15, 0.09); tone(784, 0.2, "sine", 0.16, 0.18); },
+  bad:   function () { tone(196, 0.22, "sawtooth", 0.08, 0, 130); },
+  dump:  function () { tone(300, 0.18, "sine", 0.12, 0, 90); },
+  level: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.16, "sine", 0.14, i * 0.09); }); }
+};
+
+/* ================================================================
+   Three.js 场景
+   ================================================================ */
+var renderer, scene, camera, clock;
+var camTarget = null, baseOff = null;
+var yaw = 0, pitch = 0, yawT = 0, pitchT = 0, dragging = false;
+var jarHit = [];              // 可点选的配料罐代理
+var jarGroups = {};           // ingId -> 罐子组（弹跳动画）
+var cupGroup, liquidGroup, pearlGroup;
+var layerCount = 0;
+var coinPool = [];
+var flights = [];             // 正在飞的配料
+var flightBusy = false;
+
+var COL = {
+  floor: 0xe9cfa3, wall: 0xfdeedd, wallLow: 0xbfe3cf,
+  wood: 0xb0814e, woodDark: 0x8a6136, counterTop: 0xd9a86c,
+  mint: 0x9fd8bb, cream: 0xfff6e8
+};
+
+function makeLabelTexture(text, bandCss) {
+  var c = document.createElement("canvas"); c.width = 256; c.height = 112;
+  var x = c.getContext("2d");
+  x.fillStyle = "#fffaf0";
+  x.beginPath(); x.roundRect(6, 10, 244, 92, 18); x.fill();
+  x.lineWidth = 5; x.strokeStyle = "#e0c491"; x.stroke();
+  x.fillStyle = bandCss;
+  x.beginPath(); x.roundRect(20, 28, 26, 56, 9); x.fill();
+  x.fillStyle = "#6d4c2f";
+  x.font = "900 44px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(text, 146, 58);
+  var tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+function makeSignTexture() {
+  var c = document.createElement("canvas"); c.width = 1024; c.height = 200;
+  var x = c.getContext("2d");
+  x.fillStyle = "#8a6136";
+  x.beginPath(); x.roundRect(8, 8, 1008, 184, 42); x.fill();
+  x.fillStyle = "#a87c4c";
+  x.beginPath(); x.roundRect(26, 26, 972, 148, 32); x.fill();
+  x.fillStyle = "#fff3d6";
+  x.font = "900 96px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText("糯糯的奶茶店", 512, 104);
+  return new THREE.CanvasTexture(c);
+}
+function makeMenuTexture() {
+  var c = document.createElement("canvas"); c.width = 512; c.height = 660;
+  var x = c.getContext("2d");
+  x.fillStyle = "#5d4630"; x.fillRect(0, 0, 512, 660);
+  x.fillStyle = "#fff6e8"; x.fillRect(16, 16, 480, 628);
+  x.fillStyle = "#6d4c2f"; x.textAlign = "center";
+  x.font = "900 52px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("今日菜单", 256, 84);
+  x.font = "700 37px 'PingFang SC','Microsoft YaHei',sans-serif";
+  RECIPES.forEach(function (r, i) {
+    var y = 168 + i * 76;
+    x.fillStyle = "#97794e"; x.textAlign = "left";
+    x.fillText(r.name, 52, y);
+    x.fillStyle = "#b57e10"; x.textAlign = "right";
+    x.fillText(r.price + " 金币", 462, y);
+  });
+  return new THREE.CanvasTexture(c);
+}
+function box(w, h, d, color, x, y, z, rough) {
+  var m = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.85 : rough })
+  );
+  m.position.set(x, y, z);
+  scene.add(m);
+  return m;
+}
+function cyl(rt, rb, h, color, x, y, z, opt) {
+  var mat = new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.7 }, opt || {}));
+  var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 20), mat);
+  m.position.set(x, y, z);
+  scene.add(m);
+  return m;
+}
+
+function buildScene() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xfdeedd);
+  scene.fog = new THREE.Fog(0xfdeedd, 26, 46);
+
+  camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+  camTarget = new THREE.Vector3(0, 1.0, -1.2);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  document.getElementById("scene").appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xfff3dd, 0xcfa87a, 0.85));
+  var dir = new THREE.DirectionalLight(0xffe7bd, 0.75);
+  dir.position.set(6, 12, 7);
+  scene.add(dir);
+  var warm = new THREE.PointLight(0xffc98a, 0.55, 24);
+  warm.position.set(0, 5.6, 0.5);
+  scene.add(warm);
+
+  /* 地面与墙 */
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(46, 34),
+    new THREE.MeshStandardMaterial({ color: COL.floor, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 2);
+  scene.add(floor);
+  var rug = new THREE.Mesh(new THREE.CircleGeometry(4.6, 28),
+    new THREE.MeshStandardMaterial({ color: 0xcdeeda, roughness: 1 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(1.4, 0.012, 1.4);
+  scene.add(rug);
+  box(46, 11, 0.4, COL.wall, 0, 5.5, -7.6);                    // 后墙
+  box(46, 2.6, 0.44, COL.wallLow, 0, 1.3, -7.58);              // 墙裙（薄荷绿）
+  box(0.4, 11, 34, 0xf7e3c8, -13, 5.5, 2);                     // 左墙
+  box(0.4, 11, 34, 0xf7e3c8, 13, 5.5, 2);                      // 右墙
+
+  /* 窗户（后墙左侧） */
+  [-8.6, -5.4].forEach(function (wx) {
+    box(2.7, 3.3, 0.18, 0x9fcbe8, wx, 5.4, -7.34);
+    box(2.9, 0.16, 0.2, 0xffffff, wx, 7.12, -7.32);
+    box(2.9, 0.16, 0.2, 0xffffff, wx, 3.68, -7.32);
+    box(0.16, 3.5, 0.2, 0xffffff, wx - 1.42, 5.4, -7.32);
+    box(0.16, 3.5, 0.2, 0xffffff, wx + 1.42, 5.4, -7.32);
+    box(0.1, 3.3, 0.2, 0xffffff, wx, 5.4, -7.32);
+  });
+
+  /* 招牌 */
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.25),
+    new THREE.MeshBasicMaterial({ map: makeSignTexture(), transparent: true }));
+  sign.position.set(0.8, 6.9, -7.3);
+  scene.add(sign);
+
+  /* 菜单板（后墙右侧） */
+  var menu = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 4.0),
+    new THREE.MeshStandardMaterial({ map: makeMenuTexture(), roughness: 0.9 }));
+  menu.position.set(8.6, 4.4, -7.35);
+  scene.add(menu);
+
+  buildShelf();
+  buildCounter();
+  buildTables();
+  buildLamps();
+  buildCoinPool();
+  frameCamera();
+}
+
+function buildShelf() {
+  // 背板 + 两层货架板
+  box(11.6, 4.6, 0.16, 0xc99a5f, 0, 4.35, -5.95);
+  [2.55, 4.35].forEach(function (y) { box(11.6, 0.18, 1.15, COL.wood, 0, y, -5.35); });
+  box(0.18, 4.6, 1.15, COL.woodDark, -5.75, 4.35, -5.35);
+  box(0.18, 4.6, 1.15, COL.woodDark, 5.75, 4.35, -5.35);
+
+  INGREDIENTS.forEach(function (ing, i) {
+    var row = i < 5 ? 0 : 1;                       // 0=下层 1=上层
+    var x = -4.4 + (i % 5) * 2.2;
+    var baseY = row === 0 ? 2.64 : 4.44;
+    var g = new THREE.Group();
+    g.position.set(x, baseY, -5.35);
+
+    var glass = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.98, 18),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, roughness: 0.15 }));
+    glass.position.y = 0.49;
+    g.add(glass);
+    var fill = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.78, 16),
+      new THREE.MeshStandardMaterial({ color: ing.color, roughness: 0.55 }));
+    fill.position.y = 0.4;
+    g.add(fill);
+    var lid = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.14, 18),
+      new THREE.MeshStandardMaterial({ color: COL.woodDark, roughness: 0.8 }));
+    lid.position.y = 1.04;
+    g.add(lid);
+    var label = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.5),
+      new THREE.MeshBasicMaterial({ map: makeLabelTexture(ing.name, ing.css), transparent: true }));
+    label.position.set(0, 0.48, 0.4);
+    g.add(label);
+    scene.add(g);
+    jarGroups[ing.id] = g;
+
+    // 点选代理（透明大圆柱，手指好点）
+    var hit = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.6, 10),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    hit.position.set(x, baseY + 0.55, -5.35);
+    hit.userData.ingId = ing.id;
+    scene.add(hit);
+    jarHit.push(hit);
+  });
+}
+
+function buildCounter() {
+  box(11, 1.5, 1.6, COL.wood, 0, 0.75, -2.6);                       // 柜台身
+  box(11.6, 0.16, 2.05, COL.counterTop, 0, 1.58, -2.6);             // 台面
+  box(11.02, 1.05, 0.08, COL.mint, 0, 0.72, -1.76);                 // 正面薄荷绿板
+  box(11.02, 0.18, 0.09, COL.cream, 0, 1.32, -1.755);               // 正面奶油条
+
+  // 收银机（小道具）
+  box(0.9, 0.55, 0.7, 0xf3ead8, -3.6, 1.94, -2.8);
+  box(0.7, 0.45, 0.08, 0x9fcbe8, -3.6, 2.32, -2.62);
+  // 小绿植（小道具）
+  cyl(0.26, 0.2, 0.34, 0xd97757, 3.7, 1.83, -2.8);
+  var leaf = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0x6fbf73, roughness: 0.9 }));
+  leaf.position.set(3.7, 2.2, -2.8); leaf.scale.y = 0.8;
+  scene.add(leaf);
+
+  /* 调制杯：玻璃杯 + 分层液体 + 珍珠 */
+  cupGroup = new THREE.Group();
+  cupGroup.position.set(0, 1.66, -2.55);
+  var cupGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.29, 0.86, 20, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, roughness: 0.1, side: THREE.DoubleSide }));
+  cupGlass.position.y = 0.43;
+  cupGroup.add(cupGlass);
+  var cupBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.05, 20),
+    new THREE.MeshStandardMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.6, roughness: 0.2 }));
+  cupBottom.position.y = 0.03;
+  cupGroup.add(cupBottom);
+  liquidGroup = new THREE.Group();
+  cupGroup.add(liquidGroup);
+  pearlGroup = new THREE.Group();
+  cupGroup.add(pearlGroup);
+  scene.add(cupGroup);
+}
+
+function buildTables() {
+  [[-5.6, 3.1], [-6.8, -0.6], [7.9, -1.7]].forEach(function (p) {
+    cyl(1.05, 1.05, 0.1, COL.counterTop, p[0], 1.02, p[1]);
+    cyl(0.09, 0.09, 1.0, COL.woodDark, p[0], 0.5, p[1]);
+    cyl(0.5, 0.55, 0.08, COL.woodDark, p[0], 0.04, p[1]);
+    [[1.35, 0.4], [-1.3, -0.5]].forEach(function (o) {
+      cyl(0.42, 0.42, 0.12, COL.mint, p[0] + o[0], 0.62, p[1] + o[1]);
+      cyl(0.07, 0.07, 0.58, COL.woodDark, p[0] + o[0], 0.3, p[1] + o[1]);
+    });
+  });
+}
+
+function buildLamps() {
+  [-3.6, 0.6, 4.8].forEach(function (x) {
+    cyl(0.03, 0.03, 1.6, 0x8a6136, x, 8.6, -0.8);
+    var shade = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.6, 18, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0xffb84d, roughness: 0.6, side: THREE.DoubleSide }));
+    shade.position.set(x, 7.75, -0.8);
+    scene.add(shade);
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffe9b0 }));
+    bulb.position.set(x, 7.55, -0.8);
+    scene.add(bulb);
+  });
+}
+
+function buildCoinPool() {
+  var geo = new THREE.CylinderGeometry(0.16, 0.16, 0.05, 14);
+  var mat = new THREE.MeshStandardMaterial({ color: 0xffc93c, roughness: 0.3, metalness: 0.55 });
+  for (var i = 0; i < 16; i++) {
+    var m = new THREE.Mesh(geo, mat);
+    m.visible = false;
+    scene.add(m);
+    coinPool.push({ mesh: m, vel: new THREE.Vector3(), life: 0 });
+  }
+}
+function burstCoins(pos, n) {
+  var used = 0;
+  for (var i = 0; i < coinPool.length && used < n; i++) {
+    var c = coinPool[i];
+    if (c.life > 0) continue;
+    used++;
+    c.life = 0.75 + Math.random() * 0.25;
+    c.mesh.visible = true;
+    c.mesh.position.copy(pos);
+    c.vel.set((Math.random() - 0.5) * 3.4, 3.4 + Math.random() * 2.2, (Math.random() - 0.5) * 2.4 + 1.2);
+    c.mesh.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+  }
+}
+
+/* ================================================================
+   调制杯视觉：液体分层 + 珍珠小球
+   ================================================================ */
+function addCupLayer(ingId) {
+  var ing = ING_MAP[ingId];
+  if (ingId === "pearl") {
+    for (var i = 0; i < 6; i++) {
+      var s = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0x2e2019, roughness: 0.35 }));
+      var a = (i / 6) * Math.PI * 2;
+      s.position.set(Math.cos(a) * 0.15, 0.09 + (i % 2) * 0.1, Math.sin(a) * 0.15);
+      pearlGroup.add(s);
+    }
+    return;
+  }
+  var h = 0.21;
+  var layer = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.285, h, 18),
+    new THREE.MeshStandardMaterial({
+      color: ing.color, roughness: 0.35,
+      transparent: ingId === "ice" || ingId === "soda", opacity: ingId === "ice" ? 0.75 : (ingId === "soda" ? 0.85 : 1)
+    }));
+  layer.position.y = 0.1 + layerCount * h + h / 2;
+  liquidGroup.add(layer);
+  layerCount++;
+  if (ingId === "ice") {  // 冰块：杯口再浮两块小冰
+    for (var j = 0; j < 2; j++) {
+      var cube = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0xeaf7ff, transparent: true, opacity: 0.9, roughness: 0.2 }));
+      cube.position.set((j - 0.5) * 0.22, 0.1 + layerCount * h + 0.03, (j % 2 ? 0.08 : -0.08));
+      cube.rotation.set(0.4, j * 0.9, 0.2);
+      liquidGroup.add(cube);
+    }
+  }
+}
+function clearCupVisual() {
+  while (liquidGroup.children.length) {
+    var c = liquidGroup.children.pop();
+    liquidGroup.remove(c);
+  }
+  while (pearlGroup.children.length) {
+    var p = pearlGroup.children.pop();
+    pearlGroup.remove(p);
+  }
+  layerCount = 0;
+}
+
+/* 配料飞行：从罐子飞进杯子（串行处理） */
+var flightQueue = [];
+function flyIngredient(ingId, fromPos) {
+  flightQueue.push({ ingId: ingId, from: fromPos.clone() });
+  processFlights();
+}
+function processFlights() {
+  if (flightBusy || !flightQueue.length) return;
+  flightBusy = true;
+  var job = flightQueue.shift();
+  var ing = ING_MAP[job.ingId];
+  var ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 12),
+    new THREE.MeshStandardMaterial({ color: ing.color, roughness: 0.4 }));
+  ball.position.copy(job.from);
+  scene.add(ball);
+  var target = new THREE.Vector3(0, 2.75, -2.55);
+  flights.push({ mesh: ball, from: job.from, to: target, t: 0, ingId: job.ingId });
+}
+function stepFlights(dt) {
+  for (var i = flights.length - 1; i >= 0; i--) {
+    var f = flights[i];
+    f.t += dt / 0.34;
+    if (f.t >= 1) {
+      scene.remove(f.mesh);
+      flights.splice(i, 1);
+      addCupLayer(f.ingId);
+      sfx.ding();
+      flightBusy = false;
+      processFlights();
+      continue;
+    }
+    var t = f.t;
+    f.mesh.position.lerpVectors(f.from, f.to, t);
+    f.mesh.position.y += Math.sin(t * Math.PI) * 1.15;
+    var sc = 1 - t * 0.25;
+    f.mesh.scale.set(sc, sc, sc);
+  }
+}
+
+/* ================================================================
+   顾客：圆润 3D 小人，走进来排队、离店走出去
+   ================================================================ */
+var BODY_COLORS = [0xffb7c5, 0xa8d8ea, 0xffe08a, 0xb8e6b8, 0xd5b8e6, 0xffc9a3, 0xa3e6d5];
+var SKIN_COLORS = [0xffe0bd, 0xf1c27d, 0xffdbac, 0xe8b88a];
+var HAIR_COLORS = [0x4a3226, 0x2e2019, 0x7a4a2b, 0x555f7a, 0x8a4a56];
+var QUEUE_SLOTS = [
+  { x: 0, z: 0.5 }, { x: 1.8, z: 1.2 }, { x: 3.6, z: 1.9 }, { x: 5.4, z: 2.6 }
+];
+var DOOR_POS = { x: 11.5, z: 3.2 };
+var custSeq = 0;
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function makeCustomer() {
+  var recipe = pick(RECIPES);
+  var g = new THREE.Group();
+  var body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.6, 6, 14),
+    new THREE.MeshStandardMaterial({ color: pick(BODY_COLORS), roughness: 0.85 }));
+  body.position.y = 0.92;
+  g.add(body);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16),
+    new THREE.MeshStandardMaterial({ color: pick(SKIN_COLORS), roughness: 0.7 }));
+  head.position.y = 1.9;
+  g.add(head);
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.355, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    new THREE.MeshStandardMaterial({ color: pick(HAIR_COLORS), roughness: 0.95 }));
+  hair.position.y = 1.97;
+  g.add(hair);
+  [-0.12, 0.12].forEach(function (ex) {
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0x333333 }));
+    eye.position.set(ex, 1.94, 0.31);
+    g.add(eye);
+  });
+  [-0.2, 0.2].forEach(function (cx) {   // 腮红
+    var cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffa3a3, transparent: true, opacity: 0.75 }));
+    cheek.position.set(cx, 1.82, 0.29);
+    cheek.scale.z = 0.4;
+    g.add(cheek);
+  });
+  g.position.set(DOOR_POS.x, 0, DOOR_POS.z);
+  scene.add(g);
+
+  var cust = {
+    id: ++custSeq, group: g, head: head, recipe: recipe,
+    patience: patienceForLevel(S.level), patienceMax: patienceForLevel(S.level),
+    state: "walkin", slot: S.customers.length, arrived: false, mistaken: false,
+    bobPhase: Math.random() * 6.28, hopT: 0, shakeT: 0, bubble: null, barEl: null
+  };
+  makeBubble(cust);
+  S.customers.push(cust);
+  return cust;
+}
+
+function makeBubble(cust) {
+  var el = document.createElement("div");
+  el.className = "bubble";
+  var chips = cust.recipe.ings.map(function (id) {
+    var g = ING_MAP[id];
+    return '<span class="ing-dot" style="background:' + g.css + '">' + g.name + "</span>";
+  }).join("");
+  el.innerHTML = '<div class="rname">' + cust.recipe.name + '</div><div class="ings">' + chips +
+    '</div><div class="pbar"><i style="width:100%"></i></div>';
+  document.getElementById("bubbles").appendChild(el);
+  cust.bubble = el;
+  cust.barEl = el.querySelector(".pbar > i");
+}
+
+function removeCustomer(cust) {
+  scene.remove(cust.group);
+  if (cust.bubble) cust.bubble.remove();
+  var ix = S.customers.indexOf(cust);
+  if (ix >= 0) S.customers.splice(ix, 1);
+  S.customers.forEach(function (c, i) { c.slot = i; });   // 后面的人往前挪
+}
+
+function stepCustomers(dt, tNow) {
+  for (var i = S.customers.length - 1; i >= 0; i--) {
+    var c = S.customers[i];
+    var g = c.group;
+    var target = null;
+    if (c.state === "leaving") target = DOOR_POS;
+    else if (c.slot != null && QUEUE_SLOTS[c.slot]) target = QUEUE_SLOTS[c.slot];
+    if (target) {
+      var dx = target.x - g.position.x, dz = target.z - g.position.z;
+      var dist = Math.hypot(dx, dz);
+      if (dist > 0.07) {
+        var sp = 3.4 * dt;
+        var step = Math.min(sp, dist);
+        g.position.x += dx / dist * step;
+        g.position.z += dz / dist * step;
+        g.rotation.y = Math.atan2(dx, dz);
+        c.arrived = false;
+      } else {
+        if (c.state === "leaving") { removeCustomer(c); continue; }
+        if (c.state === "walkin") c.state = "queue";
+        c.arrived = true;
+        g.rotation.y += (Math.PI - g.rotation.y) * Math.min(1, dt * 8);  // 转身面向柜台
+      }
+    }
+    // 开心跳 / 摇头 / 待机小晃
+    if (c.hopT > 0) {
+      c.hopT -= dt;
+      g.position.y = Math.abs(Math.sin((0.45 - Math.max(c.hopT, 0)) * 12)) * 0.3;
+    } else if (c.shakeT > 0) {
+      c.shakeT -= dt;
+      c.head.rotation.z = Math.sin(tNow * 42) * 0.16 * Math.max(c.shakeT, 0) / 0.4;
+      g.position.y = 0;
+    } else {
+      c.head.rotation.z = 0;
+      g.position.y = c.arrived ? Math.sin(tNow * 2.2 + c.bobPhase) * 0.03 : 0;
+    }
+    // 耐心消耗（到柜台排队后才开始）
+    if (S.phase === "open" && c.arrived && c.state === "queue") {
+      c.patience -= dt;
+      if (c.patience <= 0) { onCustomerTimeout(c); continue; }
+    }
+    if (c.barEl) {
+      var pct = Math.max(0, c.patience / c.patienceMax * 100);
+      c.barEl.style.width = pct + "%";
+      c.barEl.className = pct < 32 ? "low" : "";
+    }
+  }
+}
+
+var _pv = null;
+function updateBubbles() {
+  if (!_pv) _pv = new THREE.Vector3();
+  var front = firstCustomer();
+  S.customers.forEach(function (c) {
+    if (!c.bubble) return;
+    if (c.state === "leaving") { c.bubble.style.display = "none"; return; }
+    _pv.copy(c.group.position); _pv.y += 2.62;
+    _pv.project(camera);
+    if (_pv.z > 1) { c.bubble.style.display = "none"; return; }
+    c.bubble.style.display = "block";
+    c.bubble.style.left = ((_pv.x * 0.5 + 0.5) * innerWidth) + "px";
+    c.bubble.style.top = ((-_pv.y * 0.5 + 0.5) * innerHeight) + "px";
+    c.bubble.className = "bubble" + (c === front ? " first" : "");
+  });
+}
+
+/* ================================================================
+   HUD / 提示
+   ================================================================ */
+var toastTimer = 0;
+function toast(msg, ms) {
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.className = ""; }, ms || 1500);
+}
+function starText(n) {
+  var s = "";
+  for (var i = 0; i < 5; i++) s += i < n ? "★" : "☆";
+  return s;
+}
+function updateHUD() {
+  document.getElementById("hudCoins").textContent = S.coins;
+  document.getElementById("hudDayRev").textContent = S.dayRevenue;
+  document.getElementById("hudLevel").textContent = "Lv." + S.level;
+  document.getElementById("hudStars").textContent = starText(S.stars);
+  var tEl = document.getElementById("hudTime");
+  if (S.phase === "open") tEl.textContent = "剩余 " + Math.ceil(S.dayTime) + " 秒";
+  else if (S.phase === "settling") tEl.textContent = "打烊结算中";
+  else tEl.textContent = "打烊中";
+  var cb = document.getElementById("combo");
+  if (S.combo >= 2) {
+    cb.style.display = "block";
+    cb.textContent = "连对 ×" + S.combo + " · 金币 ×" + comboMult(S.combo);
+  } else cb.style.display = "none";
+  // 杯中配料 chips
+  var bar = document.getElementById("cupbar");
+  bar.querySelectorAll(".cup-chip,.cup-empty").forEach(function (n) { n.remove(); });
+  if (!S.cup.length) {
+    var e = document.createElement("span");
+    e.className = "cup-empty"; e.id = "cupEmpty";
+    e.textContent = "空的，点货架上的配料罐加料";
+    bar.appendChild(e);
+  } else {
+    S.cup.forEach(function (id) {
+      var chip = document.createElement("span");
+      chip.className = "cup-chip";
+      chip.style.background = ING_MAP[id].css;
+      chip.textContent = ING_MAP[id].name;
+      bar.appendChild(chip);
+    });
+  }
+}
+
+/* ================================================================
+   营业流程
+   ================================================================ */
+function firstCustomer() {
+  for (var i = 0; i < S.customers.length; i++) {
+    if (S.customers[i].state !== "leaving") return S.customers[i];
+  }
+  return null;
+}
+
+function onIngredientPicked(ingId) {
+  if (S.phase !== "open") { toast("还没开始营业哦"); return; }
+  var r = cupAdd(S.cup, ingId);
+  if (!r.ok) {
+    if (r.reason === "full") toast("杯子满啦，先出杯或倒掉");
+    else if (r.reason === "dup") toast("这个已经加过啦");
+    sfx.bad();
+    return;
+  }
+  var g = jarGroups[ingId];
+  if (g) g.userData.bounce = 1;
+  sfx.pop();
+  var from = new THREE.Vector3();
+  g.getWorldPosition(from); from.y += 0.6;
+  flyIngredient(ingId, from);
+  updateHUD();
+}
+
+function onServe() {
+  if (S.phase !== "open") { toast("现在没在营业哦"); return; }
+  var cust = firstCustomer();
+  if (!cust) { toast("还没顾客来，稍等一下"); return; }
+  if (!cust.arrived) { toast("顾客还没走到柜台"); return; }
+  if (!S.cup.length) { toast("杯子还是空的，先做一杯"); return; }
+  if (cupMatches(S.cup, cust.recipe)) {
+    var mult = comboMult(S.combo);
+    var pay = servePayout(cust.recipe, S.combo);
+    S.combo++;
+    S.coins += pay; S.dayRevenue += pay; S.totalRevenue += pay;
+    S.served++;
+    if (!cust.mistaken) S.perfect++;
+    cust.state = "leaving";
+    cust.hopT = 0.45;
+    cust.slot = null;
+    S.customers.forEach(function (c, i) { if (c.state !== "leaving") c.slot = S.customers.filter(function (x) { return x.state !== "leaving"; }).indexOf(c); });
+    burstCoins(cupGroup.position.clone().add(new THREE.Vector3(0, 1.1, 0.4)), 8);
+    floatCoinText(pay, mult);
+    sfx.coin(); sfx.good();
+    S.cup = createCup();
+    clearCupVisual();
+    // 升级检查
+    var nl = levelForRevenue(S.totalRevenue);
+    if (nl > S.level) {
+      S.level = nl;
+      setTimeout(function () { toast("店铺升级到 Lv." + nl + " 啦！顾客会更多哦", 2200); sfx.level(); }, 350);
+    }
+    saveGame();
+  } else {
+    S.combo = 0;
+    cust.mistaken = true;
+    cust.patience = Math.max(1, cust.patience - 9);
+    cust.shakeT = 0.4;
+    sfx.bad();
+    toast("做错啦，不是这杯！看订单再试试");
+  }
+  updateHUD();
+}
+
+function onDump() {
+  if (!S.cup.length) { toast("杯子已经是空的啦"); return; }
+  S.cup = createCup();
+  clearCupVisual();
+  sfx.dump();
+  updateHUD();
+}
+
+function onCustomerTimeout(cust) {
+  cust.state = "leaving";
+  cust.slot = null;
+  cust.shakeT = 0.4;
+  if (cust.bubble) cust.bubble.style.display = "none";
+  S.stars = Math.max(0, S.stars - 1);
+  S.combo = 0;
+  sfx.bad();
+  toast("顾客等太久走了，口碑 -1 星");
+  var q = S.customers.filter(function (x) { return x.state !== "leaving"; });
+  q.forEach(function (c, i) { c.slot = i; });
+  updateHUD();
+}
+
+function floatCoinText(pay, mult) {
+  var el = document.createElement("div");
+  el.className = "float-coin";
+  el.textContent = "+" + pay + (mult > 1 ? " (×" + mult + ")" : "");
+  el.style.left = (innerWidth / 2 - 24) + "px";
+  el.style.top = (innerHeight * 0.42) + "px";
+  document.body.appendChild(el);
+  setTimeout(function () { el.remove(); }, 980);
+}
+
+function startDay() {
+  S.phase = "open";
+  S.dayTime = DAY_LENGTH;
+  S.dayRevenue = 0; S.served = 0; S.perfect = 0;
+  S.stars = 5; S.combo = 0;
+  S.cup = createCup(); clearCupVisual();
+  S.spawnT = 0.2;
+  document.getElementById("startPanel").className = "panel hidden";
+  document.getElementById("settlePanel").className = "panel hidden";
+  makeCustomer();
+  updateHUD();
+  toast("开张啦！点货架上的罐子做奶茶", 1800);
+}
+
+function closeDay() {
+  S.phase = "settling";
+  S.settleT = 1.6;
+  S.customers.forEach(function (c) {
+    if (c.state !== "leaving") { c.state = "leaving"; c.slot = null; if (c.bubble) c.bubble.style.display = "none"; }
+  });
+  S.cup = createCup(); clearCupVisual();
+  updateHUD();
+}
+
+function showSettlement() {
+  document.getElementById("settleRev").textContent = S.dayRevenue;
+  document.getElementById("settleServed").textContent = S.served;
+  document.getElementById("settlePerfect").textContent = S.perfect;
+  var gap = nextLevelGap(S.totalRevenue);
+  document.getElementById("settleNote").textContent =
+    "累计营业额 " + S.totalRevenue + " · 当前 Lv." + S.level +
+    (gap > 0 ? " · 再赚 " + gap + " 升到 Lv." + (S.level + 1) : " · 已是满级小店啦");
+  document.getElementById("settlePanel").className = "panel";
+  S.day++;
+  saveGame();
+}
+
+function stepDay(dt) {
+  if (S.phase === "open") {
+    S.dayTime -= dt;
+    if (S.dayTime <= 0) { S.dayTime = 0; closeDay(); return; }
+    S.spawnT -= dt;
+    var queued = S.customers.filter(function (c) { return c.state !== "leaving"; }).length;
+    if (S.spawnT <= 0 && queued < MAX_QUEUE) {
+      makeCustomer();
+      var base = spawnIntervalForLevel(S.level);
+      S.spawnT = base * (0.7 + Math.random() * 0.6);
+    }
+    if ((S.dayTime * 2 | 0) !== ((S.dayTime + dt) * 2 | 0)) updateHUD();
+  } else if (S.phase === "settling" && S.settleT > 0) {
+    S.settleT -= dt;
+    if (S.settleT <= 0) { S.phase = "idle"; showSettlement(); }
+  }
+}
+
+/* ================================================================
+   相机：固定斜俯视 + 呼吸晃动 + 拖动小幅旋转（松手回正）
+   ================================================================ */
+function frameCamera() {
+  var a = innerWidth / innerHeight;
+  camera.aspect = a;
+  if (a < 0.75) baseOff = new THREE.Vector3(0, 10.6, 16.8);
+  else if (a < 1.1) baseOff = new THREE.Vector3(0, 9.2, 14.6);
+  else baseOff = new THREE.Vector3(0, 7.6, 12.4);
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+function stepCamera(t) {
+  yaw += (yawT - yaw) * 0.07;
+  pitch += (pitchT - pitch) * 0.07;
+  var breath = Math.sin(t * 0.45) * 0.011;
+  var off = baseOff.clone();
+  off.applyEuler(new THREE.Euler(pitch + breath * 0.5, yaw + breath, 0, "YXZ"));
+  camera.position.copy(camTarget).add(off);
+  camera.lookAt(camTarget);
+}
+
+/* ================================================================
+   输入：点选（Raycaster）与拖动旋转
+   ================================================================ */
+var raycaster = null, pointerV = null;
+var downX = 0, downY = 0, downT = 0;
+function bindInput() {
+  raycaster = new THREE.Raycaster();
+  pointerV = new THREE.Vector2();
+  var el = renderer.domElement;
+  el.addEventListener("pointerdown", function (e) {
+    audio();
+    dragging = true; downX = e.clientX; downY = e.clientY; downT = Date.now();
+  });
+  el.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - downX, dy = e.clientY - downY;
+    yawT = Math.max(-0.34, Math.min(0.34, -dx * 0.0032));
+    pitchT = Math.max(-0.05, Math.min(0.13, dy * 0.0016));
+  });
+  function up(e) {
+    if (!dragging) return;
+    dragging = false;
+    yawT = 0; pitchT = 0;
+    var moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (moved < 8 && Date.now() - downT < 600) handleTap(e.clientX, e.clientY);
+  }
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", function () { dragging = false; yawT = 0; pitchT = 0; });
+}
+function handleTap(cx, cy) {
+  pointerV.x = (cx / innerWidth) * 2 - 1;
+  pointerV.y = -(cy / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerV, camera);
+  var hits = raycaster.intersectObjects(jarHit, false);
+  if (hits.length) onIngredientPicked(hits[0].object.userData.ingId);
+}
+
+/* ================================================================
+   主循环
+   ================================================================ */
+function animate() {
+  requestAnimationFrame(animate);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  var t = clock.elapsedTime;
+  stepDay(dt);
+  stepCustomers(dt, t);
+  stepFlights(dt);
+  // 罐子弹跳
+  for (var id in jarGroups) {
+    var g = jarGroups[id];
+    if (g.userData.bounce > 0) {
+      g.userData.bounce = Math.max(0, g.userData.bounce - dt * 3.2);
+      var s = 1 + Math.sin(g.userData.bounce * Math.PI) * 0.16;
+      g.scale.set(s, 2 - s > 0 ? 1 + (1 - s) * 0.6 : 1, s);
+    }
+  }
+  // 金币粒子
+  coinPool.forEach(function (c) {
+    if (c.life <= 0) return;
+    c.life -= dt;
+    if (c.life <= 0) { c.mesh.visible = false; return; }
+    c.vel.y -= 9.5 * dt;
+    c.mesh.position.addScaledVector(c.vel, dt);
+    if (c.mesh.position.y < 1.72) { c.mesh.position.y = 1.72; c.vel.y *= -0.35; c.vel.x *= 0.7; c.vel.z *= 0.7; }
+    c.mesh.rotation.x += dt * 7; c.mesh.rotation.z += dt * 5;
+  });
+  stepCamera(t);
+  updateBubbles();
+  renderer.render(scene, camera);
+}
+
+/* ================================================================
+   初始化
+   ================================================================ */
+function refreshStartPanel() {
+  document.getElementById("startCoins").textContent = S.coins;
+  document.getElementById("startLevel").textContent = "Lv." + S.level;
+  document.getElementById("startDay").textContent = "第 " + S.day + " 天";
+}
+function init() {
+  loadGame();
+  if (typeof THREE === "undefined") {
+    document.querySelector("#startPanel .card").innerHTML =
+      "<h1>糯糯的奶茶店</h1><p>3D 引擎没加载成功，检查一下网络再刷新试试。</p>";
+    return;
+  }
+  clock = new THREE.Clock();
+  buildScene();
+  bindInput();
+  document.getElementById("serveBtn").addEventListener("click", function () { audio(); onServe(); });
+  document.getElementById("dumpBtn").addEventListener("click", function () { audio(); onDump(); });
+  document.getElementById("startBtn").addEventListener("click", function () { audio(); startDay(); });
+  document.getElementById("newDayBtn").addEventListener("click", function () { audio(); startDay(); });
+  var muteBtn = document.getElementById("muteBtn");
+  muteBtn.textContent = S.muted ? "音效：关" : "音效：开";
+  muteBtn.addEventListener("click", function () {
+    S.muted = !S.muted;
+    muteBtn.textContent = S.muted ? "音效：关" : "音效：开";
+    saveGame();
+    if (!S.muted) sfx.ding();
+  });
+  addEventListener("resize", frameCamera);
+  refreshStartPanel();
+  updateHUD();
+  animate();
+}
+document.addEventListener("DOMContentLoaded", init);
+
+/* 自检钩子：?selftest=1 时跑纯逻辑断言并输出（不影响正常游玩） */
+if (new URLSearchParams(location.search).has("selftest")) {
+  var res = runLogicTests();
+  console.log("[milktea selftest] " + res.pass + "/" + res.total + " passed");
+  res.lines.forEach(function (l) { console.log(l); });
+  document.addEventListener("DOMContentLoaded", function () {
+    var d = document.createElement("div");
+    d.id = "selftest-result";
+    d.textContent = "selftest: " + res.pass + "/" + res.total + " passed";
+    document.body.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>
