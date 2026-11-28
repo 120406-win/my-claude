@@ -2,6 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="manifest" href="ds-manifest.webmanifest">
+<meta name="theme-color" content="#120d09">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DeepSeek">
+<link rel="apple-touch-icon" href="ds-apple-icon.png">
+<link rel="icon" type="image/png" href="ds-icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>深夜聊天 · DeepSeek</title>
 <style>
@@ -622,6 +630,13 @@ $('savePersonaBtn').addEventListener('click', async function(){
   renderAll();
   autoGrow();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('ds-sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
