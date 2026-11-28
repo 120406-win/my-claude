@@ -3,92 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <link rel="manifest" href="ds-manifest.webmanifest">
-<meta name="theme-color" content="#120d09">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="DeepSeek">
 <link rel="apple-touch-icon" href="ds-apple-icon.png">
 <link rel="icon" type="image/png" href="ds-icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>深夜聊天 · DeepSeek</title>
+<title>DeepSeek 聊天</title>
 <style>
 :root{
-  --bg:#17120e; --bg2:#1f1811; --panel:#241b13; --panel2:#2c2115;
-  --line:#3a2c1c; --text:#f0e6d8; --dim:#b8a88f; --faint:#8a7a63;
-  --accent:#e0a458; --accent2:#c97f3d; --user:#43301b; --ai:#261d13;
-  --danger:#e06c5a; --ok:#9dc08b;
+  --bg:#ffffff; --bg2:#f7f7f8; --panel:#f7f7f8; --panel2:#f2f2f4;
+  --line:#e6e6e9; --text:#1a1a1a; --dim:#59595e; --faint:#8a8a8e;
+  --accent:#4D6BFE; --accent2:#4D6BFE; --user:#e9effe; --ai:transparent;
+  --danger:#e5484d; --ok:#34a853;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{height:100%; margin:0;}
 body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; display:flex; flex-direction:column; overflow:hidden;}
 button{font-family:inherit; cursor:pointer;}
 /* 顶栏 */
-#topbar{height:52px; flex:0 0 52px; display:flex; align-items:center; gap:8px; padding:0 10px; background:var(--bg2); border-bottom:1px solid var(--line); z-index:30;}
-#topbar .tbtn{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:7px 12px; font-size:14px;}
+#topbar{height:52px; flex:0 0 52px; display:flex; align-items:center; gap:8px; padding:0 10px; background:var(--bg); border-bottom:1px solid var(--line); z-index:30;}
+#topbar .tbtn{background:var(--panel2); color:var(--text); border:none; border-radius:999px; padding:7px 13px; font-size:14px;}
 #topbar .tbtn:active{background:var(--line);}
-#chatTitle{flex:1; text-align:center; font-size:15px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px;}
+#chatTitle{flex:1; text-align:center; font-size:15.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px;}
 /* 消息区 */
 #msgs{flex:1; overflow-y:auto; padding:16px 12px 8px; -webkit-overflow-scrolling:touch;}
-.msg{max-width:88%; margin:0 auto 14px; }
-.msg .bubble{padding:11px 14px; border-radius:16px; font-size:16.5px; line-height:1.75; word-break:break-word; overflow-wrap:anywhere;}
-.msg.user .bubble{background:var(--user); border-bottom-right-radius:5px; margin-left:auto;}
-.msg.assistant .bubble{background:var(--ai); border:1px solid var(--line); border-bottom-left-radius:5px; margin-right:auto;}
+.msg{max-width:88%; margin:0 auto 16px; }
+.msg .bubble{padding:11px 15px; border-radius:18px; font-size:16.5px; line-height:1.75; word-break:break-word; overflow-wrap:anywhere;}
+.msg.user .bubble{background:var(--user); margin-left:auto;}
+.msg.assistant{max-width:100%;}
+.msg.assistant .bubble{background:var(--ai); border:none; border-radius:0; padding:2px 0; margin-right:auto;}
 .msg.user{margin-left:auto;} .msg.assistant{margin-right:auto;}
 .msg .meta{display:flex; gap:6px; margin-top:5px; flex-wrap:wrap;}
 .msg.user .meta{justify-content:flex-end;}
-.msg .meta button{background:transparent; border:1px solid var(--line); color:var(--faint); border-radius:8px; font-size:12px; padding:3px 9px;}
+.msg .meta button{background:transparent; border:1px solid var(--line); color:var(--faint); border-radius:999px; font-size:12px; padding:3px 10px;}
 .msg .meta button:active{color:var(--accent); border-color:var(--accent);}
-.bubble pre.code{background:#120d09; border:1px solid var(--line); border-radius:10px; padding:10px; overflow-x:auto; font-size:13.5px; line-height:1.55;}
-.bubble code.inline{background:#120d09; padding:1px 5px; border-radius:5px; font-size:14.5px;}
-.bubble .quote{display:block; border-left:3px solid var(--accent2); padding-left:10px; color:var(--dim); margin:2px 0;}
-.bubble details.think{margin-bottom:8px; border:1px dashed var(--line); border-radius:10px; padding:6px 10px;}
+.bubble pre.code{background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:10px; overflow-x:auto; font-size:13.5px; line-height:1.55;}
+.bubble code.inline{background:var(--panel2); padding:1px 5px; border-radius:5px; font-size:14.5px;}
+.bubble .quote{display:block; border-left:3px solid var(--accent); padding-left:10px; color:var(--dim); margin:2px 0;}
+.bubble details.think{margin-bottom:8px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:6px 10px;}
 .bubble details.think summary{color:var(--faint); font-size:13px; cursor:pointer;}
 .bubble details.think .thinkBody{color:var(--faint); font-size:14px; margin-top:6px;}
 .bubble .err{color:var(--danger);}
 .typing{color:var(--faint); font-size:14px;}
 /* 输入区 */
-#composer{flex:0 0 auto; background:var(--bg2); border-top:1px solid var(--line); padding:10px 10px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:8px; align-items:flex-end;}
-#input{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:14px; color:var(--text); font-size:16.5px; line-height:1.5; padding:10px 12px; resize:none; max-height:38vh; min-height:46px; outline:none; font-family:inherit;}
-#input:focus{border-color:var(--accent2);}
-#sendBtn,#stopBtn{flex:0 0 auto; border:none; border-radius:14px; padding:0 18px; height:46px; font-size:15.5px;}
-#sendBtn{background:var(--accent); color:#241708; font-weight:600;}
+#composer{flex:0 0 auto; background:var(--bg); border-top:1px solid var(--line); padding:10px 12px calc(12px + env(safe-area-inset-bottom)); display:flex; gap:8px; align-items:flex-end;}
+#input{flex:1; background:#ffffff; border:1px solid #e2e2e8; border-radius:26px; box-shadow:0 1px 8px rgba(20,20,50,.06); color:var(--text); font-size:16.5px; line-height:1.5; padding:12px 16px; resize:none; max-height:38vh; min-height:48px; outline:none; font-family:inherit;}
+#input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(77,107,254,.14);}
+#sendBtn,#stopBtn{flex:0 0 auto; border:none; height:48px;}
+#sendBtn{width:48px; border-radius:50%; padding:0; background:var(--accent); color:#fff; font-size:21px; font-weight:700; line-height:48px;}
 #sendBtn:active{background:var(--accent2);}
-#stopBtn{background:var(--danger); color:#fff; display:none;}
+#input:placeholder-shown ~ #sendBtn{background:#dcdce1;}
+#stopBtn{border-radius:999px; padding:0 16px; background:var(--danger); color:#fff; font-size:15px; display:none;}
 /* 抽屉与面板 */
-.mask{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:40; display:none;}
+.mask{position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:40; display:none;}
 .mask.show{display:block;}
-.drawer{position:fixed; top:0; left:0; bottom:0; width:82vw; max-width:320px; background:var(--bg2); z-index:50; transform:translateX(-105%); transition:transform .25s; display:flex; flex-direction:column; border-right:1px solid var(--line);}
+.drawer{position:fixed; top:0; left:0; bottom:0; width:82vw; max-width:320px; background:var(--bg); z-index:50; transform:translateX(-105%); transition:transform .25s; display:flex; flex-direction:column; border-right:1px solid var(--line);}
 .drawer.show{transform:translateX(0);}
 .drawer h3{margin:0; padding:16px; font-size:16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
-#newChatBtn{margin:12px; background:var(--accent); color:#241708; border:none; border-radius:12px; padding:11px; font-size:15px; font-weight:600;}
+#newChatBtn{margin:12px; background:var(--accent); color:#fff; border:none; border-radius:999px; padding:11px; font-size:15px; font-weight:600;}
 #sessList{flex:1; overflow-y:auto; padding:0 8px 12px;}
 .sess{padding:11px 10px; border-radius:12px; margin-bottom:4px; border:1px solid transparent;}
-.sess.active{background:var(--panel2); border-color:var(--line);}
+.sess.active{background:#eef1fe; border-color:#dde4fd;}
 .sess .st{font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .sess .sm{font-size:12px; color:var(--faint); margin-top:2px; display:flex; justify-content:space-between; align-items:center;}
 .sess .sm button{background:transparent; border:none; color:var(--faint); font-size:12px; padding:2px 6px;}
 .panel{position:fixed; inset:0; z-index:60; background:var(--bg); display:none; flex-direction:column;}
 .panel.show{display:flex;}
-.panel header{height:52px; flex:0 0 52px; display:flex; align-items:center; gap:10px; padding:0 12px; background:var(--bg2); border-bottom:1px solid var(--line);}
-.panel header .tbtn{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:7px 12px; font-size:14px;}
+.panel header{height:52px; flex:0 0 52px; display:flex; align-items:center; gap:10px; padding:0 12px; background:var(--bg); border-bottom:1px solid var(--line);}
+.panel header .tbtn{background:var(--panel2); color:var(--text); border:none; border-radius:999px; padding:7px 13px; font-size:14px;}
 .panel header span{font-size:16px; font-weight:600;}
 .panel .body{flex:1; overflow-y:auto; padding:16px 14px 30px;}
 .fld{margin-bottom:16px;}
 .fld label{display:block; font-size:13.5px; color:var(--dim); margin-bottom:6px;}
-.fld input[type=text],.fld input[type=password],.fld input[type=number],.fld select,.fld textarea{width:100%; background:var(--panel); border:1px solid var(--line); border-radius:12px; color:var(--text); font-size:15.5px; padding:10px 12px; outline:none; font-family:inherit;}
+.fld input[type=text],.fld input[type=password],.fld input[type=number],.fld select,.fld textarea{width:100%; background:var(--panel); border:1px solid #eeeef1; border-radius:12px; color:var(--text); font-size:15.5px; padding:10px 12px; outline:none; font-family:inherit;}
 .fld textarea{line-height:1.6; resize:vertical;}
-.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--accent2);}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--accent);}
 .fld .row{display:flex; gap:8px;}
 .fld .row>*{flex:1;}
-.fld .mini{flex:0 0 auto !important; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:0 14px; font-size:14px;}
+.fld .mini{flex:0 0 auto !important; background:var(--panel2); color:var(--text); border:none; border-radius:12px; padding:0 14px; font-size:14px;}
 .fld input[type=range]{width:100%; accent-color:var(--accent);}
 .fld .val{color:var(--accent); font-size:13.5px;}
 .hint{font-size:12.5px; color:var(--faint); line-height:1.6;}
-.saveBtn{width:100%; background:var(--accent); color:#241708; border:none; border-radius:12px; padding:13px; font-size:16px; font-weight:600; margin-top:6px;}
-#toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%) translateY(20px); background:#3a2a16; color:var(--text); border:1px solid var(--accent2); padding:9px 16px; border-radius:20px; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:99; max-width:88vw; text-align:center;}
+.saveBtn{width:100%; background:var(--accent); color:#fff; border:none; border-radius:12px; padding:13px; font-size:16px; font-weight:600; margin-top:6px;}
+#toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%) translateY(20px); background:#26262b; color:#fff; border:none; padding:9px 16px; border-radius:20px; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:99; max-width:88vw; text-align:center;}
 #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
-#emptyTip{text-align:center; color:var(--faint); margin-top:16vh; font-size:15px; line-height:2; padding:0 30px;}
+#emptyTip{text-align:center; margin-top:14vh; padding:0 30px;}
+#emptyTip .whale{width:64px; height:64px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 16px;}
+#emptyTip .emptyTitle{font-size:19px; font-weight:600; color:var(--text); margin-bottom:8px;}
+#emptyTip .emptySub{font-size:13.5px; color:var(--faint); line-height:1.7;}
 </style>
 </head>
 <body>
@@ -99,17 +104,17 @@ button{font-family:inherit; cursor:pointer;}
   <button class="tbtn" id="settingsBtn">设置</button>
 </div>
 
-<div id="msgs"><div id="emptyTip">深夜聊天室<br>先在「设置」里填好中转地址和 key<br>再在「人设」里贴上你的人设卡<br>然后就可以开聊啦</div></div>
+<div id="msgs"><div id="emptyTip"><img class="whale" src="ds-icon-192.png" alt=""><div class="emptyTitle">开始聊天吧</div><div class="emptySub">先在设置里填好中转地址和 key，再在人设里贴上人设卡</div></div></div>
 
 <div id="composer">
   <textarea id="input" rows="1" placeholder="说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
   <button id="stopBtn">停止</button>
-  <button id="sendBtn">发送</button>
+  <button id="sendBtn" aria-label="发送">↑</button>
 </div>
 
 <div class="mask" id="mask"></div>
 <aside class="drawer" id="drawer">
-  <h3>会话列表 <button class="tbtn" id="drawerClose" style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:5px 11px;font-size:13px;">关闭</button></h3>
+  <h3>会话列表 <button class="tbtn" id="drawerClose" style="background:var(--panel2);color:var(--text);border:none;border-radius:999px;padding:5px 12px;font-size:13px;">关闭</button></h3>
   <button id="newChatBtn">＋ 新建会话</button>
   <div id="sessList"></div>
 </aside>
@@ -321,7 +326,7 @@ function renderAll(){
   msgsEl.innerHTML = '';
   if (!s || !s.messages.length){
     var d = document.createElement('div'); d.id = 'emptyTip';
-    d.innerHTML = '深夜聊天室<br>先在「设置」里填好中转地址和 key<br>再在「人设」里贴上你的人设卡<br>然后就可以开聊啦';
+    d.innerHTML = '<img class="whale" src="ds-icon-192.png" alt=""><div class="emptyTitle">开始聊天吧</div><div class="emptySub">先在设置里填好中转地址和 key，再在人设里贴上人设卡</div>';
     msgsEl.appendChild(d);
   } else {
     s.messages.forEach(function(m, i){ msgsEl.appendChild(msgNode(m, i, s)); });
