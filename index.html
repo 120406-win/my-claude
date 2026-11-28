@@ -11220,7 +11220,7 @@ function buildMsgRow(m){
     }
     if(!isUser && m.voice && m.voice.data && m.voiceText && dispText.length > m.voiceText.length && dispText.endsWith('\n' + m.voiceText)) dispText = dispText.slice(0, dispText.length - m.voiceText.length - 1);
     // 情绪标记与语气词标签只给声音听：旧记录重渲染时同样剥掉（存储原文不动，语音重播还要用）
-    const dispShow = !isUser ? stripEmotionForDisplay(dispText) : dispText;
+    const dispShow = !isUser ? stripEchoedNotes(stripEmotionForDisplay(dispText)) : dispText;
     let b = null;
     if(isUser && m.voice && m.voice.data) addVoiceBubble('data:' + (m.voice.type || 'audio/mp4') + ';base64,' + m.voice.data, m.voice.dur || 0, true, m.mid);
     else if(!isUser && m.voice && m.voice.data && m.voiceText && dispText === m.voiceText){ /* 只有一条语音的回复：文字由语音条下的小字承载 */ }
@@ -11665,6 +11665,14 @@ function fmtMsgTime(ts){
 function stripEchoedTimeTag(text){
   if(!text || typeof text !== 'string') return text;
   return text.replace(/^[\s　]*〔(?:\d{4}年)?(?:\d{1,2}月\d{1,2}日\s*)?\d{1,2}:\d{2}〕[\s　]*/, '');
+}
+// 他偶尔会把历史注记（只写在发给 API 的副本里、给语音条/歌曲卡补的说明）学进自己的回复正文——
+// 那是系统注记不是他说的话，落地与历史重渲染时都摘掉（2026-11-28 实证：英文故事气泡尾巴上挂了一整条注记）
+function stripEchoedNotes(text){
+  if(!text || typeof text !== 'string') return text;
+  return text
+    .replace(/\n?\[这条里的语音部分，你已经用语音条发给她了，她听到了\]/g, '')
+    .replace(/\n?\[这条里你给她放了《[^》]*》，歌曲卡已经在她那边了\]/g, '');
 }
 function msgTimeLabel(mid){
   let ts = null;
@@ -13739,6 +13747,8 @@ async function callAPI(userText, extraBlocks=null, opts=null){
     if(!reply && thinking) reply = '（想了很多，但没组织好语言……再问我一次好吗）';
     const untagged = stripEchoedTimeTag(reply);
     if(untagged !== reply){ reply = untagged; if(bubble) bubble.textContent = reply; }
+    const unnoted = stripEchoedNotes(reply);
+    if(unnoted !== reply){ reply = unnoted; if(bubble) bubble.textContent = reply; }
     const brbCleaned = brbApplyReply(reply); // BRB：他悄悄写的 ⟪她在做：…⟫/⟪她做完⟫ 在这里记下/清掉，绝不留在气泡和历史里
     if(brbCleaned !== reply){ reply = brbCleaned; if(bubble) bubble.textContent = reply; }
     reply = processZephyrActions(reply, bubble); // 他悄悄许的愿望在这里被 App 执行并抹掉标记
