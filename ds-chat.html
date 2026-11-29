@@ -436,60 +436,125 @@ function shareMsgText(m){
   if (typeof m.text === 'string') return m.text;
   return '';
 }
+/* 新格式消息的 fragments 拼正文：REQUEST/RESPONSE 的 content 按原序直接相接，
+   FILE 记为单独一行的占位，其余类型（THINK/工具等）跳过。没有 fragments 返回空串。 */
+function shareFragText(m){
+  if (!m || !Array.isArray(m.fragments)) return '';
+  var out = '';
+  for (var i = 0; i < m.fragments.length; i++){
+    var f = m.fragments[i];
+    if (!f || typeof f !== 'object') continue;
+    if ((f.type === 'REQUEST' || f.type === 'RESPONSE') && typeof f.content === 'string'){
+      out += f.content;
+    } else if (f.type === 'FILE'){
+      if (out && out.charAt(out.length - 1) !== '\n') out += '\n';
+      out += '〔发了一张图片〕\n';
+    }
+  }
+  return out;
+}
+/* 新格式的 role 归一化：USER→user、ASSISTANT→assistant，其余返回空串 */
+function shareNormRole(m){
+  var r = String((m && m.role) || '').toUpperCase();
+  if (r === 'USER') return 'user';
+  if (r === 'ASSISTANT') return 'assistant';
+  return '';
+}
 /* 平铺消息数组（每条带 id 与 parent/parent_id）按父链从根排成线；
-   不是这种形状、或排完没有有效消息，返回 null。多根/多分叉时取最长的那条主线。 */
+   不是这种形状、或排完没有有效消息，返回 null。多根/多分叉时取最长的那条主线。
+   两种条目形状都吃：新格式（带 fragments、role 是 USER/ASSISTANT、正文在 fragments 里）
+   先归一化再走同一套主线逻辑；旧格式走 shareMsgRole/shareMsgText。
+   角色不对或正文为空的条目在建链前剔除，其子代改挂到最近的保留祖先。 */
 function linearizeFlatMessages(arr){
   if (!Array.isArray(arr) || !arr.length) return null;
-  var byId = {}, list = [], i, m, id;
+  var raw = {}, order = [], i, m, id;
   for (i = 0; i < arr.length; i++){
     m = arr[i];
     if (!m || typeof m !== 'object') return null;
     id = m.id != null ? String(m.id) : (m.message_id != null ? String(m.message_id) : null);
     if (!id) return null;
     if (!('parent' in m) && !('parent_id' in m) && !('parentId' in m)) return null;
-    byId[id] = m; list.push(m);
+    var pid0 = m.parent != null ? m.parent : (m.parent_id != null ? m.parent_id : m.parentId);
+    var role, text;
+    if (Array.isArray(m.fragments)){ role = shareNormRole(m); text = shareFragText(m); }
+    else { role = shareMsgRole(m); text = shareMsgText(m); }
+    raw[id] = { id: id, pid: pid0 != null ? String(pid0) : null, role: role, text: text };
+    order.push(id);
   }
+  /* 沿原始父链向上找最近的保留（角色对、正文非空）祖先 */
+  function keptAncestor(pid){
+    var seen = {}, cur = pid, guard = 0;
+    while (cur && raw[cur] && guard < 100000){
+      if (seen[cur]) return null;
+      seen[cur] = true; guard++;
+      var n = raw[cur];
+      if (n.role && n.text.trim()) return cur;
+      cur = n.pid;
+    }
+    return null;
+  }
+  var nodes = {}, keptOrder = [];
+  for (i = 0; i < order.length; i++){
+    var rn = raw[order[i]];
+    if (!rn.role || !rn.text.trim()) continue;
+    nodes[rn.id] = { id: rn.id, pid: keptAncestor(rn.pid), role: rn.role, content: rn.text };
+    keptOrder.push(rn.id);
+  }
+  if (!keptOrder.length) return null;
   var children = {}, roots = [];
-  for (i = 0; i < list.length; i++){
-    m = list[i];
-    var pid = m.parent != null ? m.parent : (m.parent_id != null ? m.parent_id : m.parentId);
-    pid = pid != null ? String(pid) : null;
-    if (pid && byId[pid]) (children[pid] = children[pid] || []).push(m);
-    else roots.push(m);
+  for (i = 0; i < keptOrder.length; i++){
+    var nd = nodes[keptOrder[i]];
+    if (nd.pid && nodes[nd.pid]) (children[nd.pid] = children[nd.pid] || []).push(nd.id);
+    else roots.push(nd.id);
   }
   if (!roots.length) return null;
-  function chainFrom(start){
-    var out = [], seen = {}, cur = start;
-    while (cur && !seen[String(cur.id != null ? cur.id : cur.message_id)]){
-      seen[String(cur.id != null ? cur.id : cur.message_id)] = true;
-      out.push(cur);
-      var kids = children[String(cur.id != null ? cur.id : cur.message_id)] || [];
-      cur = kids.length ? kids[0] : null;
+  /* 自底向上算每个节点向下的最长链高，再从最高的根沿最高子代走出主线 */
+  var pending = {}, stack = [], height = {}, bestKid = {}, j;
+  for (i = 0; i < keptOrder.length; i++){
+    pending[keptOrder[i]] = (children[keptOrder[i]] || []).length;
+    if (!pending[keptOrder[i]]) stack.push(keptOrder[i]);
+  }
+  while (stack.length){
+    var curId = stack.pop(), kids = children[curId] || [], bh = 0, bk = null;
+    for (j = 0; j < kids.length; j++){
+      if (height[kids[j]] > bh){ bh = height[kids[j]]; bk = kids[j]; }
     }
-    return out;
+    height[curId] = bh + 1; bestKid[curId] = bk;
+    var par = nodes[curId].pid;
+    if (par && nodes[par] && pending[par]){
+      pending[par]--;
+      if (!pending[par]) stack.push(par);
+    }
   }
-  var best = null;
+  var start = null, startH = 0;
   for (i = 0; i < roots.length; i++){
-    var ch = chainFrom(roots[i]);
-    if (!best || ch.length > best.length) best = ch;
+    if (height[roots[i]] != null && height[roots[i]] > startH){ startH = height[roots[i]]; start = roots[i]; }
   }
-  var msgs = [];
-  for (i = 0; i < best.length; i++){
-    var r = shareMsgRole(best[i]), tx = shareMsgText(best[i]);
-    if (!r || !tx.trim()) continue;
-    msgs.push({ role: r, content: tx });
+  if (!start) return null;
+  var msgs = [], seenPath = {}, cur2 = start;
+  while (cur2 && !seenPath[cur2]){
+    seenPath[cur2] = true;
+    msgs.push({ role: nodes[cur2].role, content: nodes[cur2].content });
+    cur2 = bestKid[cur2];
   }
   return msgs.length ? msgs : null;
 }
+/* 分享标题清洗：官方分享的占位标题 'Shared Conversation' 与空标题都视为无标题（返回空串，走兜底） */
+function shareTitleOk(t){
+  if (typeof t !== 'string') return '';
+  var s = t.trim();
+  if (!s || s === 'Shared Conversation') return '';
+  return s;
+}
 /* 解析分享内容接口返回的 JSON → { title, messages }，提不到返回 null。
    形状①：某层包着带 mapping+current_node 的对话对象（复用 linearizeMapping）；
-   形状②：某层有平铺消息数组（带 parent 链）。 */
+   形状②：某层有平铺消息数组（带 parent 链），新旧两种条目形状都认。 */
 function parseShareContent(data){
   if (!data || typeof data !== 'object') return null;
   var foundConv = null, foundTitle = '';
   (function walk(o, depth, titleHint){
     if (foundConv || !o || typeof o !== 'object' || depth > 12) return;
-    var t = (typeof o.title === 'string' && o.title.trim()) ? o.title : titleHint;
+    var t = shareTitleOk(o.title) || titleHint;
     if (o.mapping && typeof o.mapping === 'object' && o.current_node){ foundConv = o; foundTitle = t; return; }
     if (Array.isArray(o)){
       for (var i = 0; i < o.length; i++){ walk(o[i], depth + 1, t); if (foundConv) return; }
@@ -504,7 +569,7 @@ function parseShareContent(data){
   var flat = null, flatTitle = '';
   (function walk2(o, depth, titleHint){
     if (flat || !o || typeof o !== 'object' || depth > 12) return;
-    var t = (typeof o.title === 'string' && o.title.trim()) ? o.title : titleHint;
+    var t = shareTitleOk(o.title) || titleHint;
     if (Array.isArray(o)){
       var lin = linearizeFlatMessages(o);
       if (lin){ flat = lin; flatTitle = t; return; }
