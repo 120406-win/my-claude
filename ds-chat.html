@@ -178,13 +178,13 @@ button{font-family:inherit; cursor:pointer;}
     </div>
     <div class="impCard">
       <h4>下载链接导入</h4>
-      <div class="sub">通过 DeepSeek 导出的完整下载链接（官方链接常不许跨站下载，下不动请用上面的上传导入）</div>
+      <div class="sub">通过 DeepSeek 导出的完整下载链接（直连下不动会自动改走后端代下）</div>
       <input type="text" id="impUrl" placeholder="粘贴完整的 ZIP 下载链接" autocapitalize="off" autocomplete="off">
       <button class="impBtn" id="impUrlBtn">下载并导入</button>
     </div>
     <div class="impCard">
       <h4>分享对话导入</h4>
-      <div class="sub">通过 DeepSeek 分享的单个对话（分享页多半抓不到，抓不到请用导出 zip 走上传导入）</div>
+      <div class="sub">通过 DeepSeek 分享的单个对话（取不到会自动改走后端代下）</div>
       <input type="text" id="impShareUrl" placeholder="粘贴单个对话的分享链接" autocapitalize="off" autocomplete="off">
       <button class="impBtn" id="impShareBtn">导入对话</button>
     </div>
@@ -410,6 +410,111 @@ function fontLevel(level){
 }
 function fontPx(level){ return FONT_LEVELS[fontLevel(level)].px; }
 function fontLabel(level){ return FONT_LEVELS[fontLevel(level)].label; }
+/* ---------- 分享链接解析（分享内容接口的 JSON，双形状容错） ---------- */
+/* 从粘贴的分享链接（或纯 id）里抽 share_id：认 /share/<id>、?share_id=<id>、纯 id；认不出返回 null */
+function extractShareId(input){
+  var s = String(input == null ? '' : input).trim();
+  if (!s) return null;
+  var m = s.match(/[?&]share_id=([A-Za-z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.match(/\/share\/([A-Za-z0-9_-]+)/);
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{6,}$/.test(s)) return s;
+  return null;
+}
+function shareMsgRole(m){
+  if (!m || typeof m !== 'object') return '';
+  var r = m.role || (m.author && m.author.role);
+  return (r === 'user' || r === 'assistant') ? r : '';
+}
+function shareMsgText(m){
+  if (!m || typeof m !== 'object') return '';
+  if (typeof m.content === 'string') return m.content;
+  if (m.content && Array.isArray(m.content.parts)) return partsToText(m.content.parts);
+  if (m.content && typeof m.content.text === 'string') return m.content.text;
+  if (typeof m.text === 'string') return m.text;
+  return '';
+}
+/* 平铺消息数组（每条带 id 与 parent/parent_id）按父链从根排成线；
+   不是这种形状、或排完没有有效消息，返回 null。多根/多分叉时取最长的那条主线。 */
+function linearizeFlatMessages(arr){
+  if (!Array.isArray(arr) || !arr.length) return null;
+  var byId = {}, list = [], i, m, id;
+  for (i = 0; i < arr.length; i++){
+    m = arr[i];
+    if (!m || typeof m !== 'object') return null;
+    id = m.id != null ? String(m.id) : (m.message_id != null ? String(m.message_id) : null);
+    if (!id) return null;
+    if (!('parent' in m) && !('parent_id' in m) && !('parentId' in m)) return null;
+    byId[id] = m; list.push(m);
+  }
+  var children = {}, roots = [];
+  for (i = 0; i < list.length; i++){
+    m = list[i];
+    var pid = m.parent != null ? m.parent : (m.parent_id != null ? m.parent_id : m.parentId);
+    pid = pid != null ? String(pid) : null;
+    if (pid && byId[pid]) (children[pid] = children[pid] || []).push(m);
+    else roots.push(m);
+  }
+  if (!roots.length) return null;
+  function chainFrom(start){
+    var out = [], seen = {}, cur = start;
+    while (cur && !seen[String(cur.id != null ? cur.id : cur.message_id)]){
+      seen[String(cur.id != null ? cur.id : cur.message_id)] = true;
+      out.push(cur);
+      var kids = children[String(cur.id != null ? cur.id : cur.message_id)] || [];
+      cur = kids.length ? kids[0] : null;
+    }
+    return out;
+  }
+  var best = null;
+  for (i = 0; i < roots.length; i++){
+    var ch = chainFrom(roots[i]);
+    if (!best || ch.length > best.length) best = ch;
+  }
+  var msgs = [];
+  for (i = 0; i < best.length; i++){
+    var r = shareMsgRole(best[i]), tx = shareMsgText(best[i]);
+    if (!r || !tx.trim()) continue;
+    msgs.push({ role: r, content: tx });
+  }
+  return msgs.length ? msgs : null;
+}
+/* 解析分享内容接口返回的 JSON → { title, messages }，提不到返回 null。
+   形状①：某层包着带 mapping+current_node 的对话对象（复用 linearizeMapping）；
+   形状②：某层有平铺消息数组（带 parent 链）。 */
+function parseShareContent(data){
+  if (!data || typeof data !== 'object') return null;
+  var foundConv = null, foundTitle = '';
+  (function walk(o, depth, titleHint){
+    if (foundConv || !o || typeof o !== 'object' || depth > 12) return;
+    var t = (typeof o.title === 'string' && o.title.trim()) ? o.title : titleHint;
+    if (o.mapping && typeof o.mapping === 'object' && o.current_node){ foundConv = o; foundTitle = t; return; }
+    if (Array.isArray(o)){
+      for (var i = 0; i < o.length; i++){ walk(o[i], depth + 1, t); if (foundConv) return; }
+      return;
+    }
+    for (var k in o){ walk(o[k], depth + 1, t); if (foundConv) return; }
+  })(data, 0, '');
+  if (foundConv){
+    var msgs = linearizeMapping(foundConv);
+    if (msgs && msgs.length) return { title: foundTitle || '分享导入的对话', messages: msgs };
+  }
+  var flat = null, flatTitle = '';
+  (function walk2(o, depth, titleHint){
+    if (flat || !o || typeof o !== 'object' || depth > 12) return;
+    var t = (typeof o.title === 'string' && o.title.trim()) ? o.title : titleHint;
+    if (Array.isArray(o)){
+      var lin = linearizeFlatMessages(o);
+      if (lin){ flat = lin; flatTitle = t; return; }
+      for (var i = 0; i < o.length; i++){ walk2(o[i], depth + 1, t); if (flat) return; }
+      return;
+    }
+    for (var k in o){ walk2(o[k], depth + 1, t); if (flat) return; }
+  })(data, 0, '');
+  if (flat) return { title: flatTitle || '分享导入的对话', messages: flat };
+  return null;
+}
 /* ================= PURE LOGIC END ================= */
 
 /* ---------- 设置（localStorage） ---------- */
@@ -822,6 +927,24 @@ $('importEntryBtn').addEventListener('click', function(){
   if (!importing) setImportStatus('');
   openPanel('importPanel');
 });
+/* 后端代下口：浏览器直连 DeepSeek 会被跨域墙拦，失败时改走自家 Worker 代抓一趟。
+   代下口只许抓 deepseek.com，后端不合规会回人话 error，这里把原文带出来给她看。 */
+var DS_PROXY = 'https://zephyr-api.ruan060412.workers.dev/ds/fetch';
+async function dsProxyFetch(url){
+  var resp = await fetch(DS_PROXY, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: url })
+  });
+  if (!resp.ok){
+    var msg = '';
+    try { var j = await resp.json(); if (j && j.error) msg = String(j.error); } catch(e){ /* 不是 JSON 就用状态码兜底 */ }
+    var err = new Error(msg || ('代下口返回 ' + resp.status));
+    err.proxyError = msg;
+    throw err;
+  }
+  return resp;
+}
 /* 把解析好的对话落库（按现有会话形状新建，system 留空），如实报数 */
 async function importParsedConvs(convs, skipped, sourceLabel){
   var totalMsgs = 0;
@@ -883,7 +1006,7 @@ $('zipFile').addEventListener('change', function(){
   $('zipFile').value = '';
   if (f) withImportBusy(function(){ return importZipBlob(f); });
 });
-/* 路径二：下载链接（尽力而为，官方链接常不许跨站下载） */
+/* 路径二：下载链接（先直连，失败自动改走后端代下破跨域墙） */
 $('impUrlBtn').addEventListener('click', function(){
   var url = $('impUrl').value.trim();
   if (!url){ toast('先把下载链接粘进来'); return; }
@@ -894,34 +1017,57 @@ $('impUrlBtn').addEventListener('click', function(){
       var resp = await fetch(url);
       if (!resp.ok) throw new Error('http ' + resp.status);
       blob = await resp.blob();
-    } catch(e){
-      setImportStatus('没下下来：多半是官方链接不许跨站下载（或者链接已过期）。请改用「上传文件导入」：先把 zip 存到手机文件里，再回来选它。');
-      return;
+    } catch(e){ blob = null; }
+    if (!blob){
+      setImportStatus('直连下不动，改走后端代下…');
+      try {
+        var r2 = await dsProxyFetch(url);
+        blob = await r2.blob();
+      } catch(e2){
+        var why = (e2 && e2.proxyError) ? '后端代下说：' + e2.proxyError + '。' : '';
+        setImportStatus('还是没下下来。' + why + '请改用「上传文件导入」：先把 zip 存到手机文件里，再回来选它。');
+        return;
+      }
     }
     await importZipBlob(blob);
   });
 });
-/* 路径三：分享对话（尽力而为，分享页多半抓不到，不假装成功） */
+/* 路径三：分享对话（走分享内容接口取 JSON，先直连、失败改走后端代下） */
 $('impShareBtn').addEventListener('click', function(){
-  var url = $('impShareUrl').value.trim();
-  if (!url){ toast('先把分享链接粘进来'); return; }
+  var raw = $('impShareUrl').value.trim();
+  if (!raw){ toast('先把分享链接粘进来'); return; }
+  var sid = extractShareId(raw);
+  if (!sid){
+    setImportStatus('这个链接里没认出分享 id。请粘完整的分享链接（chat.deepseek.com/share/…），或者改用官方「导出数据」拿 zip 走上传导入。');
+    return;
+  }
+  var apiUrl = 'https://chat.deepseek.com/api/v0/share/content?share_id=' + encodeURIComponent(sid);
   withImportBusy(async function(){
-    setImportStatus('正在打开分享页…');
-    var html = null;
+    setImportStatus('正在取分享内容…');
+    var data = null;
     try {
-      var resp = await fetch(url);
+      var resp = await fetch(apiUrl);
       if (!resp.ok) throw new Error('http ' + resp.status);
-      html = await resp.text();
-    } catch(e){
-      setImportStatus('分享页打不开：多半被跨域挡住了。请改用官方「导出数据」拿到 zip，再走「上传文件导入」。');
+      data = await resp.json();
+    } catch(e){ data = null; }
+    if (!data){
+      setImportStatus('直连取不到，改走后端代下…');
+      try {
+        var r2 = await dsProxyFetch(apiUrl);
+        data = await r2.json();
+      } catch(e2){
+        var why = (e2 && e2.proxyError) ? '后端代下说：' + e2.proxyError + '。' : '';
+        setImportStatus('分享内容没取到。' + why + '请改用官方「导出数据」拿到 zip，再走「上传文件导入」。');
+        return;
+      }
+    }
+    var conv = null;
+    try { conv = parseShareContent(data); } catch(e){ conv = null; }
+    if (!conv){
+      setImportStatus('分享页抓不到内容：这个分享里没解析出对话（可能链接已失效）。请改用官方「导出数据」拿到 zip，再走「上传文件导入」。');
       return;
     }
-    var convs = extractShareConversations(html);
-    if (!convs){
-      setImportStatus('分享页抓不到内容：DeepSeek 的分享页是打开后才动态加载对话的，直接抓页面拿不到。请改用官方「导出数据」拿到 zip，再走「上传文件导入」。');
-      return;
-    }
-    await importParsedConvs(convs, 0, '分享链接');
+    await importParsedConvs([conv], 0, '分享链接');
   });
 });
 
