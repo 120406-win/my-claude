@@ -29,9 +29,9 @@ button{font-family:inherit; cursor:pointer;}
 #topbar .tbtn:active{background:var(--line);}
 #chatTitle{flex:1; text-align:center; font-size:15.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px;}
 /* 消息区 */
-#msgs{flex:1; overflow-y:auto; padding:16px 12px 8px; -webkit-overflow-scrolling:touch;}
+#msgs{flex:1; overflow-y:auto; padding:16px 12px 8px; -webkit-overflow-scrolling:touch; --msgfs:16.5px;}
 .msg{max-width:88%; margin:0 auto 16px; }
-.msg .bubble{padding:11px 15px; border-radius:18px; font-size:16.5px; line-height:1.75; word-break:break-word; overflow-wrap:anywhere;}
+.msg .bubble{padding:11px 15px; border-radius:18px; font-size:var(--msgfs); line-height:1.75; word-break:break-word; overflow-wrap:anywhere;}
 .msg.user .bubble{background:var(--user); margin-left:auto;}
 .msg.assistant{max-width:100%;}
 .msg.assistant .bubble{background:var(--ai); border:none; border-radius:0; padding:2px 0; margin-right:auto;}
@@ -41,8 +41,9 @@ button{font-family:inherit; cursor:pointer;}
 .msg .meta button{background:transparent; border:1px solid var(--line); color:var(--faint); border-radius:999px; font-size:12px; padding:3px 10px;}
 .msg .meta button:active{color:var(--accent); border-color:var(--accent);}
 .bubble pre.code{background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:10px; overflow-x:auto; font-size:13.5px; line-height:1.55;}
-.bubble code.inline{background:var(--panel2); padding:1px 5px; border-radius:5px; font-size:14.5px;}
-.bubble .quote{display:block; border-left:3px solid var(--accent); padding-left:10px; color:var(--dim); margin:2px 0;}
+.bubble code.inline{padding:0; border-radius:0; font:inherit; color:inherit;}
+.bubble .quote{display:block; border-left:2px solid #d9d9de; padding-left:10px; color:#555; margin:2px 0;}
+.bubble .pgap{display:block; height:.55em;}
 .bubble details.think{margin-bottom:8px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:6px 10px;}
 .bubble details.think summary{color:var(--faint); font-size:13px; cursor:pointer;}
 .bubble details.think .thinkBody{color:var(--faint); font-size:14px; margin-top:6px;}
@@ -145,6 +146,7 @@ button{font-family:inherit; cursor:pointer;}
       <datalist id="modelList"></datalist>
     </div>
     <div class="fld"><label>温度 temperature <span class="val" id="tempVal">1.0</span>（RP 一般 0.9–1.3）</label><input type="range" id="setTemp" min="0" max="2" step="0.05" value="1"></div>
+    <div class="fld"><label>字体大小 <span class="val" id="fontVal">标准</span></label><input type="range" id="setFont" min="0" max="4" step="1" value="2"><div class="hint" style="display:flex; justify-content:space-between; margin-top:2px;"><span>小</span><span>标准</span><span>大</span></div></div>
     <div class="fld"><label>top_p（可空，留空就不传）</label><input type="number" id="setTopP" min="0" max="1" step="0.05" placeholder="可留空"></div>
     <div class="fld"><label>每次发送携带的历史条数</label>
       <select id="setCtx"><option value="40">最近 40 条</option><option value="80">最近 80 条</option><option value="0" selected>全部（长卡慎用，容易超限）</option></select>
@@ -214,7 +216,15 @@ function renderMarkdown(text){
     if (/^\s*&gt;/.test(line)) return '<span class="quote">' + line.replace(/^\s*&gt;\s?/, '') + '</span>';
     return line;
   });
-  t = lines.join('<br>');
+  /* 单换行仍是 <br>；空行（段落分隔）收成 .55em 的间隔，不再空一整行 */
+  var parts = [], pendingPara = false;
+  lines.forEach(function(line){
+    if (line.trim() === ''){ if (parts.length) pendingPara = true; return; }
+    if (parts.length) parts.push(pendingPara ? '<span class="pgap"></span>' : '<br>');
+    pendingPara = false;
+    parts.push(line);
+  });
+  t = parts.join('');
   t = t.replace(/\u0001(\d+)\u0002/g, function(m, i){ return blocks[+i]; });
   return t;
 }
@@ -383,11 +393,28 @@ function extractShareConversations(html){
   if (!msgs || !msgs.length) return null;
   return [{ title: (found.title && String(found.title).trim()) || '导入的对话', messages: msgs }];
 }
+/* 字体大小档位：0 小 / 1 较小 / 2 标准 / 3 较大 / 4 大 */
+var FONT_LEVELS = [
+  { label: '小', px: 14.5 },
+  { label: '较小', px: 15.5 },
+  { label: '标准', px: 16.5 },
+  { label: '较大', px: 18 },
+  { label: '大', px: 19.5 }
+];
+function fontLevel(level){
+  var n = Math.round(Number(level));
+  if (isNaN(n)) n = 2;
+  if (n < 0) n = 0;
+  if (n > FONT_LEVELS.length - 1) n = FONT_LEVELS.length - 1;
+  return n;
+}
+function fontPx(level){ return FONT_LEVELS[fontLevel(level)].px; }
+function fontLabel(level){ return FONT_LEVELS[fontLevel(level)].label; }
 /* ================= PURE LOGIC END ================= */
 
 /* ---------- 设置（localStorage） ---------- */
 var SET_KEY = 'ds_settings_v1';
-var settings = { base: 'https://api.deepseek.com/v1', key: '', model: 'deepseek-chat', temperature: 1.0, topP: '', ctx: 0, defaultPersona: '' };
+var settings = { base: 'https://api.deepseek.com/v1', key: '', model: 'deepseek-chat', temperature: 1.0, topP: '', ctx: 0, defaultPersona: '', fontSize: 2 };
 try {
   var savedSet = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
   if (savedSet) for (var k in settings) if (savedSet[k] !== undefined) settings[k] = savedSet[k];
@@ -707,6 +734,8 @@ function fillSettings(){
   $('setModel').value = settings.model || '';
   $('setTemp').value = settings.temperature;
   $('tempVal').textContent = Number(settings.temperature).toFixed(2).replace(/0$/, '');
+  $('setFont').value = fontLevel(settings.fontSize);
+  $('fontVal').textContent = fontLabel(settings.fontSize);
   $('setTopP').value = settings.topP === '' ? '' : settings.topP;
   $('setCtx').value = String(settings.ctx || 0);
   $('setDefaultPersona').value = settings.defaultPersona || '';
@@ -714,16 +743,31 @@ function fillSettings(){
 }
 $('settingsBtn').addEventListener('click', function(){ fillSettings(); openPanel('settingsPanel'); });
 $('setTemp').addEventListener('input', function(){ $('tempVal').textContent = Number($('setTemp').value).toFixed(2).replace(/0$/, ''); });
+function applyFontSize(){
+  $('msgs').style.setProperty('--msgfs', fontPx(settings.fontSize) + 'px');
+}
+$('setFont').addEventListener('input', function(){
+  var lv = fontLevel($('setFont').value);
+  $('fontVal').textContent = fontLabel(lv);
+  $('msgs').style.setProperty('--msgfs', fontPx(lv) + 'px');
+});
+$('setFont').addEventListener('change', function(){
+  settings.fontSize = fontLevel($('setFont').value);
+  saveSettings();
+  applyFontSize();
+});
 $('setDefaultPersona').addEventListener('input', function(){ $('defPersonaCount').textContent = $('setDefaultPersona').value.length + ' 字'; });
 $('saveSettingsBtn').addEventListener('click', function(){
   settings.base = $('setBase').value.trim() || 'https://api.deepseek.com/v1';
   settings.key = $('setKey').value.trim();
   settings.model = $('setModel').value.trim() || 'deepseek-chat';
   settings.temperature = Number($('setTemp').value);
+  settings.fontSize = fontLevel($('setFont').value);
   settings.topP = $('setTopP').value.trim();
   settings.ctx = Number($('setCtx').value);
   settings.defaultPersona = $('setDefaultPersona').value;
   saveSettings();
+  applyFontSize();
   closePanel('settingsPanel');
   toast('设置已保存');
 });
@@ -896,6 +940,7 @@ $('impShareBtn').addEventListener('click', function(){
     currentId = sessions.slice().sort(function(a, b){ return b.updatedAt - a.updatedAt; })[0].id;
     try { localStorage.setItem('ds_current_id', currentId); } catch(e){}
   }
+  applyFontSize();
   renderAll();
   autoGrow();
 })();
