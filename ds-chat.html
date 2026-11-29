@@ -94,7 +94,22 @@ button{font-family:inherit; cursor:pointer;}
 #emptyTip .whale{width:64px; height:64px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 16px;}
 #emptyTip .emptyTitle{font-size:19px; font-weight:600; color:var(--text); margin-bottom:8px;}
 #emptyTip .emptySub{font-size:13.5px; color:var(--faint); line-height:1.7;}
+/* 导入页 */
+#importEntryBtn{margin:12px; margin-top:0; background:#fff; color:var(--accent); border:1.5px solid var(--accent); border-radius:999px; padding:11px; font-size:15px; font-weight:600;}
+#importEntryBtn:active{background:#eef1fe;}
+#importPanel .body{background:var(--bg2);}
+.impCard{background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 14px; margin-bottom:14px;}
+.impCard h4{margin:0 0 4px; font-size:16px;}
+.impCard .sub{font-size:13px; color:var(--faint); line-height:1.6; margin-bottom:12px;}
+.impCard input[type=text]{width:100%; background:var(--panel); border:1px solid #eeeef1; border-radius:12px; color:var(--text); font-size:15px; padding:11px 12px; outline:none; font-family:inherit; margin-bottom:10px;}
+.impCard input[type=text]:focus{border-color:var(--accent);}
+.impBtn{width:100%; background:var(--accent); color:#fff; border:none; border-radius:12px; padding:12px; font-size:15.5px; font-weight:600;}
+.impBtn:active{background:var(--accent2);}
+.impBtn:disabled{opacity:.55;}
+.filePick{border:1.5px dashed #c9c9d4; border-radius:14px; background:var(--bg2); padding:22px 10px; text-align:center; color:var(--dim); font-size:15px; line-height:1.7; cursor:pointer;}
+.impStatus{font-size:14px; line-height:1.75; color:var(--dim); white-space:pre-wrap; padding:2px 4px;}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 <div id="topbar">
@@ -117,6 +132,7 @@ button{font-family:inherit; cursor:pointer;}
   <h3>会话列表 <button class="tbtn" id="drawerClose" style="background:var(--panel2);color:var(--text);border:none;border-radius:999px;padding:5px 12px;font-size:13px;">关闭</button></h3>
   <button id="newChatBtn">＋ 新建会话</button>
   <div id="sessList"></div>
+  <button id="importEntryBtn">导入 DeepSeek 对话</button>
 </aside>
 
 <section class="panel" id="settingsPanel">
@@ -145,6 +161,32 @@ button{font-family:inherit; cursor:pointer;}
     <div class="fld"><label>系统提示词 / 人设卡（作为 system 发给模型）</label><textarea id="personaText" rows="18" placeholder="把几千字的人设卡整段贴进来…"></textarea><div class="hint" id="personaCount">0 字</div></div>
     <button class="saveBtn" id="savePersonaBtn">保存人设</button>
     <p class="hint" style="margin-top:14px;">改人设对之后的对话立即生效；已经聊过的内容不会变。</p>
+  </div>
+</section>
+
+<section class="panel" id="importPanel">
+  <header><button class="tbtn" data-close="importPanel">← 返回</button><span>导入 DeepSeek 对话</span></header>
+  <div class="body">
+    <p class="hint" style="margin-bottom:14px;">根据你的需求选择一种方式导入。最稳的是第一种：上传文件，全程在本机解开，不经过任何服务器。</p>
+    <div class="impCard">
+      <h4>上传文件导入</h4>
+      <div class="sub">选择你从 DeepSeek 官方「导出数据」下载的对话文件（.zip）</div>
+      <div class="filePick" id="zipPick">📁 点击选择文件<br><span style="font-size:12.5px;color:var(--faint);">选择官方导出的 .zip 文件</span></div>
+      <input type="file" id="zipFile" accept=".zip" style="display:none">
+    </div>
+    <div class="impCard">
+      <h4>下载链接导入</h4>
+      <div class="sub">通过 DeepSeek 导出的完整下载链接（官方链接常不许跨站下载，下不动请用上面的上传导入）</div>
+      <input type="text" id="impUrl" placeholder="粘贴完整的 ZIP 下载链接" autocapitalize="off" autocomplete="off">
+      <button class="impBtn" id="impUrlBtn">下载并导入</button>
+    </div>
+    <div class="impCard">
+      <h4>分享对话导入</h4>
+      <div class="sub">通过 DeepSeek 分享的单个对话（分享页多半抓不到，抓不到请用导出 zip 走上传导入）</div>
+      <input type="text" id="impShareUrl" placeholder="粘贴单个对话的分享链接" autocapitalize="off" autocomplete="off">
+      <button class="impBtn" id="impShareBtn">导入对话</button>
+    </div>
+    <div class="impStatus" id="importStatus"></div>
   </div>
 </section>
 
@@ -241,6 +283,105 @@ function humanError(status, rawText){
 }
 function networkErrorText(){
   return '连不上（Failed to fetch）：多半是站子没开跨域（CORS）、地址写错，或者网络断了。先检查 base 地址。';
+}
+/* ---------- 导入解析（官方导出 zip 里的 conversations.json） ---------- */
+/* 在 zip 条目名列表里找 conversations.json（根目录或任意子文件夹都认） */
+function findConversationsEntry(names){
+  if (!Array.isArray(names)) return null;
+  for (var i = 0; i < names.length; i++){
+    if (/(^|\/)conversations\.json$/i.test(String(names[i]))) return names[i];
+  }
+  return null;
+}
+/* 把 content.parts 拼成纯文本：字符串直接拼，对象取 .text，其余（图片等）跳过 */
+function partsToText(parts){
+  if (!Array.isArray(parts)) return '';
+  var out = '';
+  for (var i = 0; i < parts.length; i++){
+    var p = parts[i];
+    if (typeof p === 'string') out += p;
+    else if (p && typeof p.text === 'string') out += p.text;
+  }
+  return out;
+}
+/* 从 mapping 树按 current_node 沿 parent 回溯到根，反转成时间顺序；
+   只取 user/assistant 且拼完非空的消息（system 与空消息跳过）。没有 mapping 返回 null。 */
+function linearizeMapping(conv){
+  var mapping = conv && conv.mapping;
+  if (!mapping || typeof mapping !== 'object') return null;
+  var chain = [], seen = {}, cur = conv.current_node, guard = 0;
+  while (cur && mapping[cur] && !seen[cur] && guard < 1000000){
+    seen[cur] = true; guard++;
+    chain.push(mapping[cur]);
+    cur = mapping[cur].parent;
+  }
+  chain.reverse();
+  var msgs = [];
+  for (var i = 0; i < chain.length; i++){
+    var m = chain[i] && chain[i].message;
+    if (!m || !m.author) continue;
+    var role = m.author.role;
+    if (role !== 'user' && role !== 'assistant') continue;
+    var text = partsToText(m.content && m.content.parts);
+    if (!text.trim()) continue;
+    msgs.push({ role: role, content: text });
+  }
+  return msgs;
+}
+/* 解析一整份 conversations.json 文本 → { convs:[{title, messages}], skipped }
+   容错：顶层可以是数组，也可以是对象包着数组；单段坏掉只跳过计数，不拖垮整包。 */
+function parseConversationsJson(text){
+  var data = JSON.parse(text);
+  var arr = null;
+  if (Array.isArray(data)) arr = data;
+  else if (data && Array.isArray(data.conversations)) arr = data.conversations;
+  else if (data && Array.isArray(data.data)) arr = data.data;
+  else if (data && typeof data === 'object') arr = [data];
+  if (!arr) throw new Error('conversations.json 格式不对');
+  var convs = [], skipped = 0;
+  for (var i = 0; i < arr.length; i++){
+    var c = arr[i], msgs = null;
+    try {
+      if (!c || typeof c !== 'object') throw new Error('bad conv');
+      if (c.mapping) msgs = linearizeMapping(c);
+      if (!msgs && Array.isArray(c.messages)){
+        msgs = [];
+        for (var j = 0; j < c.messages.length; j++){
+          var mm = c.messages[j];
+          if (!mm) continue;
+          var r = mm.role || (mm.author && mm.author.role);
+          if (r !== 'user' && r !== 'assistant') continue;
+          var tx = '';
+          if (typeof mm.content === 'string') tx = mm.content;
+          else if (mm.content) tx = partsToText(mm.content.parts);
+          if (!tx.trim()) continue;
+          msgs.push({ role: r, content: tx });
+        }
+      }
+    } catch(e){ msgs = null; }
+    if (!msgs || !msgs.length){ skipped++; continue; }
+    convs.push({ title: (c.title && String(c.title).trim()) || '导入的对话', messages: msgs });
+  }
+  return { convs: convs, skipped: skipped };
+}
+/* 从分享页 HTML 里尝试挖内嵌的对话数据（__NEXT_DATA__ 里的 mapping 树）；
+   挖不到返回 null——分享页多半是打开后才动态加载的，这里抓不到是常态。 */
+function extractShareConversations(html){
+  if (!html) return null;
+  var m = String(html).match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+  if (!m) return null;
+  var data = null;
+  try { data = JSON.parse(m[1]); } catch(e){ return null; }
+  var found = null;
+  (function walk(o, depth){
+    if (found || !o || typeof o !== 'object' || depth > 10) return;
+    if (o.mapping && typeof o.mapping === 'object' && o.current_node){ found = o; return; }
+    for (var k in o){ walk(o[k], depth + 1); if (found) return; }
+  })(data, 0);
+  if (!found) return null;
+  var msgs = linearizeMapping(found);
+  if (!msgs || !msgs.length) return null;
+  return [{ title: (found.title && String(found.title).trim()) || '导入的对话', messages: msgs }];
 }
 /* ================= PURE LOGIC END ================= */
 
@@ -615,6 +756,129 @@ $('savePersonaBtn').addEventListener('click', async function(){
   await persist(s);
   closePanel('personaPanel');
   toast('人设已保存（' + s.system.length + ' 字）');
+});
+
+/* ---------- 导入 DeepSeek 对话 ---------- */
+var importing = false;
+function setImportStatus(t){ $('importStatus').textContent = t || ''; }
+function setImportBusy(b){
+  importing = b;
+  $('impUrlBtn').disabled = b;
+  $('impShareBtn').disabled = b;
+  $('zipPick').style.opacity = b ? '.55' : '1';
+  $('zipPick').style.pointerEvents = b ? 'none' : 'auto';
+}
+async function withImportBusy(fn){
+  if (importing) return;
+  setImportBusy(true);
+  try { await fn(); } finally { setImportBusy(false); }
+}
+$('importEntryBtn').addEventListener('click', function(){
+  closeDrawer();
+  if (!importing) setImportStatus('');
+  openPanel('importPanel');
+});
+/* 把解析好的对话落库（按现有会话形状新建，system 留空），如实报数 */
+async function importParsedConvs(convs, skipped, sourceLabel){
+  var totalMsgs = 0;
+  for (var i = 0; i < convs.length; i++){
+    var c = convs[i];
+    var s = {
+      id: newId(), title: c.title, system: '',
+      messages: c.messages.map(function(m){ return { role: m.role, content: m.content, ts: Date.now() }; }),
+      createdAt: Date.now(), updatedAt: Date.now()
+    };
+    sessions.push(s);
+    await storePut(s);
+    totalMsgs += c.messages.length;
+  }
+  renderSessList();
+  var msg = '导入完成（' + sourceLabel + '）：成功导入 ' + convs.length + ' 段对话、共 ' + totalMsgs + ' 条消息';
+  if (skipped) msg += '；跳过 ' + skipped + ' 段（解析不了或没有内容）';
+  msg += '。\n提醒：导入的对话不带人设卡，打开后记得去「人设」里贴上；重复导入同一份文件会产生副本。';
+  setImportStatus(msg);
+  toast('导入了 ' + convs.length + ' 段对话');
+}
+/* zip（文件或下载到的 blob）→ 找 conversations.json → 解析落库。调用方负责忙碌锁。 */
+async function importZipBlob(blob){
+  if (typeof JSZip === 'undefined'){
+    setImportStatus('解压组件没加载出来，检查网络后重试（刷新一下页面再试也行）。');
+    return;
+  }
+  setImportStatus('正在解压…');
+  var text = null;
+  try {
+    var zip = await JSZip.loadAsync(blob);
+    var entry = findConversationsEntry(Object.keys(zip.files));
+    if (!entry){
+      setImportStatus('这个 zip 里没找到 conversations.json，可能不是 DeepSeek 官方导出的数据包，没导入任何内容。');
+      return;
+    }
+    setImportStatus('找到聊天记录，正在解析…');
+    text = await zip.file(entry).async('string');
+  } catch(e){
+    setImportStatus('解压失败：这个文件可能不是有效的 zip，或已损坏。换官方导出的原文件再试。');
+    return;
+  }
+  var parsed = null;
+  try { parsed = parseConversationsJson(text); }
+  catch(e){
+    setImportStatus('解析失败：conversations.json 的格式对不上，没导入任何内容。');
+    return;
+  }
+  if (!parsed.convs.length){
+    setImportStatus('解析完了，但里面没有能导入的对话（' + parsed.skipped + ' 段被跳过）。');
+    return;
+  }
+  await importParsedConvs(parsed.convs, parsed.skipped, 'zip 文件');
+}
+/* 路径一：上传文件（主路径，全程本机处理） */
+$('zipPick').addEventListener('click', function(){ if (!importing) $('zipFile').click(); });
+$('zipFile').addEventListener('change', function(){
+  var f = $('zipFile').files && $('zipFile').files[0];
+  $('zipFile').value = '';
+  if (f) withImportBusy(function(){ return importZipBlob(f); });
+});
+/* 路径二：下载链接（尽力而为，官方链接常不许跨站下载） */
+$('impUrlBtn').addEventListener('click', function(){
+  var url = $('impUrl').value.trim();
+  if (!url){ toast('先把下载链接粘进来'); return; }
+  withImportBusy(async function(){
+    setImportStatus('正在下载…');
+    var blob = null;
+    try {
+      var resp = await fetch(url);
+      if (!resp.ok) throw new Error('http ' + resp.status);
+      blob = await resp.blob();
+    } catch(e){
+      setImportStatus('没下下来：多半是官方链接不许跨站下载（或者链接已过期）。请改用「上传文件导入」：先把 zip 存到手机文件里，再回来选它。');
+      return;
+    }
+    await importZipBlob(blob);
+  });
+});
+/* 路径三：分享对话（尽力而为，分享页多半抓不到，不假装成功） */
+$('impShareBtn').addEventListener('click', function(){
+  var url = $('impShareUrl').value.trim();
+  if (!url){ toast('先把分享链接粘进来'); return; }
+  withImportBusy(async function(){
+    setImportStatus('正在打开分享页…');
+    var html = null;
+    try {
+      var resp = await fetch(url);
+      if (!resp.ok) throw new Error('http ' + resp.status);
+      html = await resp.text();
+    } catch(e){
+      setImportStatus('分享页打不开：多半被跨域挡住了。请改用官方「导出数据」拿到 zip，再走「上传文件导入」。');
+      return;
+    }
+    var convs = extractShareConversations(html);
+    if (!convs){
+      setImportStatus('分享页抓不到内容：DeepSeek 的分享页是打开后才动态加载对话的，直接抓页面拿不到。请改用官方「导出数据」拿到 zip，再走「上传文件导入」。');
+      return;
+    }
+    await importParsedConvs(convs, 0, '分享链接');
+  });
 });
 
 /* ---------- 启动 ---------- */

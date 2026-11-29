@@ -1,4 +1,4 @@
-const CACHE = 'ds-chat-v2';
+const CACHE = 'ds-chat-v3';
 const ASSETS = ['ds-chat.html', 'ds-manifest.webmanifest', 'ds-icon-192.png', 'ds-icon-512.png', 'ds-apple-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
