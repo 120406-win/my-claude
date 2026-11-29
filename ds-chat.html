@@ -30,19 +30,18 @@ button{font-family:inherit; cursor:pointer;}
 #chatTitle{flex:1; text-align:center; font-size:15.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px;}
 /* 消息区 */
 #msgs{flex:1; overflow-y:auto; padding:16px 12px 8px; -webkit-overflow-scrolling:touch; --msgfs:16.5px;}
-.msg{max-width:88%; margin:0 auto 16px; }
-.msg .bubble{padding:11px 15px; border-radius:18px; font-size:var(--msgfs); line-height:1.75; word-break:break-word; overflow-wrap:anywhere;}
-.msg.user .bubble{background:var(--user); margin-left:auto;}
-.msg.assistant{max-width:100%;}
-.msg.assistant .bubble{background:var(--ai); border:none; border-radius:0; padding:2px 0; margin-right:auto;}
-.msg.user{margin-left:auto;} .msg.assistant{margin-right:auto;}
+.msg{display:flex; flex-direction:column; margin:0 0 16px; min-width:0;}
+.msg.user{align-items:flex-end;}
+.msg.assistant{align-items:flex-start;}
+.msg .bubble{width:fit-content; max-width:86%; min-width:0; padding:11px 15px; border-radius:18px; font-size:var(--msgfs); line-height:1.75; word-break:break-word; overflow-wrap:anywhere;}
+.msg.user .bubble{background:var(--user);}
+.msg.assistant .bubble{background:#f4f4f5; border:1px solid var(--line);}
 .msg .meta{display:flex; gap:6px; margin-top:5px; flex-wrap:wrap;}
-.msg.user .meta{justify-content:flex-end;}
 .msg .meta button{background:transparent; border:1px solid var(--line); color:var(--faint); border-radius:999px; font-size:12px; padding:3px 10px;}
 .msg .meta button:active{color:var(--accent); border-color:var(--accent);}
-.bubble pre.code{background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:10px; overflow-x:auto; font-size:13.5px; line-height:1.55;}
+.bubble pre.code{background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:10px; overflow-x:auto; max-width:100%; font-size:13.5px; line-height:1.55;}
+.bubble>*{min-width:0;}
 .bubble code.inline{padding:0; border-radius:0; font:inherit; color:inherit;}
-.bubble .quote{display:block; border-left:2px solid #d9d9de; padding-left:10px; color:#555; margin:2px 0;}
 .bubble .pgap{display:block; height:.55em;}
 .bubble details.think{margin-bottom:8px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:6px 10px;}
 .bubble details.think summary{color:var(--faint); font-size:13px; cursor:pointer;}
@@ -201,7 +200,7 @@ function escapeHtml(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
-/* 轻量渲染：先转义，再处理代码块/行内代码/粗体/斜体/引用/换行 */
+/* 轻量渲染：先转义，再处理代码块/行内代码/粗体/斜体/换行；行首 > 与 # 只剥标记当正文 */
 function renderMarkdown(text){
   var t = escapeHtml(text);
   var blocks = [];
@@ -213,7 +212,9 @@ function renderMarkdown(text){
   t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/(^|[^*\n])\*([^*\n]+)\*/g, '$1<em>$2</em>');
   var lines = t.split('\n').map(function(line){
-    if (/^\s*&gt;/.test(line)) return '<span class="quote">' + line.replace(/^\s*&gt;\s?/, '') + '</span>';
+    /* 气泡世界里没有引用块/标题盒：行首 > 与 #{1,6} 只剥标记，按普通正文行渲染 */
+    line = line.replace(/^\s*&gt;\s?/, '');
+    line = line.replace(/^#{1,6}\s+/, '');
     return line;
   });
   /* 单换行仍是 <br>；空行（段落分隔）收成 .55em 的间隔，不再空一整行 */
