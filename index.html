@@ -520,8 +520,29 @@
     @keyframes pageIn { from { opacity:0; transform:translateX(48px); } to { opacity:1; transform:none; } }
     button { transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
     button:active { transform: scale(.9); }
-    .msg-row { animation: msgIn .32s cubic-bezier(.34,1.35,.64,1) both; transform-origin: 50% 100%; }
+    html:not(.mf-on) .msg-row { animation: msgIn .32s cubic-bezier(.34,1.35,.64,1) both; transform-origin: 50% 100%; }
     @keyframes msgIn { from { opacity:0; transform:translateY(10px) scale(.96); } to { opacity:1; transform:none; } }
+    /* ══ 动效手感（z_motionFeel，默认开）：发送飞行/落位弹性/长按浮起/消散/页面推拉，全部自写 ══
+       只动 transform/opacity（消散短时 blur 且限单克隆元素）；历史行不带 .mf-in，窗口化滚动不播动画 */
+    html.mf-on .msg-row.mf-in { animation: mfLand .38s cubic-bezier(.34,1.45,.64,1) both; transform-origin: 50% 100%; }
+    @keyframes mfLand { 0% { opacity:0; transform:translateY(14px) scale(.94); } 60% { opacity:1; transform:translateY(-2px) scale(1.012); } 100% { opacity:1; transform:none; } }
+    .mf-fly { position:fixed; z-index:300; pointer-events:none; margin:0; overflow:hidden; will-change:transform; }
+    html.mf-on .msg-row .msg, html.mf-on .msg-row .voice-bubble, html.mf-on .msg-row .msg-img-wrap { transition: transform .28s cubic-bezier(.34,1.45,.64,1), box-shadow .28s ease; }
+    html.mf-on .chat-wrap.mf-dim .msg-row { opacity:.45; transition: opacity .25s ease; }
+    html.mf-on .chat-wrap.mf-dim .msg-row.mf-lift { opacity:1; }
+    html.mf-on .msg-row.mf-lift .msg, html.mf-on .msg-row.mf-lift .voice-bubble, html.mf-on .msg-row.mf-lift .msg-img-wrap { transform: scale(1.045); box-shadow: 0 14px 34px rgba(0,0,0,.28); }
+    .mf-dissolve { animation: mfDissolve .36s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes mfDissolve { from { opacity:1; transform:none; filter:blur(0); } to { opacity:0; transform:translateY(-8px) scale(.9); filter:blur(6px); } }
+    html.mf-on .settings-page.show.mf-push-in { animation: mfPushIn .38s cubic-bezier(.22,1,.36,1); }
+    html.mf-on .settings-page.show.mf-pop-in { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
+    html.mf-on #app.mf-pop-in { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
+    @keyframes mfPushIn { from { opacity:.35; transform:translateX(64px) scale(.992); } to { opacity:1; transform:none; } }
+    @keyframes mfPopIn { from { opacity:.35; transform:translateX(-48px) scale(.992); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .msg-row, .settings-page.show, .mf-dissolve, html.mf-on .msg-row.mf-in,
+      html.mf-on .settings-page.show.mf-push-in, html.mf-on .settings-page.show.mf-pop-in, html.mf-on #app.mf-pop-in { animation:none !important; }
+      html.mf-on .msg-row .msg, html.mf-on .msg-row .voice-bubble, html.mf-on .msg-row .msg-img-wrap { transition:none !important; }
+    }
     .song-share-card, .work-share-card { animation: cardIn .32s cubic-bezier(.22,1,.36,1) both; }
     @keyframes cardIn { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:none; } }
     /* ══ 动起来第二弹：区块与磁贴级联入场、果冻开关、侧栏条目级联 ══ */
@@ -1239,6 +1260,12 @@
             <div class="s-row-label">液态玻璃</div>
           </div>
           <button id="liquidGlassBtn" class="bg-mode-btn" onclick="toggleLiquidGlass()" style="min-width:60px;">开</button>
+        </div>
+        <div class="s-row">
+          <div>
+            <div class="s-row-label">动效手感</div>
+          </div>
+          <button id="motionFeelBtn" class="bg-mode-btn" onclick="toggleMotionFeel()" style="min-width:60px;">开</button>
         </div>
         <div style="padding:0 16px 14px;">
           <button onclick="resetAppearance()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">恢复默认外观</button>
@@ -3196,6 +3223,180 @@ function refreshDustBtn(){
   if(b){ b.textContent = dustOn() ? '开' : '关'; b.style.borderColor = dustOn() ? 'var(--accent)' : 'transparent'; }
 }
 
+// ══ 动效手感：发送飞行/落位弹性/长按浮起/撤回消散/键盘跟手/页面推拉（外观开关 z_motionFeel，默认开）══
+// 思路借 CompanionChatUI 的动效描述，代码全部自写。只动 transform/opacity；历史行（rowSink 批量渲染）
+// 不带 .mf-in，窗口化滚动不播动画。系统减弱动态或开关关时全部退回现状。
+const MF_TUNE = { flyMs:420, landMs:380, liftMs:380, liftScale:1.045, dissolveMs:360, pageMs:380,
+  spring:'cubic-bezier(.34,1.45,.64,1)', ease:'cubic-bezier(.22,1,.36,1)' };
+var mfSuppressTapUntil = 0; // 长按开菜单后吞掉随后的 pointerup 双击判定
+let mfCurPage = 'home';
+function motionFeelOn(){ return localStorage.getItem('z_motionFeel') !== 'false'; }
+function mfReduced(){ try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } }
+function mfActive(){ return motionFeelOn() && !mfReduced(); }
+function applyMotionFeel(){
+  document.documentElement.classList.toggle('mf-on', motionFeelOn());
+  if(!motionFeelOn()) mfClearLift();
+}
+function toggleMotionFeel(){
+  localStorage.setItem('z_motionFeel', motionFeelOn() ? 'false' : 'true');
+  refreshMotionFeelBtn();
+  applyMotionFeel();
+}
+function refreshMotionFeelBtn(){
+  const b = document.getElementById('motionFeelBtn');
+  if(b){ b.textContent = motionFeelOn() ? '开' : '关'; b.style.borderColor = motionFeelOn() ? 'var(--accent)' : 'transparent'; }
+}
+// 新消息落位弹性：只给直播追加的行（rowSink 批量/历史渲染不走这里）
+function mfMarkIn(row){
+  if(!row || !mfActive()) return;
+  row.classList.add('mf-in');
+  setTimeout(()=>row.classList.remove('mf-in'), MF_TUNE.landMs + 60);
+}
+// ── 发送飞行：克隆气泡从输入框形态飞到落点，真气泡先藏、落位后接管；不阻塞打字与连发 ──
+function mfCaptureInput(){
+  if(!mfActive()) return null;
+  const inp = document.getElementById('msgInput');
+  if(!inp) return null;
+  const r = inp.getBoundingClientRect();
+  return (r.width > 0 && r.height > 0) ? r : null;
+}
+function mfFlyToBubble(mid, fromRect, imgSrc){
+  if(!fromRect || !mfActive()) return;
+  const row = chatWrap.querySelector('.msg-row[data-mid="' + mid + '"]');
+  if(!row) return;
+  const target = row.querySelector(imgSrc ? '.msg-img-wrap' : '.msg');
+  if(!target) return;
+  const to = target.getBoundingClientRect();
+  if(to.width <= 0 || to.height <= 0 || !target.animate) return;
+  row.classList.remove('mf-in'); // 飞行与落位二选一，免得叠两段动画
+  const clone = target.cloneNode(true);
+  clone.classList.add('mf-fly');
+  clone.removeAttribute('id');
+  clone.style.left = to.left + 'px';
+  clone.style.top = to.top + 'px';
+  clone.style.width = to.width + 'px';
+  clone.style.height = to.height + 'px';
+  clone.style.transformOrigin = '0 0';
+  document.body.appendChild(clone);
+  target.style.visibility = 'hidden';
+  const dx = fromRect.left - to.left, dy = fromRect.top - to.top;
+  const sx = Math.max(.08, fromRect.width / to.width), sy = Math.max(.08, fromRect.height / to.height);
+  let done = false;
+  const finish = ()=>{
+    if(done) return; done = true;
+    clone.remove();
+    target.style.visibility = '';
+    mfMarkIn(row);
+  };
+  try {
+    const anim = clone.animate([
+      { transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', borderRadius:'20px', opacity:.92 },
+      { transform:'translate(0,0) scale(1,1)', borderRadius:getComputedStyle(target).borderRadius, opacity:1 }
+    ], { duration:MF_TUNE.flyMs, easing:MF_TUNE.ease, fill:'forwards' });
+    if(anim && anim.finished && anim.finished.then) anim.finished.then(finish).catch(finish);
+    else if(anim) anim.onfinish = finish;
+  } catch(e){ finish(); return; }
+  setTimeout(finish, MF_TUNE.flyMs + 120); // 兜底：动画被打断也不留克隆
+}
+// ── 长按浮起：按住气泡浮起聚焦，松开回落；按满后开菜单（与双击/contextmenu 同一菜单）──
+let mfLiftRow = null, mfLiftTimer = null, mfLiftStart = null;
+function mfClearLift(){
+  if(mfLiftTimer){ clearTimeout(mfLiftTimer); mfLiftTimer = null; }
+  if(mfLiftRow) mfLiftRow.classList.remove('mf-lift');
+  mfLiftRow = null; mfLiftStart = null;
+  chatWrap.classList.remove('mf-dim');
+}
+function mfBindLongPress(){
+  chatWrap.addEventListener('pointerdown', e=>{
+    if(!mfActive() || e.button > 0) return;
+    if(typeof selecting !== 'undefined' && selecting) return;
+    const row = e.target.closest && e.target.closest('.msg-row');
+    if(!row || !row.dataset.mid) return;
+    mfClearLift();
+    mfLiftStart = { x:e.clientX, y:e.clientY, mid:row.dataset.mid };
+    mfLiftTimer = setTimeout(()=>{
+      mfLiftTimer = null;
+      if(!mfLiftStart || mfLiftStart.mid !== row.dataset.mid) return;
+      mfLiftRow = row;
+      row.classList.add('mf-lift');
+      chatWrap.classList.add('mf-dim');
+      if(navigator.vibrate) try { navigator.vibrate(10); } catch(err){}
+      mfSuppressTapUntil = Date.now() + 700;
+      openMsgMenu(row.dataset.mid); // 菜单开着期间保持浮起，closeMsgMenu 时回落
+    }, MF_TUNE.liftMs);
+  });
+  chatWrap.addEventListener('pointermove', e=>{
+    if(mfLiftStart && !mfLiftRow && (Math.abs(e.clientX - mfLiftStart.x) > 10 || Math.abs(e.clientY - mfLiftStart.y) > 10)) mfClearLift();
+  });
+  ['pointerup','pointercancel'].forEach(ev=>chatWrap.addEventListener(ev, ()=>{
+    // 菜单已开（msgMenuMid 有值）时不回落，等关菜单；没开成则松手回落
+    if(mfLiftRow && !msgMenuMid) mfClearLift();
+    else if(!mfLiftRow) mfClearLift();
+    mfLiftStart = null;
+  }));
+}
+// ── 撤回/删除消散：数据立刻落账，克隆行消散，下方行 FLIP 平滑合拢 ──
+function mfDissolveRow(mid, mutate){
+  const row = mid ? chatWrap.querySelector('.msg-row[data-mid="' + mid + '"]') : null;
+  if(!mfActive() || !row || !row.animate){ mutate(); return; }
+  const rect = row.getBoundingClientRect();
+  const below = [];
+  chatWrap.querySelectorAll('.msg-row[data-mid]').forEach(r=>{
+    if(r === row) return;
+    const rr = r.getBoundingClientRect();
+    if(rr.top >= rect.bottom - 1) below.push({ mid:r.dataset.mid, top:rr.top });
+  });
+  const clone = row.cloneNode(true);
+  clone.classList.add('mf-fly', 'mf-dissolve');
+  clone.style.left = rect.left + 'px';
+  clone.style.top = rect.top + 'px';
+  clone.style.width = rect.width + 'px';
+  document.body.appendChild(clone);
+  setTimeout(()=>clone.remove(), MF_TUNE.dissolveMs + 80);
+  mutate();
+  below.forEach(b=>{
+    const r = chatWrap.querySelector('.msg-row[data-mid="' + b.mid + '"]');
+    if(!r || !r.animate) return;
+    const dy = b.top - r.getBoundingClientRect().top;
+    if(Math.abs(dy) < 1) return;
+    try { r.animate([{ transform:'translateY(' + dy + 'px)' }, { transform:'translateY(0)' }], { duration:MF_TUNE.dissolveMs, easing:MF_TUNE.ease }); } catch(e){}
+  });
+}
+// ── 键盘跟手：visualViewport 变化时 #app 高度/顶边跟随，输入框贴键盘、列表不跳；玻璃每帧读矩形自动跟 ──
+function mfSyncViewport(){
+  const vv = window.visualViewport;
+  const app = document.getElementById('app');
+  if(!vv || !app) return;
+  if(!motionFeelOn()){ app.style.height = ''; app.style.top = ''; return; }
+  const kbOpen = vv.height < innerHeight - 60;
+  const nearBottom = chatWrap.scrollHeight - chatWrap.scrollTop - chatWrap.clientHeight < 140;
+  app.style.height = kbOpen ? vv.height + 'px' : '';
+  app.style.top = kbOpen ? vv.offsetTop + 'px' : '';
+  if(kbOpen && nearBottom) chatWrap.scrollTop = chatWrap.scrollHeight;
+  if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass();
+}
+// ── 页面推拉：进模块页从右推入，回 Home/聊天从左退回 ──
+function mfPageAnim(page){
+  const back = (page === 'home' || page === 'chat');
+  mfCurPage = page;
+  const el = page === 'chat' ? document.getElementById('app') : document.querySelector('.settings-page.show');
+  if(!el) return;
+  el.classList.remove('mf-push-in', 'mf-pop-in');
+  if(!mfActive()) return;
+  void el.offsetWidth;
+  el.classList.add(back ? 'mf-pop-in' : 'mf-push-in');
+  setTimeout(()=>el.classList.remove('mf-push-in', 'mf-pop-in'), MF_TUNE.pageMs + 60);
+}
+function initMotionFeel(){
+  applyMotionFeel();
+  refreshMotionFeelBtn();
+  mfBindLongPress();
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize', mfSyncViewport);
+    visualViewport.addEventListener('scroll', mfSyncViewport);
+  }
+}
+
 // ══ 液态玻璃：只给聊天页顶栏与输入框做真折射（一个共享 WebGL canvas，只画这两条横栏）══
 // 气泡绝不参与（一千多条一起上会卡，气泡磨砂就是这么被摘掉的）。图片背景折射那张图；
 // 纯色/跟随主题时程序生成一张贴主题色的柔光纹理喂给同一个 shader，不用换图片也有玻璃。
@@ -3929,6 +4130,7 @@ function navTo(page){
   document.getElementById('readerPage').classList.toggle('show', page==='reader');
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
   document.getElementById('nav-'+page)?.classList.add('active');
+  mfPageAnim(page);
   if(page==='settings'){ loadSettings(); renderLockSettings(); renderSchemes(); renderStorageInfo(); }
   if(page==='memory') renderMemories();
   if(page==='journal') renderJournal();
@@ -11687,7 +11889,7 @@ function openMsgMenu(mid){
   document.getElementById('msgSheetUnseal').style.display = (convNow && convNow.sealedMid) ? '' : 'none';
   document.getElementById('msgSheet').style.display = 'flex';
 }
-function closeMsgMenu(){ document.getElementById('msgSheet').style.display = 'none'; msgMenuMid = null; }
+function closeMsgMenu(){ document.getElementById('msgSheet').style.display = 'none'; msgMenuMid = null; mfClearLift(); }
 async function copyMsgText(){
   const m = messages.find(x=>x.mid===msgMenuMid);
   const text = m ? msgToText(m) : '';
@@ -11703,24 +11905,29 @@ async function copyMsgText(){
   showToast('已复制');
 }
 function recallMsg(){
-  const m = messages.find(x=>x.mid===msgMenuMid);
+  const mid = msgMenuMid;
+  const m = messages.find(x=>x.mid===mid);
   closeMsgMenu();
   if(!m || m.recalled) return;
-  m.recalled = true;
-  m.content = '';
-  saveChatHistory();
-  renderMessagesIntoChat();
+  mfDissolveRow(mid, ()=>{
+    m.recalled = true;
+    m.content = '';
+    saveChatHistory();
+    renderMessagesIntoChat();
+  });
   showToast('已撤回，Zephyr 不会再看到这条了');
 }
 function deleteMsg(){
   const mid = msgMenuMid;
   closeMsgMenu();
   if(!mid) return;
-  const conv = getActiveConv();
-  conv.messages = conv.messages.filter(x=>x.mid!==mid);
-  messages = conv.messages;
-  saveConversations();
-  renderMessagesIntoChat();
+  mfDissolveRow(mid, ()=>{
+    const conv = getActiveConv();
+    conv.messages = conv.messages.filter(x=>x.mid!==mid);
+    messages = conv.messages;
+    saveConversations();
+    renderMessagesIntoChat();
+  });
   showToast('已删除');
 }
 // ══ 封档线：这条及之前的对话不再发给 Zephyr（记录还在，随时可取消封档） ══
@@ -11888,6 +12095,7 @@ function regenFromMenu(){ closeMsgMenu(); regenerateLastReply(); }
 // 双击（手机上连点两下）气泡打开菜单，不用再长按等了
 let lastTapMid = null, lastTapTs = 0;
 chatWrap.addEventListener('pointerup', e=>{
+  if(Date.now() < mfSuppressTapUntil) return; // 刚长按开过菜单，这次松手不算点按
   const row = e.target.closest('.msg-row');
   if(!row || !row.dataset.mid) return;
   const now = Date.now();
@@ -11952,7 +12160,7 @@ function addRow(isUser, mid){
   if(!isUser){ row.appendChild(av); }
   else { row.appendChild(av); } // user avatar on right side via flex-direction:row-reverse
   col.appendChild(time); row.appendChild(col);
-  (rowSink || chatWrap).appendChild(row); if(!rowSink) chatWrap.scrollTop=chatWrap.scrollHeight; return col;
+  (rowSink || chatWrap).appendChild(row); if(!rowSink){ mfMarkIn(row); chatWrap.scrollTop=chatWrap.scrollHeight; } return col;
 }
 function addTextMsg(text,isUser,skipSave,mid){ const col=addRow(isUser,mid); const b=document.createElement('div'); b.className='msg'; b.textContent=text; col.appendChild(b); if(!rowSink) chatWrap.scrollTop=chatWrap.scrollHeight; return b; }
 function imgWrapEl(src){ const wrap=document.createElement('div'); wrap.className='msg-img-wrap'; const img=document.createElement('img'); img.className='msg-img'; img.src=src; img.onclick=()=>{ if(window.__suppressImgClick && Date.now()-window.__suppressImgClick<900) return; document.getElementById('imgPreviewEl').src=src; document.getElementById('imgPreview').classList.add('show'); }; wrap.appendChild(img); return wrap; }
@@ -14465,6 +14673,7 @@ voiceToggleBtn.addEventListener('click', () => {
 async function sendMessage(){
   const text=document.getElementById('msgInput').value.trim();
   if(!text && !pendingImgs.length) return;
+  const mfFrom = mfCaptureInput();
   document.getElementById('msgInput').value='';
   const mid = genMsgId(); pendingUserMid = mid;
   if(pendingImgs.length){
@@ -14473,6 +14682,7 @@ async function sendMessage(){
     imgs.forEach(pi => col.appendChild(imgWrapEl(pi.dataUrl)));
     if(text){ const b = document.createElement('div'); b.className = 'msg'; b.textContent = text; col.appendChild(b); }
     chatWrap.scrollTop = chatWrap.scrollHeight;
+    mfFlyToBubble(mid, mfFrom, true); // 图片缩略图飞入落点
     headerSub.textContent='正在输入…'; showTyping();
     const blocks = imgs.map(pi => ({ type:'image', source:{ type:'base64', media_type: pi.mediaType, data: pi.dataUrl.split(',')[1] } }));
     const prompt = text || ('（糯糯发来了' + (imgs.length > 1 ? imgs.length + '张' : '一张') + '图片，请看一下并自然地回应她）');
@@ -14482,7 +14692,7 @@ async function sendMessage(){
     if(reply && (isCalling||isVideo)) speakText(reply);
     return;
   }
-  addTextMsg(text,true,false,mid); headerSub.textContent='正在输入…'; showTyping();
+  addTextMsg(text,true,false,mid); mfFlyToBubble(mid, mfFrom, false); headerSub.textContent='正在输入…'; showTyping();
   await Promise.race([nudgePulse(text), new Promise(r => setTimeout(r, 1200))]);
   const reply=await callAPI(text); headerSub.textContent='在线';
   if(reply && (isCalling||isVideo)) speakText(reply);
@@ -16519,6 +16729,7 @@ initLock(); // 必须放在初始化区：锁屏状态是后段才声明的 cons
 applyHomeLight(); refreshHomeLightBtn(); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
 initDust(); refreshDustBtn(); // 星尘粒子：背景细尘缓漂（外观可关）
 initLiquidGlass(); // 液态玻璃试点：顶栏/输入框折射（外观可关）
+initMotionFeel(); // 动效手感：发送飞行/落位/长按浮起/消散/键盘跟手/页面推拉（外观可关）
 chatWrap.addEventListener('scroll', onChatScroll, { passive:true }); // 消息窗口化：滚到接近顶部时向前补旧消息
 bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定只对家·客厅生效）
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
