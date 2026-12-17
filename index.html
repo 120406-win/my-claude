@@ -13850,7 +13850,8 @@ const BUILTIN_SKILLS = [
 '先定尺子再动手：间距只用 4/8/12/16/24/32，圆角只用 8/12/18/24，字号只用 12/13/15/16/20。数字都从尺子上取，页面立刻整齐一半。',
 '配色：一个主色推整套，深浅同色系过渡；渐变只许同色系深浅，不许紫蓝乱渐变。文字和背景对比要够，浅底深字、深底白字，别让她眯着眼看。',
 'AI 味黑名单：满屏 emoji 当图标、卡片套卡片、假数据装饰、到处发光霓虹、居中大标题加双按钮的落地页套路。图标用细线条 SVG 自己画（stroke 圆角），光只给焦点，其余安静。',
-'动效呼应「递作品与游戏」册的武器库：anime.js 等 CDN 库可以用，缓动用 easeOutExpo、spring 这种有呼吸感的，不用 linear。做完自己看一眼：像不像 AI 批量生产的？像就改到不像，再递给她。'
+'动效呼应「递作品与游戏」册的武器库：anime.js 等 CDN 库可以用，缓动用 easeOutExpo、spring 这种有呼吸感的，不用 linear。',
+'做完自检四问：主次一眼分得清吗？字看得清吗（对比够、字不小）？手机上点得准吗（按钮够大、不横滚）？装饰删掉一个会变差吗（不会就删）？最后看一眼像不像 AI 批量生产的，像就改到不像，再递给她。'
 ].join('\n')}
 ];
 function loadSkills(){
@@ -13869,6 +13870,13 @@ try{ const all = JSON.parse(localStorage.getItem('z_skills')||'[]'); const t = a
 }
 return x;
 });
+try{
+const dz = list.find(x => x.id === 'design');
+if(dz && dz.body.indexOf('自检四问') === -1){
+dz.body += '\n做完自检四问：主次一眼分得清吗？字看得清吗（对比够、字不小）？手机上点得准吗（按钮够大、不横滚）？装饰删掉一个会变差吗（不会就删）？最后看一眼像不像 AI 批量生产的，像就改到不像，再递给她。';
+storeSkills(list);
+}
+}catch(e){}
 if(!localStorage.getItem('z_skillsDesignSeeded')){
 try{
 localStorage.setItem('z_skillsDesignSeeded','1');
