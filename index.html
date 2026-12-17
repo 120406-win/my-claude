@@ -1280,9 +1280,9 @@
           <input type="file" id="bgImageInput" accept="image/*" style="display:none">
           <div class="slider-header" style="margin-top:12px;">
             <div class="s-row-label" style="font-size:13px;">遮罩深浅（让文字更清楚）</div>
-            <div class="slider-val" id="bgDimVal">35%</div>
+            <div class="slider-val" id="bgDimVal">10%</div>
           </div>
-          <input type="range" id="bgDimSlider" min="0" max="75" step="5" value="35" style="width:100%;">
+          <input type="range" id="bgDimSlider" min="0" max="75" step="5" value="10" style="width:100%;">
           <button onclick="clearBgImage()" style="width:100%;padding:9px;margin-top:10px;border-radius:10px;background:none;border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">移除背景图</button>
         </div>
         <div class="s-row">
@@ -3048,7 +3048,7 @@ let cfg={
   bgMode:     localStorage.getItem('z_bgMode')||'theme',
   bgColor:    localStorage.getItem('z_bgColor')||'#fdeef2',
   bgImage:    localStorage.getItem('z_bgImage')||'',
-  bgDim:      parseInt(localStorage.getItem('z_bgDim')||'35'),
+  bgDim:      parseInt(localStorage.getItem('z_bgDim')||'10'),
   ttsKey:     localStorage.getItem('z_ttsKey')||'',
   ttsVoiceId: localStorage.getItem('z_ttsVoiceId')||'',
   ttsUrl:     localStorage.getItem('z_ttsUrl')||'',
@@ -3060,6 +3060,11 @@ let cfg={
   avatarUser: localStorage.getItem('z_avatarUser')||'',   // base64 or emoji
   avatarZephyr: localStorage.getItem('z_avatarZephyr')||'🌙',
 };
+// 背景遮罩旧默认 35% 把图片压得又暗又丑，一次性减淡到 10%（只动正好停在旧默认值的，自己调过的不碰）
+if(!localStorage.getItem('z_bgDimLight')){
+  localStorage.setItem('z_bgDimLight','1');
+  if(localStorage.getItem('z_bgDim')==='35'){ cfg.bgDim=10; localStorage.setItem('z_bgDim','10'); }
+}
 
 let messages=[], isCalling=false, isVideo=false;
 let callSeconds=0, callInterval=null, videoSeconds=0, videoInterval=null;
@@ -3081,7 +3086,7 @@ applyTheme(cfg.theme);
 applyAppearance();
 
 function setTheme(t){
-  cfg.theme=t; localStorage.setItem('z_theme',t); applyTheme(t);
+  cfg.theme=t; localStorage.setItem('z_theme',t); applyTheme(t); refreshLiquidGlass();
 }
 
 // ══ 外观定制：主题色/气泡色自选（盖过主题）+ 毛玻璃开关 ══
@@ -3136,6 +3141,7 @@ function setCustomColor(kind, val){
   const key = kind === 'accent' ? 'z_accentCustom' : kind === 'user' ? 'z_bubbleUser' : 'z_bubbleAi';
   localStorage.setItem(key, val);
   applyAppearance();
+  refreshLiquidGlass();
 }
 function bubbleMaterial(){
   const m = localStorage.getItem('z_bubbleMaterial');
@@ -3189,10 +3195,13 @@ function refreshDustBtn(){
   if(b){ b.textContent = dustOn() ? '开' : '关'; b.style.borderColor = dustOn() ? 'var(--accent)' : 'transparent'; }
 }
 
-// ══ 液态玻璃试点：只给聊天页顶栏与输入框做真折射（一个共享 WebGL canvas，只画这两条横栏）══
-// 气泡绝不参与（一千多条一起上会卡，气泡磨砂就是这么被摘掉的）。背景是图片时折射那张图；
-// 纯色/跟随主题没有纹理可弯、或 WebGL 不可用时自动退回原外观。思路借 yanceydaisy 的液态玻璃笔记，代码自写。
+// ══ 液态玻璃：只给聊天页顶栏与输入框做真折射（一个共享 WebGL canvas，只画这两条横栏）══
+// 气泡绝不参与（一千多条一起上会卡，气泡磨砂就是这么被摘掉的）。图片背景折射那张图；
+// 纯色/跟随主题时程序生成一张贴主题色的柔光纹理喂给同一个 shader，不用换图片也有玻璃。
+// 开关关或 WebGL 不可用时自动退回原外观。思路借 yanceydaisy 的液态玻璃笔记，代码自写。
+const LG_TUNE = { bendPx:26, bendFall:22, shineTop:.32, shineBase:.07, shineBot:.14, milk:.10, wobble:1.4 };
 let lgGl = null, lgProg = null, lgTex = null, lgTexSrc = '', lgTexReady = false, lgRunning = false, lgFailed = false, lgU = null, lgImgSize = [1, 1];
+var lgReady = false; // var 提升：boot 中段 applyTheme/applyAppearance 先跑时 refreshLiquidGlass 能安全空转，避开 let 的 TDZ
 function liquidGlassOn(){ return localStorage.getItem('z_liquidGlass') !== 'false'; }
 function toggleLiquidGlass(){
   localStorage.setItem('z_liquidGlass', liquidGlassOn() ? 'false' : 'true');
@@ -3203,7 +3212,12 @@ function refreshLiquidGlassBtn(){
   const b = document.getElementById('liquidGlassBtn');
   if(b){ b.textContent = liquidGlassOn() ? '开' : '关'; b.style.borderColor = liquidGlassOn() ? 'var(--accent)' : 'transparent'; }
 }
-function lgWanted(){ return liquidGlassOn() && !lgFailed && cfg.bgMode === 'image' && !!cfg.bgImage; }
+function lgWanted(){ return liquidGlassOn() && !lgFailed; }
+function lgIsImage(){ return cfg.bgMode === 'image' && !!cfg.bgImage; }
+function lgTexKeyNow(){
+  if(lgIsImage()) return 'img:' + cfg.bgImage;
+  return 'proc:' + cfg.bgMode + ':' + cfg.theme + ':' + cfg.bgColor + ':' + (localStorage.getItem('z_accentCustom') || '');
+}
 function lgChatShown(){
   const app = document.getElementById('app');
   if(!app || !app.classList.contains('show') || document.hidden) return false;
@@ -3233,16 +3247,16 @@ function lgInitGl(){
     '  float dEdge=min(q.x,q.y);',
     '  vec2 dir=local-rect.zw*.5;dir.x*=.12;',
     '  dir=dir/max(length(dir),1.);',
-    '  float bend=exp(-dEdge/16.);',
-    '  vec2 off=dir*bend*15.;',
-    '  off+=vec2(sin(t*1.2+px.y*.05),cos(t*1.05+px.x*.04))*1.1*(.35+bend);',
+    '  float bend=exp(-dEdge/' + LG_TUNE.bendFall + '.);',
+    '  vec2 off=dir*bend*' + LG_TUNE.bendPx + '.;',
+    '  off+=vec2(sin(t*1.2+px.y*.05),cos(t*1.05+px.x*.04))*' + LG_TUNE.wobble + '*(.35+bend);',
     '  vec3 col=bgAt(px-off);',
-    '  col=mix(col,vec3(1.),.07);',
+    '  col=mix(col,vec3(1.),' + LG_TUNE.milk + ');',
     '  float shine=smoothstep(2.6,0.,dEdge);',
     '  float topEdge=step(q.y,q.x)*step(local.y,rect.w*.5);',
     '  float botEdge=step(q.y,q.x)*(1.-step(local.y,rect.w*.5));',
-    '  col+=shine*(topEdge*.20+.045);',
-    '  col-=shine*botEdge*.10;',
+    '  col+=shine*(topEdge*' + LG_TUNE.shineTop + '+' + LG_TUNE.shineBase + ');',
+    '  col-=shine*botEdge*' + LG_TUNE.shineBot + ';',
     '  gl_FragColor=vec4(col,1.);',
     '}'
   ].join('\n');
@@ -3269,35 +3283,108 @@ function lgInitGl(){
   lgGl = gl; lgProg = prog;
   return true;
 }
+function lgUploadTexture(source, w, h){
+  if(!lgTex) lgTex = lgGl.createTexture();
+  lgGl.bindTexture(lgGl.TEXTURE_2D, lgTex);
+  lgGl.pixelStorei(lgGl.UNPACK_FLIP_Y_WEBGL, true);
+  lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_S, lgGl.CLAMP_TO_EDGE);
+  lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_T, lgGl.CLAMP_TO_EDGE);
+  lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MIN_FILTER, lgGl.LINEAR);
+  lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MAG_FILTER, lgGl.LINEAR);
+  lgGl.texImage2D(lgGl.TEXTURE_2D, 0, lgGl.RGBA, lgGl.RGBA, lgGl.UNSIGNED_BYTE, source);
+  lgImgSize = [w || 1, h || 1];
+  lgTexReady = true;
+}
+function lgParseColor(str, fallback){
+  const m = /^#?([0-9a-f]{6})$/i.exec((str || '').trim());
+  if(m){ const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  const r = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(str || '');
+  if(r) return [+r[1], +r[2], +r[3]];
+  return fallback;
+}
+function lgCssVar(name, fallback){
+  let v = '';
+  try { v = getComputedStyle(document.documentElement).getPropertyValue(name); } catch(e){}
+  return lgParseColor(v, fallback);
+}
+function lgMixCss(c1, c2, t, a){
+  const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+  const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+  const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+}
+// 纯色/主题模式的程序纹理：主题底色 + 大半径柔光色斑 + 细星点，只在背景/主题变化时重绘一次
+function lgProcTexture(){
+  const W = 540, H = 960;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext && cv.getContext('2d');
+  if(!ctx) return false;
+  const themeBg = lgCssVar('--bg', [9, 9, 30]);
+  const themeBg2 = lgCssVar('--bg2', [15, 15, 40]);
+  const themeBg3 = lgCssVar('--bg3', [26, 26, 78]);
+  const accent = lgCssVar('--accent', [82, 84, 212]);
+  const accentS = lgCssVar('--accent-s', [200, 192, 232]);
+  const base = cfg.bgMode === 'color' ? lgParseColor(cfg.bgColor, themeBg) : themeBg;
+  const base2 = cfg.bgMode === 'color' ? lgMixCss(base, accent, .18, 1) : null;
+  const lum = (0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2]) / 255;
+  const dark = lum < 0.5;
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, lgMixCss(base, dark ? accent : [255, 255, 255], dark ? .22 : .35, 1));
+  grad.addColorStop(.55, lgMixCss(base, base, 0, 1));
+  grad.addColorStop(1, cfg.bgMode === 'color' ? base2 : lgMixCss(themeBg2, base, .4, 1));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  const blobs = [
+    [0.18, 0.06, 340, accent, dark ? .55 : .34],
+    [0.86, 0.16, 300, accentS, dark ? .42 : .30],
+    [0.72, 0.52, 380, cfg.bgMode === 'color' ? accent : themeBg3, dark ? .50 : .26],
+    [0.12, 0.78, 320, accentS, dark ? .38 : .28],
+    [0.55, 0.97, 360, accent, dark ? .48 : .30],
+    [0.45, 0.34, 240, dark ? [255, 255, 255] : accent, dark ? .14 : .18]
+  ];
+  blobs.forEach(b=>{
+    const g = ctx.createRadialGradient(b[0] * W, b[1] * H, 0, b[0] * W, b[1] * H, b[2]);
+    g.addColorStop(0, lgMixCss(b[3], b[3], 0, b[4]));
+    g.addColorStop(1, lgMixCss(b[3], b[3], 0, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  });
+  let seed = 20261218;
+  const rnd = ()=>{ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for(let i = 0; i < 170; i++){
+    const x = rnd() * W, y = rnd() * H, r = .6 + rnd() * 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 6.2832);
+    ctx.fillStyle = dark ? 'rgba(255,255,255,' + (.22 + rnd() * .55).toFixed(2) + ')'
+                         : lgMixCss(accent, accent, 0, (.10 + rnd() * .22).toFixed(2));
+    ctx.fill();
+  }
+  try { lgUploadTexture(cv, W, H); } catch(e){ return false; }
+  return true;
+}
 function lgEnsureTexture(){
-  if(lgTexReady && lgTexSrc === cfg.bgImage) return true;
-  if(lgTexSrc === cfg.bgImage) return false; // 正在加载
-  lgTexSrc = cfg.bgImage; lgTexReady = false;
+  const key = lgTexKeyNow();
+  if(lgTexReady && lgTexSrc === key) return true;
+  if(lgTexSrc === key) return false; // 图片正在加载
+  lgTexSrc = key; lgTexReady = false;
+  if(!lgIsImage()){ const ok = lgProcTexture(); if(!ok) lgFailed = true; return ok; }
   const src = cfg.bgImage;
   const img = new Image();
   img.onload = ()=>{
-    if(lgTexSrc !== src || !lgGl) return;
-    try {
-      if(!lgTex) lgTex = lgGl.createTexture();
-      lgGl.bindTexture(lgGl.TEXTURE_2D, lgTex);
-      lgGl.pixelStorei(lgGl.UNPACK_FLIP_Y_WEBGL, true);
-      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_S, lgGl.CLAMP_TO_EDGE);
-      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_T, lgGl.CLAMP_TO_EDGE);
-      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MIN_FILTER, lgGl.LINEAR);
-      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MAG_FILTER, lgGl.LINEAR);
-      lgGl.texImage2D(lgGl.TEXTURE_2D, 0, lgGl.RGBA, lgGl.RGBA, lgGl.UNSIGNED_BYTE, img);
-      lgImgSize = [img.naturalWidth || img.width || 1, img.naturalHeight || img.height || 1];
-      lgTexReady = true;
-    } catch(e){ lgFailed = true; }
+    if(lgTexSrc !== key || !lgGl) return;
+    try { lgUploadTexture(img, img.naturalWidth || img.width || 1, img.naturalHeight || img.height || 1); }
+    catch(e){ lgFailed = true; }
     refreshLiquidGlass();
   };
-  img.onerror = ()=>{ if(lgTexSrc === src){ lgFailed = true; refreshLiquidGlass(); } };
+  img.onerror = ()=>{ if(lgTexSrc === key){ lgFailed = true; refreshLiquidGlass(); } };
   img.src = src;
   return false;
 }
 function refreshLiquidGlass(){
+  if(!lgReady) return;
   const root = document.documentElement;
-  if(lgFailed && lgTexSrc !== cfg.bgImage) lgFailed = false; // 换了新背景图就给一次重试机会
+  if(lgFailed && lgTexSrc !== lgTexKeyNow()) lgFailed = false; // 换了背景/主题就给一次重试机会
   if(!lgWanted()){ root.classList.remove('lg-on'); return; }
   if(!lgInitGl()){ lgFailed = true; root.classList.remove('lg-on'); return; }
   if(!lgEnsureTexture()){ root.classList.remove('lg-on'); return; }
@@ -3321,7 +3408,7 @@ function lgTick(now){
   gl.uniform1i(lgU.tex, 0);
   gl.uniform2f(lgU.res, w, h);
   gl.uniform2f(lgU.imgSize, lgImgSize[0], lgImgSize[1]);
-  gl.uniform1f(lgU.dim, (cfg.bgDim || 0) / 100);
+  gl.uniform1f(lgU.dim, lgIsImage() ? (cfg.bgDim || 0) / 100 : 0);
   gl.uniform1f(lgU.t, now / 1000);
   gl.enable(gl.SCISSOR_TEST);
   ['.header', '.input-bar'].forEach(sel=>{
@@ -3337,6 +3424,7 @@ function lgTick(now){
   requestAnimationFrame(lgTick);
 }
 function initLiquidGlass(){
+  lgReady = true;
   refreshLiquidGlassBtn();
   refreshLiquidGlass();
   document.addEventListener('visibilitychange', refreshLiquidGlass);
@@ -3458,6 +3546,7 @@ function resetAppearance(){
   const root = document.documentElement;
   ['--accent','--accent-s','--bubble-user','--bubble-user-text','--bubble-ai','--bubble-ai-text','--bubble-alpha','--bubble-radius'].forEach(v=>root.style.removeProperty(v));
   applyAppearance();
+  refreshLiquidGlass();
   showToast('外观恢复默认啦');
 }
 
