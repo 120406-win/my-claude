@@ -757,6 +757,11 @@
     html.mat-frost .sidebar, html.mat-glass .sidebar { background:color-mix(in srgb, var(--bg) 66%, transparent); backdrop-filter:blur(20px) saturate(1.3); -webkit-backdrop-filter:blur(20px) saturate(1.3); }
     html.mat-frost .s-card, html.mat-glass .s-card { background:color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     html.mat-frost .home-card, html.mat-glass .home-card, html.mat-frost .home-meet-card, html.mat-glass .home-meet-card { backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+    /* ══ 液态玻璃试点：只给聊天页顶栏与输入框（共享 WebGL canvas 只画这两条横栏，气泡不参与）══ */
+    #liquidGlassCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; display:none; }
+    html.lg-on #liquidGlassCanvas { display:block; }
+    html.lg-on .header, html.lg-on .input-bar { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; border-color:transparent; }
+    html.lg-on[data-theme="melody"] .header::after, html.lg-on[data-theme="melody"] .input-bar::before { display:none; }
 @keyframes zBreath { 0%,100%{ transform:scale(1) translateY(0); } 50%{ transform:scale(1.014) translateY(-.5%); } }
 @keyframes zBreathSleep { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.008) translateY(-.3%); } }
 @keyframes zTapKf { 0%{ transform:translateY(0) rotate(0deg); } 30%{ transform:translateY(-2.6%) rotate(-1.6deg); } 58%{ transform:translateY(0) rotate(1.1deg); } 100%{ transform:translateY(0) rotate(0deg); } }
@@ -784,6 +789,7 @@
 
 <!-- ══ APP ══ -->
 <div id="app">
+  <canvas id="liquidGlassCanvas"></canvas>
   <div class="header">
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
@@ -1227,6 +1233,12 @@
             <div class="s-row-label">星尘粒子</div>
           </div>
           <button id="dustBtn" class="bg-mode-btn" onclick="toggleDust()" style="min-width:60px;">开</button>
+        </div>
+        <div class="s-row">
+          <div>
+            <div class="s-row-label">液态玻璃</div>
+          </div>
+          <button id="liquidGlassBtn" class="bg-mode-btn" onclick="toggleLiquidGlass()" style="min-width:60px;">开</button>
         </div>
         <div style="padding:0 16px 14px;">
           <button onclick="resetAppearance()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">恢复默认外观</button>
@@ -3176,6 +3188,161 @@ function refreshDustBtn(){
   const b = document.getElementById('dustBtn');
   if(b){ b.textContent = dustOn() ? '开' : '关'; b.style.borderColor = dustOn() ? 'var(--accent)' : 'transparent'; }
 }
+
+// ══ 液态玻璃试点：只给聊天页顶栏与输入框做真折射（一个共享 WebGL canvas，只画这两条横栏）══
+// 气泡绝不参与（一千多条一起上会卡，气泡磨砂就是这么被摘掉的）。背景是图片时折射那张图；
+// 纯色/跟随主题没有纹理可弯、或 WebGL 不可用时自动退回原外观。思路借 yanceydaisy 的液态玻璃笔记，代码自写。
+let lgGl = null, lgProg = null, lgTex = null, lgTexSrc = '', lgTexReady = false, lgRunning = false, lgFailed = false, lgU = null, lgImgSize = [1, 1];
+function liquidGlassOn(){ return localStorage.getItem('z_liquidGlass') !== 'false'; }
+function toggleLiquidGlass(){
+  localStorage.setItem('z_liquidGlass', liquidGlassOn() ? 'false' : 'true');
+  refreshLiquidGlassBtn();
+  refreshLiquidGlass();
+}
+function refreshLiquidGlassBtn(){
+  const b = document.getElementById('liquidGlassBtn');
+  if(b){ b.textContent = liquidGlassOn() ? '开' : '关'; b.style.borderColor = liquidGlassOn() ? 'var(--accent)' : 'transparent'; }
+}
+function lgWanted(){ return liquidGlassOn() && !lgFailed && cfg.bgMode === 'image' && !!cfg.bgImage; }
+function lgChatShown(){
+  const app = document.getElementById('app');
+  if(!app || !app.classList.contains('show') || document.hidden) return false;
+  return !document.querySelector('.settings-page.show');
+}
+function lgInitGl(){
+  if(lgGl) return true;
+  const cv = document.getElementById('liquidGlassCanvas');
+  if(!cv) return false;
+  let gl = null;
+  try { gl = cv.getContext('webgl', { alpha:true, antialias:false, depth:false, stencil:false }); } catch(e){ gl = null; }
+  if(!gl) return false;
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = [
+    'precision highp float;',
+    'uniform vec2 res;uniform vec4 rect;uniform vec2 imgSize;uniform float dim;uniform float t;uniform sampler2D tex;',
+    'vec3 bgAt(vec2 px){',
+    '  float scale=max(res.x/imgSize.x,res.y/imgSize.y);',
+    '  vec2 dw=imgSize*scale;vec2 off=(res-dw)*.5;',
+    '  vec2 uv=(px-off)/dw;',
+    '  return texture2D(tex,clamp(uv,0.001,0.999)).rgb*(1.-dim);',
+    '}',
+    'void main(){',
+    '  vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);',
+    '  vec2 local=px-rect.xy;',
+    '  vec2 q=min(local,rect.zw-local);',
+    '  float dEdge=min(q.x,q.y);',
+    '  vec2 dir=local-rect.zw*.5;dir.x*=.12;',
+    '  dir=dir/max(length(dir),1.);',
+    '  float bend=exp(-dEdge/16.);',
+    '  vec2 off=dir*bend*15.;',
+    '  off+=vec2(sin(t*1.2+px.y*.05),cos(t*1.05+px.x*.04))*1.1*(.35+bend);',
+    '  vec3 col=bgAt(px-off);',
+    '  col=mix(col,vec3(1.),.07);',
+    '  float shine=smoothstep(2.6,0.,dEdge);',
+    '  float topEdge=step(q.y,q.x)*step(local.y,rect.w*.5);',
+    '  float botEdge=step(q.y,q.x)*(1.-step(local.y,rect.w*.5));',
+    '  col+=shine*(topEdge*.20+.045);',
+    '  col-=shine*botEdge*.10;',
+    '  gl_FragColor=vec4(col,1.);',
+    '}'
+  ].join('\n');
+  function sh(type, src){
+    const o = gl.createShader(type);
+    gl.shaderSource(o, src); gl.compileShader(o);
+    if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) return null;
+    return o;
+  }
+  const v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
+  if(!v || !f) return false;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  lgU = {};
+  ['res','rect','imgSize','dim','t','tex'].forEach(n=>{ lgU[n] = gl.getUniformLocation(prog, n); });
+  lgGl = gl; lgProg = prog;
+  return true;
+}
+function lgEnsureTexture(){
+  if(lgTexReady && lgTexSrc === cfg.bgImage) return true;
+  if(lgTexSrc === cfg.bgImage) return false; // 正在加载
+  lgTexSrc = cfg.bgImage; lgTexReady = false;
+  const src = cfg.bgImage;
+  const img = new Image();
+  img.onload = ()=>{
+    if(lgTexSrc !== src || !lgGl) return;
+    try {
+      if(!lgTex) lgTex = lgGl.createTexture();
+      lgGl.bindTexture(lgGl.TEXTURE_2D, lgTex);
+      lgGl.pixelStorei(lgGl.UNPACK_FLIP_Y_WEBGL, true);
+      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_S, lgGl.CLAMP_TO_EDGE);
+      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_T, lgGl.CLAMP_TO_EDGE);
+      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MIN_FILTER, lgGl.LINEAR);
+      lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MAG_FILTER, lgGl.LINEAR);
+      lgGl.texImage2D(lgGl.TEXTURE_2D, 0, lgGl.RGBA, lgGl.RGBA, lgGl.UNSIGNED_BYTE, img);
+      lgImgSize = [img.naturalWidth || img.width || 1, img.naturalHeight || img.height || 1];
+      lgTexReady = true;
+    } catch(e){ lgFailed = true; }
+    refreshLiquidGlass();
+  };
+  img.onerror = ()=>{ if(lgTexSrc === src){ lgFailed = true; refreshLiquidGlass(); } };
+  img.src = src;
+  return false;
+}
+function refreshLiquidGlass(){
+  const root = document.documentElement;
+  if(lgFailed && lgTexSrc !== cfg.bgImage) lgFailed = false; // 换了新背景图就给一次重试机会
+  if(!lgWanted()){ root.classList.remove('lg-on'); return; }
+  if(!lgInitGl()){ lgFailed = true; root.classList.remove('lg-on'); return; }
+  if(!lgEnsureTexture()){ root.classList.remove('lg-on'); return; }
+  root.classList.add('lg-on');
+  if(lgChatShown() && !lgRunning){ lgRunning = true; requestAnimationFrame(lgTick); }
+}
+function lgTick(now){
+  if(!lgWanted() || !lgTexReady || !lgChatShown()){ lgRunning = false; return; }
+  const cv = document.getElementById('liquidGlassCanvas');
+  const gl = lgGl;
+  if(!cv || !gl){ lgRunning = false; return; }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(lgProg);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, lgTex);
+  gl.uniform1i(lgU.tex, 0);
+  gl.uniform2f(lgU.res, w, h);
+  gl.uniform2f(lgU.imgSize, lgImgSize[0], lgImgSize[1]);
+  gl.uniform1f(lgU.dim, (cfg.bgDim || 0) / 100);
+  gl.uniform1f(lgU.t, now / 1000);
+  gl.enable(gl.SCISSOR_TEST);
+  ['.header', '.input-bar'].forEach(sel=>{
+    const el = document.querySelector('#app > ' + sel) || document.querySelector(sel);
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    if(r.width <= 0 || r.height <= 0) return;
+    gl.uniform4f(lgU.rect, r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr);
+    gl.scissor(Math.floor(r.left * dpr), Math.floor((innerHeight - r.bottom) * dpr), Math.ceil(r.width * dpr), Math.ceil(r.height * dpr));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  });
+  gl.disable(gl.SCISSOR_TEST);
+  requestAnimationFrame(lgTick);
+}
+function initLiquidGlass(){
+  refreshLiquidGlassBtn();
+  refreshLiquidGlass();
+  document.addEventListener('visibilitychange', refreshLiquidGlass);
+  addEventListener('resize', refreshLiquidGlass);
+  setInterval(()=>{ if(lgWanted() && lgTexReady && lgChatShown() && !lgRunning) refreshLiquidGlass(); }, 1000);
+}
 // 星尘只在 Home 可见时转：别的页面（聊天/设置/各模块）停掉 rAF 循环省帧，切回 Home 再续
 function dustHomeShown(){ const hp = document.getElementById('homePage'); return !!(hp && hp.classList.contains('show')); }
 function initDust(){
@@ -3311,6 +3478,7 @@ function applyBackground(){
     layer.style.backgroundColor = 'transparent';
   }
   syncBgControls();
+  refreshLiquidGlass();
 }
 
 // ══ 聊天装饰：水印（没上传时用内置细线条小兔兜底）+ 角落挂件 ══
@@ -16256,6 +16424,7 @@ initTtsEmotionSel();
 initLock(); // 必须放在初始化区：锁屏状态是后段才声明的 const，提前调用会让整个脚本在启动时崩掉
 applyHomeLight(); refreshHomeLightBtn(); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
 initDust(); refreshDustBtn(); // 星尘粒子：背景细尘缓漂（外观可关）
+initLiquidGlass(); // 液态玻璃试点：顶栏/输入框折射（外观可关）
 chatWrap.addEventListener('scroll', onChatScroll, { passive:true }); // 消息窗口化：滚到接近顶部时向前补旧消息
 bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定只对家·客厅生效）
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
