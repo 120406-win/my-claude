@@ -754,6 +754,131 @@
       border:1px solid var(--border); border-left:3px solid color-mix(in srgb, var(--accent-s) 55%, #d9c9bd);
       box-shadow:0 3px 10px rgba(57,51,66,.08); }
     @media (prefers-reduced-motion: reduce) { .hb-book, .hb-month-panel { transition:none !important; animation:none !important; } }
+    /* ══ 时间胶囊 · 深空漂流：整页深空冷光，胶囊本身是主角（纯 CSS 无大图，与夜窗书房暖光区分）══ */
+    #capsulePage { color:#f2ecdf;
+      background:
+        radial-gradient(1.5px 1.5px at 8% 14%, rgba(242,236,223,.85), transparent 60%),
+        radial-gradient(1px 1px at 22% 38%, rgba(242,236,223,.55), transparent 60%),
+        radial-gradient(2px 2px at 36% 8%, rgba(242,236,223,.8), transparent 60%),
+        radial-gradient(1px 1px at 52% 26%, rgba(242,236,223,.5), transparent 60%),
+        radial-gradient(1.5px 1.5px at 68% 12%, rgba(242,236,223,.75), transparent 60%),
+        radial-gradient(1px 1px at 82% 34%, rgba(242,236,223,.55), transparent 60%),
+        radial-gradient(2px 2px at 92% 18%, rgba(242,236,223,.85), transparent 60%),
+        radial-gradient(1px 1px at 14% 62%, rgba(242,236,223,.45), transparent 60%),
+        radial-gradient(1.5px 1.5px at 88% 66%, rgba(242,236,223,.6), transparent 60%),
+        radial-gradient(1px 1px at 44% 82%, rgba(242,236,223,.45), transparent 60%),
+        radial-gradient(1.5px 1.5px at 74% 90%, rgba(242,236,223,.55), transparent 60%),
+        linear-gradient(180deg,#0b1026 0%,#121a3a 42%,#1b2350 74%,#2a2145 100%); }
+    #capsulePage .settings-topbar { background:linear-gradient(180deg,#0b1026,#101736); border-bottom:none; color:#f2ecdf; }
+    #capsulePage .back-btn { background:rgba(242,236,223,.10); color:#f2ecdf; border:1px solid rgba(242,236,223,.18); }
+    .tc-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.14em; color:#f2ecdf; }
+    #capsulePage .tc-body { padding-top:0; }
+    .tc-scene { position:relative; margin:0 -16px; padding:8px 22px 34px; overflow:hidden;
+      background:
+        radial-gradient(240px 170px at 18% 6%, rgba(95,151,163,.30), transparent 70%),
+        radial-gradient(260px 190px at 86% 22%, rgba(150,89,122,.34), transparent 70%),
+        radial-gradient(340px 130px at 50% 112%, rgba(232,207,160,.20), transparent 70%); }
+    .tc-scene::after { content:''; position:absolute; left:50%; top:56%; width:560px; height:560px; transform:translate(-50%,-50%);
+      border:1px solid rgba(242,236,223,.07); border-radius:50%; pointer-events:none;
+      box-shadow:0 0 0 64px rgba(242,236,223,.025), 0 0 0 140px rgba(242,236,223,.018); }
+    .tc-scene-sub { position:relative; z-index:1; text-align:center; font-size:12.5px; letter-spacing:0.06em; color:rgba(242,236,223,.72); }
+    .tc-hero { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center; margin-top:16px; }
+    .tc-hero-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:21px; letter-spacing:0.08em; color:#f2ecdf; margin-top:18px; }
+    .tc-hero-meta { font-size:12px; color:rgba(242,236,223,.66); margin-top:6px; line-height:1.7; }
+    .tc-hero-days { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:17px; letter-spacing:0.06em; color:#e8cfa0; margin-top:8px; }
+    .tc-hero-days.due { animation:tcBreathe 2.4s ease-in-out infinite; }
+    @keyframes tcBreathe { 0%,100% { opacity:.72; } 50% { opacity:1; text-shadow:0 0 14px rgba(255,217,138,.75); } }
+    .tc-hero-actions { display:flex; align-items:center; gap:14px; margin-top:14px; }
+    /* 胶囊本体：上半玻璃（透出信纸光点）+ 发光环带 + 下半金属壳，圆柱明暗塑形 */
+    .tc-orbit { position:relative; display:flex; align-items:center; justify-content:center; }
+    .tc-orbit-hero { width:252px; height:252px; }
+    .tc-orbit-cell { width:138px; height:138px; }
+    .tc-ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+    .tc-ring circle { fill:none; stroke-linecap:round; }
+    .tc-ring-bg { stroke:rgba(242,236,223,.13); }
+    .tc-ring-fg { stroke:#e8cfa0; filter:drop-shadow(0 0 5px rgba(232,207,160,.65)); }
+    .tc-due .tc-ring-fg { stroke:#ffd98a; filter:drop-shadow(0 0 9px rgba(255,217,138,.9)); }
+    .tc-orbit::after { content:''; position:absolute; left:50%; bottom:2%; width:56%; height:16px; transform:translateX(-50%);
+      border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,.5), transparent 68%); }
+    .tc-float { position:relative; z-index:1; animation:tcFloat 5.2s ease-in-out infinite alternate; }
+    @keyframes tcFloat { from { transform:translateY(5px) rotate(-1.4deg); } to { transform:translateY(-7px) rotate(1.4deg); } }
+    .tc-cap { position:relative; border-radius:999px; overflow:hidden;
+      box-shadow:0 20px 36px rgba(0,0,0,.48), inset 0 0 0 1px rgba(242,236,223,.22), inset -12px 0 22px rgba(0,0,0,.28), inset 10px 0 18px rgba(255,255,255,.10); }
+    .tc-cap-hero { width:126px; height:206px; }
+    .tc-cap-cell { width:64px; height:106px; }
+    .tc-by-lumi { --tc-dark:#6e3a4f; --tc-light:#d9a7ba; --tc-base:#96597a; }
+    .tc-by-zephyr { --tc-dark:#1c383f; --tc-light:#7fb3bd; --tc-base:#2f5560; }
+    .tc-cap-glass { position:absolute; left:0; right:0; top:0; height:53%;
+      background:linear-gradient(100deg, rgba(190,226,238,.34) 0%, rgba(150,200,222,.16) 42%, rgba(120,170,205,.10) 72%, rgba(90,140,180,.22) 100%);
+      box-shadow:inset 0 -14px 22px rgba(140,200,225,.18), inset 0 10px 18px rgba(255,255,255,.14); }
+    .tc-letter-in { position:absolute; left:50%; top:46%; width:52%; height:58%; transform:translate(-50%,-50%) rotate(-8deg);
+      border-radius:4px; opacity:.92;
+      background:repeating-linear-gradient(180deg,#f6ecd9 0 7px,#e7d7ba 7px 8px);
+      box-shadow:0 3px 10px rgba(0,0,0,.30), 0 0 16px rgba(246,236,217,.45); }
+    .tc-spark { position:absolute; border-radius:50%; background:#fff6e0; box-shadow:0 0 7px 2px rgba(255,240,205,.8); }
+    .tc-cap-shell { position:absolute; left:0; right:0; bottom:0; height:49%;
+      background:linear-gradient(90deg, var(--tc-dark) 0%, var(--tc-light) 26%, var(--tc-base) 52%, var(--tc-dark) 96%);
+      box-shadow:inset 0 8px 14px rgba(255,255,255,.16), inset 0 -16px 24px rgba(0,0,0,.34); }
+    .tc-cap-band { position:absolute; left:-2%; right:-2%; top:51%; height:11px; transform:translateY(-50%); z-index:2;
+      background:linear-gradient(180deg,#fbeecb 0%,#e8cfa0 45%,#b98f56 100%);
+      box-shadow:0 0 16px 3px rgba(232,207,160,.55), inset 0 1px 0 rgba(255,255,255,.8); }
+    .tc-cap-cell .tc-cap-band { height:7px; }
+    .tc-due .tc-cap-band { box-shadow:0 0 24px 6px rgba(255,217,138,.8), inset 0 1px 0 rgba(255,255,255,.9); }
+    .tc-cap-shine { position:absolute; left:13%; top:5%; width:17%; height:56%; border-radius:999px; z-index:3; pointer-events:none;
+      background:linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.10) 70%, transparent); filter:blur(1.5px); }
+    .tc-cap-open { overflow:visible; box-shadow:none; filter:saturate(.55) brightness(.94); }
+    .tc-cap-open .tc-cap-glass { transform:translate(-13px,-15px) rotate(-17deg); border-radius:999px 999px 10px 10px; }
+    .tc-cap-open .tc-cap-shell { transform:translate(11px,13px) rotate(11deg); border-radius:10px 10px 999px 999px; }
+    .tc-cap-open .tc-cap-band { opacity:.35; box-shadow:none; }
+    .tc-head { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:16px; letter-spacing:0.14em; color:#f2ecdf;
+      display:flex; align-items:center; gap:12px; margin:26px 2px 16px; }
+    .tc-head::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(232,207,160,.45), transparent); }
+    .tc-grid { display:grid; grid-template-columns:1fr 1fr; gap:28px 14px; }
+    .tc-cell { display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .tc-cell-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:15px; letter-spacing:0.05em; color:#f2ecdf; margin-top:12px; }
+    .tc-cell-meta { font-size:11.5px; color:rgba(242,236,223,.6); margin-top:4px; line-height:1.65; }
+    .tc-days-pill { margin-top:8px; padding:3px 11px; border-radius:999px; font-size:11.5px; letter-spacing:0.04em;
+      color:#e8cfa0; border:1px solid rgba(232,207,160,.42); background:rgba(232,207,160,.08); }
+    .tc-days-pill.due { color:#2a2145; background:linear-gradient(180deg,#ffe9b8,#ffd98a); border-color:transparent; font-weight:600; }
+    .tc-cell-actions { display:flex; align-items:center; gap:12px; margin-top:10px; }
+    .tc-open-btn { padding:9px 22px; border:none; border-radius:999px; cursor:pointer; font-family:inherit;
+      background:linear-gradient(180deg,#ffe9b8,#eec27c); color:#4a3560; font-size:13.5px; font-weight:600;
+      box-shadow:0 6px 18px rgba(238,194,124,.35); -webkit-tap-highlight-color:transparent; }
+    .tc-del { background:none; border:none; color:rgba(240,147,165,.85); font-size:12px; cursor:pointer; padding:4px 2px; font-family:inherit; }
+    .tc-empty { text-align:center; font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:14.5px; letter-spacing:0.06em;
+      color:rgba(242,236,223,.55); padding:26px 10px; line-height:1.9; }
+    .tc-form { padding:16px; border-radius:20px; background:rgba(242,236,223,.07);
+      border:1px solid rgba(242,236,223,.16); box-shadow:0 14px 30px rgba(0,0,0,.30), inset 0 1px 0 rgba(242,236,223,.12); }
+    .tc-input { width:100%; box-sizing:border-box; background:rgba(11,16,38,.45); border:1px solid rgba(242,236,223,.20);
+      border-radius:12px; padding:11px 13px; color:#f2ecdf; font-size:13.5px; font-family:inherit; outline:none; }
+    .tc-input::placeholder { color:rgba(242,236,223,.42); }
+    .tc-input:focus { border-color:rgba(232,207,160,.6); }
+    textarea.tc-input { resize:vertical; margin-top:10px; line-height:1.7; }
+    .tc-form-row { display:flex; gap:8px; margin-top:10px; align-items:center; }
+    .tc-form-label { font-size:12px; color:rgba(242,236,223,.66); flex-shrink:0; }
+    select.tc-input, input[type="date"].tc-input { flex:1; width:auto; padding:9px 11px; }
+    .tc-pending-img { width:100%; max-height:180px; object-fit:cover; border-radius:12px; margin-top:10px; display:block; }
+    .tc-btn-ghost { flex:1; padding:11px; border:1px solid rgba(242,236,223,.24); border-radius:12px;
+      background:rgba(242,236,223,.06); color:rgba(242,236,223,.88); font-size:13px; cursor:pointer; font-family:inherit; }
+    .tc-btn-main { flex:1; padding:11px; border:none; border-radius:12px; cursor:pointer; font-family:inherit;
+      background:linear-gradient(180deg,#c98ba0,#96597a); color:#fff7f2; font-size:13.5px; font-weight:600;
+      box-shadow:0 8px 20px rgba(150,89,122,.42); }
+    .tc-btn-ask { width:100%; margin-top:10px; padding:11px; border:1px solid rgba(232,207,160,.42); border-radius:12px;
+      background:rgba(232,207,160,.07); color:#e8cfa0; font-size:13px; cursor:pointer; font-family:inherit; }
+    .tc-btn-ask:disabled { opacity:.55; }
+    .tc-letter-card { display:flex; gap:16px; padding:18px 16px; margin-bottom:14px; border-radius:8px 18px 18px 8px;
+      background:linear-gradient(180deg,#fbf4e4,#f3e7cf); color:#393342;
+      box-shadow:0 14px 30px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.7); }
+    .tc-letter-side { flex-shrink:0; width:64px; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; }
+    .tc-letter-main { flex:1; min-width:0; }
+    .tc-letter-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:16.5px; letter-spacing:0.05em; }
+    .tc-letter-meta { font-size:11.5px; color:#8a7a68; margin-top:4px; }
+    .tc-letter-body { font-size:13.5px; line-height:1.8; margin-top:10px; white-space:pre-wrap; word-break:break-word; }
+    .tc-letter-img { width:100%; max-height:220px; object-fit:cover; border-radius:10px; margin-top:10px; display:block; }
+    .tc-letter-card .tc-del { color:#c2546e; margin-top:10px; }
+    @media (prefers-reduced-motion: reduce) {
+      .tc-float, .tc-hero-days.due { animation:none !important; }
+    }
     /* Studio 预览全屏玩：同一个 iframe 只改尺寸、不重载，游戏进度不丢 */
     #studioPreviewWrap.studio-fs { position:fixed; inset:0; z-index:210; background:var(--bg); padding:10px; display:flex; flex-direction:column; margin:0; }
     #studioPreviewWrap.studio-fs #studioFrame { flex:1; height:auto; }
@@ -1076,6 +1201,132 @@
 .z-live-sleep { transform-origin:50% 100%; animation:zBreathSleep 5.2s ease-in-out infinite; }
 #placeZephyrImg { transition:translate .35s ease-out, rotate .35s ease-out; }
 #placeZephyrBubble { position:absolute; top:5%; left:50%; transform:translateX(-50%); max-width:76%; background:rgba(255,255,255,.96); color:#3a3340; font-size:12.5px; line-height:1.55; padding:7px 12px; border-radius:14px; box-shadow:0 6px 18px rgba(20,10,40,.25); display:none; z-index:3; pointer-events:none; text-align:center; }
+
+    /* ═══ 栖 · 立体感补丁（Depth Layer，Claude 建议 2026-12-18 接入）═══
+       只加光、影、层：不改布局、不改颜色变量、不动 JS；阴影色跟主题 accent 走 */
+    :root {
+      --d-tint: color-mix(in srgb, var(--accent) 32%, #000);
+      --d-hi: rgba(255,255,255,.14);
+      --d-lo: rgba(0,0,0,.18);
+      --d-glow: color-mix(in srgb, var(--accent) 38%, transparent);
+      --elev-1: 0 1px 2px color-mix(in srgb, var(--d-tint) 16%, transparent), 0 3px 8px color-mix(in srgb, var(--d-tint) 12%, transparent);
+      --elev-2: 0 1px 2px color-mix(in srgb, var(--d-tint) 14%, transparent), 0 6px 14px color-mix(in srgb, var(--d-tint) 14%, transparent), 0 14px 30px color-mix(in srgb, var(--d-tint) 12%, transparent);
+      --elev-3: 0 2px 4px color-mix(in srgb, var(--d-tint) 14%, transparent), 0 12px 24px color-mix(in srgb, var(--d-tint) 18%, transparent), 0 28px 56px color-mix(in srgb, var(--d-tint) 18%, transparent);
+      --edge: inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo);
+    }
+    /* 浅色主题（已核真实 id：light/purple/bunny/kitty/melody/blush/lavender）：高光更亮、暗线更淡 */
+    [data-theme="light"], [data-theme="purple"], [data-theme="bunny"], [data-theme="kitty"],
+    [data-theme="melody"], [data-theme="blush"], [data-theme="lavender"] {
+      --d-hi: rgba(255,255,255,.85);
+      --d-lo: rgba(60,40,60,.06);
+      --d-glow: color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    /* 1. 气泡：微渐变 + 顶边高光 + 贴地阴影（玻璃材质开着时让位；无 backdrop-filter 新增） */
+    html .msg-row.ai .msg, html .msg-row.ai .voice-bubble {
+      background-image: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 60%);
+    }
+    html .msg-row.user .msg, html .msg-row.user .voice-bubble {
+      background-image: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 52%),
+                        linear-gradient(135deg, transparent 40%, rgba(0,0,0,.10));
+    }
+    html:not(.mat-glass) .msg-row.ai .msg, html:not(.mat-glass) .msg-row.ai .voice-bubble {
+      box-shadow: var(--elev-1), inset 0 1px 0 var(--d-hi);
+    }
+    html:not(.mat-glass) .msg-row.user .msg, html:not(.mat-glass) .msg-row.user .voice-bubble {
+      box-shadow: 0 2px 4px color-mix(in srgb, var(--bubble-user) 30%, transparent),
+                  0 8px 18px color-mix(in srgb, var(--bubble-user) 26%, transparent),
+                  inset 0 1px 0 rgba(255,255,255,.30);
+    }
+    /* 2. 顶栏：悬浮的影代替平线（液态玻璃开着时让位） */
+    .header {
+      border-bottom-color: transparent;
+      box-shadow: 0 1px 0 var(--border), 0 8px 22px color-mix(in srgb, var(--d-tint) 12%, transparent), inset 0 1px 0 var(--d-hi);
+    }
+    html.lg-on .header { box-shadow: none; }
+    /* 3. 输入胶囊 + 发送钮 */
+    .composer-capsule { box-shadow: var(--elev-2), var(--edge); }
+    html.lg-on .composer-capsule { box-shadow: none; }
+    .send-btn {
+      background-image: linear-gradient(160deg, color-mix(in srgb, #fff 26%, var(--accent)), var(--accent) 55%, color-mix(in srgb, #000 16%, var(--accent)));
+      box-shadow: 0 4px 10px var(--d-glow), 0 1px 2px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 4px rgba(0,0,0,.14);
+    }
+    .send-btn:active { box-shadow: 0 1px 3px var(--d-glow), inset 0 2px 4px rgba(0,0,0,.2); }
+    /* 4. + 面板、侧栏：悬空层 */
+    .plus-panel { box-shadow: var(--elev-3), var(--edge); }
+    .sidebar.show { box-shadow: 18px 0 48px color-mix(in srgb, var(--d-tint) 28%, transparent); }
+    .nav-item { transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+    .nav-item:active { transform: translateX(2px) scale(.985); }
+    /* 5. 设置卡片组 */
+    .s-card {
+      background-image: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 40%);
+      box-shadow: var(--elev-1), var(--edge);
+    }
+    /* 6. 首页空间感：柔光背景只在跟随主题时生效——她自设纯色/图片背景（home-bg-custom）时不盖 */
+    #homePage:not(.home-bg-custom) {
+      background-image:
+        radial-gradient(70% 38% at 18% 6%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+        radial-gradient(60% 34% at 92% 46%, color-mix(in srgb, var(--accent-s) 18%, transparent), transparent 72%),
+        radial-gradient(80% 30% at 40% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+        linear-gradient(180deg, color-mix(in srgb, var(--bg) 84%, var(--accent) 16%) 0%, var(--bg) 55%, color-mix(in srgb, var(--bg) 90%, var(--accent) 10%) 100%);
+    }
+    #homePage:not(.home-bg-custom) .home-welcome {
+      text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent), 0 2px 14px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    /* 7. 首页卡片：玻璃片 + 高光 + 按下沉/悬停浮 */
+    .home-card, .home-meet-card {
+      position: relative;
+      background-image: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,0) 46%),
+                        linear-gradient(0deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 60%);
+      box-shadow: var(--elev-2), var(--edge);
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (hover: hover) {
+      .home-card:hover { transform: translateY(-3px); box-shadow: var(--elev-3), var(--edge); }
+    }
+    .home-card:active { transform: translateY(1px) scale(.985); box-shadow: var(--elev-1), var(--edge); }
+    .home-card-ico {
+      background-image: linear-gradient(150deg, color-mix(in srgb, #fff 40%, transparent), transparent 70%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 2px color-mix(in srgb, var(--accent) 20%, transparent), 0 3px 8px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .home-meet-avatar { box-shadow: 0 3px 10px color-mix(in srgb, var(--d-tint) 24%, transparent); }
+    /* 8. 两张大卡：chat 光泽主按钮 / World 纵深小宇宙 */
+    .home-chat-card {
+      position: relative; overflow: hidden;
+      box-shadow: 0 2px 4px color-mix(in srgb, var(--accent) 24%, transparent),
+                  0 14px 34px color-mix(in srgb, var(--accent) 36%, transparent),
+                  inset 0 1px 0 rgba(255,255,255,.42), inset 0 -10px 24px rgba(0,0,0,.08);
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .home-chat-card::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 38%);
+    }
+    .home-chat-card:active, .home-world-card:active { transform: scale(.985); }
+    .home-world-card {
+      position: relative; overflow: hidden;
+      box-shadow: 0 2px 4px rgba(10,10,50,.30), 0 16px 38px rgba(10,10,60,.42),
+                  0 0 0 1px rgba(255,255,255,.04), inset 0 1px 0 rgba(255,255,255,.22),
+                  inset 0 -24px 40px rgba(0,0,0,.28);
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .home-world-card::before {
+      content: ''; position: absolute; right: -30px; top: -40px; width: 180px; height: 150px;
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(150,140,255,.38), rgba(150,140,255,0));
+      filter: blur(6px);
+    }
+    .home-chat-card .home-chat-ico, .home-world-card .home-chat-ico {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 6px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.14);
+    }
+    /* 9. 通用小件厚度 */
+    .home-meet-edit, .home-card-row .hc-btn { box-shadow: var(--elev-1), inset 0 1px 0 var(--d-hi); }
+    .home-meet-edit:active, .home-card-row .hc-btn:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,.12); }
+    /* 10. 减少动态效果 */
+    @media (prefers-reduced-motion: reduce) {
+      .home-card, .home-chat-card, .home-world-card, .nav-item { transition: none; }
+      .home-card:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -3282,47 +3533,48 @@
   </div>
 </div>
 
-<!-- ══ 时间胶囊 Time Capsule ══ -->
+<!-- ══ 时间胶囊：深空漂流，胶囊本身是主角 ══ -->
 <div class="settings-page" id="capsulePage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()">←</button>
-    <div class="settings-topbar-title">Time Capsule</div>
+    <div class="settings-topbar-title tc-title">时间胶囊</div>
   </div>
-  <div class="settings-body">
-    <div class="s-section">
-      <div class="s-section-title">Time Capsule</div>
+  <div class="settings-body tc-body">
+    <div class="tc-scene">
+      <div class="tc-scene-sub" id="tcSceneSub"></div>
+      <div class="tc-hero" id="tcHero"></div>
+    </div>
+    <div class="s-section" id="tcSealedSection">
+      <div class="tc-head">封存中</div>
+      <div id="capsuleSealed" class="tc-grid"></div>
     </div>
     <div class="s-section">
-      <div class="s-section-title">封一颗新胶囊</div>
-      <div class="s-card" style="padding:12px;">
-        <input id="capsuleTitle" type="text" placeholder="给这颗胶囊起个名字" style="width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;color:var(--text);font-size:13.5px;font-family:inherit;">
-        <textarea id="capsuleContent" rows="4" placeholder="想对未来的你们说的话……" style="width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;color:var(--text);font-size:13.5px;font-family:inherit;resize:vertical;margin-top:8px;"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
-          <span style="font-size:12px;color:var(--text-pale);flex-shrink:0;">什么时候打开</span>
-          <select id="capsuleWhen" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px;color:var(--text);font-size:13px;">
+      <div class="tc-head">封一颗新胶囊</div>
+      <div class="tc-form">
+        <input id="capsuleTitle" class="tc-input" type="text" placeholder="给这颗胶囊起个名字">
+        <textarea id="capsuleContent" class="tc-input" rows="4" placeholder="想对未来的你们说的话……"></textarea>
+        <div class="tc-form-row">
+          <span class="tc-form-label">什么时候打开</span>
+          <select id="capsuleWhen" class="tc-input">
             <option value="1">一个月后</option>
             <option value="3">三个月后</option>
             <option value="6" selected>半年后</option>
             <option value="12">一年后</option>
             <option value="custom">自定义日期</option>
           </select>
-          <input id="capsuleDate" type="date" style="display:none;flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px;color:var(--text);font-size:13px;">
+          <input id="capsuleDate" class="tc-input" type="date" style="display:none;">
         </div>
-        <img id="capsulePendingImg" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px;">
-        <div style="display:flex;gap:8px;margin-top:9px;">
-          <button onclick="document.getElementById('capsuleFile').click()" style="flex:1;padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-dim);font-size:13px;cursor:pointer;">放一张照片进去</button>
+        <img id="capsulePendingImg" class="tc-pending-img" style="display:none;">
+        <div class="tc-form-row">
+          <button class="tc-btn-ghost" onclick="document.getElementById('capsuleFile').click()">放一张照片进去</button>
           <input type="file" id="capsuleFile" accept="image/*" style="display:none;" onchange="pickCapsulePhoto(this)">
-          <button onclick="sealCapsule()" style="flex:1;padding:9px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer;">封存胶囊</button>
+          <button class="tc-btn-main" onclick="sealCapsule()">封存胶囊</button>
         </div>
-        <button onclick="askZephyrCapsule(this)" style="width:100%;margin-top:8px;padding:9px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--accent-s);font-size:13px;cursor:pointer;">请 Zephyr 写一封给未来的信</button>
+        <button class="tc-btn-ask" onclick="askZephyrCapsule(this)">请 Zephyr 写一封给未来的信</button>
       </div>
     </div>
     <div class="s-section">
-      <div class="s-section-title">封存中</div>
-      <div id="capsuleSealed"></div>
-    </div>
-    <div class="s-section">
-      <div class="s-section-title">已经打开的</div>
+      <div class="tc-head">已经打开的</div>
       <div id="capsuleOpened"></div>
     </div>
   </div>
@@ -13961,82 +14213,156 @@ function deleteCapsule(id){
   storeCapsules(loadCapsules().filter(c=>c.id!==id));
   renderCapsules();
 }
+function tcProgress(c){
+  const total = c.openTs - c.createdTs;
+  if(!(total > 0)) return Date.now() >= c.openTs ? 1 : 0;
+  return Math.min(1, Math.max(0, (Date.now() - c.createdTs) / total));
+}
+function tcCapEl(c, size, idx){
+  const due = Date.now() >= c.openTs;
+  const orbit = document.createElement('div');
+  orbit.className = 'tc-orbit tc-orbit-' + size + (due ? ' tc-due' : '');
+  const C = 2 * Math.PI * 46;
+  const sw = size === 'hero' ? 2.1 : 2.7;
+  orbit.innerHTML = '<svg class="tc-ring" viewBox="0 0 100 100" aria-hidden="true">'
+    + '<circle class="tc-ring-bg" cx="50" cy="50" r="46" stroke-width="' + sw + '"></circle>'
+    + '<circle class="tc-ring-fg" cx="50" cy="50" r="46" stroke-width="' + sw + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - tcProgress(c))).toFixed(1) + '"></circle></svg>';
+  const float = document.createElement('div');
+  float.className = 'tc-float';
+  float.style.animationDelay = (-(idx % 5) * 1.15) + 's';
+  const cap = document.createElement('div');
+  cap.className = 'tc-cap tc-cap-' + size + ' ' + (c.by === 'zephyr' ? 'tc-by-zephyr' : 'tc-by-lumi');
+  cap.innerHTML = '<div class="tc-cap-glass"><div class="tc-letter-in"></div>'
+    + '<span class="tc-spark" style="left:24%;top:20%;width:4px;height:4px;"></span>'
+    + '<span class="tc-spark" style="right:22%;top:34%;width:3px;height:3px;"></span>'
+    + '<span class="tc-spark" style="left:32%;top:64%;width:3px;height:3px;"></span></div>'
+    + '<div class="tc-cap-shell"></div><div class="tc-cap-band"></div><div class="tc-cap-shine"></div>';
+  float.appendChild(cap);
+  orbit.appendChild(float);
+  return orbit;
+}
+function tcOpenBtn(c){
+  const ob = document.createElement('button');
+  ob.className = 'tc-open-btn';
+  ob.textContent = '打开胶囊';
+  ob.onclick = ()=>openCapsule(c.id);
+  return ob;
+}
+function tcDelBtn(c){
+  const del = document.createElement('button');
+  del.className = 'tc-del';
+  del.textContent = '删除';
+  del.onclick = ()=>deleteCapsule(c.id);
+  return del;
+}
 function renderCapsules(){
+  const heroBox = document.getElementById('tcHero');
+  const subBox = document.getElementById('tcSceneSub');
   const sealedBox = document.getElementById('capsuleSealed');
+  const sealedSection = document.getElementById('tcSealedSection');
   const openedBox = document.getElementById('capsuleOpened');
-  if(!sealedBox || !openedBox) return;
+  if(!heroBox || !sealedBox || !openedBox) return;
   const BY = { lumi:'糯糯封的', zephyr:'Zephyr 封的' };
   const list = loadCapsules();
   const sealed = list.filter(c=>!c.opened).sort((a,b)=>a.openTs-b.openTs);
   const opened = list.filter(c=>c.opened).sort((a,b)=>b.openedTs-a.openedTs);
+  heroBox.innerHTML = '';
   sealedBox.innerHTML = '';
   openedBox.innerHTML = '';
-  if(!sealed.length) sealedBox.innerHTML = '<div style="text-align:center;color:var(--text-pale);font-size:13px;padding:14px 0;">没有封存中的胶囊</div>';
-  sealed.forEach(c=>{
+  if(subBox) subBox.textContent = sealed.length
+    ? '共 ' + list.length + ' 颗胶囊 · ' + sealed.length + ' 颗还在星空里漂着'
+    : (list.length ? '共 ' + list.length + ' 颗胶囊 · 都已经打开啦' : '把想说的话封进胶囊，交给未来的你们');
+  // 主视觉：最近到期的一颗大胶囊（到期未开的天然排最前）
+  const hero = sealed[0];
+  if(!hero){
+    heroBox.innerHTML = '<div class="tc-empty">还没有封存的胶囊<br>在下面封一颗，送它去星空里漂一会儿</div>';
+  } else {
+    const due = Date.now() >= hero.openTs;
+    const days = Math.max(0, Math.ceil((hero.openTs - Date.now()) / 86400000));
+    heroBox.appendChild(tcCapEl(hero, 'hero', 0));
+    const t = document.createElement('div');
+    t.className = 'tc-hero-title';
+    t.textContent = hero.title || '（无题胶囊）';
+    const meta = document.createElement('div');
+    meta.className = 'tc-hero-meta';
+    meta.textContent = (BY[hero.by] || '') + ' · ' + fmtWallDate(hero.createdTs) + ' 封存 · 约定 ' + fmtWallDate(hero.openTs) + ' 打开' + (hero.img ? ' · 里面有一张照片' : '');
+    const st = document.createElement('div');
+    st.className = 'tc-hero-days' + (due ? ' due' : '');
+    st.textContent = due ? '到时间啦，可以打开了' : '还有 ' + days + ' 天打开';
+    const actions = document.createElement('div');
+    actions.className = 'tc-hero-actions';
+    if(due) actions.appendChild(tcOpenBtn(hero));
+    actions.appendChild(tcDelBtn(hero));
+    heroBox.appendChild(t);
+    heroBox.appendChild(meta);
+    heroBox.appendChild(st);
+    heroBox.appendChild(actions);
+  }
+  // 其余封存中的小胶囊网格
+  const rest = sealed.slice(1);
+  if(sealedSection) sealedSection.style.display = rest.length ? '' : 'none';
+  rest.forEach((c, i)=>{
     const due = Date.now() >= c.openTs;
     const days = Math.max(0, Math.ceil((c.openTs - Date.now()) / 86400000));
-    const card = document.createElement('div');
-    card.className = 's-card';
-    card.style.cssText = 'padding:12px;margin-bottom:10px;' + (due ? 'border:1px solid var(--accent);' : '');
+    const cell = document.createElement('div');
+    cell.className = 'tc-cell';
+    cell.appendChild(tcCapEl(c, 'cell', i + 1));
     const t = document.createElement('div');
-    t.style.cssText = 'font-size:14px;color:var(--text);';
+    t.className = 'tc-cell-title';
     t.textContent = c.title || '（无题胶囊）';
     const meta = document.createElement('div');
-    meta.style.cssText = 'font-size:11.5px;color:var(--text-pale);margin-top:4px;line-height:1.6;';
-    meta.textContent = (BY[c.by] || '') + ' · ' + fmtWallDate(c.createdTs) + ' 封存 · 约定 ' + fmtWallDate(c.openTs) + ' 打开' + (c.img ? ' · 里面有一张照片' : '');
-    const st = document.createElement('div');
-    st.style.cssText = 'font-size:12.5px;margin-top:6px;color:' + (due ? 'var(--accent-s)' : 'var(--text-dim)') + ';';
-    st.textContent = due ? '到时间啦，可以打开了' : '封存中，内容保密 · 还有 ' + days + ' 天';
-    card.appendChild(t);
-    card.appendChild(meta);
-    card.appendChild(st);
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;margin-top:9px;';
-    if(due){
-      const ob = document.createElement('button');
-      ob.textContent = '打开胶囊';
-      ob.style.cssText = 'flex:1;padding:9px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer;';
-      ob.onclick = ()=>openCapsule(c.id);
-      row.appendChild(ob);
-    }
-    const del = document.createElement('button');
-    del.textContent = '删除';
-    del.style.cssText = 'padding:9px 14px;border:1px solid var(--border);border-radius:10px;background:transparent;color:#e0657a;font-size:13px;cursor:pointer;';
-    del.onclick = ()=>deleteCapsule(c.id);
-    row.appendChild(del);
-    card.appendChild(row);
-    sealedBox.appendChild(card);
+    meta.className = 'tc-cell-meta';
+    meta.textContent = (BY[c.by] || '') + ' · 约定 ' + fmtWallDate(c.openTs) + ' 打开' + (c.img ? ' · 有照片' : '');
+    const pill = document.createElement('div');
+    pill.className = 'tc-days-pill' + (due ? ' due' : '');
+    pill.textContent = due ? '到时间啦' : '还有 ' + days + ' 天';
+    const actions = document.createElement('div');
+    actions.className = 'tc-cell-actions';
+    if(due) actions.appendChild(tcOpenBtn(c));
+    actions.appendChild(tcDelBtn(c));
+    cell.appendChild(t);
+    cell.appendChild(meta);
+    cell.appendChild(pill);
+    cell.appendChild(actions);
+    sealedBox.appendChild(cell);
   });
-  if(!opened.length) openedBox.innerHTML = '<div style="text-align:center;color:var(--text-pale);font-size:13px;padding:14px 0;">还没有打开过的胶囊</div>';
+  // 已打开的：壳分开的胶囊 + 纸页信卡
+  if(!opened.length) openedBox.innerHTML = '<div class="tc-empty">还没有打开过的胶囊</div>';
   opened.forEach(c=>{
     const card = document.createElement('div');
-    card.className = 's-card';
-    card.style.cssText = 'padding:12px;margin-bottom:10px;';
+    card.className = 'tc-letter-card';
+    const side = document.createElement('div');
+    side.className = 'tc-letter-side';
+    const cap = document.createElement('div');
+    cap.className = 'tc-cap tc-cap-cell tc-cap-open ' + (c.by === 'zephyr' ? 'tc-by-zephyr' : 'tc-by-lumi');
+    cap.innerHTML = '<div class="tc-cap-glass"><div class="tc-letter-in"></div></div>'
+      + '<div class="tc-cap-shell"></div><div class="tc-cap-band"></div>';
+    side.appendChild(cap);
+    const main = document.createElement('div');
+    main.className = 'tc-letter-main';
     const t = document.createElement('div');
-    t.style.cssText = 'font-size:14px;color:var(--text);';
+    t.className = 'tc-letter-title';
     t.textContent = c.title || '（无题胶囊）';
     const meta = document.createElement('div');
-    meta.style.cssText = 'font-size:11.5px;color:var(--text-pale);margin-top:4px;';
+    meta.className = 'tc-letter-meta';
     meta.textContent = (BY[c.by] || '') + ' · ' + fmtWallDate(c.createdTs) + ' 写下 · ' + fmtWallDate(c.openedTs) + ' 打开';
-    card.appendChild(t);
-    card.appendChild(meta);
+    main.appendChild(t);
+    main.appendChild(meta);
     if(c.content){
       const body = document.createElement('div');
-      body.style.cssText = 'font-size:13.5px;line-height:1.75;color:var(--text);margin-top:8px;white-space:pre-wrap;word-break:break-word;';
+      body.className = 'tc-letter-body';
       body.textContent = c.content;
-      card.appendChild(body);
+      main.appendChild(body);
     }
     if(c.img){
       const img = document.createElement('img');
       img.src = c.img;
-      img.style.cssText = 'width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px;display:block;';
-      card.appendChild(img);
+      img.className = 'tc-letter-img';
+      main.appendChild(img);
     }
-    const del = document.createElement('button');
-    del.textContent = '删除';
-    del.style.cssText = 'background:none;border:none;color:#e0657a;font-size:11.5px;cursor:pointer;padding:2px;margin-top:8px;';
-    del.onclick = ()=>deleteCapsule(c.id);
-    card.appendChild(del);
+    main.appendChild(tcDelBtn(c));
+    card.appendChild(side);
+    card.appendChild(main);
     openedBox.appendChild(card);
   });
 }
