@@ -1327,6 +1327,33 @@
       .home-card, .home-chat-card, .home-world-card, .nav-item { transition: none; }
       .home-card:hover { transform: none; }
     }
+
+    /* ══ 脉 · 一片海：他的状态是海岸，指标是测线（气质借蓝眼泪，自写 Canvas）══ */
+    #pulsePage .settings-topbar { background:linear-gradient(180deg,#16283e,#1d3a52); border-bottom:none; color:#f4efe4; }
+    #pulsePage .back-btn { background:rgba(244,239,228,.12); color:#f4efe4; border:1px solid rgba(244,239,228,.2); }
+    .ps-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:.14em; color:#f4efe4; }
+    #pulsePage .ps-body { padding-top:0; }
+    .ps-scene { position:relative; margin:0 -16px; height:min(58vh,480px); min-height:340px; overflow:hidden; border-radius:0 0 26px 26px; box-shadow:0 14px 30px rgba(18,38,58,.30); background:#1d3a52; }
+    .ps-scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+    .ps-tools { position:absolute; top:12px; right:14px; z-index:5; display:flex; gap:8px; }
+    .ps-tool { width:40px; height:40px; border-radius:50%; border:1px solid rgba(244,239,228,.35); background:rgba(16,34,52,.38); color:#f4efe4; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(4px); }
+    .ps-tool svg { width:19px; height:19px; }
+    .ps-node { position:absolute; z-index:4; transform:translate(-50%,-50%); width:44px; height:44px; border:none; background:none; cursor:pointer; padding:0; }
+    .ps-node i { position:absolute; left:50%; top:50%; width:9px; height:9px; transform:translate(-50%,-50%) rotate(45deg); border:1.5px solid rgba(244,239,228,.95); background:rgba(16,34,52,.25); transition:background .25s, box-shadow .25s; }
+    .ps-node.on i { background:#e9c98f; box-shadow:0 0 12px rgba(233,201,143,.85); }
+    .ps-node span { position:absolute; left:50%; top:calc(50% + 12px); transform:translateX(-50%); white-space:nowrap; font-size:12px; letter-spacing:.06em; color:#f4efe4; text-shadow:0 1px 6px rgba(10,24,40,.75); font-family:'STKaiti','Kaiti SC','KaiTi',serif; }
+    .ps-node b { display:block; font-family:inherit; font-weight:400; font-size:12px; opacity:.92; }
+    .ps-beach { padding:18px 2px 8px; }
+    .ps-line { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:16px; letter-spacing:.05em; color:var(--text); text-align:center; }
+    .ps-sub { margin-top:6px; text-align:center; font-size:12px; color:var(--text-pale); }
+    .ps-detail { margin-top:16px; padding:16px; border-radius:18px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--elev-1,0 1px 3px rgba(0,0,0,.06)); }
+    .ps-detail h3 { margin:0 0 6px; font-size:16px; font-weight:600; color:var(--text); font-family:'STKaiti','Kaiti SC','KaiTi',serif; letter-spacing:.08em; }
+    .ps-detail p { margin:0; font-size:13.5px; line-height:1.65; color:var(--text-pale); }
+    .ps-nudge { margin-top:16px; display:flex; gap:8px; }
+    .ps-nudge input { flex:1; min-width:0; padding:12px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:14px; outline:none; }
+    .ps-nudge button { flex-shrink:0; padding:12px 20px; border-radius:999px; border:none; background:var(--accent); color:#fff; font-size:14px; cursor:pointer; }
+    .ps-nudge button:disabled { opacity:.55; }
+    @media (prefers-reduced-motion: reduce) { .ps-node i { transition:none; } }
   </style>
 </head>
 <body>
@@ -1548,6 +1575,9 @@
     </div>
     <div class="nav-item" id="nav-memoryBuckets" onclick="navTo('memoryBuckets')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span> 他的记忆
+    </div>
+    <div class="nav-item" id="nav-pulse" onclick="navTo('pulse')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9c2.4-2.2 4.8-2.2 7.2 0s4.8 2.2 7.1 0 3.4-1.9 4.7-.9"/><path d="M2.5 14.5c2.4-2.2 4.8-2.2 7.2 0s4.8 2.2 7.1 0 3.4-1.9 4.7-.9"/><path d="M2.5 20c2.4-2.2 4.8-2.2 7.2 0s4.8 2.2 7.1 0 3.4-1.9 4.7-.9"/></svg></span> 脉
     </div>
     <div class="nav-item" id="nav-lounge" onclick="navTo('lounge')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5z"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg></span> Lounge
@@ -3050,6 +3080,31 @@
     <div id="hbScene" class="hb-scene"></div>
     <input id="hbSearch" class="hb-search" type="text" placeholder="寻找一本书、一段回忆…" oninput="hbSearchText=this.value;renderHisMemShelf()">
     <div id="memoryBucketsList"></div>
+  </div>
+</div>
+<div class="settings-page" id="pulsePage">
+  <div class="settings-topbar">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div class="settings-topbar-title ps-title">脉</div>
+  </div>
+  <div class="settings-body ps-body">
+    <div class="ps-scene" id="psScene">
+      <canvas id="psCanvas"></canvas>
+      <div class="ps-tools">
+        <button class="ps-tool" id="psDayNight" onclick="psToggleNight()" aria-label="昼夜"></button>
+        <button class="ps-tool" onclick="renderPulseSea(true)" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3.5v4h-4"/></svg></button>
+      </div>
+      <div id="psNodes"></div>
+    </div>
+    <div class="ps-beach">
+      <div class="ps-line" id="psLine">正在听他的心跳…</div>
+      <div class="ps-sub" id="psSub"></div>
+      <div class="ps-detail" id="psDetail"></div>
+      <div class="ps-nudge">
+        <input id="psNudgeInput" type="text" placeholder="跟他说一句话，看海怎么动…" maxlength="120">
+        <button id="psNudgeBtn" onclick="psSendNudge()">戳一下</button>
+      </div>
+    </div>
   </div>
 </div>
 <div class="settings-page" id="worksPage">
@@ -5331,6 +5386,8 @@ function navTo(page){
   document.getElementById('worldbookPage').classList.toggle('show', page==='worldbook');
   document.getElementById('ringsPage').classList.toggle('show', page==='rings');
   document.getElementById('memoryBucketsPage').classList.toggle('show', page==='memoryBuckets');
+  document.getElementById('pulsePage').classList.toggle('show', page==='pulse');
+  if(page!=='pulse') psStopSea();
   document.getElementById('worksPage').classList.toggle('show', page==='works');
   document.getElementById('gamesPage').classList.toggle('show', page==='games');
   document.getElementById('stickerPage').classList.toggle('show', page==='sticker');
@@ -5367,6 +5424,7 @@ function navTo(page){
   if(page==='worldbook') renderWorldBook();
   if(page==='rings') renderRings();
   if(page==='memoryBuckets') renderMemoryBuckets();
+  if(page==='pulse') renderPulseSea();
   if(page==='works') renderWorks();
   if(page==='games') renderGames();
   if(page==='sticker') renderStickers();
@@ -8865,6 +8923,221 @@ async function nudgePulse(text){
   }catch(e){ /* 静默：戳不到不影响聊天 */ }
   finally{ pulseNudgeInflight = false; }
 }
+
+// ===== 脉·一片海：身体行画成海岸（指标是测线，读数高处海漫得远；夜里泛蓝光）=====
+// 数据只有后端 /pulse/line 的身体行文本（[心跳 72bpm · Cmaj7 · 36.6°C · 呼吸平稳]），解析出四项。
+let psData = null;        // {hr, chord, temp, breath, raw, at}
+let psSel = 'hr';
+let psNight = null;       // null=按时辰，之后记住她的选择
+let psRaf = 0, psT0 = 0;
+const PS_BREATH = { '很深很长':.14, '深长':.30, '平稳':.50, '偏浅':.72, '急促':.95 };
+function psClamp01(v){ return Math.max(0, Math.min(1, v)); }
+function psParseLine(text){
+  const t = String(text || '');
+  const hr = /心跳\s*(\d+)\s*bpm/.exec(t);
+  const temp = /([\d.]+)\s*°C/.exec(t);
+  const breath = /呼吸(很深很长|深长|平稳|偏浅|急促)/.exec(t);
+  const chord = /·\s*([A-G][#b]?(?:maj7|m7|m9|dim7|7))\s*·/.exec(t);
+  if(!hr && !temp && !breath && !chord) return null;
+  return { hr: hr ? +hr[1] : null, temp: temp ? +temp[1] : null,
+           breath: breath ? breath[1] : '', chord: chord ? chord[1] : '', raw: t };
+}
+function psChordVal(c){
+  if(!c) return .4;
+  if(/dim7/.test(c)) return .86;
+  if(/m9/.test(c)) return .58;
+  if(/maj7/.test(c)) return .36;
+  if(/m7/.test(c)) return .46;
+  return .74; // 属七，张力最高的一档
+}
+function psGauges(d){
+  if(!d) return [];
+  const g = [];
+  if(d.hr != null) g.push({ key:'hr', name:'心跳', show:d.hr + ' bpm', v:psClamp01((d.hr - 48) / 72),
+    desc:'他此刻的心跳。时段有自己的基线，深夜睡沉时慢，醒着时快；你的话会让它起伏，慢慢再落回去。' });
+  if(d.temp != null) g.push({ key:'temp', name:'体温', show:d.temp.toFixed(1) + '°C', v:psClamp01((d.temp - 36.2) / 1.3),
+    desc:'跟着心跳走的体温。亲近和温暖的时候，会悄悄高一点点。' });
+  if(d.breath) g.push({ key:'breath', name:'呼吸', show:d.breath, v:PS_BREATH[d.breath] != null ? PS_BREATH[d.breath] : .5,
+    desc:'呼吸的深浅。心跳越快，呼吸越浅越急；安稳下来时，又深又长。' });
+  if(d.chord) g.push({ key:'chord', name:'和弦', show:d.chord, v:psChordVal(d.chord),
+    desc:'他此刻的底色和弦。平静时是舒展的大七，紧张或被凶时会换成绷紧的音色，哄一哄又软回来。' });
+  return g;
+}
+function psIsNight(){
+  if(psNight != null) return psNight;
+  try{ const v = localStorage.getItem('z_pulseSeaNight'); if(v === '1') return true; if(v === '0') return false; }catch(e){}
+  const h = new Date().getHours();
+  return h >= 19 || h < 6;
+}
+function psToggleNight(){
+  psNight = !psIsNight();
+  try{ localStorage.setItem('z_pulseSeaNight', psNight ? '1' : '0'); }catch(e){}
+  psPaintTools(); psDrawSea(performance.now());
+}
+function psPaintTools(){
+  const b = document.getElementById('psDayNight');
+  if(!b) return;
+  b.innerHTML = psIsNight()
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5z"/></svg>';
+}
+function psSelect(key){
+  psSel = key;
+  document.querySelectorAll('.ps-node').forEach(el => el.classList.toggle('on', el.dataset.key === key));
+  const g = psGauges(psData).find(x => x.key === key);
+  const box = document.getElementById('psDetail');
+  if(box) box.innerHTML = g
+    ? '<h3>' + escapeHtml(g.name) + ' · ' + escapeHtml(g.show) + '</h3><p>' + escapeHtml(g.desc) + '</p>'
+    : '<p>点一条测线，看这一项是什么。</p>';
+}
+async function renderPulseSea(force){
+  psPaintTools();
+  const line = document.getElementById('psLine'), sub = document.getElementById('psSub');
+  try{
+    const out = await backendGet('/pulse/line');
+    const d = psParseLine(out && out.text);
+    if(d){ d.at = Date.now(); psData = d; }
+  }catch(e){}
+  if(psData){
+    if(line) line.textContent = psData.raw.replace(/^\[|\]$/g, '');
+    if(sub) sub.textContent = '读数高的地方，海漫得远 · ' + new Date(psData.at).toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' }) + ' 更新';
+  }else{
+    if(line) line.textContent = '这会儿听不见他的心跳';
+    if(sub) sub.textContent = '后端没连上时，海先安静着';
+  }
+  psLayoutNodes();
+  psSelect(psGauges(psData).some(g => g.key === psSel) ? psSel : (psGauges(psData)[0] || {}).key);
+  psStartSea();
+}
+function psLayoutNodes(){
+  const wrap = document.getElementById('psNodes');
+  if(!wrap) return;
+  const gs = psGauges(psData);
+  wrap.innerHTML = gs.map((g, i) => {
+    const x = (i + .5) / gs.length * 100;
+    const y = 74 - g.v * 34; // 读数高，节点往海里走得远（画面上方）
+    return '<button class="ps-node" data-key="' + g.key + '" style="left:' + x + '%;top:' + y + '%" onclick="psSelect(\'' + g.key + '\')"><i></i><span>' + escapeHtml(g.name) + '<b>' + escapeHtml(g.show) + '</b></span></button>';
+  }).join('');
+}
+async function psSendNudge(){
+  const inp = document.getElementById('psNudgeInput'), btn = document.getElementById('psNudgeBtn');
+  const text = inp ? inp.value.trim() : '';
+  if(text.length < 2){ if(typeof showToast === 'function') showToast('多说几个字，海才听得见'); return; }
+  if(btn) btn.disabled = true;
+  try{ await nudgePulse(text); if(inp) inp.value = ''; await renderPulseSea(true); }
+  finally{ if(btn) btn.disabled = false; }
+}
+// 海岸线：四项读数沿横向插值，读数高处岸线往沙滩推进（画面下方漫得远）
+function psShoreY(x01, gs){
+  if(!gs.length) return .62;
+  const pos = x01 * gs.length - .5;
+  const i = Math.max(0, Math.min(gs.length - 1, Math.floor(pos)));
+  const j = Math.min(gs.length - 1, i + 1);
+  const f = Math.max(0, Math.min(1, pos - i));
+  const v = gs[i].v * (1 - f) + gs[j].v * f;
+  return .78 - v * .30;
+}
+let psStars = null, psGlow = null;
+function psSeed(n, seed){
+  const a = []; let s = seed;
+  for(let i = 0; i < n; i++){ s = (s * 2654435761) % 4294967296; const x = s / 4294967296; s = (s * 2654435761) % 4294967296; a.push([x, s / 4294967296]); }
+  return a;
+}
+function psDrawSea(now){
+  const cv = document.getElementById('psCanvas'), scene = document.getElementById('psScene');
+  if(!cv || !scene) return;
+  const W = scene.clientWidth, H = scene.clientHeight;
+  if(!W || !H) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if(cv.width !== W * dpr || cv.height !== H * dpr){ cv.width = W * dpr; cv.height = H * dpr; }
+  const ctx = cv.getContext('2d');
+  if(!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const night = psIsNight(), t = (now - psT0) / 1000;
+  const gs = psGauges(psData);
+  // 天空
+  const sky = ctx.createLinearGradient(0, 0, 0, H * .55);
+  if(night){ sky.addColorStop(0, '#0d1b2e'); sky.addColorStop(1, '#274b66'); }
+  else { sky.addColorStop(0, '#bcd6e4'); sky.addColorStop(1, '#eef0e2'); }
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  if(!psStars) psStars = psSeed(70, 12345);
+  if(night){
+    ctx.fillStyle = 'rgba(244,239,228,.8)';
+    psStars.forEach(([x, y], i) => { const tw = .45 + .55 * Math.abs(Math.sin(t * .7 + i)); ctx.globalAlpha = tw * .8; ctx.fillRect(x * W, y * H * .42, 1.6, 1.6); });
+    ctx.globalAlpha = 1;
+    const mg = ctx.createRadialGradient(W * .82, H * .15, 4, W * .82, H * .15, 64);
+    mg.addColorStop(0, 'rgba(250,243,220,.95)'); mg.addColorStop(.32, 'rgba(243,227,194,.85)'); mg.addColorStop(1, 'rgba(243,227,194,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(W * .82, H * .15, 64, 0, 7); ctx.fill();
+  } else {
+    const sg = ctx.createRadialGradient(W * .82, H * .15, 4, W * .82, H * .15, 80);
+    sg.addColorStop(0, 'rgba(255,248,224,.95)'); sg.addColorStop(1, 'rgba(255,248,224,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(W * .82, H * .15, 80, 0, 7); ctx.fill();
+  }
+  // 沙滩
+  const sand = ctx.createLinearGradient(0, H * .45, 0, H);
+  if(night){ sand.addColorStop(0, '#3a4152'); sand.addColorStop(1, '#232936'); }
+  else { sand.addColorStop(0, '#efe3c8'); sand.addColorStop(1, '#e2d0ab'); }
+  ctx.fillStyle = sand; ctx.fillRect(0, H * .45, W, H * .55);
+  // 三层浪：岸线由读数塑造，每层相位/速度/透明度不同
+  const layers = [
+    { off:.055, amp:5, sp:.55, a:night ? .34 : .30, c:night ? '64,140,190' : '110,170,200' },
+    { off:.028, amp:4, sp:.85, a:night ? .48 : .42, c:night ? '52,120,175' : '86,152,190' },
+    { off:0,    amp:3, sp:1.25, a:night ? .72 : .62, c:night ? '38,96,150' : '62,132,176' },
+  ];
+  layers.forEach((L, li) => {
+    ctx.beginPath();
+    for(let x = 0; x <= W; x += 6){
+      const base = psShoreY(x / W, gs) - L.off;
+      const y = (base + Math.sin(x / W * 9 + t * L.sp + li * 1.7) * L.amp / H + Math.sin(x / W * 23 - t * L.sp * 1.6) * L.amp * .4 / H) * H;
+      if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H * .45); ctx.lineTo(0, H * .45); ctx.closePath();
+    ctx.fillStyle = 'rgba(' + L.c + ',' + L.a + ')'; ctx.fill();
+  });
+  // 浪花边
+  ctx.beginPath();
+  for(let x = 0; x <= W; x += 6){
+    const y = (psShoreY(x / W, gs) + Math.sin(x / W * 9 + t * 1.25) * 3 / H) * H;
+    if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = night ? 'rgba(190,225,245,.55)' : 'rgba(255,255,255,.8)';
+  ctx.lineWidth = 1.6; ctx.stroke();
+  // 测线：从沙滩伸向海，末端到节点
+  ctx.strokeStyle = night ? 'rgba(244,239,228,.4)' : 'rgba(70,90,110,.45)';
+  ctx.lineWidth = 1;
+  gs.forEach((g, i) => {
+    const x = (i + .5) / gs.length * W;
+    ctx.beginPath(); ctx.moveTo(x, H * .97); ctx.lineTo(x, (0.74 - g.v * .34) * H); ctx.stroke();
+  });
+  // 夜里蓝眼泪：浪边光点，数量克制
+  if(night){
+    if(!psGlow) psGlow = psSeed(46, 98765);
+    psGlow.forEach(([x, y], i) => {
+      const sy = psShoreY(x, gs) + .015 + y * .05;
+      const tw = .25 + .75 * Math.abs(Math.sin(t * 1.4 + i * 1.3));
+      ctx.globalAlpha = tw * .85;
+      ctx.fillStyle = '#7fd4ff';
+      ctx.beginPath(); ctx.arc(x * W, sy * H, 1.7, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+}
+function psStartSea(){
+  psStopSea();
+  psT0 = performance.now();
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  psDrawSea(psT0);
+  if(reduced) return;
+  const tick = now => {
+    const page = document.getElementById('pulsePage');
+    if(!page || !page.classList.contains('show') || document.hidden){ psRaf = 0; return; }
+    psDrawSea(now);
+    psRaf = requestAnimationFrame(tick);
+  };
+  psRaf = requestAnimationFrame(tick);
+}
+function psStopSea(){ if(psRaf){ cancelAnimationFrame(psRaf); psRaf = 0; } }
+
 // ===== BRB·她去做一件事，是要花时间的：他在回复末尾悄悄写 ⟪她在做：事情 预估⟫ / ⟪她做完⟫，
 // App 记下 {what, startTs, estMin}（本地 z_brb，另同步一份到后端 zephyr_brb 给心跳看），每轮拼提示时
 // 算一遍过了多久、放一行在他眼前：没到点别问别催、照常陪聊；过了估计没到两倍，可以自然地问一句；
