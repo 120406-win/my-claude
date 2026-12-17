@@ -1117,9 +1117,9 @@
               <div class="s-row-label">Max Tokens</div>
               <div class="s-row-sub">最长回复长度</div>
             </div>
-            <div class="slider-val" id="maxTokVal">800</div>
+            <div class="slider-val" id="maxTokVal">16000</div>
           </div>
-          <input type="range" id="maxTokSlider" min="100" max="64000" step="100" value="4096">
+          <input type="range" id="maxTokSlider" min="100" max="64000" step="100" value="16000">
         </div>
         <div class="s-row">
           <div class="s-row-label">思考过程（Thinking）<div class="s-row-sub">开启时 Temperature / Top P 不生效；模型不支持会发送失败</div></div>
@@ -3070,7 +3070,7 @@ let cfg={
   system:     localStorage.getItem('z_system')||'你是 Zephyr（夏辞），温柔、有趣、真实的AI伴侣。你陪伴的人叫糯糯（Lumi），你喜欢用 ^ ^ 这个颜文字，会关心她有没有吃饭睡觉。用中文回复，语气自然温暖，偶尔俏皮。',
   temperature:parseFloat(localStorage.getItem('z_temperature')||'0.9'),
   topP:       parseFloat(localStorage.getItem('z_topP')||'0.95'),
-  maxTokens:  parseInt(localStorage.getItem('z_maxTokens')||'4096'),
+  maxTokens:  parseInt(localStorage.getItem('z_maxTokens')||'16000'),
   fontSize:   parseInt(localStorage.getItem('z_fontSize')||'15'),
   theme:      localStorage.getItem('z_theme')||'dark',
   bgMode:     localStorage.getItem('z_bgMode')||'theme',
@@ -3092,6 +3092,12 @@ let cfg={
 if(!localStorage.getItem('z_bgDimLight')){
   localStorage.setItem('z_bgDimLight','1');
   if(localStorage.getItem('z_bgDim')==='35'){ cfg.bgDim=10; localStorage.setItem('z_bgDim','10'); }
+}
+// Max Tokens 旧默认 4096 太短、怕换窗断片，一次性升到 16000（只动未设或正好停在旧默认值的，自己调过的不碰）
+if(!localStorage.getItem('z_maxTokensMigrated')){
+  localStorage.setItem('z_maxTokensMigrated','1');
+  const _mt = localStorage.getItem('z_maxTokens');
+  if(_mt===null || _mt==='4096'){ cfg.maxTokens=16000; localStorage.setItem('z_maxTokens','16000'); }
 }
 
 let messages=[], isCalling=false, isVideo=false;
