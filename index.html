@@ -683,7 +683,7 @@
     #memoryBucketsPage .settings-topbar { background:linear-gradient(180deg,#1c1730,#261e40); border-bottom:none; color:#FAF5F2; }
     #memoryBucketsPage .back-btn { background:rgba(250,245,242,.12); color:#FAF5F2; border:1px solid rgba(250,245,242,.18); }
     .hb-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.1em; color:#FAF5F2; }
-    .hb-body { padding-top:0; }
+    #memoryBucketsPage .hb-body { padding-top:0; }
     .hb-scene { position:relative; margin:0 -16px; padding:14px 22px 40px; overflow:hidden; border-radius:0 0 26px 26px; color:#FAF5F2;
       background:
         radial-gradient(2px 2px at 12% 22%, rgba(250,245,242,.9), transparent 60%),
@@ -703,16 +703,13 @@
       border:1px solid rgba(217,201,189,.34); border-radius:130px 130px 16px 16px;
       box-shadow:inset 0 0 0 5px rgba(28,23,48,.18); }
     .hb-scene-inner { position:relative; z-index:1; }
-    .hb-scene-kicker { font-family:'Cormorant Garamond',Georgia,serif; font-size:11.5px; letter-spacing:0.32em; color:rgba(217,201,189,.85); }
-    .hb-scene-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:27px; letter-spacing:0.14em; margin-top:5px; text-shadow:0 2px 10px rgba(0,0,0,.35); }
-    .hb-scene-main { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:10px; }
+    .hb-scene-main { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; }
     .hb-scene-count { font-family:'Cormorant Garamond',Georgia,serif; font-size:42px; line-height:.95; color:#FAF5F2; }
     .hb-scene-sub { font-size:12.5px; color:rgba(250,245,242,.82); margin-top:4px; letter-spacing:0.04em; }
     .hb-scene-dream { font-size:12.5px; color:rgba(250,245,242,.82); text-align:right; line-height:1.75; }
-    .hb-search { position:relative; z-index:2; width:100%; box-sizing:border-box; padding:13px 19px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13.5px; outline:none; margin:-23px 0 16px; box-shadow:0 10px 24px rgba(57,51,66,.18); font-family:inherit; }
+    .hb-search { position:relative; z-index:3; width:100%; box-sizing:border-box; padding:13px 19px; border-radius:999px; background:linear-gradient(var(--surface),var(--surface)),var(--bg); border:1px solid var(--border); color:var(--text); font-size:13.5px; outline:none; margin:-23px 0 16px; display:block; box-shadow:0 10px 24px rgba(57,51,66,.18); font-family:inherit; }
     .hb-years { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-    .hb-years-label { font-family:'Cormorant Garamond',Georgia,serif; font-size:11.5px; letter-spacing:0.24em; color:var(--text-pale); margin-right:2px; }
-    .hb-year { padding:6px 15px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--text-dim); font-size:13px; cursor:pointer; font-family:'Cormorant Garamond',Georgia,serif; letter-spacing:0.06em; -webkit-tap-highlight-color:transparent; }
+    .hb-year { padding:6px 15px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--text-dim); font-size:13px; cursor:pointer; font-family:inherit; letter-spacing:0.06em; -webkit-tap-highlight-color:transparent; }
     .hb-year.on { background:var(--accent); border-color:var(--accent); color:#FAF5F2; }
     .hb-grid { display:grid; grid-template-columns:1fr 1fr; gap:26px 16px; align-items:end; padding:2px 4px 0; }
     .hb-book-wrap { position:relative; padding-bottom:15px; display:flex; align-items:flex-end; justify-content:center; }
@@ -734,7 +731,7 @@
     .hb-book.open { outline:2px solid #d9c9bd; outline-offset:3px; }
     .hb-book-frame { position:absolute; left:21px; right:15px; top:11px; bottom:11px; border:1px solid rgba(232,207,160,.5); border-radius:3px 8px 8px 3px; pointer-events:none;
       box-shadow:inset 0 0 0 3px rgba(0,0,0,.06); }
-    .hb-book-ch { font-family:'Cormorant Garamond',Georgia,serif; font-size:12.5px; letter-spacing:0.22em; color:rgba(250,245,242,.85); }
+    .hb-book-ch { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:13px; letter-spacing:0.3em; text-indent:0.3em; color:rgba(250,245,242,.85); min-height:18px; }
     .hb-book-flower { margin-top:auto; color:rgba(232,207,160,.95); }
     .hb-book-name { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:26px; letter-spacing:0.16em; margin-top:7px; text-shadow:0 1px 3px rgba(0,0,0,.32); }
     .hb-book-count { font-size:12px; color:rgba(250,245,242,.88); margin-top:5px; }
@@ -8921,7 +8918,6 @@ function memoryBucketCardHtml(b){
 // ══ 他的记忆书架：月份成书、点开翻页；只读语义不变，条目卡照旧 ══
 let hbData = null, hbYear = null, hbOpenMonth = null, hbSearchText = '';
 const HB_MONTH_NAMES = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
-const HB_MONTH_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 // 书封面色：玫瑰奶油灰玫瑰 / 淡紫 / 午夜深蓝紫三系派生，低饱和轮换
 // 每月一色、相邻拉开色相与明度：十一月深青、十二月灰玫瑰，不再同色系同明度
 const HB_BOOK_COLORS = [
@@ -8970,7 +8966,7 @@ function hbBookHtml(key, items, chapter){
   const mo = undated ? 0 : parseInt(key.split('-')[1], 10);
   const pair = undated ? ['#6e6259','#4c443d'] : HB_BOOK_COLORS[(mo - 1) % HB_BOOK_COLORS.length];
   const name = undated ? '无日期' : HB_MONTH_NAMES[mo - 1];
-  const ch = undated ? 'UNDATED' : hbYear + ' · ' + HB_MONTH_EN[mo - 1];
+  const ch = undated ? '' : hbYear + ' 年';
   const pinned = items.some(b=>b.pinned);
   // 书的体量随条数长：条数越多越高越宽，像真书在层板上高低错落
   const bulk = Math.min(items.length, 24);
@@ -9010,8 +9006,7 @@ function hbMonthPanelHtml(key, items){
 function hbSceneHtml(buckets, bookTotal){
   const dream = (hbData.state && hbData.state.lastDreamTs)
     ? '上次做梦<br>' + escapeHtml(fmtChatWhen(hbData.state.lastDreamTs)) : '还没做过梦';
-  return '<div class="hb-scene-inner"><div class="hb-scene-kicker">THE ARCHIVE · HIS MEMORY</div>'
-    + '<div class="hb-scene-title">他的记忆</div>'
+  return '<div class="hb-scene-inner">'
     + '<div class="hb-scene-main"><div><div class="hb-scene-count">' + buckets.length + '</div>'
     + '<div class="hb-scene-sub">共 ' + buckets.length + ' 条记忆 · ' + bookTotal + ' 本书</div></div>'
     + '<div class="hb-scene-dream">' + dream + '</div></div></div>';
@@ -9038,7 +9033,7 @@ function renderHisMemShelf(){
   const bookTotal = monthKeys.length + (undated.length ? 1 : 0);
   const q = hbSearchText.trim();
   if(scene) scene.innerHTML = hbSceneHtml(buckets, bookTotal);
-  let h = '<div class="hb-years"><span class="hb-years-label">COLLECTION YEAR</span>'
+  let h = '<div class="hb-years">'
     + years.map(y=>'<button class="hb-year' + (y === hbYear ? ' on' : '') + '" onclick="setHbYear(' + y + ')">' + y + '</button>').join('') + '</div>';
   if(!bookTotal){
     h += '<div class="hb-empty">' + (q ? '这一年没有找到这样的记忆' : '这一年书架还空着') + '</div>';
