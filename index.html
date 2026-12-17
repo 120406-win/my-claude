@@ -818,7 +818,16 @@
     .plus-btn svg { width:25px; height:25px; display:block; }
     .plus-btn:active { background:var(--surface); }
     .plus-btn.open { transform:rotate(45deg); color:var(--accent); }
-    .input-bar:has(.ibtn.recording) .plus-btn { color:var(--accent); }
+    .capsule-icon {
+      width:36px; height:38px; border-radius:50%; flex-shrink:0;
+      background:transparent; border:none; cursor:pointer; color:var(--text-dim);
+      display:flex; align-items:center; justify-content:center; padding:0;
+      -webkit-tap-highlight-color:transparent;
+      transition:background .2s, color .2s;
+    }
+    .capsule-icon svg { width:23px; height:23px; display:block; }
+    .capsule-icon:active { background:var(--surface); }
+    .capsule-icon.recording { background:var(--accent); color:#fff; }
     .input-text {
       flex:1; min-width:0; border:none; background:transparent; resize:none;
       padding:8px 4px; margin:0; color:var(--text); outline:none;
@@ -857,10 +866,9 @@
     }
     .plus-panel .ibtn.plus-row:active, .plus-panel .ibtn.plus-row.active { background:var(--surface); }
     .plus-panel .ibtn.plus-row svg { width:24px; height:24px; display:block; flex-shrink:0; color:var(--text-dim); }
-    .plus-panel .ibtn.plus-row.recording { background:var(--accent); color:#fff; }
-    .plus-panel .ibtn.plus-row.recording svg { color:#fff; }
+    #docBtn { display:none; }
     @media (prefers-reduced-motion: reduce){
-      .plus-panel, .plus-btn, .composer-capsule, .send-btn { transition:none; }
+      .plus-panel, .plus-btn, .capsule-icon, .composer-capsule, .send-btn { transition:none; }
     }
     #fileInput, #docInput, #cameraInput { display:none; }
 
@@ -1044,16 +1052,16 @@
     <div class="plus-panel" id="plusPanel" aria-hidden="true">
       <button class="ibtn plus-row" id="imgBtn" title="发图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.8-4.8 3 3 3.2-3.2 4 4"/></svg><span>照片图库</span></button>
       <button class="ibtn plus-row" id="cameraBtn" title="拍照"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h1.7l1.6-2.5h6.4L16.8 7h1.7A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg><span>拍照</span></button>
-      <button class="ibtn plus-row" id="docBtn" title="发文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.5h8A1.5 1.5 0 0 1 20.5 10v7A1.5 1.5 0 0 1 19 18.5H5A1.5 1.5 0 0 1 3.5 17z"/></svg><span>选取文件</span></button>
-      <button class="ibtn plus-row" id="stickerBtn" title="表情包" onclick="toggleStickerPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg><span>表情包</span></button>
-      <button class="ibtn plus-row" id="voiceBtn" title="语音输入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3.2"/><path d="M9 20.5h6"/></svg><span>语音输入</span></button>
     </div>
     <input type="file" id="fileInput" accept="image/*" multiple>
     <input type="file" id="cameraInput" accept="image/*" capture="environment">
+    <button id="docBtn" title="发文件" aria-hidden="true" tabindex="-1"></button>
     <input type="file" id="docInput" accept=".txt,.md,.csv,.json,.pdf,.js,.py,.html,.css,.xml,.log">
     <div class="composer-capsule" id="composerCapsule">
       <button class="plus-btn" id="plusBtn" title="更多" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <textarea class="input-text" id="msgInput" rows="1" placeholder="和 Zephyr 说点什么…"></textarea>
+      <button class="capsule-icon" id="stickerBtn" title="表情包" onclick="toggleStickerPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
+      <button class="capsule-icon" id="voiceBtn" title="语音输入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3.2"/><path d="M9 20.5h6"/></svg></button>
       <button class="send-btn dim" id="sendBtn" title="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5L12 5l6.5 6.5"/></svg></button>
     </div>
   </div>
