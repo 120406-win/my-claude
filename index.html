@@ -254,11 +254,6 @@
       background-image:radial-gradient(circle at 8px 0, var(--header-bg) 5px, transparent 6.5px);
       background-size:16px 9px; background-repeat:repeat-x;
     }
-    html[data-theme="melody"] .input-bar::before {
-      content:''; position:absolute; left:0; right:0; top:-8px; height:9px; pointer-events:none;
-      background-image:radial-gradient(circle at 8px 9px, var(--input-bg) 5px, transparent 6.5px);
-      background-size:16px 9px; background-repeat:repeat-x;
-    }
     /* ══ 气泡小尾巴（外观开关 html.tail-on，颜色跟气泡走）══ */
     html.tail-on .msg, html.tail-on .voice-bubble { position:relative; }
     html.tail-on .msg-row.ai .msg::before, html.tail-on .msg-row.ai .voice-bubble::before {
@@ -797,38 +792,77 @@
     /* ══════════════════════════
        INPUT BAR
     ══════════════════════════ */
+    /* 大胶囊输入栏（2026-12-18 照 Muse 气质自写）：+ 在胶囊内、功能收进 + 面板、发送圆钮在右 */
     .input-bar {
       position:relative; z-index:10;
-      display:flex; align-items:center; padding:10px 12px;
+      padding:6px 12px calc(8px + env(safe-area-inset-bottom));
+      background:transparent; flex-shrink:0;
+    }
+    .composer-capsule {
+      display:flex; align-items:flex-end; gap:2px;
+      padding:5px 5px 5px 6px; border-radius:28px;
       background:var(--input-bg);
-      backdrop-filter:blur(12px);
-      border-top:1px solid var(--border);
-      gap:8px; flex-shrink:0;
-      transition: background 0.3s;
+      backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3);
+      border:1px solid var(--border);
+      box-shadow:0 4px 16px rgba(0,0,0,.10), inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent);
+      transition:background .3s, border-radius .24s cubic-bezier(.22,1,.36,1);
     }
-    .ibtn {
-      width:40px; height:40px; border-radius:50%;
-      background:var(--surface); border:none; cursor:pointer;
-      color:var(--text); display:flex; align-items:center; justify-content:center;
-      font-size:18px; flex-shrink:0;
-      -webkit-tap-highlight-color:transparent; touch-action:none;
+    .composer-capsule.multiline { border-radius:22px; }
+    .plus-btn {
+      width:38px; height:38px; border-radius:50%; flex-shrink:0;
+      background:transparent; border:none; cursor:pointer; color:var(--text-dim);
+      display:flex; align-items:center; justify-content:center; padding:0;
+      -webkit-tap-highlight-color:transparent;
+      transition:transform .24s cubic-bezier(.22,1,.36,1), background .2s, color .2s;
     }
-    .ibtn:active,.ibtn.active{ background:var(--border); }
-    .ibtn.recording { background:var(--accent); color:#fff; }
+    .plus-btn svg { width:25px; height:25px; display:block; }
+    .plus-btn:active { background:var(--surface); }
+    .plus-btn.open { transform:rotate(45deg); color:var(--accent); }
+    .input-bar:has(.ibtn.recording) .plus-btn { color:var(--accent); }
     .input-text {
-      flex:1; height:40px; border-radius:20px;
-      background:var(--surface); border:1px solid var(--border);
-      padding:0 16px; color:var(--text); outline:none; font-size:var(--font-size);
+      flex:1; min-width:0; border:none; background:transparent; resize:none;
+      padding:8px 4px; margin:0; color:var(--text); outline:none;
+      font-size:var(--font-size); font-family:inherit; line-height:1.4;
+      max-height:120px; overflow-y:auto; -webkit-appearance:none; appearance:none;
     }
     .input-text::placeholder { color:var(--text-pale); }
     .send-btn {
-      width:40px; height:40px; border-radius:50%;
-      background:var(--accent); border:none; cursor:pointer; color:#fff;
+      width:38px; height:38px; border-radius:50%; flex-shrink:0;
+      background:var(--accent); border:none; cursor:pointer; color:#fff; padding:0;
       display:flex; align-items:center; justify-content:center;
-      font-size:16px; -webkit-tap-highlight-color:transparent;
+      -webkit-tap-highlight-color:transparent;
+      transition:opacity .2s, transform .15s;
     }
-    .send-btn:active { opacity:0.8; }
-    #fileInput, #docInput { display:none; }
+    .send-btn svg { width:20px; height:20px; display:block; }
+    .send-btn:active { transform:scale(.92); }
+    .send-btn.dim { opacity:.32; }
+    /* + 扩展面板：圆角大卡 + 细线条图标行，主题变量走天下 */
+    .plus-panel {
+      position:absolute; left:12px; bottom:calc(100% + 2px); z-index:30;
+      width:min(300px, calc(100vw - 24px)); padding:8px; border-radius:24px;
+      background:var(--input-bg);
+      backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
+      border:1px solid var(--border);
+      box-shadow:0 12px 40px rgba(0,0,0,.18), inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent);
+      opacity:0; transform:translateY(8px) scale(.97); transform-origin:24px 100%;
+      pointer-events:none;
+      transition:opacity .24s cubic-bezier(.22,1,.36,1), transform .24s cubic-bezier(.22,1,.36,1);
+    }
+    .plus-panel.show { opacity:1; transform:none; pointer-events:auto; }
+    .plus-panel .ibtn.plus-row {
+      display:flex; align-items:center; gap:14px; width:100%; height:52px;
+      padding:0 14px; border-radius:16px; background:transparent; border:none;
+      color:var(--text); font-size:16px; font-family:inherit; cursor:pointer; text-align:left;
+      -webkit-tap-highlight-color:transparent; touch-action:auto;
+    }
+    .plus-panel .ibtn.plus-row:active, .plus-panel .ibtn.plus-row.active { background:var(--surface); }
+    .plus-panel .ibtn.plus-row svg { width:24px; height:24px; display:block; flex-shrink:0; color:var(--text-dim); }
+    .plus-panel .ibtn.plus-row.recording { background:var(--accent); color:#fff; }
+    .plus-panel .ibtn.plus-row.recording svg { color:#fff; }
+    @media (prefers-reduced-motion: reduce){
+      .plus-panel, .plus-btn, .composer-capsule, .send-btn { transition:none; }
+    }
+    #fileInput, #docInput, #cameraInput { display:none; }
 
     /* ══════════════════════════
        通话 / 视频
@@ -940,17 +974,17 @@
     html.mat-frost .msg-row.user .msg, html.mat-frost .msg-row.user .voice-bubble { background:color-mix(in srgb, var(--bubble-user) calc(var(--bubble-alpha, .7) * 100%), var(--bg)); }
     html.mat-glass .msg-row.ai .msg, html.mat-glass .msg-row.ai .voice-bubble { background:linear-gradient(135deg, color-mix(in srgb, var(--bubble-ai) calc(var(--bubble-alpha, .55) * 100%), var(--bg)), color-mix(in srgb, var(--bubble-ai) calc(var(--bubble-alpha, .55) * 55%), var(--bg))); border:1px solid color-mix(in srgb, #ffffff 32%, transparent); box-shadow:inset 0 1px 0 color-mix(in srgb, #ffffff 38%, transparent), 0 8px 22px rgba(30,20,60,.10); }
     html.mat-glass .msg-row.user .msg, html.mat-glass .msg-row.user .voice-bubble { background:linear-gradient(135deg, color-mix(in srgb, var(--bubble-user) calc(var(--bubble-alpha, .55) * 100%), var(--bg)), color-mix(in srgb, var(--bubble-user) calc(var(--bubble-alpha, .55) * 55%), var(--bg))); border:1px solid color-mix(in srgb, #ffffff 30%, transparent); box-shadow:inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent), 0 8px 22px rgba(30,20,60,.10); }
-    html.mat-frost .header, html.mat-frost .input-bar { background:color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+    html.mat-frost .header, html.mat-frost .composer-capsule { background:color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
     html.mat-glass .header { background:color-mix(in srgb, var(--bg) 42%, transparent); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); }
-    html.mat-glass .input-bar { background:color-mix(in srgb, var(--bg) 42%, transparent); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); }
+    html.mat-glass .composer-capsule { background:color-mix(in srgb, var(--bg) 42%, transparent); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); }
     html.mat-frost .sidebar, html.mat-glass .sidebar { background:color-mix(in srgb, var(--bg) 66%, transparent); backdrop-filter:blur(20px) saturate(1.3); -webkit-backdrop-filter:blur(20px) saturate(1.3); }
     html.mat-frost .s-card, html.mat-glass .s-card { background:color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     html.mat-frost .home-card, html.mat-glass .home-card, html.mat-frost .home-meet-card, html.mat-glass .home-meet-card { backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     /* ══ 液态玻璃试点：只给聊天页顶栏与输入框（共享 WebGL canvas 只画这两条横栏，气泡不参与）══ */
     #liquidGlassCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; display:none; }
     html.lg-on #liquidGlassCanvas { display:block; }
-    html.lg-on .header, html.lg-on .input-bar { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; border-color:transparent; }
-    html.lg-on[data-theme="melody"] .header::after, html.lg-on[data-theme="melody"] .input-bar::before { display:none; }
+    html.lg-on .header, html.lg-on .composer-capsule { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
+    html.lg-on[data-theme="melody"] .header::after { display:none; }
 @keyframes zBreath { 0%,100%{ transform:scale(1) translateY(0); } 50%{ transform:scale(1.014) translateY(-.5%); } }
 @keyframes zBreathSleep { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.008) translateY(-.3%); } }
 @keyframes zTapKf { 0%{ transform:translateY(0) rotate(0deg); } 30%{ transform:translateY(-2.6%) rotate(-1.6deg); } 58%{ transform:translateY(0) rotate(1.1deg); } 100%{ transform:translateY(0) rotate(0deg); } }
@@ -1002,19 +1036,26 @@
   <img id="chatCharmTop" class="chat-charm" alt="">
   <img id="chatCharmBottom" class="chat-charm" alt="">
 
-  <div id="stickerPanel" style="display:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;max-height:196px;overflow-y:auto;background:var(--bg);border-top:1px solid var(--border);"></div>
+  <div id="stickerPanel" style="display:none;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 12px 8px;padding:10px 12px;max-height:196px;overflow-y:auto;background:var(--input-bg);border:1px solid var(--border);border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.10);"></div>
 
-  <div id="pendingImgBar" style="display:none;gap:8px;padding:10px 12px 2px;flex-wrap:wrap;background:var(--bg);border-top:1px solid var(--border);"></div>
+  <div id="pendingImgBar" style="display:none;gap:8px;margin:0 12px 8px;padding:10px 12px;flex-wrap:wrap;background:var(--input-bg);border:1px solid var(--border);border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.10);"></div>
 
-  <div class="input-bar">
-    <button class="ibtn" id="imgBtn" title="发图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.8-4.8 3 3 3.2-3.2 4 4"/></svg></button>
+  <div class="input-bar" id="inputBar">
+    <div class="plus-panel" id="plusPanel" aria-hidden="true">
+      <button class="ibtn plus-row" id="imgBtn" title="发图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.8-4.8 3 3 3.2-3.2 4 4"/></svg><span>照片图库</span></button>
+      <button class="ibtn plus-row" id="cameraBtn" title="拍照"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h1.7l1.6-2.5h6.4L16.8 7h1.7A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg><span>拍照</span></button>
+      <button class="ibtn plus-row" id="docBtn" title="发文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.5h8A1.5 1.5 0 0 1 20.5 10v7A1.5 1.5 0 0 1 19 18.5H5A1.5 1.5 0 0 1 3.5 17z"/></svg><span>选取文件</span></button>
+      <button class="ibtn plus-row" id="stickerBtn" title="表情包" onclick="toggleStickerPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg><span>表情包</span></button>
+      <button class="ibtn plus-row" id="voiceBtn" title="语音输入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3.2"/><path d="M9 20.5h6"/></svg><span>语音输入</span></button>
+    </div>
     <input type="file" id="fileInput" accept="image/*" multiple>
-    <button class="ibtn" id="docBtn" title="发文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment">
     <input type="file" id="docInput" accept=".txt,.md,.csv,.json,.pdf,.js,.py,.html,.css,.xml,.log">
-    <button class="ibtn" id="stickerBtn" title="表情包" onclick="toggleStickerPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
-    <button class="ibtn" id="voiceBtn" title="语音输入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3.2"/><path d="M9 20.5h6"/></svg></button>
-    <input type="text" class="input-text" id="msgInput" placeholder="和 Zephyr 说点什么…">
-    <button class="send-btn" id="sendBtn">➤</button>
+    <div class="composer-capsule" id="composerCapsule">
+      <button class="plus-btn" id="plusBtn" title="更多" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <textarea class="input-text" id="msgInput" rows="1" placeholder="和 Zephyr 说点什么…"></textarea>
+      <button class="send-btn dim" id="sendBtn" title="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+    </div>
   </div>
 </div>
 
@@ -4094,7 +4135,7 @@ function lgTick(now){
   gl.uniform1f(lgU.dim, lgIsImage() ? (cfg.bgDim || 0) / 100 : 0);
   gl.uniform1f(lgU.t, now / 1000);
   gl.enable(gl.SCISSOR_TEST);
-  ['.header', '.input-bar'].forEach(sel=>{
+  ['.header', '.composer-capsule'].forEach(sel=>{
     const el = document.querySelector('#app > ' + sel) || document.querySelector(sel);
     if(!el) return;
     const r = el.getBoundingClientRect();
@@ -15838,6 +15879,7 @@ async function sendMessage(){
   if(!text && !pendingImgs.length) return;
   const mfFrom = mfCaptureInput();
   document.getElementById('msgInput').value='';
+  composerSync();
   const mid = genMsgId(); pendingUserMid = mid;
   if(pendingImgs.length){
     const imgs = pendingImgs; pendingImgs = []; renderPendingImgs();
@@ -15864,10 +15906,49 @@ document.getElementById('sendBtn').addEventListener('click',sendMessage);
 document.getElementById('sendBtn').addEventListener('click',unlockTtsAudio);
 document.getElementById('msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} });
 
+// ══ 大胶囊输入栏：+ 面板开合 / 多行自适应长高 / 发送钮明暗 ══
+function togglePlusPanel(force){
+  const p = document.getElementById('plusPanel');
+  const b = document.getElementById('plusBtn');
+  if(!p || !b) return;
+  const show = typeof force === 'boolean' ? force : !p.classList.contains('show');
+  p.classList.toggle('show', show);
+  p.setAttribute('aria-hidden', show ? 'false' : 'true');
+  b.classList.toggle('open', show);
+  b.setAttribute('aria-expanded', show ? 'true' : 'false');
+  if(show){ const sp = document.getElementById('stickerPanel'); if(sp) sp.style.display = 'none'; }
+}
+function closePlusPanel(){ togglePlusPanel(false); }
+function composerSync(){
+  const inp = document.getElementById('msgInput');
+  const cap = document.getElementById('composerCapsule');
+  const send = document.getElementById('sendBtn');
+  if(!inp || !cap) return;
+  inp.style.height = 'auto';
+  const h = Math.min(inp.scrollHeight, 120);
+  inp.style.height = h + 'px';
+  cap.classList.toggle('multiline', inp.scrollHeight > 46 || inp.value.indexOf('\n') >= 0);
+  if(send){
+    const bar = document.getElementById('pendingImgBar');
+    const hasImgs = !!(bar && bar.style.display && bar.style.display !== 'none');
+    send.classList.toggle('dim', !inp.value.trim() && !hasImgs);
+  }
+  if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass();
+}
+document.getElementById('plusBtn').addEventListener('click',e=>{ e.stopPropagation(); togglePlusPanel(); });
+document.querySelectorAll('#plusPanel .plus-row').forEach(row=>row.addEventListener('click',()=>closePlusPanel()));
+document.addEventListener('click',e=>{
+  const p = document.getElementById('plusPanel');
+  if(p && p.classList.contains('show') && !e.target.closest('#plusPanel') && !e.target.closest('#plusBtn')) closePlusPanel();
+});
+document.addEventListener('keydown',e=>{ if(e.key === 'Escape') closePlusPanel(); });
+document.getElementById('msgInput').addEventListener('input',composerSync);
+
 // ══ 发图片：先暂存（可多张、可删），写好配文点发送才和文字一起发 ══
 let pendingImgs = [];
 function renderPendingImgs(){
   const bar = document.getElementById('pendingImgBar'); if(!bar) return;
+  setTimeout(composerSync, 0);
   if(!pendingImgs.length){ bar.style.display = 'none'; bar.innerHTML = ''; return; }
   bar.style.display = 'flex'; bar.innerHTML = '';
   pendingImgs.forEach((pi, i) => {
@@ -15898,6 +15979,12 @@ async function stageImageFiles(files){
   const inp = document.getElementById('msgInput'); if(inp) inp.focus();
 }
 document.getElementById('imgBtn').addEventListener('click',()=>document.getElementById('fileInput').click());
+document.getElementById('cameraBtn').addEventListener('click',()=>document.getElementById('cameraInput').click());
+document.getElementById('cameraInput').addEventListener('change',e=>{
+  stageImageFiles(e.target.files);
+  e.target.value='';
+});
+composerSync();
 document.getElementById('fileInput').addEventListener('change',e=>{
   stageImageFiles(e.target.files);
   e.target.value='';
