@@ -437,18 +437,20 @@
 
     .sidebar-header { padding:52px 24px 4px; }
     .sidebar-title {
-      font-family:'Cormorant Garamond',serif;
-      font-size:34px; font-weight:500; line-height:1.1;
+      font-family:'Cormorant Garamond','Playfair Display',Didot,Georgia,'Times New Roman',serif;
+      font-size:37px; font-weight:400; font-style:italic; line-height:1.1;
       color:var(--text); letter-spacing:0.01em;
     }
     .sidebar-sub {
-      margin-top:6px; font-size:10.5px; letter-spacing:0.22em;
+      margin-top:6px; font-size:12.5px; letter-spacing:0.3em;
+      font-family:'Cormorant Garamond','Playfair Display',Didot,Georgia,'Times New Roman',serif;
       color:var(--text-pale);
     }
     .sidebar-foot { height:28px; flex-shrink:0; }
     .nav-section { padding:16px 16px 4px; }
     .nav-label {
-      font-size:10.5px; letter-spacing:0.22em; text-transform:uppercase;
+      font-size:12.5px; letter-spacing:0.28em; text-transform:uppercase;
+      font-family:'Cormorant Garamond','Playfair Display',Didot,Georgia,'Times New Roman',serif;
       color:var(--text-pale); padding:0 4px; margin-bottom:10px;
     }
     .nav-label-row { display:flex; align-items:center; justify-content:space-between; }
@@ -467,7 +469,8 @@
     .nav-item {
       display:flex; align-items:center; gap:14px;
       padding:11px 12px; border-radius:var(--radius-btn);
-      color:var(--text-dim); font-size:15px; cursor:pointer;
+      color:var(--text-dim); font-size:16px; cursor:pointer;
+      font-family:'Cormorant Garamond','STKaiti','Kaiti SC','KaiTi',Georgia,serif;
       transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
       -webkit-tap-highlight-color:transparent;
       border:none; background:none; width:100%; text-align:left;
@@ -484,7 +487,8 @@
     }
     .nav-main .nav-item.active::after {
       content:'Active'; margin-left:auto; flex-shrink:0;
-      font-size:10.5px; letter-spacing:0.04em; color:var(--accent);
+      font-family:'Cormorant Garamond',Didot,Georgia,serif; font-style:italic;
+      font-size:12.5px; letter-spacing:0.04em; color:var(--accent);
       background:color-mix(in srgb, var(--accent) 14%, transparent);
       border-radius:999px; padding:2px 9px;
     }
@@ -493,7 +497,7 @@
       position:relative; flex-direction:column; align-items:flex-start; gap:10px;
       padding:16px; border-radius:var(--radius-card);
       background:var(--bg); border:1px solid var(--border);
-      box-shadow:var(--shadow-1); font-size:14.5px; color:var(--text);
+      box-shadow:var(--shadow-1); font-size:15.5px; color:var(--text);
     }
     .nav-grid .nav-item:hover { background:var(--bg); }
     .nav-grid .nav-item.active {
@@ -515,7 +519,8 @@
     .conv-item {
       display:flex; align-items:center; gap:10px;
       padding:10px 12px; border-radius:var(--radius-btn);
-      color:var(--text-dim); font-size:14px; cursor:pointer;
+      color:var(--text-dim); font-size:15px; cursor:pointer;
+      font-family:'Cormorant Garamond','STKaiti','Kaiti SC','KaiTi',Georgia,serif;
       transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
       -webkit-tap-highlight-color:transparent;
     }
@@ -525,7 +530,7 @@
     .conv-del { background:none; border:none; color:var(--text-pale); font-size:13px; cursor:pointer; padding:2px 4px; flex-shrink:0; }
     .conv-del:hover { color:#ef9999; }
     .conv-menu-btn { background:none; border:none; color:var(--text-pale); font-size:15px; cursor:pointer; padding:2px 6px; flex-shrink:0; line-height:1; }
-    .conv-pin-tag { font-size:10px; color:var(--accent-s); border:1px solid var(--border); border-radius:999px; padding:1px 6px; margin-right:6px; flex-shrink:0; }
+    .conv-pin-tag { font-size:11px; font-family:'STKaiti','Kaiti SC','KaiTi',serif; color:var(--accent-s); border:1px solid var(--border); border-radius:999px; padding:1px 6px; margin-right:6px; flex-shrink:0; }
     #convMenu { position:fixed; z-index:9999; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.18); padding:6px; min-width:132px; }
     #convMenu button { display:block; width:100%; text-align:left; background:none; border:none; padding:9px 10px; font-size:13px; color:var(--text); cursor:pointer; border-radius:8px; font-family:inherit; }
     #convMenu button:hover { background:var(--bg); }
