@@ -43,6 +43,12 @@
       --sidebar-bg:  #0f0f28;
       --font-size:   15px;
       --font-chat:   system-ui, -apple-system, sans-serif;
+      /* Zephyr 2.0 设计令牌尺子（2026-12-18）：圆角/阴影/动效统一档位，新样式只取尺子上的值 */
+      --radius-chip: 8px;  --radius-btn: 12px;  --radius-card: 18px;  --radius-lg: 24px;
+      --shadow-1: 0 1px 3px rgba(90,70,80,.07);
+      --shadow-2: 0 4px 16px rgba(90,70,80,.10);
+      --shadow-3: 0 12px 40px rgba(70,55,75,.16);
+      --dur: .24s;  --ease: cubic-bezier(.22,1,.36,1);
     }
     [data-theme="light"] {
       --bg:        #f5f3ee;
@@ -178,6 +184,64 @@
       --sidebar-bg:  #ffecf3;
       --font-size:   15px;
     }
+    /* ══ Zephyr 2.0 三套主题（2026-12-18，GPT 蓝图裁剪版：Soft Luxury × Dreamy Romantic）══ */
+    /* Rose 玫瑰奶油：奶油白45/浅粉25/灰玫瑰15/淡紫10/深5，亮堂不甜腻 */
+    [data-theme="blush"] {
+      --bg:        #FAF5F2;
+      --bg2:       #F5E7EB;
+      --bg3:       #EED9E0;
+      --surface:   rgba(201,158,175,0.10);
+      --border:    rgba(201,158,175,0.28);
+      --text:      #393342;
+      --text-dim:  #7A6A72;
+      --text-pale: #A08B94;
+      --accent:    #96597A;
+      --accent-s:  #C99EAF;
+      --bubble-user: #9E647E;
+      --bubble-ai:   rgba(255,255,255,0.94);
+      --header-bg:   rgba(250,240,242,0.88);
+      --input-bg:    rgba(255,250,248,0.96);
+      --sidebar-bg:  #F7ECEF;
+      --font-size:   15px;
+    }
+    /* Lavender 淡紫梦境：同骨架，淡紫为主色，底色微紫奶油 */
+    [data-theme="lavender"] {
+      --bg:        #F7F3FA;
+      --bg2:       #EFE7F4;
+      --bg3:       #E2D5EC;
+      --surface:   rgba(167,143,174,0.10);
+      --border:    rgba(167,143,174,0.30);
+      --text:      #38304A;
+      --text-dim:  #6E6284;
+      --text-pale: #9C8FB2;
+      --accent:    #6B578A;
+      --accent-s:  #A78FAE;
+      --bubble-user: #75618F;
+      --bubble-ai:   rgba(255,255,255,0.94);
+      --header-bg:   rgba(243,236,248,0.88);
+      --input-bg:    rgba(252,249,255,0.96);
+      --sidebar-bg:  #F0E9F5;
+      --font-size:   15px;
+    }
+    /* Midnight 午夜梦境：深蓝紫底（非纯黑），奶油白字，玫瑰/淡紫点缀 */
+    [data-theme="midnight"] {
+      --bg:        #241E33;
+      --bg2:       #2C2440;
+      --bg3:       #3A2F52;
+      --surface:   rgba(245,231,235,0.06);
+      --border:    rgba(201,158,175,0.20);
+      --text:      #F5EDE6;
+      --text-dim:  #B9AEC4;
+      --text-pale: #8D7FA3;
+      --accent:    #C99EAF;
+      --accent-s:  #D8B7C9;
+      --bubble-user: #7E5F86;
+      --bubble-ai:   rgba(51,42,71,0.90);
+      --header-bg:   rgba(44,36,64,0.82);
+      --input-bg:    rgba(36,30,51,0.94);
+      --sidebar-bg:  #1F1930;
+      --font-size:   15px;
+    }
     html[data-theme="melody"] body {
       background-color:#fff6f9;
       background-image:radial-gradient(rgba(240,130,175,0.20) 1.6px, transparent 1.9px);
@@ -238,7 +302,7 @@
       font-size: var(--fs,14px);
       user-select:none;
     }
-    [data-theme="light"] .p, [data-theme="bunny"] .p, [data-theme="kitty"] .p, [data-theme="melody"] .p { opacity: calc(var(--op,0.12) * 0.5); }
+    [data-theme="light"] .p, [data-theme="bunny"] .p, [data-theme="kitty"] .p, [data-theme="melody"] .p, [data-theme="blush"] .p, [data-theme="lavender"] .p { opacity: calc(var(--op,0.12) * 0.5); }
 
     /* ══ 自定义背景层（和主题解耦，单独控制）══ */
     .bg-layer {
@@ -387,7 +451,7 @@
       display:flex; align-items:center; gap:14px;
       padding:11px 12px; border-radius:10px;
       color:var(--text-dim); font-size:15px; cursor:pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
       -webkit-tap-highlight-color:transparent;
       border:none; background:none; width:100%; text-align:left;
     }
@@ -409,7 +473,7 @@
       display:flex; align-items:center; gap:10px;
       padding:10px 12px; border-radius:10px;
       color:var(--text-dim); font-size:14px; cursor:pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
       -webkit-tap-highlight-color:transparent;
     }
     .conv-item:hover, .conv-item.active { background:var(--surface); color:var(--text); }
@@ -472,11 +536,11 @@
     .voice-icon { font-size:18px; flex-shrink:0; }
     .voice-waves { display:flex; align-items:center; gap:2px; flex:1; }
     .voice-bar   { width:3px; border-radius:2px; background:rgba(255,255,255,0.6); }
-    [data-theme="light"] .voice-bar, [data-theme="bunny"] .voice-bar, [data-theme="kitty"] .voice-bar, [data-theme="melody"] .voice-bar { background:rgba(0,0,0,0.35); }
+    [data-theme="light"] .voice-bar, [data-theme="bunny"] .voice-bar, [data-theme="kitty"] .voice-bar, [data-theme="melody"] .voice-bar, [data-theme="blush"] .voice-bar, [data-theme="lavender"] .voice-bar { background:rgba(0,0,0,0.35); }
     .voice-bubble.playing .voice-bar { animation:wavebar var(--s,.5s) ease-in-out infinite alternate; }
     @keyframes wavebar{ from{transform:scaleY(0.4);} to{transform:scaleY(1);} }
     .voice-dur { font-size:12px; color:rgba(255,255,255,0.7); flex-shrink:0; }
-    [data-theme="light"] .voice-dur, [data-theme="bunny"] .voice-dur, [data-theme="kitty"] .voice-dur, [data-theme="melody"] .voice-dur { color:rgba(0,0,0,0.5); }
+    [data-theme="light"] .voice-dur, [data-theme="bunny"] .voice-dur, [data-theme="kitty"] .voice-dur, [data-theme="melody"] .voice-dur, [data-theme="blush"] .voice-dur, [data-theme="lavender"] .voice-dur { color:rgba(0,0,0,0.5); }
 
     /* 打字动画 */
     .typing-dots span {
@@ -595,7 +659,7 @@
     .set-list { display:flex; flex-direction:column; gap:10px; margin-bottom:22px; }
     .set-item {
       display:flex; align-items:center; gap:14px; width:100%; text-align:left;
-      padding:15px 16px; border-radius:18px; cursor:pointer;
+      padding:15px 16px; border-radius:var(--radius-card); cursor:pointer; box-shadow:var(--shadow-1);
       background:var(--surface); border:1px solid var(--border); color:var(--text);
       font-family:inherit; -webkit-tap-highlight-color:transparent;
       animation: riseIn .5s cubic-bezier(.22,1,.36,1) both;
@@ -1348,14 +1412,17 @@
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 14px;">
-          <button id="themeNight"  onclick="setTheme('dark')"   class="theme-btn" style="background:#09091e;color:#c8c0e8;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">🌙 深蓝夜空</button>
-          <button id="themeDay"    onclick="setTheme('light')"  class="theme-btn" style="background:#f5f3ee;color:#2a2820;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">☀️ 奶油白天</button>
-          <button id="themePurple" onclick="setTheme('purple')" class="theme-btn" style="background:#e8e4f4;color:#6c7cff;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">🌸 淡紫奶油</button>
-          <button id="themeForest" onclick="setTheme('forest')" class="theme-btn" style="background:#0d1a14;color:#a8d8a8;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">🌲 墨绿深林</button>
-          <button id="themeRose"   onclick="setTheme('rose')"   class="theme-btn" style="background:#1e0e14;color:#f0a0b8;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">🌹 玫瑰暮光</button>
-          <button id="themeBunny"  onclick="setTheme('bunny')"  class="theme-btn" style="background:#fdeef4;color:#e5639c;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">🐰 奶糖小兔</button>
-          <button id="themeKitty"  onclick="setTheme('kitty')"  class="theme-btn" style="background:#fdf3e0;color:#e07f2e;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">🐱 布丁小猫</button>
-          <button id="themeMelody" onclick="setTheme('melody')" class="theme-btn" style="background:#fff0f5;color:#e56ba0;border:2px solid transparent;border-radius:10px;padding:10px;font-size:13px;cursor:pointer;">🎀 粉点点</button>
+          <button id="themeNight"  onclick="setTheme('dark')"   class="theme-btn" style="background:#09091e;color:#c8c0e8;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🌙 深蓝夜空</button>
+          <button id="themeDay"    onclick="setTheme('light')"  class="theme-btn" style="background:#f5f3ee;color:#2a2820;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">☀️ 奶油白天</button>
+          <button id="themePurple" onclick="setTheme('purple')" class="theme-btn" style="background:#e8e4f4;color:#6c7cff;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🌸 淡紫奶油</button>
+          <button id="themeForest" onclick="setTheme('forest')" class="theme-btn" style="background:#0d1a14;color:#a8d8a8;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🌲 墨绿深林</button>
+          <button id="themeRose"   onclick="setTheme('rose')"   class="theme-btn" style="background:#1e0e14;color:#f0a0b8;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🌹 玫瑰暮光</button>
+          <button id="themeBunny"  onclick="setTheme('bunny')"  class="theme-btn" style="background:#fdeef4;color:#e5639c;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🐰 奶糖小兔</button>
+          <button id="themeKitty"  onclick="setTheme('kitty')"  class="theme-btn" style="background:#fdf3e0;color:#e07f2e;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🐱 布丁小猫</button>
+          <button id="themeMelody" onclick="setTheme('melody')" class="theme-btn" style="background:#fff0f5;color:#e56ba0;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🎀 粉点点</button>
+          <button id="themeBlush" onclick="setTheme('blush')" class="theme-btn" style="background:#FAF5F2;color:#96597A;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🌸 玫瑰奶油</button>
+          <button id="themeLavender" onclick="setTheme('lavender')" class="theme-btn" style="background:#F7F3FA;color:#6B578A;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🪻 淡紫梦境</button>
+          <button id="themeMidnight" onclick="setTheme('midnight')" class="theme-btn" style="background:#241E33;color:#D8B7C9;border:2px solid transparent;border-radius:12px;padding:10px;font-size:13px;cursor:pointer;">🌌 午夜梦境</button>
         </div>
         <div class="s-row">
           <div>
@@ -3190,6 +3257,9 @@ const PARTICLE_SETS = {
   bunny:  ['🌸','🐰','🌸','✨','🥕','🌸','🐰'],
   kitty:  ['🐾','🐱','🐾','✨','🧶','🐾','🐱'],
   melody: ['🎀','🤍','🎀','✨','🫧','🎀','🤍'],
+  blush:    ['🌸','✨','🤍','🌸','✨','🫧','🤍'],
+  lavender: ['🪻','✨','☁️','🪻','✨','🤍','☁️'],
+  midnight: ['✨','🌙','⭐','✨','🌙','✨','⭐'],
 };
 function buildParticles(theme){
   const layer=document.getElementById('particleLayer');
@@ -3443,7 +3513,7 @@ let localStream=null;
 // ══ 主题 ══
 function applyTheme(t){
   // 主题名和按钮 id 不一致，用映射表对齐：dark→Night, light→Day
-  const btnIds = { dark:'themeNight', light:'themeDay', purple:'themePurple', forest:'themeForest', rose:'themeRose', bunny:'themeBunny', kitty:'themeKitty', melody:'themeMelody' };
+  const btnIds = { dark:'themeNight', light:'themeDay', purple:'themePurple', forest:'themeForest', rose:'themeRose', bunny:'themeBunny', kitty:'themeKitty', melody:'themeMelody', blush:'themeBlush', lavender:'themeLavender', midnight:'themeMidnight' };
   document.documentElement.removeAttribute('data-theme');
   if(t !== 'dark') document.documentElement.setAttribute('data-theme', t);
   Object.entries(btnIds).forEach(([name, id]) => {
@@ -4759,7 +4829,7 @@ function refreshSettingsSummaries(){
   set('setSumModel', (typeof cfg !== 'undefined' && cfg.model) ? cfg.model : '');
   const imgOk = !!(localStorage.getItem('z_imgBase') && localStorage.getItem('z_imgKey'));
   set('setSumImage', imgOk ? (localStorage.getItem('z_imgModel') || 'gpt-image-2') : '未配置');
-  const themeNames = { dark:'深蓝夜空', light:'奶油白天', purple:'淡紫奶油', forest:'墨绿深林', rose:'玫瑰暮光', bunny:'奶糖小兔', kitty:'布丁小猫', melody:'粉点点' };
+  const themeNames = { dark:'深蓝夜空', light:'奶油白天', purple:'淡紫奶油', forest:'墨绿深林', rose:'玫瑰暮光', bunny:'奶糖小兔', kitty:'布丁小猫', melody:'粉点点', blush:'玫瑰奶油', lavender:'淡紫梦境', midnight:'午夜梦境' };
   set('setSumAppearance', (typeof cfg !== 'undefined' && themeNames[cfg.theme]) ? themeNames[cfg.theme] : '');
   const voiceNames = { mimo:'MiMo', minimax:'MiniMax', moss:'Mossland' };
   set('setSumVoice', (typeof cfg !== 'undefined' && voiceNames[cfg.ttsProvider]) ? voiceNames[cfg.ttsProvider] : '');
@@ -13804,7 +13874,7 @@ const SEARCH_WEB_TOOL = {
 };
 
 // ══ 本地工具注册表：家里的动作变成他能真调用的工具（调用有回执、留痕，关掉的组他看不见也用不了）══
-const THEME_LABELS = { dark:'夜', light:'昼', purple:'紫', forest:'森', rose:'玫瑰', bunny:'小兔', kitty:'小猫', melody:'粉点点' };
+const THEME_LABELS = { dark:'夜', light:'昼', purple:'紫', forest:'森', rose:'玫瑰', bunny:'小兔', kitty:'小猫', melody:'粉点点', blush:'玫瑰奶油', lavender:'淡紫梦境', midnight:'午夜梦境' };
 const MATERIAL_LABELS = { solid:'柔和填充', frost:'半磨砂', glass:'液态玻璃' };
 
 // ══ Skills 技能册：她在设置里管，他干活前用 read_skill 翻册子（目录注入、全文按需读）══
@@ -14057,9 +14127,9 @@ const LOCAL_TOOLS = [
       return '现在这个家的样子是——' + parts.join('；') + '。';
     } },
   { name:'set_appearance', group:'appearance', label:'改外观',
-    description:'动手改这个家的样子，改完立刻生效、她马上能看到。所有字段都可不填，只填要改的：theme 主题（dark 夜/light 昼/purple 紫/forest 森/rose 玫瑰/bunny 小兔/kitty 小猫/melody 粉点点）；accent 主题色、bubble_user 她的气泡色、bubble_ai 你的气泡色，都写 #RRGGBB；material 气泡材质（solid 柔和填充/frost 半磨砂/glass 液态玻璃）；opacity 气泡透明度 20–100；radius 气泡圆润度 8–36；tail 小尾巴 true/false；bg_mode 聊天背景（theme 跟随主题/color 纯色）；bg_color 背景纯色 #RRGGBB（填了会自动切到纯色背景）；reset_custom 填 true 清掉全部自定义颜色与气泡设置、回到主题默认。首页也能改：home_bg_mode 首页背景（theme 跟随主题/color 纯色/image 图片，图片只能切到她已上传的那张，你传不了图）；home_bg_color 首页背景纯色 #RRGGBB（填了自动切纯色）；world_card_color World 大卡颜色、chat_card_color 聊天大卡颜色（#RRGGBB，或 theme 跟随主题，world 还可填 default 回默认深蓝）；home_cards 首页卡片编排，数组按你给的顺序排，每项写卡片 id 字符串（显示）或 {id, visible}（visible:false 隐藏），没提到的卡保持原样排在后面，卡片 id 见 get_appearance。她说想换个感觉时用这个工具真改，别只用文字答应；一次别改太多项，改完问她是不是想要的感觉，不满意就接着调。',
+    description:'动手改这个家的样子，改完立刻生效、她马上能看到。所有字段都可不填，只填要改的：theme 主题（dark 夜/light 昼/purple 紫/forest 森/rose 玫瑰/bunny 小兔/kitty 小猫/melody 粉点点/blush 玫瑰奶油/lavender 淡紫梦境/midnight 午夜梦境）；accent 主题色、bubble_user 她的气泡色、bubble_ai 你的气泡色，都写 #RRGGBB；material 气泡材质（solid 柔和填充/frost 半磨砂/glass 液态玻璃）；opacity 气泡透明度 20–100；radius 气泡圆润度 8–36；tail 小尾巴 true/false；bg_mode 聊天背景（theme 跟随主题/color 纯色）；bg_color 背景纯色 #RRGGBB（填了会自动切到纯色背景）；reset_custom 填 true 清掉全部自定义颜色与气泡设置、回到主题默认。首页也能改：home_bg_mode 首页背景（theme 跟随主题/color 纯色/image 图片，图片只能切到她已上传的那张，你传不了图）；home_bg_color 首页背景纯色 #RRGGBB（填了自动切纯色）；world_card_color World 大卡颜色、chat_card_color 聊天大卡颜色（#RRGGBB，或 theme 跟随主题，world 还可填 default 回默认深蓝）；home_cards 首页卡片编排，数组按你给的顺序排，每项写卡片 id 字符串（显示）或 {id, visible}（visible:false 隐藏），没提到的卡保持原样排在后面，卡片 id 见 get_appearance。她说想换个感觉时用这个工具真改，别只用文字答应；一次别改太多项，改完问她是不是想要的感觉，不满意就接着调。',
     input_schema:{ type:'object', properties:{
-      theme:{ type:'string', enum:['dark','light','purple','forest','rose','bunny','kitty','melody'], description:'主题名' },
+      theme:{ type:'string', enum:['dark','light','purple','forest','rose','bunny','kitty','melody','blush','lavender','midnight'], description:'主题名' },
       accent:{ type:'string', description:'主题色 #RRGGBB' },
       bubble_user:{ type:'string', description:'她的气泡色 #RRGGBB' },
       bubble_ai:{ type:'string', description:'你的气泡色 #RRGGBB' },
