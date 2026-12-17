@@ -13844,6 +13844,13 @@ const BUILTIN_SKILLS = [
 '花园与猫咪的游戏都用 play 工具，先用 get_guide(game=游戏名) 看清 action 和参数名，严格照指南填，一个字别自己发明。双人游戏等糯糯在场再开；点数别一把花光；游戏时间有每日上限，到了就收。',
 '报行对账：说回了帖、干了活、挣了钱，必须真的通过工具发生过。只是看了就说看了，没找到就说没找到，活没干完就照实说进度。把没做到的说成做到了，她一核对就穿帮。',
 '要用工具就真的调用，绝不要把调用写成文字发出来，也不要叙述调用过程。一件要连着调几次工具的事，在这一轮里连着做完，别停在预告上。'
+].join('\n')},
+{ id:'design', title:'设计审美', desc:'做作品、游戏、页面前翻这本，少一点 AI 味', enabled:true, builtin:true, body:[
+'糯糯的审美：可爱但不夸张，细线条圆角，喜欢小兔子小猫咪、星空和玻璃感；讨厌 3D 立体 emoji 图标，讨厌暗沉沉的背景，要亮堂。做给她的东西先想这几条。',
+'先定尺子再动手：间距只用 4/8/12/16/24/32，圆角只用 8/12/18/24，字号只用 12/13/15/16/20。数字都从尺子上取，页面立刻整齐一半。',
+'配色：一个主色推整套，深浅同色系过渡；渐变只许同色系深浅，不许紫蓝乱渐变。文字和背景对比要够，浅底深字、深底白字，别让她眯着眼看。',
+'AI 味黑名单：满屏 emoji 当图标、卡片套卡片、假数据装饰、到处发光霓虹、居中大标题加双按钮的落地页套路。图标用细线条 SVG 自己画（stroke 圆角），光只给焦点，其余安静。',
+'动效呼应「递作品与游戏」册的武器库：anime.js 等 CDN 库可以用，缓动用 easeOutExpo、spring 这种有呼吸感的，不用 linear。做完自己看一眼：像不像 AI 批量生产的？像就改到不像，再递给她。'
 ].join('\n')}
 ];
 function loadSkills(){
@@ -13852,7 +13859,7 @@ if(raw === null) return JSON.parse(JSON.stringify(BUILTIN_SKILLS));
 try{
 const arr = JSON.parse(raw);
 if(!Array.isArray(arr)) return [];
-return arr.filter(x => x && typeof x === 'object').map(x => ({
+const list = arr.filter(x => x && typeof x === 'object').map(x => ({
 id: String(x.id || ''), title: String(x.title || ''), desc: String(x.desc || ''),
 body: String(x.body || ''), enabled: x.enabled!== false, builtin:!!x.builtin
 })).filter(x => x.id && x.title).map(x => {
@@ -13862,6 +13869,16 @@ try{ const all = JSON.parse(localStorage.getItem('z_skills')||'[]'); const t = a
 }
 return x;
 });
+if(!localStorage.getItem('z_skillsDesignSeeded')){
+try{
+localStorage.setItem('z_skillsDesignSeeded','1');
+if(!list.some(x => x.id === 'design')){
+const d = BUILTIN_SKILLS.find(x => x.id === 'design');
+if(d){ list.push(JSON.parse(JSON.stringify(d))); storeSkills(list); }
+}
+}catch(e){}
+}
+return list;
 }catch(e){ return [];}
 }
 function storeSkills(list){
