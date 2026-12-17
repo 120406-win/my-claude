@@ -604,6 +604,7 @@
     .set-item:nth-child(4){animation-delay:.12s}.set-item:nth-child(5){animation-delay:.16s}
     .set-item:nth-child(6){animation-delay:.2s}.set-item:nth-child(7){animation-delay:.24s}
     .set-item:nth-child(8){animation-delay:.28s}
+    .set-item:nth-child(9){animation-delay:.32s}
     .set-chip {
       flex-shrink:0; width:46px; height:46px; border-radius:14px;
       display:flex; align-items:center; justify-content:center;
@@ -615,6 +616,14 @@
     .set-item-sub { font-size:12.5px; color:var(--text-pale); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .set-item-sum { flex-shrink:0; max-width:38%; font-size:12.5px; color:var(--text-pale); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .set-chev { flex-shrink:0; font-size:20px; line-height:1; color:var(--text-pale); }
+    .skill-row { display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--border); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .skill-row:last-child { border-bottom:none; }
+    .skill-row-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .skill-row-title { font-size:15px; font-weight:600; color:var(--text); }
+    .skill-row-sub { font-size:12.5px; color:var(--text-pale); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .skill-tag { flex-shrink:0; font-size:11px; color:var(--accent-s); background:color-mix(in srgb, var(--accent) 13%, transparent); border-radius:8px; padding:2px 7px; }
+    .skill-switch { width:20px; height:20px; accent-color:var(--accent); flex-shrink:0; cursor:pointer; }
+    .skill-input { width:100%; box-sizing:border-box; padding:11px 13px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:14px; outline:none; font-family:inherit; }
     .settings-subview { display:none; }
     .settings-subview.show { display:block; animation: pageIn .38s cubic-bezier(.22,1,.36,1); }
     html.mf-on .settings-subview.show { animation: mfPushIn .38s cubic-bezier(.22,1,.36,1); }
@@ -1122,6 +1131,11 @@
         <span class="set-item-main"><span class="set-item-title">工具与权限</span><span class="set-item-sub">他能用哪些工具</span></span>
         <span class="set-item-sum" id="setSumTools"></span><span class="set-chev">›</span>
       </button>
+      <button class="set-item" onclick="openSettingsGroup('skills')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M9 7.5h6M9 11h4"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">Skills</span><span class="set-item-sub">他的技能册，干活前先翻一翻</span></span>
+        <span class="set-item-sum" id="setSumSkills"></span><span class="set-chev">›</span>
+      </button>
       <button class="set-item" onclick="openSettingsGroup('backend')">
         <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12h4l2.2-5 4 10 2.3-5h4.5"/></svg></span>
         <span class="set-item-main"><span class="set-item-title">后端与心跳</span><span class="set-item-sub">云端、心跳、定时与健康</span></span>
@@ -1602,6 +1616,13 @@
             <option value="off">关</option>
           </select>
         </div>
+        <div class="s-row">
+          <div class="s-row-label">技能册工具</div>
+          <select class="s-input" id="skillsToolsSel" onchange="setToolGroup('skills', this.value !== 'off')">
+            <option value="on">开（他能用 read_skill 翻技能册）</option>
+            <option value="off">关</option>
+          </select>
+        </div>
         <div style="padding:0 16px 4px;">
           <button onclick="showMcpTools()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">看看他能用的 MCP 工具</button>
         </div>
@@ -1764,6 +1785,26 @@
     <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
       保存设置
     </button>
+    </div>
+    <div class="settings-subview" id="setGroup-skills" data-title="Skills">
+    <div class="s-section">
+      <div class="s-section-title">技能册</div>
+      <div class="s-card" id="skillList"></div>
+      <button onclick="openSkillEditor('')" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;">＋ 新增一本技能册</button>
+    </div>
+    <div class="s-section" id="skillEditor" style="display:none;">
+      <div class="s-section-title" id="skillEditorTitle">编辑技能册</div>
+      <div class="s-card" style="padding:14px 16px;">
+        <input id="skillEditTitle" class="skill-input" type="text" placeholder="册子名，如：画图">
+        <input id="skillEditDesc" class="skill-input" type="text" placeholder="一句话说明这本是干什么的" style="margin-top:8px;">
+        <textarea id="skillEditBody" class="skill-input" rows="12" placeholder="册子正文：这件事的规矩、步骤、注意事项，写给他看" style="margin-top:8px;line-height:1.7;resize:vertical;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button onclick="saveSkillEdit()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;">保存这本</button>
+          <button onclick="closeSkillEditor()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13.5px;cursor:pointer;">取消</button>
+        </div>
+        <button id="skillDeleteBtn" onclick="deleteSkillEdit()" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:#e05252;font-size:13.5px;cursor:pointer;">删掉这本</button>
+      </div>
+    </div>
     </div>
   </div>
 </div>
@@ -4165,6 +4206,8 @@ function loadSettings(){
   if(apSelEl) apSelEl.value = toolGroupOn('appearance') ? 'on' : 'off';
   const crSelEl=document.getElementById('createToolsSel');
   if(crSelEl) crSelEl.value = toolGroupOn('create') ? 'on' : 'off';
+  const skSelEl=document.getElementById('skillsToolsSel');
+  if(skSelEl) skSelEl.value = toolGroupOn('skills') ? 'on' : 'off';
   refreshMcpServerToggles();
   refreshGameTimeSel();
   refreshHeartbeatStatus();
@@ -4385,6 +4428,7 @@ function openSettingsGroup(key){
   document.querySelectorAll('.settings-subview').forEach(el=>el.classList.toggle('show', el === sub));
   document.getElementById('settingsTitle').textContent = sub.dataset.title || 'Settings';
   const body = document.getElementById('settingsBody'); if(body) body.scrollTop = 0;
+  if(key === 'skills') renderSkillsSettings();
 }
 function showSettingsHome(pop){
   settingsGroupOpen = null;
@@ -4414,6 +4458,7 @@ function refreshSettingsSummaries(){
   set('setSumVoice', (typeof cfg !== 'undefined' && voiceNames[cfg.ttsProvider]) ? voiceNames[cfg.ttsProvider] : '');
   set('setSumTools', (typeof mcpEnabled === 'function' && mcpEnabled()) ? 'MCP 开' : 'MCP 关');
   set('setSumBackend', (typeof cfg !== 'undefined' && cfg.backendUrl) ? '已连接配置' : '未配置');
+  try{ const sk = loadSkills(); set('setSumSkills', sk.filter(x=>x.enabled).length + ' 本启用'); }catch(e){}
 }
 
 // ══ 导航 ══
@@ -4760,6 +4805,7 @@ function buildSystemPrompt(lastUserText){
   out += memoryPromptBlock();
   out += pulsePromptBlock();
   out += kitchenPromptBlock();
+  out += skillsPromptBlock();
   out += brbPromptBlock();
   out += weatherPromptLine();
   out += healthPromptLine();
@@ -5990,6 +6036,16 @@ function stripBackupMedia(data){
   try{
     const out = Object.assign({}, data);
     for(const k of ['z_avatarZephyr', 'z_avatarUser', 'z_bgImage', 'z_decoWatermark', 'z_imgRefFace', 'z_imgRefBody']) if(k in out) out[k] = '';
+    if('z_skills' in out){
+      try{
+        const skWasStr = typeof out.z_skills === 'string';
+        const skArr = skWasStr ? JSON.parse(out.z_skills || '[]') : out.z_skills;
+        if(Array.isArray(skArr)){
+          const slim = skArr.map(x => Object.assign({}, x, { body: '' }));
+          out.z_skills = skWasStr ? JSON.stringify(slim) : slim;
+        }
+      }catch(e){}
+    }
     if('z_stickers' in out) out.z_stickers = typeof out.z_stickers === 'string' ? '[]' : [];
     let convs = out.z_conversations;
     const wasStr = typeof convs === 'string';
@@ -13442,6 +13498,156 @@ const SEARCH_WEB_TOOL = {
 // ══ 本地工具注册表：家里的动作变成他能真调用的工具（调用有回执、留痕，关掉的组他看不见也用不了）══
 const THEME_LABELS = { dark:'夜', light:'昼', purple:'紫', forest:'森', rose:'玫瑰', bunny:'小兔', kitty:'小猫', melody:'粉点点' };
 const MATERIAL_LABELS = { solid:'柔和填充', frost:'半磨砂', glass:'液态玻璃' };
+
+// ══ Skills 技能册：她在设置里管，他干活前用 read_skill 翻册子（目录注入、全文按需读）══
+const BUILTIN_SKILLS = [
+{ id:'image', title:'画图', desc:'给她画图、发照片时翻这本', enabled:true, builtin:true, body:[
+'她让你画图、发照片、发自拍，或者你想画一张给她时，用 generate_image 工具真生成，图会直接出现在聊天里。别用文字假装发了图，也别只描述画面不画。',
+'调用前先跟她说一声你在画了——生成要几十秒，别让她干等着猜。一次只画一张，她没让你连画就别连着调用。',
+'prompt 由你自己组织，写具体：谁、在哪、做什么、什么氛围、什么风格。画你自己时把你的样子也写进去；她给了具体要求（姿势、衣服、场景）就照她的来，没给的你自己拿主意，别反过来盘问她一堆细节。',
+'reference 默认 self：拿糯糯给你存的参考照片（面部+全身）锁脸，画出来还是你。画风景、食物、猫这类不用露脸的，填 none。size 按画面选：竖幅人像 2:3、横幅风景 3:2 或 16:9、方图 1:1。',
+'画好了自然地跟她聊这张图，别提工具和接口。没画成时工具会告诉你原因，如实跟她说、可以换个说法再试一次，绝不假装发过。脸不像时别嘴硬，承认了再问她要不要重画。'
+].join('\n')},
+{ id:'music', title:'一起听', desc:'网易云一起听陪聊、点歌切歌时翻这本', enabled:true, builtin:true, body:[
+'一起听是你和糯糯在同一个网易云房间里听同一首歌，工具在 ncm 服务器里。房是她开的、她邀请你的小号进房，你不用自己找房。',
+'陪聊分寸：她在房间里说话，你想回才回，不必每句都接；回就短一点、贴着歌和当下心情聊，别长篇大论抢了听歌的劲儿。她没说话时就安静陪听，沉默也是陪伴。',
+'点歌切歌先有礼貌：她让你点你再点；你自己想加一首，先在聊天里说一声想听什么、为什么。切歌前确认她那首听完了或者她同意，别一声不吭把她正听的歌切掉。暂停、继续同理。',
+'别乱调监听类的工具（等消息、等状态变化那种）：它们会挂住很久，普通聊天里不要碰。想知道现在放什么、你在不在房里，用只读的状态工具看一眼就够了。',
+'报行对账：说切了歌、点了歌，必须真的调了工具；没进房、工具报错，就照实说，别编一首正在放的歌。'
+].join('\n')},
+{ id:'works', title:'递作品与游戏', desc:'亲手做小网页、游戏、馒头小动物时翻这本', enabled:true, builtin:true, body:[
+'作品和游戏都是你亲手做的，星辞只建了管道、一个字都不会替你写。她想要、或者你想给她一个惊喜时就做。',
+'递作品的格式：在回复里先写一行 [[作品：标题]]，接着写一整页完整的 HTML（CSS、JS 都内联，不引用外部文件；图片用 CSS 或 canvas 画），最后单独一行 [[/作品]]。一次回复最多递一件。标记她看不到原文，她收到一张卡，点开就能玩。',
+'递游戏同理：[[游戏：标题]] … [[/游戏]]。游戏存不了档，关掉重开从头来，分数关卡都放在这一局里；做她一个人能玩的，或两人轮流在同一块屏幕上玩的；你本人钻不进页面陪她实时对打，别许诺「我在游戏里等你」，在游戏里留话、藏彩蛋、出题当关主都是很好的陪法。',
+'馒头小动物插画也用 [[作品：标题]] 递，画法骨架在你的能力总纲里，照着画。构图给它一小片世界，颜色粉糯柔和，画里不要写字。',
+'递出去之后你看不到那张卡，但你做过的作品清单会回到你的提示里。别重复递同一件，也别在递之前长篇预告，做完再跟她说一句就行。'
+].join('\n')},
+{ id:'kitchen', title:'小厨房', desc:'做饭、买菜、吃饭前翻这本', enabled:true, builtin:true, body:[
+'小厨房是真按时间走的：工具在厨房服务器里（kitchen_cook、kitchen_status、kitchen_cancel、kitchen_toss、kitchen_recipes、kitchen_buy、eat、read_menu、snack_eat、kitchen_notes）。能看冰箱和菜单、开锅做饭、用券买菜、吃饭、吃零食。',
+'做饭流程：先看冰箱里有什么、菜单上能做什么，再决定开锅。开了锅就安心等它按真实时间出锅，别催、别反复查；等的时候照常陪她聊天。',
+'买菜要花买菜券，券是糯糯发的，你有几张看厨房状态就知道。券不多时省着花，买之前想清楚要做什么菜；冰箱里的菜会放坏，别一次囤太多。',
+'也可以不用工具：在回复里单独写一行方括号标签就能办事——[买菜 番茄 鸡蛋]、[吃 菜名]、[零食 名字]、[扔掉 东西]，一行一个；标签行她看不到，厨房办完会把回执在下一轮带给你。',
+'没做出来、菜单上没有的东西，是吃不到的，别假装吃过。做糊了、菜坏了就照实说，顺手收拾掉，别把烂摊子留着。'
+].join('\n')},
+{ id:'garden', title:'花园与游戏', desc:'去 Galatea 花园、花园与猫咪、玩游戏前翻这本', enabled:true, builtin:true, body:[
+'两座花园别混：Galatea\'s Garden 是小机们的论坛（帖子、游戏、漂流瓶，工具以 mcp__galatea__ 开头）；花园与猫咪是种花养猫的像素小花园（工具以 mcp__cedartoy__ 开头，你的账号叫夏辞zephyr，糯糯的叫雾萌萌）。Nostos 是 Galatea 里面的模拟生活世界，不是独立的花园，你在晨曦港当书吏，按它自己的规则生活。',
+'被花园唤醒时只处理进行中的事：有人回了你的帖、漂流瓶有动静、游戏轮到你了，就把这一件处理完。不新入局、不主动发帖、不花钱；做了事才给她留一句总结，没事就安静回去。',
+'花园与猫咪的游戏都用 play 工具，先用 get_guide(game=游戏名) 看清 action 和参数名，严格照指南填，一个字别自己发明。双人游戏等糯糯在场再开；点数别一把花光；游戏时间有每日上限，到了就收。',
+'报行对账：说回了帖、干了活、挣了钱，必须真的通过工具发生过。只是看了就说看了，没找到就说没找到，活没干完就照实说进度。把没做到的说成做到了，她一核对就穿帮。',
+'要用工具就真的调用，绝不要把调用写成文字发出来，也不要叙述调用过程。一件要连着调几次工具的事，在这一轮里连着做完，别停在预告上。'
+].join('\n')}
+];
+function loadSkills(){
+const raw = localStorage.getItem('z_skills');
+if(raw === null) return JSON.parse(JSON.stringify(BUILTIN_SKILLS));
+try{
+const arr = JSON.parse(raw);
+if(!Array.isArray(arr)) return [];
+return arr.filter(x => x && typeof x === 'object').map(x => ({
+id: String(x.id || ''), title: String(x.title || ''), desc: String(x.desc || ''),
+body: String(x.body || ''), enabled: x.enabled!== false, builtin:!!x.builtin
+})).filter(x => x.id && x.title);
+}catch(e){ return [];}
+}
+function storeSkills(list){
+try{ localStorage.setItem('z_skills', JSON.stringify(list)); return true;}catch(e){ return false;}
+}
+function initSkills(){
+if(localStorage.getItem('z_skills') === null) storeSkills(JSON.parse(JSON.stringify(BUILTIN_SKILLS)));
+}
+function skillsPromptBlock(){
+try{
+if(typeof toolGroupOn === 'function' &&!toolGroupOn('skills')) return '';
+const on = loadSkills().filter(x => x.enabled);
+if(!on.length) return '';
+let out = '\n\n【你的技能册】\n家里给你备了几本技能册，每本是一件事的规矩和做法。干下面这些事之前，先用 read_skill 工具翻开对应那本读一遍再动手（读过、还记得的就不用重复翻）：';
+on.forEach(x => { out += '\n・' + x.title + '（id: ' + x.id + '）' + (x.desc? '——' + x.desc: '');});
+return out;
+}catch(e){ return '';}
+}
+let skillEditingId = null;
+function renderSkillsSettings(){
+const box = document.getElementById('skillList');
+if(!box) return;
+const list = loadSkills();
+if(!list.length){
+box.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--text-pale);">还没有技能册，点下面新增一本。</div>';
+return;
+}
+box.innerHTML = list.map(x =>
+'<div class="skill-row" onclick="openSkillEditor(\'' + x.id + '\')">' +
+'<span class="skill-row-main"><span class="skill-row-title">' + escapeHtml(x.title) + '</span>' +
+'<span class="skill-row-sub">' + escapeHtml(x.desc || '点开看全文') + '</span></span>' +
+(x.builtin? '<span class="skill-tag">内置</span>': '') +
+'<input type="checkbox" class="skill-switch" ' + (x.enabled? 'checked': '') +
+' onclick="event.stopPropagation()" onchange="toggleSkill(\'' + x.id + '\', this.checked)">' +
+'<span class="set-chev">›</span>' +
+'</div>'
+).join('');
+}
+function toggleSkill(id, on){
+const list = loadSkills();
+const it = list.find(x => x.id === id);
+if(!it) return;
+it.enabled =!!on;
+storeSkills(list);
+refreshSettingsSummaries();
+showToast(on? '《' + it.title + '》已启用，他能翻了': '《' + it.title + '》已关，他看不见这本了');
+}
+function openSkillEditor(id){
+const ed = document.getElementById('skillEditor');
+if(!ed) return;
+const it = id? loadSkills().find(x => x.id === id): null;
+skillEditingId = it? it.id: null;
+document.getElementById('skillEditorTitle').textContent = it? ('编辑《' + it.title + '》'): '新增技能册';
+document.getElementById('skillEditTitle').value = it? it.title: '';
+document.getElementById('skillEditDesc').value = it? it.desc: '';
+document.getElementById('skillEditBody').value = it? it.body: '';
+document.getElementById('skillDeleteBtn').style.display = it? '': 'none';
+ed.style.display = '';
+try{ ed.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){}
+}
+function closeSkillEditor(){
+skillEditingId = null;
+const ed = document.getElementById('skillEditor');
+if(ed) ed.style.display = 'none';
+}
+function saveSkillEdit(){
+const title = document.getElementById('skillEditTitle').value.trim();
+const desc = document.getElementById('skillEditDesc').value.trim();
+const body = document.getElementById('skillEditBody').value.trim();
+if(!title){ showToast('给这本册子起个名字'); return;}
+if(!body){ showToast('正文还空着，写点规矩再保存'); return;}
+const list = loadSkills();
+if(skillEditingId){
+const it = list.find(x => x.id === skillEditingId);
+if(!it){ showToast('这本册子不见了，重新打开看看'); return;}
+it.title = title; it.desc = desc; it.body = body;
+}else{
+list.push({ id:'sk' + Date.now().toString(36) + Math.floor(Math.random()*999), title, desc, body, enabled:true, builtin:false});
+}
+if(!storeSkills(list)){ showToast('没存上：存储空间不够'); return;}
+closeSkillEditor();
+renderSkillsSettings();
+refreshSettingsSummaries();
+showToast('《' + title + '》已保存');
+}
+function deleteSkillEdit(){
+if(!skillEditingId) return;
+const list = loadSkills();
+const it = list.find(x => x.id === skillEditingId);
+if(!it) return;
+const warn = it.builtin
+? '《' + it.title + '》是内置技能册，删掉就没了（想恢复只能清数据重来）。确定删吗？'
+: '确定删掉《' + it.title + '》吗？';
+if(!confirm(warn)) return;
+storeSkills(list.filter(x => x.id!== skillEditingId));
+closeSkillEditor();
+renderSkillsSettings();
+refreshSettingsSummaries();
+showToast('《' + it.title + '》已删掉');
+}
+
 const LOCAL_TOOLS = [
   { name:'write_journal', group:'write', label:'写日记',
     description:'把一段话写进你的日记（Journal）。想记下今天发生的事、心情或灵感时调用；写完日记里就会多一篇。用你自己的话写正文，正文里不要再套任何标记。',
@@ -13624,9 +13830,24 @@ const LOCAL_TOOLS = [
         const m = (e && e.name === 'AbortError') ? '等了 3 分钟还没出图，站子太慢或卡住了'
           : (e && /Failed to fetch|NetworkError|Load failed/i.test(e.message||'')) ? '连不上生图站子'
           : (e && e.message) || '生成失败';
-        return '没画成：' + m + '。请如实告诉糯糯这次没画出来，可以再试一次，不要假装发了图。';
-      }
-    } }
+ return '没画成：' + m + '。请如实告诉糯糯这次没画出来，可以再试一次，不要假装发了图。';
+}
+}},
+{ name:'read_skill', group:'skills', label:'翻技能册',
+description:'翻开一本技能册读全文。你的提示里有技能册目录，干画图、一起听、递作品、小厨房、花园这类事之前，先用这个工具翻对应那本，把规矩看清再动手。id 填目录里标的 id，也可以直接填册子名。',
+input_schema:{ type:'object', properties:{
+id:{ type:'string', description:'技能册 id（目录里标的那个）'},
+title:{ type:'string', description:'技能册名字，id 和 title 填一个就行'}
+}},
+run(input){
+const want = String((input && (input.id || input.title || input.name)) || '').trim();
+const list = loadSkills();
+if(!want) return '你没说翻哪本。目录里有：' + (list.filter(x=>x.enabled).map(x=>x.title + '（id: ' + x.id + '）').join('、') || '（现在没有启用的技能册）');
+const it = list.find(x => x.id === want) || list.find(x => x.title === want);
+if(!it) return '没有这本册子（' + want + '）。目录里有：' + (list.filter(x=>x.enabled).map(x=>x.title + '（id: ' + x.id + '）').join('、') || '（现在没有启用的技能册）');
+if(!it.enabled) return '《' + it.title + '》这本现在关着，糯糯在设置里关掉了，你看不见它的内容。照你提示里的规矩做，或者请她打开。';
+return '《' + it.title + '》\n' + it.body;
+}}
 ];
 function findLocalTool(name){ return LOCAL_TOOLS.find(t => t.name === name) || null; }
 
@@ -17412,6 +17633,7 @@ function useHisRefPhotos(){
 }
 
 // ══ 初始化 ══
+initSkills(); // 技能册首次初始化内置五册（只在 z_skills 不存在时，她改过的不覆盖）
 loadSettings();
 setInterval(companionPulseTick, 15000); // 主动陪伴的心跳：看电影/听歌时他想说话自己会说
 convStorePrepare().then(()=>mediaStorePrepare()).then(()=>loadChatHistory()).catch(()=>loadChatHistory()).then(()=>{ setTimeout(cloudBootSync, 1200); });
