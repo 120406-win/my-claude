@@ -501,6 +501,8 @@
       border-color:color-mix(in srgb, var(--accent) 35%, var(--border));
     }
     .nav-grid #lettersBadge { position:absolute; top:12px; right:12px; }
+    .nav-grid-compact { gap:9px; }
+    .nav-grid-compact .nav-item { padding:13px 14px; gap:8px; }
     .nav-icon { font-size:17px; width:22px; text-align:center; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--text-dim); }
     .nav-icon svg { width:19px; height:19px; display:block; }
     .nav-item.active .nav-icon { color:var(--accent-s); }
@@ -1153,6 +1155,7 @@
     </div>
       </div>
       <div class="nav-label nav-sublabel">DREAM &amp; IMAGINATION</div>
+      <div class="nav-grid nav-grid-compact">
     <div class="nav-item" id="nav-dreams" onclick="navTo('dreams')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span> Dreams
     </div>
@@ -1168,7 +1171,9 @@
     <div class="nav-item" id="nav-lounge" onclick="navTo('lounge')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5z"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg></span> Lounge
     </div>
+      </div>
       <div class="nav-label nav-sublabel">CREATE</div>
+      <div class="nav-grid nav-grid-compact">
     <div class="nav-item" id="nav-imagegen" onclick="navTo('imagegen')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 3 3L17 11l3.5 3.5"/><path d="M18.3 2.8l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/></svg></span> 生图
     </div>
@@ -1181,7 +1186,9 @@
     <div class="nav-item" id="nav-sticker" onclick="navTo('sticker')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span> 表情包
     </div>
+      </div>
       <div class="nav-label nav-sublabel">EVERYDAY</div>
+      <div class="nav-grid nav-grid-compact">
     <div class="nav-item" id="nav-weather" onclick="navTo('weather')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h9.3a4.2 4.2 0 0 0 .9-8.3A5.8 5.8 0 0 0 5.9 8.7 3.8 3.8 0 0 0 7 18.5z"/></svg></span> Weather
     </div>
@@ -1209,7 +1216,9 @@
     <div class="nav-item" id="nav-interests" onclick="navTo('interests')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2C6.8 16.6 3.8 13.4 3.8 9.9A4.7 4.7 0 0 1 12 6.9a4.7 4.7 0 0 1 8.2 3c0 3.5-3 6.7-8.2 10.3z"/></svg></span> Interests
     </div>
+      </div>
       <div class="nav-label nav-sublabel">KEEPSAKES</div>
+      <div class="nav-grid nav-grid-compact">
     <div class="nav-item" id="nav-note" onclick="navTo('note')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h13.5v13L14 21.5H6z"/><path d="M19.5 16.5H14v5.5"/><path d="M9 8.5h7M9 12h5"/></svg></span> 便条
     </div>
@@ -1225,6 +1234,7 @@
     <div class="nav-item" id="nav-collect" onclick="navTo('collect')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg></span> 共同收藏
     </div>
+      </div>
     </div>
   </div>
   <div class="sidebar-foot"></div>
