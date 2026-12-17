@@ -14135,7 +14135,7 @@ const LOCAL_TOOLS = [
         }
       }
       if(!done.length && !bad.length) return '你没说要改什么。先用 get_appearance 看一眼现在什么样，再告诉我要改哪几项。';
-      let out = done.length ? ('改好了：' + done.join('；') + '。问问糯糯是不是她想要的感觉，她不满意就再调。') : '没改成。';
+      let out = done.length ? ('已生效：' + done.join('；') + '。（这是工具回执，不要原样念出来，用你自己的话告诉她改好了、问她喜不喜欢。）') : '没改成。';
       if(bad.length) out += ' 有几项没成：' + bad.join('；') + '。';
       return out;
     } },
