@@ -213,7 +213,7 @@
       position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
       width:min(64vw, 340px); aspect-ratio:1/1;
       background-size:contain; background-repeat:no-repeat; background-position:center;
-      opacity:.38; pointer-events:none; z-index:0;
+      opacity:.38; pointer-events:none; z-index:0; display:none;
     }
     .chat-charm { position:absolute; height:56px; width:auto; max-width:30vw; object-fit:contain; pointer-events:none; z-index:11; display:none; }
     #chatCharmTop { top:64px; right:4px; }
@@ -1292,7 +1292,8 @@
         </div>
         <div style="padding:0 16px 14px;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <img id="decoWatermarkPreview" style="width:44px;height:44px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:var(--surface);flex-shrink:0;">
+            <img id="decoWatermarkPreview" style="width:44px;height:44px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:var(--surface);flex-shrink:0;display:none;">
+            <div id="decoWatermarkEmpty" style="width:44px;height:44px;border:1px dashed var(--border);border-radius:10px;flex-shrink:0;"></div>
             <div style="flex:1;font-size:13px;color:var(--text);">中间水印</div>
             <button class="bg-mode-btn" onclick="document.getElementById('decoWatermarkInput').click()">上传</button>
             <button class="bg-mode-btn" onclick="clearDeco('watermark')">清除</button>
@@ -3570,19 +3571,23 @@ function applyBackground(){
   refreshLiquidGlass();
 }
 
-// ══ 聊天装饰：水印（没上传时用内置细线条小兔兜底）+ 角落挂件 ══
+// ══ 聊天装饰：中间水印 + 角落挂件（都没上传就不显示，无默认图）══
+// 旧版默认小兔，仅用于识别并迁移存量，不再作兜底显示
 const DECO_DEFAULT_WATERMARK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g fill="none" stroke="#c9a0b4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M42 54 C33 32 37 12 46 9 C55 6 59 27 56 50"/><path d="M78 54 C87 32 83 12 74 9 C65 6 61 27 64 50"/><circle cx="60" cy="74" r="30"/><path d="M48 72 q4 4 8 0"/><path d="M64 72 q4 4 8 0"/><path d="M57 82 q3 3 6 0"/><path d="M88 42 L99 35 L98 48 Z"/><path d="M88 42 L77 34 L76 47 Z"/><circle cx="88" cy="42" r="3"/></g></svg>');
 function applyDecorations(){
   const wm = document.getElementById('chatWatermark');
-  const customWm = localStorage.getItem('z_decoWatermark');
-  if(wm) wm.style.backgroundImage = 'url("' + (customWm || DECO_DEFAULT_WATERMARK) + '")';
+  let customWm = localStorage.getItem('z_decoWatermark') || '';
+  if(customWm === DECO_DEFAULT_WATERMARK){ localStorage.removeItem('z_decoWatermark'); customWm = ''; }
+  if(wm){ if(customWm){ wm.style.backgroundImage = 'url("' + customWm + '")'; wm.style.display = 'block'; } else { wm.style.backgroundImage = 'none'; wm.style.display = 'none'; } }
   const charm = localStorage.getItem('z_decoCharm') || '';
   ['chatCharmTop', 'chatCharmBottom'].forEach(id=>{
     const el = document.getElementById(id);
     if(el){ if(charm){ el.src = charm; el.style.display = 'block'; } else { el.style.display = 'none'; } }
   });
   const wp = document.getElementById('decoWatermarkPreview');
-  if(wp) wp.src = customWm || DECO_DEFAULT_WATERMARK;
+  const we = document.getElementById('decoWatermarkEmpty');
+  if(wp){ if(customWm){ wp.src = customWm; wp.style.display = 'block'; } else wp.style.display = 'none'; }
+  if(we) we.style.display = customWm ? 'none' : 'block';
   const cp = document.getElementById('decoCharmPreview');
   const ce = document.getElementById('decoCharmEmpty');
   if(cp){ if(charm){ cp.src = charm; cp.style.display = 'block'; } else cp.style.display = 'none'; }
