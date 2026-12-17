@@ -1106,6 +1106,13 @@
           <div class="s-row-label">模型</div>
           <input class="s-input" type="text" id="imgModel" placeholder="gpt-image-2">
         </div>
+        <div class="s-row" id="imgModelPickRow" style="display:none">
+          <div class="s-row-label">选择模型</div>
+          <select class="s-input" id="imgModelPickSel" onchange="pickImgModel(this.value)"></select>
+        </div>
+        <div style="padding:12px 16px 14px;">
+          <button id="fetchImgModelsBtn" onclick="fetchImgModelList()" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">获取模型列表</button>
+        </div>
       </div>
     </div>
 
@@ -4163,6 +4170,77 @@ function fillModelPick(list){
 function pickModel(v){
   if(!v) return;
   document.getElementById('modelName').value = v;
+  saveSettings();
+}
+
+// ══ 生图模型列表：同聊天模型拉取交互，用设置页生图地址+密钥拉 /v1/models，生图模型排前面 ══
+let fetchingImgModels = false;
+function isImgModelId(id){
+  return /image|flux|nano|banana|dall|imagen|seedream|qwen-image|kolors|recraft|ideogram|midjourney|stable-diffusion|sdxl/i.test(String(id||''));
+}
+function sortImgModelList(list){
+  const img = [], rest = [];
+  (list||[]).forEach(id=>{ (isImgModelId(id) ? img : rest).push(id); });
+  return img.concat(rest);
+}
+async function fetchImgModelList(){
+  if(fetchingImgModels) return;
+  const base = document.getElementById('imgBase').value.trim();
+  const key = document.getElementById('imgKey').value.trim();
+  if(!base || !key){ showToast('先填生图接口地址和密钥再获取模型列表'); return; }
+  const btn = document.getElementById('fetchImgModelsBtn');
+  fetchingImgModels = true;
+  if(btn){ btn.disabled = true; btn.textContent = '获取中…'; btn.style.opacity = '0.5'; }
+  let got = null, lastStatus = 0, netErr = false;
+  try{
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>ctrl.abort(), 30000);
+    let res;
+    try{
+      res = await fetch(imgApiRoot(base) + '/models', { method: 'GET', headers: { 'Authorization': 'Bearer ' + key }, signal: ctrl.signal });
+    }catch(e){ netErr = true; }
+    clearTimeout(timer);
+    if(res){
+      if(!res.ok) lastStatus = res.status;
+      else{
+        let json = null;
+        try{ json = await res.json(); }catch(e){}
+        const list = parseModelList(json);
+        if(list.length) got = sortImgModelList(list);
+        else lastStatus = res.status;
+      }
+    }
+  }finally{
+    fetchingImgModels = false;
+    if(btn){ btn.disabled = false; btn.textContent = '获取模型列表'; btn.style.opacity = ''; }
+  }
+  if(got){ fillImgModelPick(got); showToast('拉到 ' + got.length + ' 个模型，生图的排在前面，选一个吧'); }
+  else if(lastStatus === 401 || lastStatus === 403) showToast('没拉到：生图密钥可能不对（' + lastStatus + '）');
+  else if(lastStatus === 404) showToast('没拉到：这个中转不支持模型列表接口（404），还是手填吧');
+  else if(lastStatus && lastStatus !== 200) showToast('没拉到：服务器返回 ' + lastStatus + '，还是手填吧');
+  else if(netErr) showToast('没拉到：连不上这个地址，检查下地址和网络');
+  else showToast('没拉到：列表是空的，还是手填吧');
+}
+function fillImgModelPick(list){
+  const row = document.getElementById('imgModelPickRow');
+  const sel = document.getElementById('imgModelPickSel');
+  if(!row || !sel) return;
+  sel.innerHTML = '';
+  const ph = document.createElement('option');
+  ph.value = ''; ph.textContent = '点这里选模型（' + list.length + ' 个）';
+  sel.appendChild(ph);
+  list.forEach(id=>{
+    const o = document.createElement('option');
+    o.value = id; o.textContent = isImgModelId(id) ? id + ' · 生图' : id;
+    sel.appendChild(o);
+  });
+  const cur = document.getElementById('imgModel').value.trim();
+  sel.value = list.indexOf(cur) >= 0 ? cur : '';
+  row.style.display = '';
+}
+function pickImgModel(v){
+  if(!v) return;
+  document.getElementById('imgModel').value = v;
   saveSettings();
 }
 
