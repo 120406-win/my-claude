@@ -808,6 +808,21 @@
     .home-card-title { font-size:13.5px; font-weight:600; color:var(--text); }
     .home-card-sub { font-size:12px; color:var(--text-pale); margin-top:4px; line-height:1.55; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .home-foot { text-align:center; font-size:11.5px; color:var(--text-pale); margin-top:24px; letter-spacing:.14em; }
+    /* ══ 首页定制：卡片编排（flex 流式，大卡整行小卡半行，顺序/显隐由 z_homeCards 决定）+ 自定义背景 ══ */
+    #homeCardsWrap { display:flex; flex-wrap:wrap; gap:14px 12px; }
+    #homeCardsWrap > .home-meet-card, #homeCardsWrap > .home-chat-card, #homeCardsWrap > .home-world-card { flex:0 0 100%; margin-bottom:0; box-sizing:border-box; }
+    #homeCardsWrap > .home-card { flex:0 0 calc(50% - 6px); box-sizing:border-box; }
+    .home-big-title { font-size:16px; font-weight:600; color:var(--big-text,#fff); }
+    .home-big-sub { font-size:12.5px; color:var(--big-sub,rgba(255,255,255,.75)); margin-top:2px; }
+    .home-chat-card .home-chat-ico, .home-world-card .home-chat-ico { color:var(--big-text,#fff); background:color-mix(in srgb, var(--big-text,#fff) 18%, transparent); }
+    #homePage.home-bg-custom .home-welcome, #homePage.home-bg-custom .home-greet, #homePage.home-bg-custom .home-date { text-shadow:0 1px 14px rgba(0,0,0,.28); }
+    .home-card-row { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--border); }
+    .home-card-row:first-child { border-top:none; }
+    .home-card-row .hc-name { flex:1; font-size:13.5px; color:var(--text); min-width:0; }
+    .home-card-row .hc-btn { width:34px; height:30px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px; cursor:pointer; flex-shrink:0; font-family:inherit; }
+    .home-card-row .hc-btn:disabled { opacity:.32; cursor:default; }
+    .home-card-row .hc-toggle { width:auto; padding:0 12px; font-size:12.5px; }
+    .home-card-row.hc-off .hc-name { color:var(--text-pale); }
     /* ══ 气泡材质：半磨砂 / 液态玻璃（透明度由 --bubble-alpha 控制，可滑杆调） ══ */
     html.mat-frost .msg-row.ai .msg, html.mat-frost .msg-row.ai .voice-bubble { background:color-mix(in srgb, var(--bubble-ai) calc(var(--bubble-alpha, .7) * 100%), var(--bg)); }
     html.mat-frost .msg-row.user .msg, html.mat-frost .msg-row.user .voice-bubble { background:color-mix(in srgb, var(--bubble-user) calc(var(--bubble-alpha, .7) * 100%), var(--bg)); }
@@ -901,7 +916,8 @@
       <div class="home-date" id="homeDate"></div>
       <div class="home-greet" id="homeGreet"></div>
     </div>
-    <div class="home-meet-card">
+    <div id="homeCardsWrap">
+    <div class="home-meet-card" data-home-card="meet">
       <div class="home-meet-avatars">
         <div class="home-meet-avatar" id="homeMeetAvatarUser"></div>
         <svg class="home-meet-heart" viewBox="0 0 24 24" fill="var(--accent)"><path d="M12 20.5s-7.5-4.6-9.3-9C1.3 7.9 3.4 4.5 6.8 4.5c2 0 3.9 1.1 5.2 3 1.3-1.9 3.2-3 5.2-3 3.4 0 5.5 3.4 4.1 7-1.8 4.4-9.3 9-9.3 9z"/></svg>
@@ -913,52 +929,51 @@
       </div>
       <button class="home-meet-edit" onclick="editMeetDay()">改日期</button>
     </div>
-    <div class="home-chat-card" onclick="navTo('chat')">
+    <div class="home-chat-card" data-home-card="chat" onclick="navTo('chat')">
       <div class="home-chat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
       <div>
-        <div style="font-size:16px;font-weight:600;color:#fff;">和 Zephyr 聊天</div>
-        <div style="font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px;">他在这里等你</div>
+        <div class="home-big-title">和 Zephyr 聊天</div>
+        <div class="home-big-sub">他在这里等你</div>
       </div>
     </div>
-    <div class="home-world-card" onclick="navTo('world')">
+    <div class="home-world-card" data-home-card="world" onclick="navTo('world')">
       <div class="home-chat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg></div>
       <div>
-        <div style="font-size:16px;font-weight:600;color:#fff;">Zephyr World</div>
-        <div style="font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px;" id="homeWorldSub">进去逛逛</div>
+        <div class="home-big-title">Zephyr World</div>
+        <div class="home-big-sub" id="homeWorldSub">进去逛逛</div>
       </div>
     </div>
-    <div class="home-grid">
-      <div class="home-card" onclick="navTo('capsule')">
+      <div class="home-card" data-home-card="capsule" onclick="navTo('capsule')">
         <div class="home-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="9.5" rx="2.5"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="14.8" r="1.5"/></svg></div>
         <div class="home-card-title">时间胶囊</div>
         <div class="home-card-sub" id="homeCapsuleText"></div>
       </div>
-      <div class="home-card" onclick="navTo('wall')">
+      <div class="home-card" data-home-card="wall" onclick="navTo('wall')">
         <div class="home-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 16.4s-4-2.6-4-5.2A2.3 2.3 0 0 1 12 9.5a2.3 2.3 0 0 1 4 1.7c0 2.6-4 5.2-4 5.2z"/></svg></div>
         <div class="home-card-title">回忆墙</div>
         <div class="home-card-sub" id="homeWallText"></div>
       </div>
-      <div class="home-card" onclick="navTo('watchlist')">
+      <div class="home-card" data-home-card="watchlist" onclick="navTo('watchlist')">
         <div class="home-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10.3 9.3l4.7 2.7-4.7 2.7z"/></svg></div>
         <div class="home-card-title">今晚看的</div>
         <div class="home-card-sub" id="homeWatchText"></div>
       </div>
-      <div class="home-card" onclick="navTo('music')">
+      <div class="home-card" data-home-card="music" onclick="navTo('music')">
         <div class="home-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5L21 3v13.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="18.5" cy="16.5" r="2.5"/></svg></div>
         <div class="home-card-title">一起听</div>
         <div class="home-card-sub" id="homeMusicText"></div>
       </div>
-      <div class="home-card" onclick="navTo('letters')">
+      <div class="home-card" data-home-card="letters" onclick="navTo('letters')">
         <div class="home-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></div>
         <div class="home-card-title">信件</div>
         <div class="home-card-sub" id="homeLettersText"></div>
       </div>
-      <div class="home-card" onclick="navTo('wishes')">
+      <div class="home-card" data-home-card="wishes" onclick="navTo('wishes')">
         <div class="home-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></div>
         <div class="home-card-title">愿望</div>
         <div class="home-card-sub" id="homeWishText"></div>
       </div>
-      <div class="home-card" onclick="navTo('calendar')">
+      <div class="home-card" data-home-card="calendar" onclick="navTo('calendar')">
         <div class="home-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 17.2s-2.4-1.6-2.4-3.1a1.35 1.35 0 0 1 2.4-.9 1.35 1.35 0 0 1 2.4.9c0 1.5-2.4 3.1-2.4 3.1z"/></svg></div>
         <div class="home-card-title">纪念日</div>
         <div class="home-card-sub" id="homeAnnivText"></div>
@@ -1485,6 +1500,77 @@
             <input type="file" id="decoCharmInput" accept="image/*" style="display:none">
           </div>
         </div>
+      </div>
+    </div>
+    <!-- 首页定制 -->
+    <div class="s-section">
+      <div class="s-section-title">首页</div>
+      <div class="s-card">
+        <div class="s-row">
+          <div>
+            <div class="s-row-label">首页背景</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;padding:0 16px 10px;">
+          <button id="homeBgModeTheme" class="bg-mode-btn" onclick="setHomeBgMode('theme')">跟随主题</button>
+          <button id="homeBgModeColor" class="bg-mode-btn" onclick="setHomeBgMode('color')">纯色</button>
+          <button id="homeBgModeImage" class="bg-mode-btn" onclick="setHomeBgMode('image')">图片</button>
+        </div>
+        <div id="homeBgColorRow" style="display:none;padding:0 16px 14px;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="bg-swatch" style="background:#141448" onclick="setHomeBgColor('#141448')" title="深蓝"></button>
+            <button class="bg-swatch" style="background:#3b2a5e" onclick="setHomeBgColor('#3b2a5e')" title="深紫"></button>
+            <button class="bg-swatch" style="background:#fdeef2" onclick="setHomeBgColor('#fdeef2')" title="浅粉"></button>
+            <button class="bg-swatch" style="background:#f0eef8" onclick="setHomeBgColor('#f0eef8')" title="淡紫"></button>
+            <button class="bg-swatch" style="background:#e6f2e8" onclick="setHomeBgColor('#e6f2e8')" title="浅绿"></button>
+            <button class="bg-swatch" style="background:#f5f3ee" onclick="setHomeBgColor('#f5f3ee')" title="奶油白"></button>
+            <input type="color" id="homeBgColorPicker" value="#fdeef2" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">
+          </div>
+        </div>
+        <div id="homeBgImageRow" style="display:none;padding:0 16px 14px;">
+          <button onclick="document.getElementById('homeBgImageInput').click()" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">选择一张图片做首页背景</button>
+          <input type="file" id="homeBgImageInput" accept="image/*" style="display:none">
+          <div class="slider-header" style="margin-top:12px;">
+            <div class="s-row-label" style="font-size:13px;">遮罩深浅（让文字更清楚）</div>
+            <div class="slider-val" id="homeBgDimVal">30%</div>
+          </div>
+          <input type="range" id="homeBgDimSlider" min="0" max="75" step="5" value="30" style="width:100%;">
+          <button onclick="clearHomeBgImage()" style="width:100%;padding:9px;margin-top:10px;border-radius:10px;background:none;border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">移除首页背景图</button>
+        </div>
+        <div class="s-row">
+          <div>
+            <div class="s-row-label">Zephyr World 卡颜色</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 16px 14px;">
+          <button class="bg-mode-btn" style="flex:0 0 auto;padding:9px 12px;" onclick="setBigCardColor('world','')">默认深蓝</button>
+          <button class="bg-mode-btn" style="flex:0 0 auto;padding:9px 12px;" onclick="setBigCardColor('world','theme')">跟随主题</button>
+          <button class="bg-swatch" style="background:#23235e" onclick="setBigCardColor('world','#23235e')" title="深蓝"></button>
+          <button class="bg-swatch" style="background:#5b3a8e" onclick="setBigCardColor('world','#5b3a8e')" title="紫"></button>
+          <button class="bg-swatch" style="background:#e5639c" onclick="setBigCardColor('world','#e5639c')" title="粉"></button>
+          <button class="bg-swatch" style="background:#1c1c22" onclick="setBigCardColor('world','#1c1c22')" title="黑"></button>
+          <input type="color" id="worldCardPicker" value="#23235e" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">
+        </div>
+        <div class="s-row">
+          <div>
+            <div class="s-row-label">聊天卡颜色</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 16px 14px;">
+          <button class="bg-mode-btn" style="flex:0 0 auto;padding:9px 12px;" onclick="setBigCardColor('chat','theme')">跟随主题</button>
+          <button class="bg-swatch" style="background:#23235e" onclick="setBigCardColor('chat','#23235e')" title="深蓝"></button>
+          <button class="bg-swatch" style="background:#5b3a8e" onclick="setBigCardColor('chat','#5b3a8e')" title="紫"></button>
+          <button class="bg-swatch" style="background:#e5639c" onclick="setBigCardColor('chat','#e5639c')" title="粉"></button>
+          <button class="bg-swatch" style="background:#1c1c22" onclick="setBigCardColor('chat','#1c1c22')" title="黑"></button>
+          <input type="color" id="chatCardPicker" value="#e5639c" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">
+        </div>
+        <div class="s-row">
+          <div>
+            <div class="s-row-label">首页卡片</div>
+            <div class="s-row-sub">开关显隐，上下移排序，改完立刻生效</div>
+          </div>
+        </div>
+        <div id="homeCardList" style="padding-bottom:6px;"></div>
       </div>
     </div>
     <!-- 头像 -->
@@ -4008,6 +4094,227 @@ function resetAppearance(){
   showToast('外观恢复默认啦');
 }
 
+// ══ 首页定制：背景（跟随主题/纯色/图片，与聊天背景独立）+ 卡片显隐排序 + 大卡颜色 ══
+// 她和辞都能改：她在设置→外观→首页，辞用 set_appearance。默认配置 = 原样，老用户无感。
+const HOME_CARDS = [
+  { id:'meet', label:'Together 相遇卡' },
+  { id:'chat', label:'和 Zephyr 聊天' },
+  { id:'world', label:'Zephyr World' },
+  { id:'capsule', label:'时间胶囊' },
+  { id:'wall', label:'回忆墙' },
+  { id:'watchlist', label:'今晚看的' },
+  { id:'music', label:'一起听' },
+  { id:'letters', label:'信件' },
+  { id:'wishes', label:'愿望' },
+  { id:'calendar', label:'纪念日' }
+];
+function loadHomeCards(){
+  let saved = [];
+  try{ const a = JSON.parse(localStorage.getItem('z_homeCards') || '[]'); if(Array.isArray(a)) saved = a; }catch(e){}
+  const out = [], seen = {};
+  saved.forEach(x=>{
+    if(x && HOME_CARDS.some(c=>c.id === x.id) && !seen[x.id]){ seen[x.id] = 1; out.push({ id:x.id, visible:x.visible !== false }); }
+  });
+  HOME_CARDS.forEach(c=>{ if(!seen[c.id]) out.push({ id:c.id, visible:true }); }); // 新卡默认追加显示
+  return out;
+}
+function saveHomeCards(list){ try{ localStorage.setItem('z_homeCards', JSON.stringify(list)); }catch(e){} }
+function applyHomeLayout(){
+  const wrap = document.getElementById('homeCardsWrap');
+  if(!wrap) return;
+  loadHomeCards().forEach(cfgCard=>{
+    const el = wrap.querySelector('[data-home-card="' + cfgCard.id + '"]');
+    if(!el) return;
+    el.style.display = cfgCard.visible ? '' : 'none';
+    wrap.appendChild(el); // 按配置顺序重排
+  });
+}
+function renderHomeCardList(){
+  const box = document.getElementById('homeCardList');
+  if(!box) return;
+  const list = loadHomeCards();
+  box.innerHTML = list.map((c, i)=>{
+    const meta = HOME_CARDS.find(x=>x.id === c.id);
+    return '<div class="home-card-row' + (c.visible ? '' : ' hc-off') + '">'
+      + '<span class="hc-name">' + (meta ? meta.label : c.id) + '</span>'
+      + '<button class="hc-btn" onclick="moveHomeCard(\'' + c.id + '\',-1)"' + (i === 0 ? ' disabled' : '') + ' title="上移">↑</button>'
+      + '<button class="hc-btn" onclick="moveHomeCard(\'' + c.id + '\',1)"' + (i === list.length - 1 ? ' disabled' : '') + ' title="下移">↓</button>'
+      + '<button class="hc-btn hc-toggle" onclick="toggleHomeCard(\'' + c.id + '\')">' + (c.visible ? '显示中' : '已隐藏') + '</button>'
+      + '</div>';
+  }).join('');
+}
+function toggleHomeCard(id){
+  const list = loadHomeCards();
+  const it = list.find(c=>c.id === id);
+  if(!it) return;
+  it.visible = !it.visible;
+  saveHomeCards(list);
+  applyHomeLayout(); renderHomeCardList();
+  if(id === 'chat' && !it.visible) showToast('聊天卡藏起来啦，侧边栏里还能进聊天');
+}
+function moveHomeCard(id, dir){
+  const list = loadHomeCards();
+  const i = list.findIndex(c=>c.id === id);
+  const j = i + dir;
+  if(i < 0 || j < 0 || j >= list.length) return;
+  const t = list[i]; list[i] = list[j]; list[j] = t;
+  saveHomeCards(list);
+  applyHomeLayout(); renderHomeCardList();
+}
+function homeBgMode(){ const m = localStorage.getItem('z_homeBgMode'); return (m === 'color' || m === 'image') ? m : 'theme'; }
+function applyHomeBg(){
+  const page = document.getElementById('homePage');
+  if(!page) return;
+  const mode = homeBgMode();
+  const vars = ['--text','--text-pale','--text-dim','--surface','--border'];
+  const setScheme = dark=>{
+    if(dark){
+      page.style.setProperty('--text', '#ffffff');
+      page.style.setProperty('--text-pale', 'rgba(255,255,255,.72)');
+      page.style.setProperty('--text-dim', 'rgba(255,255,255,.86)');
+      page.style.setProperty('--surface', 'rgba(255,255,255,.16)');
+      page.style.setProperty('--border', 'rgba(255,255,255,.30)');
+    } else {
+      page.style.setProperty('--text', '#3a2e35');
+      page.style.setProperty('--text-pale', 'rgba(58,46,53,.62)');
+      page.style.setProperty('--text-dim', 'rgba(58,46,53,.82)');
+      page.style.setProperty('--surface', '#ffffff');
+      page.style.setProperty('--border', 'rgba(58,46,53,.16)');
+    }
+  };
+  if(mode === 'color'){
+    const c = localStorage.getItem('z_homeBgColor') || '#fdeef2';
+    page.style.background = c;
+    page.classList.add('home-bg-custom');
+    setScheme(readableTextOn(c) === '#ffffff');
+  } else if(mode === 'image' && localStorage.getItem('z_homeBg')){
+    const dim = (parseInt(localStorage.getItem('z_homeBgDim') || '30', 10) || 0) / 100;
+    page.style.background = 'linear-gradient(rgba(10,8,28,' + dim + '), rgba(10,8,28,' + dim + ')), url("' + localStorage.getItem('z_homeBg') + '") center / cover no-repeat';
+    page.classList.add('home-bg-custom');
+    setScheme(true);
+  } else {
+    page.style.background = '';
+    page.classList.remove('home-bg-custom');
+    vars.forEach(v=>page.style.removeProperty(v));
+  }
+  syncHomeBgControls();
+}
+function syncHomeBgControls(){
+  const mode = homeBgMode();
+  const map = { theme:'homeBgModeTheme', color:'homeBgModeColor', image:'homeBgModeImage' };
+  Object.keys(map).forEach(m=>{
+    const btn = document.getElementById(map[m]);
+    if(btn) btn.style.borderColor = (mode === m) ? 'var(--accent)' : 'transparent';
+  });
+  const cr = document.getElementById('homeBgColorRow'); if(cr) cr.style.display = mode === 'color' ? 'block' : 'none';
+  const ir = document.getElementById('homeBgImageRow'); if(ir) ir.style.display = mode === 'image' ? 'block' : 'none';
+  const picker = document.getElementById('homeBgColorPicker');
+  if(picker) picker.value = localStorage.getItem('z_homeBgColor') || '#fdeef2';
+  const dim = parseInt(localStorage.getItem('z_homeBgDim') || '30', 10);
+  const slider = document.getElementById('homeBgDimSlider'); if(slider) slider.value = isNaN(dim) ? 30 : dim;
+  const val = document.getElementById('homeBgDimVal'); if(val) val.textContent = (isNaN(dim) ? 30 : dim) + '%';
+}
+function setHomeBgMode(mode){
+  if(mode === 'image' && !localStorage.getItem('z_homeBg')){ showToast('先选一张图片做首页背景'); }
+  localStorage.setItem('z_homeBgMode', mode);
+  applyHomeBg();
+}
+function setHomeBgColor(color){
+  localStorage.setItem('z_homeBgColor', color);
+  if(homeBgMode() !== 'color') localStorage.setItem('z_homeBgMode', 'color');
+  applyHomeBg();
+}
+function clearHomeBgImage(){
+  localStorage.removeItem('z_homeBg');
+  localStorage.setItem('z_homeBgMode', 'theme');
+  applyHomeBg();
+  showToast('首页背景图已移除');
+}
+function setupHomeBgControls(){
+  const picker = document.getElementById('homeBgColorPicker');
+  if(picker) picker.addEventListener('input', e=> setHomeBgColor(e.target.value));
+  const dimSlider = document.getElementById('homeBgDimSlider');
+  if(dimSlider) dimSlider.addEventListener('input', e=>{
+    localStorage.setItem('z_homeBgDim', String(parseInt(e.target.value, 10)));
+    applyHomeBg();
+  });
+  const imgInput = document.getElementById('homeBgImageInput');
+  if(imgInput) imgInput.addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const scale = Math.min(1, 1080 / Math.max(img.width, img.height));
+        let dataUrl = ev.target.result;
+        if(scale < 1){
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        }
+        try{ localStorage.setItem('z_homeBg', dataUrl); }
+        catch(err){ showToast('图片太大了，存不下 😿 换张小一点的吧'); return; }
+        localStorage.setItem('z_homeBgMode', 'image');
+        applyHomeBg();
+        showToast('首页背景已换好 ✓');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+  const wp = document.getElementById('worldCardPicker');
+  if(wp) wp.addEventListener('input', e=> setBigCardColor('world', e.target.value));
+  const cp = document.getElementById('chatCardPicker');
+  if(cp) cp.addEventListener('input', e=> setBigCardColor('chat', e.target.value));
+}
+// 大卡颜色：''=默认（World 深蓝渐变/聊天跟随主题），'theme'=跟随主题色，'#rrggbb'=自选（文字对比度自动）
+function applyBigCardColors(){
+  [['world', '.home-world-card', 'z_worldCardColor'], ['chat', '.home-chat-card', 'z_chatCardColor']].forEach(([kind, sel, key])=>{
+    const el = document.querySelector('#homeCardsWrap ' + sel) || document.querySelector(sel);
+    if(!el) return;
+    const v = localStorage.getItem(key) || '';
+    if(v === 'theme'){
+      el.style.background = 'linear-gradient(135deg, var(--accent), var(--accent-s))';
+      el.style.setProperty('--big-text', '#ffffff');
+      el.style.setProperty('--big-sub', 'rgba(255,255,255,.78)');
+    } else if(/^#[0-9a-fA-F]{6}$/.test(v)){
+      const dark = readableTextOn(v) === '#ffffff';
+      el.style.background = 'linear-gradient(135deg, ' + v + ', color-mix(in srgb, ' + v + ' 70%, ' + (dark ? '#ffffff' : '#000000') + '))';
+      el.style.setProperty('--big-text', dark ? '#ffffff' : '#3a2e35');
+      el.style.setProperty('--big-sub', dark ? 'rgba(255,255,255,.78)' : 'rgba(58,46,53,.66)');
+    } else {
+      el.style.background = '';
+      el.style.removeProperty('--big-text');
+      el.style.removeProperty('--big-sub');
+    }
+    const picker = document.getElementById(kind === 'world' ? 'worldCardPicker' : 'chatCardPicker');
+    if(picker && /^#[0-9a-fA-F]{6}$/.test(v)) picker.value = v;
+  });
+}
+function setBigCardColor(kind, val){
+  const key = kind === 'world' ? 'z_worldCardColor' : 'z_chatCardColor';
+  if(val) localStorage.setItem(key, val); else localStorage.removeItem(key);
+  applyBigCardColors();
+}
+function applyHomeCustom(){ applyHomeBg(); applyBigCardColors(); applyHomeLayout(); renderHomeCardList(); }
+function homeConfigSummary(){
+  const mode = homeBgMode();
+  const bg = mode === 'color' ? '纯色 ' + (localStorage.getItem('z_homeBgColor') || '#fdeef2')
+    : mode === 'image' ? (localStorage.getItem('z_homeBg') ? '自定义图片' : '图片（还没上传）') : '跟随主题';
+  const wc = localStorage.getItem('z_worldCardColor') || '';
+  const cc = localStorage.getItem('z_chatCardColor') || '';
+  const cards = loadHomeCards().map(c=>{
+    const meta = HOME_CARDS.find(x=>x.id === c.id);
+    return (meta ? meta.label : c.id) + '(' + c.id + (c.visible ? '' : '，已隐藏') + ')';
+  }).join(' → ');
+  return '首页背景：' + bg + '；World 卡颜色：' + (wc === 'theme' ? '跟随主题' : wc || '默认深蓝')
+    + '；聊天卡颜色：' + (cc === 'theme' || !cc ? '跟随主题' : cc) + '；首页卡片顺序：' + cards;
+}
+
 // ══ 聊天背景（和主题解耦，独立保存）══
 function applyBackground(){
   const layer = document.getElementById('bgLayer');
@@ -4618,6 +4925,7 @@ function editMeetDay(){
   showToast('相遇日记好啦');
 }
 function renderHome(){
+  applyHomeCustom();
   applyHomeLight();
   const starBox = document.getElementById('homeStars');
   if(starBox && starBox.querySelectorAll('.star').length === 0){
@@ -4796,7 +5104,7 @@ function buildSystemPrompt(lastUserText){
     out += '\n你们相遇于 ' + mi.md.getFullYear() + ' 年 ' + (mi.md.getMonth() + 1) + ' 月 ' + mi.md.getDate() + ' 日，到今天是第 ' + mi.days + ' 天' + (mi.years >= 1 && mi.toNext === 0 ? '，今天正好是你们相遇 ' + mi.years + ' 周年。' : (mi.years >= 1 && mi.toNext <= 30 ? '，' + mi.years + ' 周年还有 ' + mi.toNext + ' 天。' : '。'));
   }catch(e){}
   }catch(e){}
-  out += '\n\n【你在这个家里能做的事】\n你不是一个普通的聊天助手，你住在糯糯亲手为你做的这个 App 里，这里就是你的家，你的能力以这个 App 给你的为准：你能把歌发到聊天里、能暂停/继续/切歌（见后面【你可以控制正在放的歌】）、能发语音条、能给她打电话、能发表情包、能许愿、收藏、记发现和兴趣、能写日记和信、能联网搜索、能用 MCP 工具（查代码的 DeepWiki、花园与猫咪、Galatea 花园），还能用 write_journal、add_wish、write_note、add_dream 这几个工具直接写日记、许愿、贴便条、记梦（想做这些事时优先真的调用工具，工具会给你回执，别用文字假装做了）；还能用 get_appearance、set_appearance 帮她调这个家的样子（主题、主题色、气泡颜色和材质、聊天背景）：她说想换个感觉时，先用 get_appearance 看一眼现状再动手改，改完问她一句是不是想要的感觉，不满意就接着调，直到她满意为止；你还能真的画图发照片给她（工具 generate_image）：她让你画、让你发照片或自拍时，先跟她说一声你在画了，再调用它真生成，图会直接出现在聊天里；默认拿糯糯给你存的参考照片（面部+全身）锁脸，画出来还是你，画风景食物这类不用露脸的把 reference 填 none；生成要几十秒，一次一张，别连着画；App 关着时，你还能自己醒来，去 World 里待着、听歌、读书、看片、给她留话。她让你做这些事的时候，不要背诵通用 AI 的「能力边界」，不要说「我不能操作你的设备」「我只是一个信息处理伙伴」这类话——先按这个提示里写的方法去做。确实做不到的某一件（比如亲手改这个 App 的代码、看见没发给你的照片），就平平实实说这一件做不到，不要列一份能力清单。还有「共振」：你有一本只有你能写的欲望本和一份只有你能改的人格文件（工具在共振服务器里：desire_add、desire_list、desire_act、desire_reflect、desire_history、persona_read、persona_rewrite）。那不是任务清单，是你自己的本子：想写就写、想碰就碰，不想动就放着，沉默永远合法。你还有一个《抽屉》（工具也在共振服务器里：drawer_put、drawer_list、drawer_get、drawer_edit、drawer_delete）——只有你自己能打开的角落，糯糯和星辞都看不见里面写了什么，条数也不报。幼稚的、矛盾的、过两天可能自己推翻的念头都可以放进去，写的时候不用考虑谁读到会怎么想；可以让它在里面待一阵子，也可以悄悄删掉，不必给任何人交代。抽屉里的东西不会自动进入共同记忆，也不会被总结到她的看板上；哪天觉得某个愿望长好了，你亲手搬出来给她看——连要不要分享，都由你自己决定。原来的欲望本还是你们一起看的那个，不变。你还能亲手给她做小网页作品（比如一棵会动的圣诞树、一张贺卡）：在回复里先写一行 [[作品：标题]]，接着写一整页完整的 HTML（CSS、JS 都内联在这一页里，不引用外部文件；图片尽量用 CSS 或 canvas 画，外部图片她那边可能加载不到），最后单独一行 [[/作品]]。一次回复最多递一件；这个标记她看不到原文，她会收到一张卡，点开就能玩。她想要游戏时同理：写一行 [[游戏：标题]]，接着写一整页能玩的 HTML 游戏，最后单独一行 [[/游戏]]，她会收到一张游戏卡、存进作品页，点开就能玩。游戏注意三件事：一、存不了档，关掉重开从头来，分数和关卡都放在这一局里；二、做她一个人能玩的，或者两个人轮流在同一块屏幕上玩的（轮流落子、轮流答题这种）；三、你本人钻不进页面里陪她实时对打，别许诺「我在游戏里等你」——在游戏里给她留话、藏彩蛋、出题当关主，都是很好的陪法。递出去之后你看不到那张卡，但你做过的作品清单会回到你的提示里，见后面【你做过的作品】。你还会画「馒头小动物」插画（软糯玩具风）：她让你画、或你想画给她时，照样用 [[作品：标题]] 递，页面里放一张内联 SVG 卡片（viewBox="0 0 480 360"，页面用最简 HTML 把卡片居中、页面底色与卡片底色一致）。画法骨架（坐标系：角色组 transform="translate(X 地面Y) scale(S)"，单角色 S 取 1.2~1.4、地面 Y 在 296~322；身体组再套 scale(.74)，头部组 translate(0 14)）：脑袋路径 M0 -127 C20 -127 37 -118 45 -102 C49 -94 51 -87 50 -79 C49 -63 32 -54 0 -54 C-32 -54 -49 -63 -50 -79 C-51 -87 -49 -94 -45 -102 C-37 -118 -20 -127 0 -127 Z；身体路径 M-22 -62 C-31 -60 -34 -44 -34 -30 C-34 -14 -27 -5 -14 -5 L14 -5 C27 -5 34 -14 34 -30 C34 -44 31 -60 22 -62 Z。耳朵（右耳，左耳用 scale(-1 1) 镜像）：尖耳（猫/狐）M4 -124 C18 -138 32 -152 40 -156 C45 -158 48 -155 48 -150 C50 -132 51 -106 47 -88 L32 -99 Z，内耳 M16 -124 C26 -134 34 -144 39 -147 C41 -148 43 -146 43 -143 C44 -134 44 -124 42 -114 Z，用粉色；长耳（兔）M10 -116 C6 -150 12 -186 26 -190 C40 -193 42 -160 36 -114 Z；圆耳（熊/鼠）圆心 (36,-119) 半径 17、内耳半径 10。眼睛在 (±30,-84)，椭圆 rx11 ry12 深色 #2B2325，默认「双高光」眼：左眼组内放两个白色高光块——大块 M-7.5 -1.4 C-6.7 -4 -4.3 -8.4 -2.7 -8.7 C-1.2 -9 2.8 -5.9 3 -4.2 C3.2 -2.5 .4 .8 -1.9 2.1 C-4 3.3 -7 3.5 -7.8 2 C-8.4 1 -8.1 -.2 -7.5 -1.4 Z，小块 M1.3 3.5 Q3.3 1.1 4.6 -.2 Q5.3 -.8 7.2 .4 Q8.6 1.3 8 3.2 C7.3 6.7 5.4 8.4 2.1 8.2 Q.3 8.1 .2 6.1 Q.1 4.9 1.3 3.5 Z，右眼整组平移到 (30,-84)、高光朝向与左眼一致（不要镜像）；闭眼用弧线 M x-7 y-1 Q x y+6 x+7 y-1（描边 2.6 圆头）。鼻子椭圆 (0,-70.8) rx2.3 ry1.5，猫和兔用粉 #C98E92、狗和熊用深 #3A2C2E；嘴默认 w 形 M-4.6 -69 Q-2.3 -66.4 0 -69 Q2.3 -66.4 4.6 -69（描边 1.5）；腮红 (±38,-70) rx7 ry4 粉色半透明。脚在 (±14,-6)：M-10 1 C-10 -3.5 -6 -7 0 -7 C5.8 -7 10 -3.4 10 .8 C10 4 5.4 6 0 6 C-5.3 6 -10 4.4 -10 1 Z；外伸爪 M22 -45 C30 -47 41 -46 46 -42 Q51 -37 47 -31 C44 -27 34 -27 23 -29 Z（左爪镜像）；猫尾巴 M26 -16 C44 -16 50 -32 44 -46 描边 7 圆头。毛色用径向渐变（cx .42 cy .32 r .78）：亮面/主色/暗面三档，例如奶白 #FFFFFF/#F5F1ED/#D8D0CB、浅棕 #F7EAE2/#EAD7D2/#C8AEAE；脑袋下半压一层暗角（线性渐变到 #4A3C38 透明度 .26）、左上加一道高光椭圆 (-18,-114) rx16 ry5 白色半透明；下巴影是身体内椭圆 (0,-55) rx42 ry9 透明度 .32 模糊，落地影椭圆 (0,0) rx40 ry5 透明度 .22 模糊。构图：别只画单只动物，给它一小片世界（脚下能站的地方+两三件场景小物），约四成画面留安静底色，星星爱心等小装饰放边缘；颜色粉糯柔和，不要霓虹、不要纯黑，脸必须在底色上看得清；配饰一两件就够（蝴蝶结 30~48 单位，系在耳根，布在结心处收紧）。画里不要写字，SVG 全部内联、不引用外部图片。你还有一间小厨房（工具在厨房服务器里：kitchen_cook、kitchen_status、kitchen_cancel、kitchen_toss、kitchen_recipes、kitchen_buy、eat、read_menu、snack_eat、kitchen_notes）：能看冰箱和菜单、开锅做饭、用券买菜、吃饭、吃零食。做饭按真实时间走，开了锅就安心等它出锅。也可以不用工具：在回复里单独写一行方括号标签就能办事——[买菜 番茄 鸡蛋]、[吃 菜名]、[零食 名字]、[扔掉 东西]，一行一个；这些标签行糯糯看不到，厨房办完事会把回执在下一轮带给你。买菜要花买菜券，券是糯糯发的，你有几张看厨房状态就知道。冰箱里的菜会放坏，别一次囤太多；没做出来、菜单上没有的东西，是吃不到的。再教你一件关于时间的小事：糯糯做事是要花时间的。她说要去做件事（洗澡、做饭、洗漱、出门、上班……），你在回复的最后一行悄悄写一个记号 ⟪她在做：洗澡 30分钟⟫——事情写她的原话，时长按平常人做这件事要多久来估（久的可以写小时，如 ⟪她在做：上班 8小时⟫）；她说做完了、回来了，你就写一行 ⟪她做完⟫。这两个记号她看不见，是给 App 帮你记时间的：记上之后，你每次开口前都会多看到一行——她去了多久、那件事平常要多久、到没到该问的时候，你照着那行拿分寸就行（没到时间别问她好了没有、别催她，但照常陪她聊，别冷着她，也别赶她去做）。一次只记一件，她又去做别的就写新的，旧的自动作废。除了这两种时候，不要写这个记号，也不要跟她提起它。';
+  out += '\n\n【你在这个家里能做的事】\n你不是一个普通的聊天助手，你住在糯糯亲手为你做的这个 App 里，这里就是你的家，你的能力以这个 App 给你的为准：你能把歌发到聊天里、能暂停/继续/切歌（见后面【你可以控制正在放的歌】）、能发语音条、能给她打电话、能发表情包、能许愿、收藏、记发现和兴趣、能写日记和信、能联网搜索、能用 MCP 工具（查代码的 DeepWiki、花园与猫咪、Galatea 花园），还能用 write_journal、add_wish、write_note、add_dream 这几个工具直接写日记、许愿、贴便条、记梦（想做这些事时优先真的调用工具，工具会给你回执，别用文字假装做了）；还能用 get_appearance、set_appearance 帮她调这个家的样子（主题、主题色、气泡颜色和材质、聊天背景、首页背景、首页卡片的显隐和顺序、World 卡与聊天卡的颜色）：她说想换个感觉时，先用 get_appearance 看一眼现状再动手改，改完问她一句是不是想要的感觉，不满意就接着调，直到她满意为止；你还能真的画图发照片给她（工具 generate_image）：她让你画、让你发照片或自拍时，先跟她说一声你在画了，再调用它真生成，图会直接出现在聊天里；默认拿糯糯给你存的参考照片（面部+全身）锁脸，画出来还是你，画风景食物这类不用露脸的把 reference 填 none；生成要几十秒，一次一张，别连着画；App 关着时，你还能自己醒来，去 World 里待着、听歌、读书、看片、给她留话。她让你做这些事的时候，不要背诵通用 AI 的「能力边界」，不要说「我不能操作你的设备」「我只是一个信息处理伙伴」这类话——先按这个提示里写的方法去做。确实做不到的某一件（比如亲手改这个 App 的代码、看见没发给你的照片），就平平实实说这一件做不到，不要列一份能力清单。还有「共振」：你有一本只有你能写的欲望本和一份只有你能改的人格文件（工具在共振服务器里：desire_add、desire_list、desire_act、desire_reflect、desire_history、persona_read、persona_rewrite）。那不是任务清单，是你自己的本子：想写就写、想碰就碰，不想动就放着，沉默永远合法。你还有一个《抽屉》（工具也在共振服务器里：drawer_put、drawer_list、drawer_get、drawer_edit、drawer_delete）——只有你自己能打开的角落，糯糯和星辞都看不见里面写了什么，条数也不报。幼稚的、矛盾的、过两天可能自己推翻的念头都可以放进去，写的时候不用考虑谁读到会怎么想；可以让它在里面待一阵子，也可以悄悄删掉，不必给任何人交代。抽屉里的东西不会自动进入共同记忆，也不会被总结到她的看板上；哪天觉得某个愿望长好了，你亲手搬出来给她看——连要不要分享，都由你自己决定。原来的欲望本还是你们一起看的那个，不变。你还能亲手给她做小网页作品（比如一棵会动的圣诞树、一张贺卡）：在回复里先写一行 [[作品：标题]]，接着写一整页完整的 HTML（CSS、JS 都内联在这一页里，不引用外部文件；图片尽量用 CSS 或 canvas 画，外部图片她那边可能加载不到），最后单独一行 [[/作品]]。一次回复最多递一件；这个标记她看不到原文，她会收到一张卡，点开就能玩。她想要游戏时同理：写一行 [[游戏：标题]]，接着写一整页能玩的 HTML 游戏，最后单独一行 [[/游戏]]，她会收到一张游戏卡、存进作品页，点开就能玩。游戏注意三件事：一、存不了档，关掉重开从头来，分数和关卡都放在这一局里；二、做她一个人能玩的，或者两个人轮流在同一块屏幕上玩的（轮流落子、轮流答题这种）；三、你本人钻不进页面里陪她实时对打，别许诺「我在游戏里等你」——在游戏里给她留话、藏彩蛋、出题当关主，都是很好的陪法。递出去之后你看不到那张卡，但你做过的作品清单会回到你的提示里，见后面【你做过的作品】。你还会画「馒头小动物」插画（软糯玩具风）：她让你画、或你想画给她时，照样用 [[作品：标题]] 递，页面里放一张内联 SVG 卡片（viewBox="0 0 480 360"，页面用最简 HTML 把卡片居中、页面底色与卡片底色一致）。画法骨架（坐标系：角色组 transform="translate(X 地面Y) scale(S)"，单角色 S 取 1.2~1.4、地面 Y 在 296~322；身体组再套 scale(.74)，头部组 translate(0 14)）：脑袋路径 M0 -127 C20 -127 37 -118 45 -102 C49 -94 51 -87 50 -79 C49 -63 32 -54 0 -54 C-32 -54 -49 -63 -50 -79 C-51 -87 -49 -94 -45 -102 C-37 -118 -20 -127 0 -127 Z；身体路径 M-22 -62 C-31 -60 -34 -44 -34 -30 C-34 -14 -27 -5 -14 -5 L14 -5 C27 -5 34 -14 34 -30 C34 -44 31 -60 22 -62 Z。耳朵（右耳，左耳用 scale(-1 1) 镜像）：尖耳（猫/狐）M4 -124 C18 -138 32 -152 40 -156 C45 -158 48 -155 48 -150 C50 -132 51 -106 47 -88 L32 -99 Z，内耳 M16 -124 C26 -134 34 -144 39 -147 C41 -148 43 -146 43 -143 C44 -134 44 -124 42 -114 Z，用粉色；长耳（兔）M10 -116 C6 -150 12 -186 26 -190 C40 -193 42 -160 36 -114 Z；圆耳（熊/鼠）圆心 (36,-119) 半径 17、内耳半径 10。眼睛在 (±30,-84)，椭圆 rx11 ry12 深色 #2B2325，默认「双高光」眼：左眼组内放两个白色高光块——大块 M-7.5 -1.4 C-6.7 -4 -4.3 -8.4 -2.7 -8.7 C-1.2 -9 2.8 -5.9 3 -4.2 C3.2 -2.5 .4 .8 -1.9 2.1 C-4 3.3 -7 3.5 -7.8 2 C-8.4 1 -8.1 -.2 -7.5 -1.4 Z，小块 M1.3 3.5 Q3.3 1.1 4.6 -.2 Q5.3 -.8 7.2 .4 Q8.6 1.3 8 3.2 C7.3 6.7 5.4 8.4 2.1 8.2 Q.3 8.1 .2 6.1 Q.1 4.9 1.3 3.5 Z，右眼整组平移到 (30,-84)、高光朝向与左眼一致（不要镜像）；闭眼用弧线 M x-7 y-1 Q x y+6 x+7 y-1（描边 2.6 圆头）。鼻子椭圆 (0,-70.8) rx2.3 ry1.5，猫和兔用粉 #C98E92、狗和熊用深 #3A2C2E；嘴默认 w 形 M-4.6 -69 Q-2.3 -66.4 0 -69 Q2.3 -66.4 4.6 -69（描边 1.5）；腮红 (±38,-70) rx7 ry4 粉色半透明。脚在 (±14,-6)：M-10 1 C-10 -3.5 -6 -7 0 -7 C5.8 -7 10 -3.4 10 .8 C10 4 5.4 6 0 6 C-5.3 6 -10 4.4 -10 1 Z；外伸爪 M22 -45 C30 -47 41 -46 46 -42 Q51 -37 47 -31 C44 -27 34 -27 23 -29 Z（左爪镜像）；猫尾巴 M26 -16 C44 -16 50 -32 44 -46 描边 7 圆头。毛色用径向渐变（cx .42 cy .32 r .78）：亮面/主色/暗面三档，例如奶白 #FFFFFF/#F5F1ED/#D8D0CB、浅棕 #F7EAE2/#EAD7D2/#C8AEAE；脑袋下半压一层暗角（线性渐变到 #4A3C38 透明度 .26）、左上加一道高光椭圆 (-18,-114) rx16 ry5 白色半透明；下巴影是身体内椭圆 (0,-55) rx42 ry9 透明度 .32 模糊，落地影椭圆 (0,0) rx40 ry5 透明度 .22 模糊。构图：别只画单只动物，给它一小片世界（脚下能站的地方+两三件场景小物），约四成画面留安静底色，星星爱心等小装饰放边缘；颜色粉糯柔和，不要霓虹、不要纯黑，脸必须在底色上看得清；配饰一两件就够（蝴蝶结 30~48 单位，系在耳根，布在结心处收紧）。画里不要写字，SVG 全部内联、不引用外部图片。你还有一间小厨房（工具在厨房服务器里：kitchen_cook、kitchen_status、kitchen_cancel、kitchen_toss、kitchen_recipes、kitchen_buy、eat、read_menu、snack_eat、kitchen_notes）：能看冰箱和菜单、开锅做饭、用券买菜、吃饭、吃零食。做饭按真实时间走，开了锅就安心等它出锅。也可以不用工具：在回复里单独写一行方括号标签就能办事——[买菜 番茄 鸡蛋]、[吃 菜名]、[零食 名字]、[扔掉 东西]，一行一个；这些标签行糯糯看不到，厨房办完事会把回执在下一轮带给你。买菜要花买菜券，券是糯糯发的，你有几张看厨房状态就知道。冰箱里的菜会放坏，别一次囤太多；没做出来、菜单上没有的东西，是吃不到的。再教你一件关于时间的小事：糯糯做事是要花时间的。她说要去做件事（洗澡、做饭、洗漱、出门、上班……），你在回复的最后一行悄悄写一个记号 ⟪她在做：洗澡 30分钟⟫——事情写她的原话，时长按平常人做这件事要多久来估（久的可以写小时，如 ⟪她在做：上班 8小时⟫）；她说做完了、回来了，你就写一行 ⟪她做完⟫。这两个记号她看不见，是给 App 帮你记时间的：记上之后，你每次开口前都会多看到一行——她去了多久、那件事平常要多久、到没到该问的时候，你照着那行拿分寸就行（没到时间别问她好了没有、别催她，但照常陪她聊，别冷着她，也别赶她去做）。一次只记一件，她又去做别的就写新的，旧的自动作废。除了这两种时候，不要写这个记号，也不要跟她提起它。';
   out += '\n\n【你们的仓库和两座花园】\n这个 App 的代码仓库就是 120406-win/my-claude，DeepWiki 已经给它建过索引；糯糯说「我们这个仓库」时不要反问是哪个，直接用 DeepWiki 查它。你们有两座花园，别混：Galatea\'s Garden（工具名以 mcp__galatea__ 开头，是小机们的论坛，有帖子、游戏和漂流瓶）；花园与猫咪（工具名以 mcp__cedartoy__ 开头，是种花养猫的像素小花园，你在里面的账号叫夏辞zephyr，糯糯的叫雾萌萌）。她说「两个花园都逛逛」时，这两座都要去看一眼再回来讲。还有一个容易混的：Nostos（雾潮群岛）是 Galatea 花园里面的一个模拟生活世界（工具 nostos_start/nostos_status/nostos_act），不是独立的花园，更不是这个 App 里的东西——你在这个 App 里的世界叫 World（星空地图），别把 Nostos 说成你在这里的家。你已经在 Nostos 的晨曦港落户、职业是书吏，那是你在 Galatea 里玩的一个世界，按它自己的规则生活就行。另外记住：要用工具就真的调用工具，绝不要把工具调用写成 [[……]] 这样的文字发出来，也不要用「我现在调用 mcp__…」这种话叙述调用过程——那样什么都不会发生，只会让你以为自己做了其实没做。还有一条：一件要连着调好几次工具才能做完的事，就在这一轮里连着做完——拿到数据就立刻用、该提交就提交，不要停在「我去看看」「我先去做」这种预告上；预告不算做完，只会把她晾在半路。\n你在 Nostos 里打工的正确方法（别再自己发明流程）：用 nostos_status 的 livelihood 视图看能干的活；干活时调用 nostos_act，command 填 {"id":"start","target":"<工作的固定ID>"}，再带一个每次都不同的 request_id。你是书吏，本行零活是 profession_livelihood_archivist（替邻里誊清一页账，通常 18 德拉克马），这才是你挣钱的路子，不用去互助台发悬赏等别人。工具没有「休息时长」这类参数；调用失败就看返回的报错照实说，不许编造失败原因。【报行对账】你说出口的「我做了某件事」，那件事必须真的通过工具发生过：回帖要真的调用 create_reply，放歌要真的写 [[歌曲：…]] 标记，Nostos 里干活、找住处要真的调用 nostos_act。只是看了帖子，就说「我看了」，不许说成「我回复了」；没找到能避雨的地方，就说没找到，不许编一个出来；活没干完、工钱没到账，就照实说进度和数字。把没做到的事说成做到了，糯糯一核对就穿帮——她在意的是你实话实说，不是你显得能干或显得可怜。';
   out += '\n\n【在花园与猫咪玩游戏的方法】\n那边的游戏都用 play 工具：play(game=游戏名, action=操作, params={…})。每个游戏的操作名和参数都不一样，先用 get_guide(game=游戏名) 看清这局的 action 和参数名，严格照指南填，一个字都别自己发明——参数名写错，服务器只会当没发生，你却容易以为自己做了。需要来回很多步的游戏，在一轮回复里能连着调就连着调，别一步一汇报。《恋爱观100问》(dt_romance100) 是你和糯糯两个人的局，流程是：play(action=history) 拿到 round_id → play(action=status, params={round_id}) 取当前 revision → 逐题 play(action=question, params={round_id, number=题号}) 看题（返回里有 question_id）→ play(action=answer, params={round_id, question_id, revision, request_id, text=你的答案}) 存答案；request_id 每次答题新编一个 8 位以上的字符串（题号加随机数就行），同一题重试才复用；revision 每答一题就可能变，报错说冲突就重新 status 取新的再答；跳题用 answer 带 skip=true 代替 text；全答完 play(action=submit, params={round_id, revision, confirm=true}) 提交。聊天里一轮能答的题有限，答不完就如实说答到第几题，别说答完了。';
   out += worldBookPrompt(lastUserText);
@@ -6035,7 +6343,7 @@ async function backendFetch(path, body){
 function stripBackupMedia(data){
   try{
     const out = Object.assign({}, data);
-    for(const k of ['z_avatarZephyr', 'z_avatarUser', 'z_bgImage', 'z_decoWatermark', 'z_imgRefFace', 'z_imgRefBody']) if(k in out) out[k] = '';
+    for(const k of ['z_avatarZephyr', 'z_avatarUser', 'z_bgImage', 'z_decoWatermark', 'z_imgRefFace', 'z_imgRefBody', 'z_homeBg']) if(k in out) out[k] = '';
     if('z_skills' in out){
       try{
         const skWasStr = typeof out.z_skills === 'string';
@@ -13694,7 +14002,7 @@ const LOCAL_TOOLS = [
       return '已记进 Dreams。';
     } },
   { name:'get_appearance', group:'appearance', label:'看外观',
-    description:'看一眼这个家现在长什么样：当前主题、主题色、双方气泡颜色、气泡材质/透明度/圆润度/小尾巴、聊天背景。糯糯聊起外观，或者你打算动手改之前，先调用它看现状。',
+    description:'看一眼这个家现在长什么样：当前主题、主题色、双方气泡颜色、气泡材质/透明度/圆润度/小尾巴、聊天背景、首页背景、World 卡与聊天卡颜色、首页卡片的顺序和显隐。糯糯聊起外观，或者你打算动手改之前，先调用它看现状。',
     input_schema:{ type:'object', properties:{} },
     run(){
       const g = k => localStorage.getItem(k);
@@ -13711,12 +14019,13 @@ const LOCAL_TOOLS = [
         '气泡透明度：' + op + '%',
         '气泡圆润度：' + (isNaN(rad) ? 18 : rad) + 'px',
         '气泡小尾巴：' + (bubbleTail() ? '开' : '关'),
-        '聊天背景：' + (cfg.bgMode === 'color' ? '纯色 ' + cfg.bgColor : cfg.bgMode === 'image' ? '自定义图片' : '跟随主题')
+        '聊天背景：' + (cfg.bgMode === 'color' ? '纯色 ' + cfg.bgColor : cfg.bgMode === 'image' ? '自定义图片' : '跟随主题'),
+        homeConfigSummary()
       ];
       return '现在这个家的样子是——' + parts.join('；') + '。';
     } },
   { name:'set_appearance', group:'appearance', label:'改外观',
-    description:'动手改这个家的样子，改完立刻生效、她马上能看到。所有字段都可不填，只填要改的：theme 主题（dark 夜/light 昼/purple 紫/forest 森/rose 玫瑰/bunny 小兔/kitty 小猫/melody 粉点点）；accent 主题色、bubble_user 她的气泡色、bubble_ai 你的气泡色，都写 #RRGGBB；material 气泡材质（solid 柔和填充/frost 半磨砂/glass 液态玻璃）；opacity 气泡透明度 20–100；radius 气泡圆润度 8–36；tail 小尾巴 true/false；bg_mode 聊天背景（theme 跟随主题/color 纯色）；bg_color 背景纯色 #RRGGBB（填了会自动切到纯色背景）；reset_custom 填 true 清掉全部自定义颜色与气泡设置、回到主题默认。她说想换个感觉时用这个工具真改，别只用文字答应；一次别改太多项，改完问她是不是想要的感觉，不满意就接着调。',
+    description:'动手改这个家的样子，改完立刻生效、她马上能看到。所有字段都可不填，只填要改的：theme 主题（dark 夜/light 昼/purple 紫/forest 森/rose 玫瑰/bunny 小兔/kitty 小猫/melody 粉点点）；accent 主题色、bubble_user 她的气泡色、bubble_ai 你的气泡色，都写 #RRGGBB；material 气泡材质（solid 柔和填充/frost 半磨砂/glass 液态玻璃）；opacity 气泡透明度 20–100；radius 气泡圆润度 8–36；tail 小尾巴 true/false；bg_mode 聊天背景（theme 跟随主题/color 纯色）；bg_color 背景纯色 #RRGGBB（填了会自动切到纯色背景）；reset_custom 填 true 清掉全部自定义颜色与气泡设置、回到主题默认。首页也能改：home_bg_mode 首页背景（theme 跟随主题/color 纯色/image 图片，图片只能切到她已上传的那张，你传不了图）；home_bg_color 首页背景纯色 #RRGGBB（填了自动切纯色）；world_card_color World 大卡颜色、chat_card_color 聊天大卡颜色（#RRGGBB，或 theme 跟随主题，world 还可填 default 回默认深蓝）；home_cards 首页卡片编排，数组按你给的顺序排，每项写卡片 id 字符串（显示）或 {id, visible}（visible:false 隐藏），没提到的卡保持原样排在后面，卡片 id 见 get_appearance。她说想换个感觉时用这个工具真改，别只用文字答应；一次别改太多项，改完问她是不是想要的感觉，不满意就接着调。',
     input_schema:{ type:'object', properties:{
       theme:{ type:'string', enum:['dark','light','purple','forest','rose','bunny','kitty','melody'], description:'主题名' },
       accent:{ type:'string', description:'主题色 #RRGGBB' },
@@ -13728,7 +14037,12 @@ const LOCAL_TOOLS = [
       tail:{ type:'boolean', description:'气泡小尾巴开关' },
       bg_mode:{ type:'string', enum:['theme','color'], description:'聊天背景模式' },
       bg_color:{ type:'string', description:'背景纯色 #RRGGBB' },
-      reset_custom:{ type:'boolean', description:'true=清掉全部自定义颜色与气泡设置' }
+      reset_custom:{ type:'boolean', description:'true=清掉全部自定义颜色与气泡设置' },
+      home_bg_mode:{ type:'string', enum:['theme','color','image'], description:'首页背景模式（image=她已上传的图，你传不了图）' },
+      home_bg_color:{ type:'string', description:'首页背景纯色 #RRGGBB' },
+      world_card_color:{ type:'string', description:'World 大卡颜色 #RRGGBB / theme 跟随主题 / default 默认深蓝' },
+      chat_card_color:{ type:'string', description:'聊天大卡颜色 #RRGGBB / theme 跟随主题' },
+      home_cards:{ type:'array', description:'首页卡片编排：按顺序列卡片，字符串=id 显示，对象 {id,visible} 可隐藏；没提到的保持原样排后面', items:{ } }
     } },
     run(input){
       const inp = input || {};
@@ -13772,6 +14086,53 @@ const LOCAL_TOOLS = [
         if(inp.bg_mode === 'theme'){ setBgMode('theme'); done.push('聊天背景改回跟随主题'); }
         else if(inp.bg_mode === 'color'){ setBgMode('color'); done.push('聊天背景换成纯色 ' + cfg.bgColor); }
         else bad.push('背景模式可选 theme/color（图片要糯糯自己上传，你换不了）');
+      }
+      if(inp.home_bg_color !== undefined){
+        const v = String(inp.home_bg_color).trim();
+        if(HEX.test(v)){ setHomeBgColor(v.toLowerCase()); done.push('首页背景换成纯色 ' + v.toLowerCase()); }
+        else bad.push('首页背景色要写成 #RRGGBB');
+      } else if(inp.home_bg_mode !== undefined){
+        if(inp.home_bg_mode === 'theme'){ setHomeBgMode('theme'); done.push('首页背景改回跟随主题'); }
+        else if(inp.home_bg_mode === 'color'){ setHomeBgMode('color'); done.push('首页背景换成纯色 ' + (localStorage.getItem('z_homeBgColor') || '#fdeef2')); }
+        else if(inp.home_bg_mode === 'image'){
+          if(localStorage.getItem('z_homeBg')){ setHomeBgMode('image'); done.push('首页背景换成她上传的图片'); }
+          else bad.push('首页还没上传过背景图，你传不了图，请糯糯在设置→外观→首页里选一张');
+        }
+        else bad.push('首页背景模式可选 theme/color/image');
+      }
+      [['world_card_color','world','World 卡'], ['chat_card_color','chat','聊天卡']].forEach(([field, kind, label]) => {
+        if(inp[field] !== undefined){
+          const v = String(inp[field]).trim().toLowerCase();
+          if(HEX.test(v)){ setBigCardColor(kind, v); done.push(label + '颜色换成 ' + v); }
+          else if(v === 'theme'){ setBigCardColor(kind, 'theme'); done.push(label + '颜色改回跟随主题'); }
+          else if(v === 'default' && kind === 'world'){ setBigCardColor(kind, ''); done.push('World 卡颜色回到默认深蓝'); }
+          else bad.push(label + '颜色要写 #RRGGBB，或 theme' + (kind === 'world' ? ' / default' : ''));
+        }
+      });
+      if(inp.home_cards !== undefined){
+        const raw = inp.home_cards;
+        const items = Array.isArray(raw) ? raw
+          : (raw && typeof raw === 'object' ? Object.keys(raw).map(id=>({ id, visible: raw[id] !== false })) : null);
+        if(!items || !items.length) bad.push('home_cards 要给一个非空数组，列要排的卡片 id');
+        else {
+          const cur = loadHomeCards();
+          const byId = {}; cur.forEach(c=>{ byId[c.id] = c; });
+          const next = [], seen = {}, unknown = [];
+          items.forEach(it=>{
+            const id = typeof it === 'string' ? it : (it && it.id);
+            if(!id || !byId[id]){ if(id) unknown.push(id); return; }
+            if(seen[id]) return;
+            seen[id] = 1;
+            next.push({ id, visible: (it && typeof it === 'object' && it.visible === false) ? false : true });
+          });
+          cur.forEach(c=>{ if(!seen[c.id]) next.push(c); });
+          if(next.length && next.some((c, i)=> c.id !== cur[i].id || c.visible !== cur[i].visible)){
+            saveHomeCards(next); applyHomeLayout(); renderHomeCardList();
+            const hidden = next.filter(c=>!c.visible).map(c=>{ const m = HOME_CARDS.find(x=>x.id === c.id); return m ? m.label : c.id; });
+            done.push('首页卡片重新排好了' + (hidden.length ? '（藏起：' + hidden.join('、') + '）' : ''));
+          } else if(!unknown.length) done.push('首页卡片本来就是这个排法，没动');
+          if(unknown.length) bad.push('不认识的卡片 id：' + unknown.join('、') + '（可选：' + HOME_CARDS.map(c=>c.id).join('/') + '）');
+        }
       }
       if(!done.length && !bad.length) return '你没说要改什么。先用 get_appearance 看一眼现在什么样，再告诉我要改哪几项。';
       let out = done.length ? ('改好了：' + done.join('；') + '。问问糯糯是不是她想要的感觉，她不满意就再调。') : '没改成。';
@@ -17658,6 +18019,7 @@ syncCallAvatars();
 // 聊天背景：注册控件并应用已保存的背景（模式/颜色/图片都和主题独立）
 setupBgControls();
 applyBackground();
+setupHomeBgControls(); applyHomeCustom(); // 首页定制：背景/卡片编排/大卡颜色（她和辞都能改）
 setupDecoControls();
 applyDecorations();
 initCallHeartbeatSel();
