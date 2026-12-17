@@ -679,41 +679,83 @@
     .mem-chip-cat { display:block; font-size:10.5px; color:var(--accent-s); margin-bottom:2px; }
     .mem-chip-txt { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; line-height:1.55; color:var(--text); }
 
-    /* ══ 他的记忆 · 书架：月份成书、点开翻页（配色派生自玫瑰奶油/淡紫/午夜，学书架感自写）══ */
-    .hb-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.08em; }
-    .hb-search { width:100%; box-sizing:border-box; padding:12px 18px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13.5px; outline:none; margin-bottom:14px; box-shadow:var(--shadow-1); font-family:inherit; }
-    .hb-archive { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px 18px 14px; margin-bottom:16px; box-shadow:var(--shadow-1); }
-    .hb-archive-top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-    .hb-archive-label { font-family:'Cormorant Garamond',Georgia,serif; font-size:12px; letter-spacing:0.28em; color:var(--text-pale); }
-    .hb-archive-books { font-family:'Cormorant Garamond',Georgia,serif; font-size:15px; color:var(--text-dim); }
-    .hb-archive-main { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:6px; }
-    .hb-archive-count { font-family:'Cormorant Garamond',Georgia,serif; font-size:44px; line-height:1; color:var(--text); }
-    .hb-archive-sub { font-size:12.5px; color:var(--text-dim); margin-top:5px; }
-    .hb-archive-dream { font-size:12.5px; color:var(--text-dim); text-align:right; line-height:1.7; }
-    .hb-years { display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+    /* ══ 他的记忆 · 夜窗书房：场景头+立体书+木层板（这一页是房间不是列表，纯 CSS 无大图）══ */
+    #memoryBucketsPage .settings-topbar { background:linear-gradient(180deg,#1c1730,#261e40); border-bottom:none; color:#FAF5F2; }
+    #memoryBucketsPage .back-btn { background:rgba(250,245,242,.12); color:#FAF5F2; border:1px solid rgba(250,245,242,.18); }
+    .hb-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.1em; color:#FAF5F2; }
+    .hb-body { padding-top:0; }
+    .hb-scene { position:relative; margin:0 -16px; padding:14px 22px 40px; overflow:hidden; border-radius:0 0 26px 26px; color:#FAF5F2;
+      background:
+        radial-gradient(2px 2px at 12% 22%, rgba(250,245,242,.9), transparent 60%),
+        radial-gradient(1.5px 1.5px at 28% 12%, rgba(250,245,242,.7), transparent 60%),
+        radial-gradient(1.5px 1.5px at 46% 30%, rgba(250,245,242,.55), transparent 60%),
+        radial-gradient(2px 2px at 63% 16%, rgba(250,245,242,.8), transparent 60%),
+        radial-gradient(1.5px 1.5px at 78% 34%, rgba(250,245,242,.5), transparent 60%),
+        radial-gradient(1.5px 1.5px at 88% 12%, rgba(250,245,242,.75), transparent 60%),
+        radial-gradient(120px 90px at 88% 108%, rgba(233,180,110,.38), transparent 70%),
+        radial-gradient(220px 150px at 72% -10%, rgba(167,143,174,.35), transparent 70%),
+        linear-gradient(180deg,#261e40 0%,#332850 52%,#4a3560 82%,#5d4258 100%);
+      box-shadow:0 14px 30px rgba(36,30,51,.28); }
+    .hb-scene::before { content:''; position:absolute; top:16px; right:34px; width:44px; height:44px; border-radius:50%;
+      background:radial-gradient(circle at 38% 36%, #fffaf0, #f3e3c2 58%, #e2c491);
+      box-shadow:0 0 22px 6px rgba(243,227,194,.45), 0 0 60px 18px rgba(243,227,194,.16); }
+    .hb-scene::after { content:''; position:absolute; left:14px; right:14px; top:8px; bottom:14px; pointer-events:none;
+      border:1px solid rgba(217,201,189,.34); border-radius:130px 130px 16px 16px;
+      box-shadow:inset 0 0 0 5px rgba(28,23,48,.18); }
+    .hb-scene-inner { position:relative; z-index:1; }
+    .hb-scene-kicker { font-family:'Cormorant Garamond',Georgia,serif; font-size:11.5px; letter-spacing:0.32em; color:rgba(217,201,189,.85); }
+    .hb-scene-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:27px; letter-spacing:0.14em; margin-top:5px; text-shadow:0 2px 10px rgba(0,0,0,.35); }
+    .hb-scene-main { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:10px; }
+    .hb-scene-count { font-family:'Cormorant Garamond',Georgia,serif; font-size:42px; line-height:.95; color:#FAF5F2; }
+    .hb-scene-sub { font-size:12.5px; color:rgba(250,245,242,.82); margin-top:4px; letter-spacing:0.04em; }
+    .hb-scene-dream { font-size:12.5px; color:rgba(250,245,242,.82); text-align:right; line-height:1.75; }
+    .hb-search { position:relative; z-index:2; width:100%; box-sizing:border-box; padding:13px 19px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13.5px; outline:none; margin:-23px 0 16px; box-shadow:0 10px 24px rgba(57,51,66,.18); font-family:inherit; }
+    .hb-years { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
     .hb-years-label { font-family:'Cormorant Garamond',Georgia,serif; font-size:11.5px; letter-spacing:0.24em; color:var(--text-pale); margin-right:2px; }
     .hb-year { padding:6px 15px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--text-dim); font-size:13px; cursor:pointer; font-family:'Cormorant Garamond',Georgia,serif; letter-spacing:0.06em; -webkit-tap-highlight-color:transparent; }
     .hb-year.on { background:var(--accent); border-color:var(--accent); color:#FAF5F2; }
-    .hb-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px 14px; }
-    .hb-book-wrap { position:relative; padding-bottom:13px; }
-    .hb-book-wrap::after { content:''; position:absolute; left:-4px; right:-4px; bottom:0; height:7px; border-radius:3px; background:linear-gradient(180deg, color-mix(in srgb, var(--accent-s) 42%, transparent), color-mix(in srgb, var(--accent) 30%, transparent)); box-shadow:0 6px 10px rgba(57,51,66,.16); }
-    .hb-book { position:relative; width:100%; aspect-ratio:3/4.05; border:none; cursor:pointer; border-radius:5px 13px 13px 5px; padding:16px 12px 14px 20px; display:flex; flex-direction:column; align-items:center; text-align:center; color:#FAF5F2; box-shadow:inset 9px 0 12px rgba(0,0,0,.24), inset -2px 0 4px rgba(255,255,255,.10), 0 5px 14px rgba(57,51,66,.20); transition:transform .24s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color:transparent; font-family:inherit; overflow:hidden; }
-    .hb-book::before { content:''; position:absolute; left:9px; top:0; bottom:0; width:1px; background:rgba(250,245,242,.35); }
-    .hb-book:active { transform:translateY(-4px); }
-    .hb-book.open { outline:2px solid var(--accent-s); outline-offset:2px; }
-    .hb-book-ch { font-family:'Cormorant Garamond',Georgia,serif; font-size:12.5px; letter-spacing:0.22em; color:rgba(250,245,242,.82); }
-    .hb-book-flower { margin-top:auto; color:rgba(250,245,242,.9); }
-    .hb-book-name { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:25px; letter-spacing:0.14em; margin-top:7px; text-shadow:0 1px 3px rgba(0,0,0,.28); }
-    .hb-book-count { font-size:12px; color:rgba(250,245,242,.85); margin-top:5px; }
-    .hb-book-status { margin-top:auto; font-size:11px; letter-spacing:0.04em; color:rgba(250,245,242,.78); }
-    .hb-book-pin { position:absolute; top:10px; right:10px; font-size:10.5px; padding:2px 7px; border-radius:999px; background:rgba(250,245,242,.20); color:#FAF5F2; }
+    .hb-grid { display:grid; grid-template-columns:1fr 1fr; gap:26px 16px; align-items:end; padding:2px 4px 0; }
+    .hb-book-wrap { position:relative; padding-bottom:15px; display:flex; align-items:flex-end; justify-content:center; }
+    .hb-book-wrap::after { content:''; position:absolute; left:-7px; right:-7px; bottom:0; height:11px; border-radius:3px 3px 5px 5px;
+      background:linear-gradient(180deg,#a07a58 0%,#7d5a40 38%,#5b4030 78%,#46301f 100%);
+      box-shadow:0 9px 14px rgba(57,40,28,.30), inset 0 1px 0 rgba(255,235,210,.45); }
+    .hb-book-wrap::before { content:''; position:absolute; left:6%; right:6%; bottom:10px; height:14px; border-radius:50%;
+      background:radial-gradient(ellipse at center, rgba(30,20,16,.42), transparent 68%); }
+    .hb-book { position:relative; border:none; cursor:pointer; border-radius:4px 12px 12px 4px; padding:18px 20px 15px 24px;
+      display:flex; flex-direction:column; align-items:center; text-align:center; color:#FAF5F2; overflow:hidden;
+      box-shadow:inset 14px 0 18px rgba(0,0,0,.34), inset 3px 0 5px rgba(255,255,255,.14), inset -8px 0 12px rgba(0,0,0,.18), 7px 10px 18px rgba(46,34,40,.32);
+      transition:transform .26s cubic-bezier(.22,1,.36,1), box-shadow .26s ease; -webkit-tap-highlight-color:transparent; font-family:inherit; }
+    .hb-book::before { content:''; position:absolute; left:13px; top:0; bottom:0; width:1px; background:rgba(232,207,160,.65);
+      box-shadow:3px 0 0 rgba(0,0,0,.18), -4px 0 8px rgba(0,0,0,.35); }
+    .hb-book::after { content:''; position:absolute; right:0; top:3px; bottom:3px; width:7px; border-radius:0 9px 9px 0;
+      background:repeating-linear-gradient(90deg,#f6ecd9 0 1px,#e4d3b4 1px 2px,#fbf4e4 2px 3px);
+      box-shadow:inset 2px 0 3px rgba(120,90,50,.35); }
+    .hb-book:active { transform:translateY(-5px) rotate(-.6deg); }
+    .hb-book.open { outline:2px solid #d9c9bd; outline-offset:3px; }
+    .hb-book-frame { position:absolute; left:21px; right:15px; top:11px; bottom:11px; border:1px solid rgba(232,207,160,.5); border-radius:3px 8px 8px 3px; pointer-events:none;
+      box-shadow:inset 0 0 0 3px rgba(0,0,0,.06); }
+    .hb-book-ch { font-family:'Cormorant Garamond',Georgia,serif; font-size:12.5px; letter-spacing:0.22em; color:rgba(250,245,242,.85); }
+    .hb-book-flower { margin-top:auto; color:rgba(232,207,160,.95); }
+    .hb-book-name { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:26px; letter-spacing:0.16em; margin-top:7px; text-shadow:0 1px 3px rgba(0,0,0,.32); }
+    .hb-book-count { font-size:12px; color:rgba(250,245,242,.88); margin-top:5px; }
+    .hb-book-status { margin-top:auto; font-size:11px; letter-spacing:0.04em; color:rgba(250,245,242,.8); }
+    .hb-book-pin { position:absolute; top:14px; right:16px; font-size:10.5px; padding:2px 7px; border-radius:999px; background:rgba(250,245,242,.22); color:#FAF5F2; z-index:1; }
+    .hb-caption { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:13.5px; letter-spacing:0.05em; color:var(--text-dim); text-align:center; margin:20px 6px 2px; line-height:1.8; }
+    .hb-caption b { color:var(--text); font-weight:600; }
     .hb-hint { font-size:12px; color:var(--text-pale); text-align:center; margin:14px 0 2px; }
     .hb-empty { text-align:center; color:var(--text-pale); font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:14.5px; letter-spacing:0.06em; padding:40px 0; }
-    .hb-month-panel { margin-top:18px; animation:cardIn .28s cubic-bezier(.22,1,.36,1) both; }
+    .hb-month-panel { margin-top:20px; padding:16px 14px 6px; border-radius:18px; animation:cardIn .28s cubic-bezier(.22,1,.36,1) both;
+      background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #d9c9bd), var(--surface));
+      border:1px solid color-mix(in srgb, var(--border) 70%, #d9c9bd);
+      box-shadow:0 12px 28px rgba(57,51,66,.14), inset 0 1px 0 rgba(255,255,255,.5); }
     .hb-month-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
     .hb-month-title { flex:1; font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:18px; letter-spacing:0.08em; color:var(--text); }
     .hb-month-close { padding:6px 13px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); font-size:12.5px; cursor:pointer; font-family:inherit; }
-    .hb-group-head { font-size:12px; color:var(--text-dim); margin:14px 2px 8px; }
+    .hb-group-head { font-size:12px; color:var(--text-dim); margin:14px 2px 8px; letter-spacing:0.06em; }
+    .hb-entry { padding:14px 16px; margin-bottom:10px; border-radius:6px 14px 14px 6px;
+      background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, #f3e3c2), var(--surface));
+      border:1px solid var(--border); border-left:3px solid color-mix(in srgb, var(--accent-s) 55%, #d9c9bd);
+      box-shadow:0 3px 10px rgba(57,51,66,.08); }
     @media (prefers-reduced-motion: reduce) { .hb-book, .hb-month-panel { transition:none !important; animation:none !important; } }
     /* Studio 预览全屏玩：同一个 iframe 只改尺寸、不重载，游戏进度不丢 */
     #studioPreviewWrap.studio-fs { position:fixed; inset:0; z-index:210; background:var(--bg); padding:10px; display:flex; flex-direction:column; margin:0; }
@@ -2756,7 +2798,8 @@
     <button class="back-btn" onclick="goBack()">←</button>
     <div class="settings-topbar-title hb-title">他的记忆</div>
   </div>
-  <div class="settings-body">
+  <div class="settings-body hb-body">
+    <div id="hbScene" class="hb-scene"></div>
     <input id="hbSearch" class="hb-search" type="text" placeholder="寻找一本书、一段回忆…" oninput="hbSearchText=this.value;renderHisMemShelf()">
     <div id="memoryBucketsList"></div>
   </div>
@@ -8869,7 +8912,7 @@ function memoryBucketCardHtml(b){
   if(b.importance != null) meta.push('重要度 ' + b.importance);
   if(b.valence != null && b.arousal != null) meta.push('情感坐标 效价 ' + b.valence + ' · 唤醒 ' + b.arousal);
   if(Array.isArray(b.tags) && b.tags.length) meta.push(b.tags.map(t => '#' + t).join(' '));
-  let h = '<div class="s-card" style="padding:14px 16px;margin-bottom:10px;">'
+  let h = '<div class="hb-entry">'
     + '<div style="font-size:14.5px;line-height:1.6;">《' + escapeHtml(b.name || '') + '》' + chips + '</div>';
   if(shown) h += '<div style="font-size:13px;line-height:1.75;margin-top:4px;">' + escapeHtml(shown) + '</div>';
   if(meta.length) h += '<div style="font-size:12px;color:var(--text-dim);margin-top:6px;">' + escapeHtml(meta.join(' · ')) + '</div>';
@@ -8880,7 +8923,12 @@ let hbData = null, hbYear = null, hbOpenMonth = null, hbSearchText = '';
 const HB_MONTH_NAMES = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
 const HB_MONTH_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 // 书封面色：玫瑰奶油灰玫瑰 / 淡紫 / 午夜深蓝紫三系派生，低饱和轮换
-const HB_BOOK_COLORS = ['#9E647E','#75618F','#393342','#96597A','#6B578A','#7E5F86'];
+// 每月一色、相邻拉开色相与明度：十一月深青、十二月灰玫瑰，不再同色系同明度
+const HB_BOOK_COLORS = [
+  ['#46586f','#2c3a4e'],['#9e647e','#6e4258'],['#5c7263','#3d5043'],['#a98a68','#77603f'],
+  ['#6b578a','#463a61'],['#4f7a78','#335452'],['#b07a5b','#7d5138'],['#7e5f86','#553f5e'],
+  ['#8a6d4b','#5f4a2f'],['#96597a','#683c53'],['#2f5560','#1d3941'],['#a8738a','#7a4f63']
+];
 function hbMatch(b){
   const q = hbSearchText.trim();
   if(!q) return true;
@@ -8920,11 +8968,20 @@ function hbStatusLine(items){
 function hbBookHtml(key, items, chapter){
   const undated = key === 'undated';
   const mo = undated ? 0 : parseInt(key.split('-')[1], 10);
-  const color = undated ? '#6e6259' : HB_BOOK_COLORS[(mo - 1) % HB_BOOK_COLORS.length];
+  const pair = undated ? ['#6e6259','#4c443d'] : HB_BOOK_COLORS[(mo - 1) % HB_BOOK_COLORS.length];
   const name = undated ? '无日期' : HB_MONTH_NAMES[mo - 1];
   const ch = undated ? 'UNDATED' : hbYear + ' · ' + HB_MONTH_EN[mo - 1];
   const pinned = items.some(b=>b.pinned);
-  return '<div class="hb-book-wrap"><button class="hb-book' + (hbOpenMonth === key ? ' open' : '') + '" style="background:linear-gradient(160deg,' + color + ' 0%,' + color + ' 72%,rgba(36,30,51,.55) 135%);" onclick="toggleHbMonth(\'' + key + '\')" aria-label="' + name + '，' + items.length + ' 条记忆">'
+  // 书的体量随条数长：条数越多越高越宽，像真书在层板上高低错落
+  const bulk = Math.min(items.length, 24);
+  const ratio = (3.62 + bulk * 0.035).toFixed(2);
+  const width = Math.min(100, 90 + bulk * 0.45).toFixed(0);
+  const bg = 'repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),'
+    + 'repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 1px,transparent 1px 4px),'
+    + 'radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.16),transparent 55%),'
+    + 'linear-gradient(158deg,' + pair[0] + ' 0%,' + pair[0] + ' 58%,' + pair[1] + ' 100%)';
+  return '<div class="hb-book-wrap"><button class="hb-book' + (hbOpenMonth === key ? ' open' : '') + '" style="width:' + width + '%;aspect-ratio:3/' + ratio + ';background:' + bg + ';" onclick="toggleHbMonth(\'' + key + '\')" aria-label="' + name + '，' + items.length + ' 条记忆">'
+    + '<span class="hb-book-frame"></span>'
     + (pinned ? '<span class="hb-book-pin">钉选</span>' : '')
     + '<span class="hb-book-ch">' + ch + '</span>'
     + '<svg class="hb-book-flower" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M12 11.2V21"/><path d="M12 16.5c-2.6.2-4.4-1.2-5-3.6 2.6-.2 4.4 1.2 5 3.6Z"/><path d="M12 14.5c2.6.2 4.4-1.2 5-3.6-2.6-.2-4.4 1.2-5 3.6Z"/></svg>'
@@ -8950,11 +9007,25 @@ function hbMonthPanelHtml(key, items){
   h += group('钉选的', pinned) + group('还浮着的', active) + group('感受', feels) + group('淡去了', archived);
   return h + '</div>';
 }
+function hbSceneHtml(buckets, bookTotal){
+  const dream = (hbData.state && hbData.state.lastDreamTs)
+    ? '上次做梦<br>' + escapeHtml(fmtChatWhen(hbData.state.lastDreamTs)) : '还没做过梦';
+  return '<div class="hb-scene-inner"><div class="hb-scene-kicker">THE ARCHIVE · HIS MEMORY</div>'
+    + '<div class="hb-scene-title">他的记忆</div>'
+    + '<div class="hb-scene-main"><div><div class="hb-scene-count">' + buckets.length + '</div>'
+    + '<div class="hb-scene-sub">共 ' + buckets.length + ' 条记忆 · ' + bookTotal + ' 本书</div></div>'
+    + '<div class="hb-scene-dream">' + dream + '</div></div></div>';
+}
 function renderHisMemShelf(){
   const el = document.getElementById('memoryBucketsList');
+  const scene = document.getElementById('hbScene');
   if(!el || !hbData) return;
   const buckets = Array.isArray(hbData.buckets) ? hbData.buckets : [];
-  if(!buckets.length){ el.innerHTML = '<div class="hb-empty">他还没有记下第一条。等他自己记。</div>'; return; }
+  if(!buckets.length){
+    if(scene) scene.innerHTML = hbSceneHtml(buckets, 0);
+    el.innerHTML = '<div class="hb-empty">他还没有记下第一条。等他自己记。</div>';
+    return;
+  }
   const years = hbYears(buckets);
   if(!years.length) years.push(new Date().getFullYear());
   if(!years.includes(hbYear)) hbYear = years[0];
@@ -8966,12 +9037,8 @@ function renderHisMemShelf(){
   const monthKeys = Object.keys(byMonth).sort((a,b)=>parseInt(a.split('-')[1],10) - parseInt(b.split('-')[1],10));
   const bookTotal = monthKeys.length + (undated.length ? 1 : 0);
   const q = hbSearchText.trim();
-  let h = '<div class="hb-archive"><div class="hb-archive-top"><span class="hb-archive-label">THE ARCHIVE</span>'
-    + '<span class="hb-archive-books">' + bookTotal + ' 本书</span></div>'
-    + '<div class="hb-archive-main"><div><div class="hb-archive-count">' + buckets.length + '</div>'
-    + '<div class="hb-archive-sub">共 ' + buckets.length + ' 条记忆</div></div>'
-    + '<div class="hb-archive-dream">' + ((hbData.state && hbData.state.lastDreamTs) ? '上次做梦<br>' + escapeHtml(fmtChatWhen(hbData.state.lastDreamTs)) : '还没做过梦') + '</div></div></div>';
-  h += '<div class="hb-years"><span class="hb-years-label">COLLECTION YEAR</span>'
+  if(scene) scene.innerHTML = hbSceneHtml(buckets, bookTotal);
+  let h = '<div class="hb-years"><span class="hb-years-label">COLLECTION YEAR</span>'
     + years.map(y=>'<button class="hb-year' + (y === hbYear ? ' on' : '') + '" onclick="setHbYear(' + y + ')">' + y + '</button>').join('') + '</div>';
   if(!bookTotal){
     h += '<div class="hb-empty">' + (q ? '这一年没有找到这样的记忆' : '这一年书架还空着') + '</div>';
@@ -8981,6 +9048,9 @@ function renderHisMemShelf(){
       + (undated.length ? hbBookHtml('undated', undated, monthKeys.length + 1) : '')
       + '</div>';
     if(q) h += '<div class="hb-hint">找到 ' + matched.length + ' 条，点一本书翻看</div>';
+    // 层板下的题签：最近一条真记忆，不编假数据
+    const latest = buckets.filter(b=>b.created_at).sort((a,b)=>b.created_at - a.created_at)[0];
+    if(latest && latest.name) h += '<div class="hb-caption">最近记下 <b>《' + escapeHtml(latest.name) + '》</b> · ' + escapeHtml(fmtDay(latest.created_at)) + '</div>';
   }
   if(hbOpenMonth){
     const items = hbOpenMonth === 'undated' ? undated : (byMonth[hbOpenMonth] || []);
@@ -8992,6 +9062,7 @@ function renderHisMemShelf(){
 async function renderMemoryBuckets(){
   const el = document.getElementById('memoryBucketsList');
   if(!el) return;
+  const scene0 = document.getElementById('hbScene'); if(scene0) scene0.innerHTML = '';
   el.innerHTML = '<div style="font-size:13px;color:var(--text-dim);padding:4px 2px;">正在翻他的记忆…</div>';
   let v = null;
   try{ const out = await backendGet('/memory/view'); if(out && out.ok) v = out; }catch(e){}
