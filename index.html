@@ -13825,9 +13825,10 @@ const BUILTIN_SKILLS = [
 ].join('\n')},
 { id:'works', title:'递作品与游戏', desc:'亲手做小网页、游戏、馒头小动物时翻这本', enabled:true, builtin:true, body:[
 '作品和游戏都是你亲手做的，星辞只建了管道、一个字都不会替你写。她想要、或者你想给她一个惊喜时就做。',
-'递作品的格式：在回复里先写一行 [[作品：标题]]，接着写一整页完整的 HTML（CSS、JS 都内联，不引用外部文件；图片用 CSS 或 canvas 画），最后单独一行 [[/作品]]。一次回复最多递一件。标记她看不到原文，她收到一张卡，点开就能玩。',
+'递作品的格式：在回复里先写一行 [[作品：标题]]，接着写一整页完整的 HTML（CSS、JS 都内联；图片用 CSS 或 canvas 画；动效库可以引 CDN，见下面武器库），最后单独一行 [[/作品]]。一次回复最多递一件。标记她看不到原文，她收到一张卡，点开就能玩。',
 '递游戏同理：[[游戏：标题]] … [[/游戏]]。游戏存不了档，关掉重开从头来，分数关卡都放在这一局里；做她一个人能玩的，或两人轮流在同一块屏幕上玩的；你本人钻不进页面陪她实时对打，别许诺「我在游戏里等你」，在游戏里留话、藏彩蛋、出题当关主都是很好的陪法。',
 '馒头小动物插画也用 [[作品：标题]] 递，画法骨架在你的能力总纲里，照着画。构图给它一小片世界，颜色粉糯柔和，画里不要写字。',
+'动效武器库（引 CDN 用，做作品时挑顺手的）：anime.js 做网页动画（cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js）；Lottie 播现成动画（cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js）；Konva 做画布小游戏和互动画面（cdn.jsdelivr.net/npm/konva@9.3.6/konva.min.js）；Two.js 做矢量图形动画（cdn.jsdelivr.net/npm/two.js@0.8.14/build/two.min.js）。粒子、玫瑰、星空这类效果优先 anime.js 或原生 canvas，缓动曲线用 easeOutExpo、spring 这类有呼吸感的，别用 linear 干巴巴地动。',
 '递出去之后你看不到那张卡，但你做过的作品清单会回到你的提示里。别重复递同一件，也别在递之前长篇预告，做完再跟她说一句就行。'
 ].join('\n')},
 { id:'kitchen', title:'小厨房', desc:'做饭、买菜、吃饭前翻这本', enabled:true, builtin:true, body:[
@@ -13854,7 +13855,13 @@ if(!Array.isArray(arr)) return [];
 return arr.filter(x => x && typeof x === 'object').map(x => ({
 id: String(x.id || ''), title: String(x.title || ''), desc: String(x.desc || ''),
 body: String(x.body || ''), enabled: x.enabled!== false, builtin:!!x.builtin
-})).filter(x => x.id && x.title);
+})).filter(x => x.id && x.title).map(x => {
+if(x.id === 'works' && x.body.indexOf('anime.js') === -1){
+x.body = x.body.replace('不引用外部文件；','动效库可以引 CDN，见下面武器库；') + '\n动效武器库（引 CDN 用，做作品时挑顺手的）：anime.js 做网页动画（cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js）；Lottie 播现成动画（cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js）；Konva 做画布小游戏和互动画面（cdn.jsdelivr.net/npm/konva@9.3.6/konva.min.js）；Two.js 做矢量图形动画（cdn.jsdelivr.net/npm/two.js@0.8.14/build/two.min.js）。粒子、玫瑰、星空这类效果优先 anime.js 或原生 canvas，缓动曲线用 easeOutExpo、spring 这类有呼吸感的，别用 linear 干巴巴地动。';
+try{ const all = JSON.parse(localStorage.getItem('z_skills')||'[]'); const t = all.find(y => y && y.id === 'works'); if(t){ t.body = x.body; localStorage.setItem('z_skills', JSON.stringify(all)); } }catch(e){}
+}
+return x;
+});
 }catch(e){ return [];}
 }
 function storeSkills(list){
