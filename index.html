@@ -679,36 +679,42 @@
     .mem-chip-cat { display:block; font-size:10.5px; color:var(--accent-s); margin-bottom:2px; }
     .mem-chip-txt { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; line-height:1.55; color:var(--text); }
 
-    /* ══ 记忆藏书馆：月份书脊立在书架上（纯 CSS 夜窗/木架，学气质自写）══ */
-    .mem-lib-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.06em; }
-    .mem-view-toggle { margin-left:auto; display:flex; align-items:center; gap:5px; padding:7px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13px; font-family:'STKaiti','Kaiti SC','KaiTi',serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-    .mem-shelf-scene { position:relative; border-radius:24px; overflow:hidden; border:1px solid color-mix(in srgb, var(--border) 60%, #3a271d); box-shadow:var(--shadow-2); background:linear-gradient(180deg,#262142 0%,#2e2a4a 42%,#241c33 68%,#1d1626 100%); padding:16px 14px 0; margin-bottom:12px; }
-    .mem-shelf-scene::after { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 55% 42% at 86% 30%, rgba(255,196,120,.20), transparent 70%), radial-gradient(ellipse 80% 30% at 50% 108%, rgba(255,180,110,.12), transparent 70%); }
-    .mem-shelf-window { position:absolute; left:50%; top:10px; transform:translateX(-50%); width:min(72%,300px); height:168px; border:5px solid #4a3226; border-radius:150px 150px 10px 10px; background:radial-gradient(circle 2px at 22% 30%, rgba(255,255,255,.9), transparent 60%), radial-gradient(circle 1.5px at 68% 18%, rgba(255,255,255,.8), transparent 60%), radial-gradient(circle 1.5px at 82% 44%, rgba(255,255,255,.7), transparent 60%), radial-gradient(circle 2px at 38% 56%, rgba(255,255,255,.6), transparent 60%), radial-gradient(circle 1.5px at 12% 62%, rgba(255,255,255,.7), transparent 60%), linear-gradient(180deg,#3b3a6b 0%,#55508a 46%,#7a6a9a 78%,#4a4066 100%); box-shadow:inset 0 0 0 2px rgba(217,201,189,.25), inset 0 -30px 44px rgba(20,16,40,.45); }
-    .mem-shelf-window::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:4px; transform:translateX(-50%); background:#4a3226; }
-    .mem-shelf-window::after { content:''; position:absolute; left:0; right:0; top:46%; height:4px; background:#4a3226; }
-    .mem-shelf-moon { position:absolute; left:50%; top:34px; transform:translateX(-50%); width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 38% 36%, #fffdf4, #f3e9cf 62%, #e2d3ac); box-shadow:0 0 26px 8px rgba(250,238,200,.45); }
-    .mem-year-pill { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; gap:6px; width:fit-content; margin:128px auto 0; padding:5px 8px; border-radius:999px; background:rgba(22,19,40,.78); border:1px solid rgba(217,201,189,.35); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
-    .mem-year-btn { width:34px; height:34px; border-radius:50%; border:none; background:transparent; color:#e9dfc9; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
-    .mem-year-btn:disabled { opacity:.28; cursor:default; }
-    .mem-year-label { font-family:'Cormorant Garamond','STKaiti','Kaiti SC',serif; font-size:17px; letter-spacing:0.08em; color:#f3ead6; min-width:86px; text-align:center; }
-    .mem-books { position:relative; z-index:2; display:flex; align-items:flex-end; justify-content:center; gap:7px; min-height:196px; padding:22px 6px 0; flex-wrap:wrap; }
-    .mem-book { position:relative; border:none; cursor:pointer; border-radius:5px 7px 3px 3px; padding:16px 0 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; color:#f6efdd; box-shadow:inset 3px 0 5px rgba(255,255,255,.14), inset -4px 0 6px rgba(0,0,0,.30), 0 3px 8px rgba(0,0,0,.35); transition:transform .24s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color:transparent; font-family:inherit; }
-    .mem-book:active { transform:translateY(-5px); }
-    .mem-book::before, .mem-book::after { content:''; position:absolute; left:6px; right:6px; height:1px; background:linear-gradient(90deg,transparent,rgba(232,205,150,.85),transparent); }
-    .mem-book::before { top:8px; }
-    .mem-book::after { bottom:26px; }
-    .mem-book-name { writing-mode:vertical-rl; font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:16px; letter-spacing:0.34em; text-shadow:0 1px 2px rgba(0,0,0,.4); }
-    .mem-book-count { font-size:10px; letter-spacing:0.04em; color:rgba(246,239,221,.78); white-space:nowrap; }
-    .mem-shelf-board { position:relative; z-index:2; height:15px; margin:0 -14px; background:linear-gradient(180deg,#6b4a33 0%,#54382a 34%,#3c281d 100%); box-shadow:0 10px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,214,160,.35); }
-    .mem-shelf-base { position:relative; z-index:2; height:26px; margin:0 -14px; background:linear-gradient(180deg,#33231a,#241811); }
-    .mem-shelf-empty { position:relative; z-index:2; text-align:center; color:rgba(243,234,214,.75); font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:14px; padding:56px 0 64px; letter-spacing:0.06em; }
-    .mem-shelf-hint { font-size:12px; color:var(--text-pale); text-align:center; margin:-4px 0 12px; }
-    .mem-month-panel { margin-bottom:12px; animation:cardIn .28s cubic-bezier(.22,1,.36,1) both; }
-    .mem-month-head { display:flex; align-items:center; padding:13px 16px 4px; }
-    .mem-month-title { flex:1; font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:16px; letter-spacing:0.08em; color:var(--text); }
-    .mem-month-close { background:none; border:none; color:var(--text-dim); font-size:12.5px; cursor:pointer; padding:4px 2px; }
-    @media (prefers-reduced-motion: reduce) { .mem-book, .mem-month-panel { transition:none !important; animation:none !important; } }
+    /* ══ 他的记忆 · 书架：月份成书、点开翻页（配色派生自玫瑰奶油/淡紫/午夜，学书架感自写）══ */
+    .hb-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.08em; }
+    .hb-search { width:100%; box-sizing:border-box; padding:12px 18px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13.5px; outline:none; margin-bottom:14px; box-shadow:var(--shadow-1); font-family:inherit; }
+    .hb-archive { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px 18px 14px; margin-bottom:16px; box-shadow:var(--shadow-1); }
+    .hb-archive-top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+    .hb-archive-label { font-family:'Cormorant Garamond',Georgia,serif; font-size:12px; letter-spacing:0.28em; color:var(--text-pale); }
+    .hb-archive-books { font-family:'Cormorant Garamond',Georgia,serif; font-size:15px; color:var(--text-dim); }
+    .hb-archive-main { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:6px; }
+    .hb-archive-count { font-family:'Cormorant Garamond',Georgia,serif; font-size:44px; line-height:1; color:var(--text); }
+    .hb-archive-sub { font-size:12.5px; color:var(--text-dim); margin-top:5px; }
+    .hb-archive-dream { font-size:12.5px; color:var(--text-dim); text-align:right; line-height:1.7; }
+    .hb-years { display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+    .hb-years-label { font-family:'Cormorant Garamond',Georgia,serif; font-size:11.5px; letter-spacing:0.24em; color:var(--text-pale); margin-right:2px; }
+    .hb-year { padding:6px 15px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--text-dim); font-size:13px; cursor:pointer; font-family:'Cormorant Garamond',Georgia,serif; letter-spacing:0.06em; -webkit-tap-highlight-color:transparent; }
+    .hb-year.on { background:var(--accent); border-color:var(--accent); color:#FAF5F2; }
+    .hb-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px 14px; }
+    .hb-book-wrap { position:relative; padding-bottom:13px; }
+    .hb-book-wrap::after { content:''; position:absolute; left:-4px; right:-4px; bottom:0; height:7px; border-radius:3px; background:linear-gradient(180deg, color-mix(in srgb, var(--accent-s) 42%, transparent), color-mix(in srgb, var(--accent) 30%, transparent)); box-shadow:0 6px 10px rgba(57,51,66,.16); }
+    .hb-book { position:relative; width:100%; aspect-ratio:3/4.05; border:none; cursor:pointer; border-radius:5px 13px 13px 5px; padding:16px 12px 14px 20px; display:flex; flex-direction:column; align-items:center; text-align:center; color:#FAF5F2; box-shadow:inset 9px 0 12px rgba(0,0,0,.24), inset -2px 0 4px rgba(255,255,255,.10), 0 5px 14px rgba(57,51,66,.20); transition:transform .24s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color:transparent; font-family:inherit; overflow:hidden; }
+    .hb-book::before { content:''; position:absolute; left:9px; top:0; bottom:0; width:1px; background:rgba(250,245,242,.35); }
+    .hb-book:active { transform:translateY(-4px); }
+    .hb-book.open { outline:2px solid var(--accent-s); outline-offset:2px; }
+    .hb-book-ch { font-family:'Cormorant Garamond',Georgia,serif; font-size:12.5px; letter-spacing:0.22em; color:rgba(250,245,242,.82); }
+    .hb-book-flower { margin-top:auto; color:rgba(250,245,242,.9); }
+    .hb-book-name { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:25px; letter-spacing:0.14em; margin-top:7px; text-shadow:0 1px 3px rgba(0,0,0,.28); }
+    .hb-book-count { font-size:12px; color:rgba(250,245,242,.85); margin-top:5px; }
+    .hb-book-status { margin-top:auto; font-size:11px; letter-spacing:0.04em; color:rgba(250,245,242,.78); }
+    .hb-book-pin { position:absolute; top:10px; right:10px; font-size:10.5px; padding:2px 7px; border-radius:999px; background:rgba(250,245,242,.20); color:#FAF5F2; }
+    .hb-hint { font-size:12px; color:var(--text-pale); text-align:center; margin:14px 0 2px; }
+    .hb-empty { text-align:center; color:var(--text-pale); font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:14.5px; letter-spacing:0.06em; padding:40px 0; }
+    .hb-month-panel { margin-top:18px; animation:cardIn .28s cubic-bezier(.22,1,.36,1) both; }
+    .hb-month-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+    .hb-month-title { flex:1; font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:18px; letter-spacing:0.08em; color:var(--text); }
+    .hb-month-close { padding:6px 13px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); font-size:12.5px; cursor:pointer; font-family:inherit; }
+    .hb-group-head { font-size:12px; color:var(--text-dim); margin:14px 2px 8px; }
+    @media (prefers-reduced-motion: reduce) { .hb-book, .hb-month-panel { transition:none !important; animation:none !important; } }
     /* Studio 预览全屏玩：同一个 iframe 只改尺寸、不重载，游戏进度不丢 */
     #studioPreviewWrap.studio-fs { position:fixed; inset:0; z-index:210; background:var(--bg); padding:10px; display:flex; flex-direction:column; margin:0; }
     #studioPreviewWrap.studio-fs #studioFrame { flex:1; height:auto; }
@@ -2115,8 +2121,7 @@
 <div class="settings-page" id="memoryPage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()">←</button>
-    <div class="settings-topbar-title mem-lib-title">记忆藏书馆</div>
-    <button class="mem-view-toggle" id="memViewToggle" onclick="toggleMemView()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg><span id="memViewToggleText">列表</span></button>
+    <div class="settings-topbar-title">Memory</div>
   </div>
   <div class="settings-body">
     <div class="s-section">
@@ -2199,9 +2204,7 @@
     </div>
     <div class="s-section">
       <div class="s-section-title">长期记忆 · <span id="memCount">0</span> 条</div>
-      <input id="memSearch" type="text" placeholder="搜索记忆…" oninput="memSearchText=this.value;renderMemories()" style="width:100%;box-sizing:border-box;padding:12px 18px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13.5px;outline:none;margin-bottom:14px;box-shadow:var(--shadow-1);">
-      <div id="memShelf"></div>
-      <div id="memMonthPanel"></div>
+      <input id="memSearch" type="text" placeholder="搜索记忆…" oninput="memSearchText=this.value;renderMemories()" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13.5px;outline:none;margin-bottom:12px;">
       <div id="memList"></div>
     </div>
   </div>
@@ -2751,9 +2754,10 @@
 <div class="settings-page" id="memoryBucketsPage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()">←</button>
-    <div class="settings-topbar-title">他的记忆</div>
+    <div class="settings-topbar-title hb-title">他的记忆</div>
   </div>
   <div class="settings-body">
+    <input id="hbSearch" class="hb-search" type="text" placeholder="寻找一本书、一段回忆…" oninput="hbSearchText=this.value;renderHisMemShelf()">
     <div id="memoryBucketsList"></div>
   </div>
 </div>
@@ -5568,100 +5572,6 @@ function memEmoLabel(m){
   if(m.resolved) parts.push('已解决');
   return parts.join(' · ');
 }
-// ══ 记忆藏书馆书架视图：月份成书、年份切换，列表视图原样保留可切回 ══
-let memView = localStorage.getItem('z_memView') === 'list' ? 'list' : 'shelf';
-let memShelfYear = null, memShelfMonth = null; // month: 1-12，0=无日期
-const MEM_MONTH_NAMES = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
-const MEM_BOOK_COLORS = ['#2e5f5d','#9e647e','#75618f','#a8895f','#4a5d7e','#7e5f86','#5d7261','#96597a','#5f6f8f','#8a6d5a','#6b578a','#7a5c58'];
-function toggleMemView(){
-  memView = memView === 'shelf' ? 'list' : 'shelf';
-  try{ localStorage.setItem('z_memView', memView); }catch(e){}
-  renderMemories();
-}
-function shiftMemYear(dir){
-  const years = memShelfYears(loadMemories());
-  const i = years.indexOf(memShelfYear);
-  const n = years[i + dir];
-  if(n === undefined) return;
-  memShelfYear = n; memShelfMonth = null;
-  renderMemories();
-}
-function openMemMonth(year, month){
-  memShelfYear = year; memShelfMonth = month;
-  renderMemories();
-  const panel = document.getElementById('memMonthPanel');
-  if(panel && panel.scrollIntoView) panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
-}
-function closeMemMonth(){ memShelfMonth = null; renderMemories(); }
-function memShelfYears(list){
-  const ys = [];
-  list.forEach(m=>{ if(m.ts){ const y = new Date(m.ts).getFullYear(); if(!ys.includes(y)) ys.push(y); } });
-  return ys.sort((a,b)=>b-a);
-}
-function memMonthOf(m){ return m.ts ? new Date(m.ts).getMonth() + 1 : 0; }
-function renderMemShelf(list, match){
-  const shelf = document.getElementById('memShelf');
-  const panel = document.getElementById('memMonthPanel');
-  const wrap = document.getElementById('memList');
-  const toggleText = document.getElementById('memViewToggleText');
-  if(toggleText) toggleText.textContent = memView === 'shelf' ? '列表' : '书架';
-  if(!shelf || !panel) return;
-  if(memView !== 'shelf'){ shelf.style.display='none'; panel.style.display='none'; if(wrap) wrap.style.display=''; return; }
-  shelf.style.display=''; if(wrap) wrap.style.display='none';
-  const years = memShelfYears(list);
-  if(!years.length) years.push(new Date().getFullYear());
-  if(!years.includes(memShelfYear)) memShelfYear = years[0];
-  const yi = years.indexOf(memShelfYear);
-  const matched = list.filter(match);
-  const inYear = matched.filter(m=>m.ts && new Date(m.ts).getFullYear() === memShelfYear);
-  const undated = matched.filter(m=>!m.ts);
-  let books = '';
-  for(let mo = 1; mo <= 12; mo++){
-    const items = inYear.filter(m=>memMonthOf(m) === mo);
-    if(!items.length) continue;
-    const w = 46 + Math.min(26, items.length * 2);
-    const h = 172 + ((mo * 7) % 22);
-    books += '<button class="mem-book" style="width:' + w + 'px;height:' + h + 'px;background:linear-gradient(90deg,' + MEM_BOOK_COLORS[mo-1] + ' 0%,' + MEM_BOOK_COLORS[mo-1] + ' 78%,rgba(0,0,0,.22) 100%);" onclick="openMemMonth(' + memShelfYear + ',' + mo + ')" aria-label="' + MEM_MONTH_NAMES[mo-1] + '，' + items.length + ' 条记忆">'
-      + '<span class="mem-book-name">' + MEM_MONTH_NAMES[mo-1] + '</span>'
-      + '<span class="mem-book-count">' + items.length + ' 条</span></button>';
-  }
-  if(undated.length){
-    books += '<button class="mem-book" style="width:48px;height:164px;background:linear-gradient(90deg,#6e6259 0%,#6e6259 78%,rgba(0,0,0,.22) 100%);" onclick="openMemMonth(' + memShelfYear + ',0)" aria-label="无日期，' + undated.length + ' 条记忆">'
-      + '<span class="mem-book-name">无日期</span>'
-      + '<span class="mem-book-count">' + undated.length + ' 条</span></button>';
-  }
-  const q = memSearchText.trim();
-  shelf.innerHTML = '<div class="mem-shelf-scene">'
-    + '<div class="mem-shelf-window"></div><div class="mem-shelf-moon"></div>'
-    + '<div class="mem-year-pill"><button class="mem-year-btn" onclick="shiftMemYear(1)"' + (yi >= years.length - 1 ? ' disabled' : '') + ' aria-label="上一年">‹</button>'
-    + '<span class="mem-year-label">' + memShelfYear + ' 年</span>'
-    + '<button class="mem-year-btn" onclick="shiftMemYear(-1)"' + (yi <= 0 ? ' disabled' : '') + ' aria-label="下一年">›</button></div>'
-    + (books ? '<div class="mem-books">' + books + '</div>' : '<div class="mem-shelf-empty">' + (q ? '这一年没有找到这样的记忆' : (list.length ? '这一年还没有记忆上架' : '书架还空着，写下第一条记忆吧')) + '</div>')
-    + '<div class="mem-shelf-board"></div><div class="mem-shelf-base"></div></div>'
-    + (q ? '<div class="mem-shelf-hint">找到 ' + matched.length + ' 条，点一本书翻看</div>' : '');
-  // 月份下钻面板：条目与原列表同一行构建器，增删改全走原 handler
-  if(memShelfMonth === null){ panel.style.display='none'; panel.innerHTML=''; return; }
-  const total = list.filter(m=> memShelfMonth === 0 ? !m.ts : (m.ts && new Date(m.ts).getFullYear() === memShelfYear && memMonthOf(m) === memShelfMonth));
-  if(!total.length){ memShelfMonth = null; panel.style.display='none'; panel.innerHTML=''; return; }
-  const items = total.filter(match).slice().sort((a,b)=>((b.pinned?1:0)-(a.pinned?1:0)) || (b.ts||0)-(a.ts||0));
-  panel.style.display='';
-  panel.innerHTML = '';
-  const card = document.createElement('div'); card.className = 's-card mem-month-panel';
-  const head = document.createElement('div'); head.className = 'mem-month-head';
-  const title = document.createElement('div'); title.className = 'mem-month-title';
-  title.textContent = (memShelfMonth === 0 ? '无日期' : memShelfYear + ' 年 · ' + MEM_MONTH_NAMES[memShelfMonth-1]) + ' · ' + items.length + ' 条';
-  const close = document.createElement('button'); close.className = 'mem-month-close'; close.textContent = '收起';
-  close.onclick = closeMemMonth;
-  head.appendChild(title); head.appendChild(close); card.appendChild(head);
-  if(!items.length){
-    const empty = document.createElement('div');
-    empty.style.cssText = 'text-align:center;color:var(--text-pale);font-size:13px;padding:18px 0 22px;';
-    empty.textContent = '这个月没有符合搜索的记忆';
-    card.appendChild(empty);
-  }
-  items.forEach(m=>card.appendChild(memRowEl(m, true)));
-  panel.appendChild(card);
-}
 function memRowEl(m, showCat){
   const row = document.createElement('div');
   row.style.cssText='display:flex;gap:6px;align-items:flex-start;padding:8px 16px 12px;';
@@ -5704,8 +5614,6 @@ function renderMemories(){
   const countEl = document.getElementById('memCount');
   if(countEl) countEl.textContent = list.length;
   refreshMemVault(list);
-  const q0 = memSearchText.trim();
-  renderMemShelf(list, m=>!q0 || m.text.includes(q0) || (m.cat||'').includes(q0));
   const wrap = document.getElementById('memList');
   if(!wrap) return;
   wrap.innerHTML = '';
@@ -5789,8 +5697,6 @@ function memVaultJump(i){
   if(!m) return;
   closeMemVault();
   const q = (m.text || '').slice(0, 10);
-  memView = 'list';
-  try{ localStorage.setItem('z_memView', 'list'); }catch(e){}
   const inp = document.getElementById('memSearch');
   memSearchText = q;
   if(inp) inp.value = q;
@@ -8948,7 +8854,9 @@ function memoryBucketChip(text){
 }
 function memoryBucketCardHtml(b){
   let chips = '';
+  if(b.pinned) chips += memoryBucketChip('钉选');
   if(b.type === 'feel') chips += memoryBucketChip('感受');
+  if(b.type === 'archived') chips += memoryBucketChip('淡去了');
   if(b.anchored) chips += memoryBucketChip('坐标');
   if(b.resolved) chips += memoryBucketChip('已了结');
   if(b.digested) chips += memoryBucketChip('已消化');
@@ -8967,38 +8875,119 @@ function memoryBucketCardHtml(b){
   if(meta.length) h += '<div style="font-size:12px;color:var(--text-dim);margin-top:6px;">' + escapeHtml(meta.join(' · ')) + '</div>';
   return h + '</div>';
 }
-function memoryBucketsGroupHtml(title, list){
-  if(!list.length) return '';
-  return '<div style="font-size:12px;color:var(--text-dim);margin:14px 2px 8px;">' + title + '（' + list.length + ' 条）</div>'
-    + list.map(memoryBucketCardHtml).join('');
+// ══ 他的记忆书架：月份成书、点开翻页；只读语义不变，条目卡照旧 ══
+let hbData = null, hbYear = null, hbOpenMonth = null, hbSearchText = '';
+const HB_MONTH_NAMES = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const HB_MONTH_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+// 书封面色：玫瑰奶油灰玫瑰 / 淡紫 / 午夜深蓝紫三系派生，低饱和轮换
+const HB_BOOK_COLORS = ['#9E647E','#75618F','#393342','#96597A','#6B578A','#7E5F86'];
+function hbMatch(b){
+  const q = hbSearchText.trim();
+  if(!q) return true;
+  const hay = [b.name || '', b.content || '', (b.domain || []).join(' '), (b.tags || []).join(' ')].join(' ');
+  return hay.includes(q);
 }
-function memoryBucketsHtml(v){
-  const buckets = Array.isArray(v.buckets) ? v.buckets : [];
-  if(!buckets.length) return '<div style="font-size:13px;color:var(--text-dim);padding:4px 2px;">他还没有记下第一条。等他自己记。</div>';
+function hbMonthKey(b){
+  if(!b.created_at) return 'undated';
+  const d = new Date(b.created_at);
+  return d.getFullYear() + '-' + (d.getMonth() + 1);
+}
+function hbYears(buckets){
+  const ys = [];
+  buckets.forEach(b=>{ if(b.created_at){ const y = new Date(b.created_at).getFullYear(); if(!ys.includes(y)) ys.push(y); } });
+  return ys.sort((a,b)=>b-a);
+}
+function setHbYear(y){ hbYear = y; hbOpenMonth = null; renderHisMemShelf(); }
+function toggleHbMonth(key){
+  hbOpenMonth = hbOpenMonth === key ? null : key;
+  renderHisMemShelf();
+  if(hbOpenMonth){
+    const panel = document.getElementById('hbMonthPanel');
+    if(panel && panel.scrollIntoView) panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+}
+function closeHbMonth(){ hbOpenMonth = null; renderHisMemShelf(); }
+function hbStatusLine(items){
+  const parts = [];
+  const floating = items.filter(b=>b.type !== 'archived' && !b.digested).length;
+  const digested = items.filter(b=>b.digested).length;
+  const archived = items.filter(b=>b.type === 'archived').length;
+  if(floating) parts.push('浮着 ' + floating);
+  if(digested) parts.push('已消化 ' + digested);
+  if(archived) parts.push('淡去 ' + archived);
+  return parts.join(' · ');
+}
+function hbBookHtml(key, items, chapter){
+  const undated = key === 'undated';
+  const mo = undated ? 0 : parseInt(key.split('-')[1], 10);
+  const color = undated ? '#6e6259' : HB_BOOK_COLORS[(mo - 1) % HB_BOOK_COLORS.length];
+  const name = undated ? '无日期' : HB_MONTH_NAMES[mo - 1];
+  const ch = undated ? 'UNDATED' : hbYear + ' · ' + HB_MONTH_EN[mo - 1];
+  const pinned = items.some(b=>b.pinned);
+  return '<div class="hb-book-wrap"><button class="hb-book' + (hbOpenMonth === key ? ' open' : '') + '" style="background:linear-gradient(160deg,' + color + ' 0%,' + color + ' 72%,rgba(36,30,51,.55) 135%);" onclick="toggleHbMonth(\'' + key + '\')" aria-label="' + name + '，' + items.length + ' 条记忆">'
+    + (pinned ? '<span class="hb-book-pin">钉选</span>' : '')
+    + '<span class="hb-book-ch">' + ch + '</span>'
+    + '<svg class="hb-book-flower" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M12 11.2V21"/><path d="M12 16.5c-2.6.2-4.4-1.2-5-3.6 2.6-.2 4.4 1.2 5 3.6Z"/><path d="M12 14.5c2.6.2 4.4-1.2 5-3.6-2.6-.2-4.4 1.2-5 3.6Z"/></svg>'
+    + '<span class="hb-book-name">' + name + '</span>'
+    + '<span class="hb-book-count">' + items.length + ' 条记忆</span>'
+    + '<span class="hb-book-status">' + escapeHtml(hbStatusLine(items)) + '</span>'
+    + '</button></div>';
+}
+function hbMonthPanelHtml(key, items){
+  const undated = key === 'undated';
+  const mo = undated ? 0 : parseInt(key.split('-')[1], 10);
   const byCreatedDesc = (a, b) => (b.created_at || 0) - (a.created_at || 0);
-  const pinned = buckets.filter(b => b.pinned && b.type !== 'archived').sort(byCreatedDesc);
-  const archived = buckets.filter(b => b.type === 'archived').sort(byCreatedDesc);
-  const rest = buckets.filter(b => !b.pinned && b.type !== 'archived');
+  const pinned = items.filter(b => b.pinned && b.type !== 'archived').sort(byCreatedDesc);
+  const archived = items.filter(b => b.type === 'archived').sort(byCreatedDesc);
+  const rest = items.filter(b => !b.pinned && b.type !== 'archived');
   const feels = rest.filter(b => b.type === 'feel').sort(byCreatedDesc);
   const active = rest.filter(b => b.type !== 'feel').sort(byCreatedDesc);
-  let h = '<div style="font-size:12.5px;color:var(--text-dim);padding:2px 2px 4px;">共 ' + buckets.length + ' 条'
-    + ((v.state && v.state.lastDreamTs) ? ' · 上次做梦：' + fmtChatWhen(v.state.lastDreamTs) : '') + '</div>';
-  h += memoryBucketsGroupHtml('钉选的', pinned);
-  h += memoryBucketsGroupHtml('还浮着的', active);
-  h += memoryBucketsGroupHtml('感受', feels);
-  if(archived.length){
-    h += '<div style="font-size:12px;color:var(--text-dim);margin:14px 2px 8px;cursor:pointer;" onclick="toggleMemoryArchived()">淡去了（' + archived.length + ' 条）<span id="memoryArchivedCaret"> ▸</span></div>'
-      + '<div id="memoryArchivedList" style="display:none;">' + archived.map(memoryBucketCardHtml).join('') + '</div>';
-  }
-  return h;
+  let h = '<div class="hb-month-panel" id="hbMonthPanel"><div class="hb-month-head">'
+    + '<div class="hb-month-title">' + (undated ? '无日期' : hbYear + ' 年 · ' + HB_MONTH_NAMES[mo - 1]) + ' · ' + items.length + ' 条</div>'
+    + '<button class="hb-month-close" onclick="closeHbMonth()">合上这本书</button></div>';
+  const group = (title, list) => list.length
+    ? '<div class="hb-group-head">' + title + '（' + list.length + ' 条）</div>' + list.map(memoryBucketCardHtml).join('') : '';
+  h += group('钉选的', pinned) + group('还浮着的', active) + group('感受', feels) + group('淡去了', archived);
+  return h + '</div>';
 }
-function toggleMemoryArchived(){
-  const el = document.getElementById('memoryArchivedList');
-  const caret = document.getElementById('memoryArchivedCaret');
-  if(!el) return;
-  const open = el.style.display !== 'none';
-  el.style.display = open ? 'none' : '';
-  if(caret) caret.textContent = open ? ' ▸' : ' ▾';
+function renderHisMemShelf(){
+  const el = document.getElementById('memoryBucketsList');
+  if(!el || !hbData) return;
+  const buckets = Array.isArray(hbData.buckets) ? hbData.buckets : [];
+  if(!buckets.length){ el.innerHTML = '<div class="hb-empty">他还没有记下第一条。等他自己记。</div>'; return; }
+  const years = hbYears(buckets);
+  if(!years.length) years.push(new Date().getFullYear());
+  if(!years.includes(hbYear)) hbYear = years[0];
+  const matched = buckets.filter(hbMatch);
+  const inYear = matched.filter(b=>b.created_at && new Date(b.created_at).getFullYear() === hbYear);
+  const undated = hbYear === years[0] ? matched.filter(b=>!b.created_at) : []; // 无日期只在最近一年摆一本，切年不重复
+  const byMonth = {};
+  inYear.forEach(b=>{ const k = hbMonthKey(b); (byMonth[k] = byMonth[k] || []).push(b); });
+  const monthKeys = Object.keys(byMonth).sort((a,b)=>parseInt(a.split('-')[1],10) - parseInt(b.split('-')[1],10));
+  const bookTotal = monthKeys.length + (undated.length ? 1 : 0);
+  const q = hbSearchText.trim();
+  let h = '<div class="hb-archive"><div class="hb-archive-top"><span class="hb-archive-label">THE ARCHIVE</span>'
+    + '<span class="hb-archive-books">' + bookTotal + ' 本书</span></div>'
+    + '<div class="hb-archive-main"><div><div class="hb-archive-count">' + buckets.length + '</div>'
+    + '<div class="hb-archive-sub">共 ' + buckets.length + ' 条记忆</div></div>'
+    + '<div class="hb-archive-dream">' + ((hbData.state && hbData.state.lastDreamTs) ? '上次做梦<br>' + escapeHtml(fmtChatWhen(hbData.state.lastDreamTs)) : '还没做过梦') + '</div></div></div>';
+  h += '<div class="hb-years"><span class="hb-years-label">COLLECTION YEAR</span>'
+    + years.map(y=>'<button class="hb-year' + (y === hbYear ? ' on' : '') + '" onclick="setHbYear(' + y + ')">' + y + '</button>').join('') + '</div>';
+  if(!bookTotal){
+    h += '<div class="hb-empty">' + (q ? '这一年没有找到这样的记忆' : '这一年书架还空着') + '</div>';
+  } else {
+    h += '<div class="hb-grid">'
+      + monthKeys.map((k,i)=>hbBookHtml(k, byMonth[k], i + 1)).join('')
+      + (undated.length ? hbBookHtml('undated', undated, monthKeys.length + 1) : '')
+      + '</div>';
+    if(q) h += '<div class="hb-hint">找到 ' + matched.length + ' 条，点一本书翻看</div>';
+  }
+  if(hbOpenMonth){
+    const items = hbOpenMonth === 'undated' ? undated : (byMonth[hbOpenMonth] || []);
+    if(items.length) h += hbMonthPanelHtml(hbOpenMonth, items);
+    else hbOpenMonth = null;
+  }
+  el.innerHTML = h;
 }
 async function renderMemoryBuckets(){
   const el = document.getElementById('memoryBucketsList');
@@ -9010,7 +8999,8 @@ async function renderMemoryBuckets(){
     el.innerHTML = '<div style="font-size:13px;color:var(--text-dim);padding:4px 2px;">没连上后端，记忆暂时翻不开。</div>';
     return;
   }
-  el.innerHTML = memoryBucketsHtml(v);
+  hbData = v;
+  renderHisMemShelf();
 }
 
 // ══ 世界书：糯糯写给他的设定与相处说明，注入系统提示（常驻 + 关键词触发）══
