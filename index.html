@@ -868,7 +868,7 @@
   </div>
 
   <div class="chat-wrap" id="chatWrap">
-    <div class="empty-tip">✨ 和 Zephyr 说说话吧～</div>
+    
   </div>
 
   <div id="chatWatermark"></div>
@@ -12141,7 +12141,7 @@ function buildMsgRow(m){
 }
 
 function renderMessagesIntoChat(){
-  chatWrap.innerHTML = '<div class="empty-tip">✨ 和 Zephyr 说说话吧～</div>';
+  chatWrap.innerHTML = '';
   chatFloor = Math.max(0, messages.length - CHAT_WINDOW);
   if(!messages.length) return;
   chatWrap.querySelector('.empty-tip')?.remove();
