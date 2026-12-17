@@ -591,6 +591,38 @@
     .settings-topbar-title { font-size:17px; font-weight:600; }
     .settings-body { flex:1; overflow-y:auto; padding:20px 16px; }
 
+    /* ══ 设置首页分组列表：图标芯片+标题+小字+状态/箭头，点进子页（借布局思路，代码自写）══ */
+    .set-list { display:flex; flex-direction:column; gap:10px; margin-bottom:22px; }
+    .set-item {
+      display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+      padding:15px 16px; border-radius:18px; cursor:pointer;
+      background:var(--surface); border:1px solid var(--border); color:var(--text);
+      font-family:inherit; -webkit-tap-highlight-color:transparent;
+      animation: riseIn .5s cubic-bezier(.22,1,.36,1) both;
+    }
+    .set-item:nth-child(2){animation-delay:.04s}.set-item:nth-child(3){animation-delay:.08s}
+    .set-item:nth-child(4){animation-delay:.12s}.set-item:nth-child(5){animation-delay:.16s}
+    .set-item:nth-child(6){animation-delay:.2s}.set-item:nth-child(7){animation-delay:.24s}
+    .set-item:nth-child(8){animation-delay:.28s}
+    .set-chip {
+      flex-shrink:0; width:46px; height:46px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-s);
+    }
+    .set-chip svg { width:24px; height:24px; }
+    .set-item-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .set-item-title { font-size:16px; font-weight:600; color:var(--text); }
+    .set-item-sub { font-size:12.5px; color:var(--text-pale); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .set-item-sum { flex-shrink:0; max-width:38%; font-size:12.5px; color:var(--text-pale); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .set-chev { flex-shrink:0; font-size:20px; line-height:1; color:var(--text-pale); }
+    .settings-subview { display:none; }
+    .settings-subview.show { display:block; animation: pageIn .38s cubic-bezier(.22,1,.36,1); }
+    html.mf-on .settings-subview.show { animation: mfPushIn .38s cubic-bezier(.22,1,.36,1); }
+    #settingsHome.mf-pop { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
+    @media (prefers-reduced-motion: reduce) {
+      .set-item, .settings-subview.show, #settingsHome.mf-pop { animation:none !important; }
+    }
+
     .s-section { margin-bottom:28px; }
     .s-section-title {
       font-size:11px; letter-spacing:0.18em; text-transform:uppercase;
@@ -1059,11 +1091,58 @@
 <!-- ══ SETTINGS PAGE ══ -->
 <div class="settings-page" id="settingsPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
-    <div class="settings-topbar-title">Settings</div>
+    <button class="back-btn" onclick="settingsBack()">←</button>
+    <div class="settings-topbar-title" id="settingsTitle">Settings</div>
   </div>
-  <div class="settings-body">
-
+  <div class="settings-body" id="settingsBody">
+    <div id="settingsHome">
+      <div class="set-list">
+      <button class="set-item" onclick="openSettingsGroup('model')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">模型与接口</span><span class="set-item-sub">API 地址、密钥、模型与参数</span></span>
+        <span class="set-item-sum" id="setSumModel"></span><span class="set-chev">›</span>
+      </button>
+      <button class="set-item" onclick="openSettingsGroup('image')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17.5 9.5 12l3.5 3.5 3-3 4 4"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">生图</span><span class="set-item-sub">接口、模型与参考照片</span></span>
+        <span class="set-item-sum" id="setSumImage"></span><span class="set-chev">›</span>
+      </button>
+      <button class="set-item" onclick="openSettingsGroup('appearance')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="8.6" cy="10" r="1.15"/><circle cx="12" cy="7.6" r="1.15"/><circle cx="15.4" cy="10" r="1.15"/><path d="M12 20.5c-1 0-1.6-.8-1.6-1.7 0-1.2 1-1.6 2.3-1.6H15a5.5 5.5 0 0 0 5.5-5.2"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">外观</span><span class="set-item-sub">主题、背景、气泡与头像</span></span>
+        <span class="set-item-sum" id="setSumAppearance"></span><span class="set-chev">›</span>
+      </button>
+      <button class="set-item" onclick="openSettingsGroup('voice')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">语音</span><span class="set-item-sub">他的声音与通话</span></span>
+        <span class="set-item-sum" id="setSumVoice"></span><span class="set-chev">›</span>
+      </button>
+      <button class="set-item" onclick="openSettingsGroup('tools')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.4 7 9 4-1.6 7-4.6 7-9V6z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">工具与权限</span><span class="set-item-sub">他能用哪些工具</span></span>
+        <span class="set-item-sum" id="setSumTools"></span><span class="set-chev">›</span>
+      </button>
+      <button class="set-item" onclick="openSettingsGroup('backend')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12h4l2.2-5 4 10 2.3-5h4.5"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">后端与心跳</span><span class="set-item-sub">云端、心跳、定时与健康</span></span>
+        <span class="set-item-sum" id="setSumBackend"></span><span class="set-chev">›</span>
+      </button>
+      <button class="set-item" onclick="openSettingsGroup('data')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">备份与数据</span><span class="set-item-sub">备份、恢复与导入记录</span></span>
+        <span class="set-chev">›</span>
+      </button>
+      <button class="set-item" onclick="openSettingsGroup('lock')">
+        <span class="set-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.3"/></svg></span>
+        <span class="set-item-main"><span class="set-item-title">锁屏</span><span class="set-item-sub">图案锁与找回问题</span></span>
+        <span class="set-chev">›</span>
+      </button>
+      </div>
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
+    <div class="settings-subview" id="setGroup-model" data-title="模型与接口">
     <!-- API -->
     <div class="s-section">
       <div class="s-section-title">API</div>
@@ -1089,55 +1168,6 @@
         </div>
       </div>
     </div>
-
-    <!-- 生图 -->
-    <div class="s-section">
-      <div class="s-section-title">生图</div>
-      <div class="s-card">
-        <div class="s-row">
-          <div class="s-row-label">接口地址</div>
-          <input class="s-input" type="text" id="imgBase" placeholder="https://你的中转站/v1">
-        </div>
-        <div class="s-row">
-          <div class="s-row-label">密钥</div>
-          <input class="s-input" type="password" id="imgKey" placeholder="sk-xxx">
-        </div>
-        <div class="s-row">
-          <div class="s-row-label">模型</div>
-          <input class="s-input" type="text" id="imgModel" placeholder="gpt-image-2">
-        </div>
-        <div class="s-row" id="imgModelPickRow" style="display:none">
-          <div class="s-row-label">选择模型</div>
-          <select class="s-input" id="imgModelPickSel" onchange="pickImgModel(this.value)"></select>
-        </div>
-        <div style="padding:12px 16px 14px;">
-          <button id="fetchImgModelsBtn" onclick="fetchImgModelList()" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">获取模型列表</button>
-        </div>
-        <div class="s-row">
-          <div class="s-row-label">参考照片</div>
-          <div style="font-size:12px;color:var(--text-pale);">画他时用这两张锁脸</div>
-        </div>
-        <div class="s-row">
-          <div class="s-row-label">面部照片</div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img id="imgRefFaceThumb" style="display:none;width:44px;height:44px;object-fit:cover;border-radius:8px;">
-            <button id="imgRefFaceBtn" onclick="document.getElementById('imgRefFaceInput').click()" style="padding:8px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">添加</button>
-            <button id="imgRefFaceDel" onclick="deleteImgRefPhoto('face')" style="display:none;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text-pale);font-size:13px;cursor:pointer;">删除</button>
-          </div>
-        </div>
-        <div class="s-row">
-          <div class="s-row-label">全身照片</div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img id="imgRefBodyThumb" style="display:none;width:44px;height:44px;object-fit:cover;border-radius:8px;">
-            <button id="imgRefBodyBtn" onclick="document.getElementById('imgRefBodyInput').click()" style="padding:8px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">添加</button>
-            <button id="imgRefBodyDel" onclick="deleteImgRefPhoto('body')" style="display:none;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text-pale);font-size:13px;cursor:pointer;">删除</button>
-          </div>
-        </div>
-        <input type="file" id="imgRefFaceInput" accept="image/*" style="display:none" onchange="pickImgRefPhoto(this,'face')">
-        <input type="file" id="imgRefBodyInput" accept="image/*" style="display:none" onchange="pickImgRefPhoto(this,'body')">
-      </div>
-    </div>
-
     <!-- 模型参数 -->
     <div class="s-section">
       <div class="s-section-title">Model Parameters</div>
@@ -1206,7 +1236,6 @@
         </div>
       </div>
     </div>
-
     <!-- 系统提示词 -->
     <div class="s-section">
       <div class="s-section-title">System Prompt</div>
@@ -1214,7 +1243,63 @@
         <textarea class="s-input-full" id="systemPrompt" rows="5" style="resize:vertical;background:transparent;border:none;outline:none;color:var(--text);font-size:13px;font-family:inherit;line-height:1.5;"></textarea>
       </div>
     </div>
-
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
+    <div class="settings-subview" id="setGroup-image" data-title="生图">
+    <!-- 生图 -->
+    <div class="s-section">
+      <div class="s-section-title">生图</div>
+      <div class="s-card">
+        <div class="s-row">
+          <div class="s-row-label">接口地址</div>
+          <input class="s-input" type="text" id="imgBase" placeholder="https://你的中转站/v1">
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">密钥</div>
+          <input class="s-input" type="password" id="imgKey" placeholder="sk-xxx">
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">模型</div>
+          <input class="s-input" type="text" id="imgModel" placeholder="gpt-image-2">
+        </div>
+        <div class="s-row" id="imgModelPickRow" style="display:none">
+          <div class="s-row-label">选择模型</div>
+          <select class="s-input" id="imgModelPickSel" onchange="pickImgModel(this.value)"></select>
+        </div>
+        <div style="padding:12px 16px 14px;">
+          <button id="fetchImgModelsBtn" onclick="fetchImgModelList()" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">获取模型列表</button>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">参考照片</div>
+          <div style="font-size:12px;color:var(--text-pale);">画他时用这两张锁脸</div>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">面部照片</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img id="imgRefFaceThumb" style="display:none;width:44px;height:44px;object-fit:cover;border-radius:8px;">
+            <button id="imgRefFaceBtn" onclick="document.getElementById('imgRefFaceInput').click()" style="padding:8px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">添加</button>
+            <button id="imgRefFaceDel" onclick="deleteImgRefPhoto('face')" style="display:none;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text-pale);font-size:13px;cursor:pointer;">删除</button>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">全身照片</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img id="imgRefBodyThumb" style="display:none;width:44px;height:44px;object-fit:cover;border-radius:8px;">
+            <button id="imgRefBodyBtn" onclick="document.getElementById('imgRefBodyInput').click()" style="padding:8px 14px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">添加</button>
+            <button id="imgRefBodyDel" onclick="deleteImgRefPhoto('body')" style="display:none;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text-pale);font-size:13px;cursor:pointer;">删除</button>
+          </div>
+        </div>
+        <input type="file" id="imgRefFaceInput" accept="image/*" style="display:none" onchange="pickImgRefPhoto(this,'face')">
+        <input type="file" id="imgRefBodyInput" accept="image/*" style="display:none" onchange="pickImgRefPhoto(this,'body')">
+      </div>
+    </div>
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
+    <div class="settings-subview" id="setGroup-appearance" data-title="外观">
     <!-- 外观 -->
     <div class="s-section">
       <div class="s-section-title">Appearance</div>
@@ -1388,7 +1473,31 @@
         </div>
       </div>
     </div>
-
+    <!-- 头像 -->
+    <div class="s-section">
+      <div class="s-section-title">头像</div>
+      <div class="s-card">
+        <div class="s-row" style="gap:16px;">
+          <div style="text-align:center;flex:1;">
+            <div style="font-size:12px;color:var(--text-pale);margin-bottom:8px;">Zephyr 的头像</div>
+            <div id="avatarZephyrPreview" onclick="document.getElementById('avatarZephyrInput').click()" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#1a1a5e,#4b4bcc);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;margin:0 auto;overflow:hidden;border:2px solid var(--border);">🌙</div>
+            <input type="file" id="avatarZephyrInput" accept="image/*" style="display:none">
+            <div style="font-size:11px;color:var(--text-pale);margin-top:4px;">点击更换</div>
+          </div>
+          <div style="text-align:center;flex:1;">
+            <div style="font-size:12px;color:var(--text-pale);margin-bottom:8px;">糯糯的头像</div>
+            <div id="avatarUserPreview" onclick="document.getElementById('avatarUserInput').click()" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#4b4bcc,#8080ff);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;margin:0 auto;overflow:hidden;border:2px solid var(--border);">🐱</div>
+            <input type="file" id="avatarUserInput" accept="image/*" style="display:none">
+            <div style="font-size:11px;color:var(--text-pale);margin-top:4px;">点击更换</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
+    <div class="settings-subview" id="setGroup-voice" data-title="语音">
     <!-- TTS -->
     <div class="s-section">
       <div class="s-section-title">Voice（TTS）</div>
@@ -1444,70 +1553,15 @@
         </div>
       </div>
     </div>
-
-    <!-- 头像 -->
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
+    <div class="settings-subview" id="setGroup-tools" data-title="工具与权限">
+    <!-- 工具与权限（自云端后端拆出） -->
     <div class="s-section">
-      <div class="s-section-title">头像</div>
+      <div class="s-section-title">工具与权限</div>
       <div class="s-card">
-        <div class="s-row" style="gap:16px;">
-          <div style="text-align:center;flex:1;">
-            <div style="font-size:12px;color:var(--text-pale);margin-bottom:8px;">Zephyr 的头像</div>
-            <div id="avatarZephyrPreview" onclick="document.getElementById('avatarZephyrInput').click()" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#1a1a5e,#4b4bcc);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;margin:0 auto;overflow:hidden;border:2px solid var(--border);">🌙</div>
-            <input type="file" id="avatarZephyrInput" accept="image/*" style="display:none">
-            <div style="font-size:11px;color:var(--text-pale);margin-top:4px;">点击更换</div>
-          </div>
-          <div style="text-align:center;flex:1;">
-            <div style="font-size:12px;color:var(--text-pale);margin-bottom:8px;">糯糯的头像</div>
-            <div id="avatarUserPreview" onclick="document.getElementById('avatarUserInput').click()" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#4b4bcc,#8080ff);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;margin:0 auto;overflow:hidden;border:2px solid var(--border);">🐱</div>
-            <input type="file" id="avatarUserInput" accept="image/*" style="display:none">
-            <div style="font-size:11px;color:var(--text-pale);margin-top:4px;">点击更换</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 锁屏 -->
-    <div class="s-section">
-      <div class="s-section-title">锁屏</div>
-      <div class="s-card" style="padding:14px 16px;">
-        <div id="lockStatus" style="font-size:13px;color:var(--text-dim);line-height:1.7;">还没开启。</div>
-        <div style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-top:8px;">防顺手翻看，不是加密。忘了图案用密保找回；密保也忘了只能清浏览器数据，记得导出备份。</div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <button onclick="setupLockPattern()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;">设置 / 修改图案</button>
-          <button onclick="disableLock()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13.5px;cursor:pointer;">关闭锁屏</button>
-        </div>
-        <input id="lockQInput" type="text" placeholder="密保问题，如：我们的小猫叫什么？" style="width:100%;box-sizing:border-box;margin-top:14px;padding:11px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none;font-family:inherit;">
-        <input id="lockAInput" type="text" placeholder="密保答案（只有你知道的那种）" style="width:100%;box-sizing:border-box;margin-top:8px;padding:11px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none;font-family:inherit;">
-        <button onclick="saveLockQa()" style="width:100%;margin-top:10px;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13.5px;cursor:pointer;">保存密保问题</button>
-      </div>
-    </div>
-
-    <!-- 数据备份 -->
-    <div class="s-section">
-      <div class="s-section-title">数据备份</div>
-      <div class="s-card" style="padding:14px 16px;">
-        <div style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-bottom:12px;">导出全部数据成一个文件收好，换设备或出意外时可恢复。API Key 不进备份，恢复后重填。</div>
-        <div style="display:flex;gap:8px;">
-          <button onclick="exportData()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;">导出全部数据</button>
-          <button onclick="document.getElementById('importFileInput').click()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">导入恢复</button>
-        </div>
-        <div id="storageInfo" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;margin-top:12px;"></div>
-        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="importDataFile(this)">
-      </div>
-    </div>
-
-    <!-- 云端后端 -->
-    <div class="s-section">
-      <div class="s-section-title">云端后端</div>
-      <div class="s-card">
-        <div class="s-row">
-          <div class="s-row-label">后端地址</div>
-          <input class="s-input" type="text" id="backendUrl" placeholder="https://zephyr-api.xxx.workers.dev">
-        </div>
-        <div class="s-row">
-          <div class="s-row-label">访问令牌</div>
-          <input class="s-input" type="password" id="backendToken" placeholder="待填">
-        </div>
         <div class="s-row">
           <div class="s-row-label">MCP 工具</div>
           <select class="s-input" id="mcpSel" onchange="setMcpEnabled(this.value)">
@@ -1547,6 +1601,28 @@
             <option value="on">开（他能一边聊天一边帮你调主题、颜色和气泡）</option>
             <option value="off">关</option>
           </select>
+        </div>
+        <div style="padding:0 16px 4px;">
+          <button onclick="showMcpTools()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">看看他能用的 MCP 工具</button>
+        </div>
+      </div>
+    </div>
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
+    <div class="settings-subview" id="setGroup-backend" data-title="后端与心跳">
+    <!-- 云端后端 -->
+    <div class="s-section">
+      <div class="s-section-title">云端后端</div>
+      <div class="s-card">
+        <div class="s-row">
+          <div class="s-row-label">后端地址</div>
+          <input class="s-input" type="text" id="backendUrl" placeholder="https://zephyr-api.xxx.workers.dev">
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">访问令牌</div>
+          <input class="s-input" type="password" id="backendToken" placeholder="待填">
         </div>
         <div style="display:flex;gap:8px;padding:12px 16px 4px;">
           <button onclick="cloudSyncUpload()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;">同步到云端</button>
@@ -1595,9 +1671,6 @@
         </div>
         <div id="hbStatus" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;padding:2px 16px 0;"></div>
         <div style="padding:0 16px 4px;">
-          <button onclick="showMcpTools()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">看看他能用的 MCP 工具</button>
-        </div>
-        <div style="padding:0 16px 4px;">
           <button onclick="enablePushNotifications()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">开启消息通知（他留言时弹出来）</button>
         </div>
         <div style="padding:0 16px 4px;">
@@ -1606,7 +1679,6 @@
         <div id="cloudSyncStatus" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;padding:6px 16px 12px;"></div>
       </div>
     </div>
-
     <!-- 定时任务 -->
     <div class="s-section">
       <div class="s-section-title">定时任务</div>
@@ -1624,7 +1696,6 @@
         <button onclick="addSchedule()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">添加定时任务</button>
       </div>
     </div>
-
     <!-- 健康数据 -->
     <div class="s-section">
       <div class="s-section-title">健康数据</div>
@@ -1633,7 +1704,24 @@
         <button onclick="refreshHealthLine()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;margin-top:8px;">刷新健康数据</button>
       </div>
     </div>
-
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
+    <div class="settings-subview" id="setGroup-data" data-title="备份与数据">
+    <!-- 数据备份 -->
+    <div class="s-section">
+      <div class="s-section-title">数据备份</div>
+      <div class="s-card" style="padding:14px 16px;">
+        <div style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-bottom:12px;">导出全部数据成一个文件收好，换设备或出意外时可恢复。API Key 不进备份，恢复后重填。</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="exportData()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;">导出全部数据</button>
+          <button onclick="document.getElementById('importFileInput').click()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">导入恢复</button>
+        </div>
+        <div id="storageInfo" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;margin-top:12px;"></div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="importDataFile(this)">
+      </div>
+    </div>
     <!-- 导入聊天记录 -->
     <div class="s-section">
       <div class="s-section-title">导入聊天记录</div>
@@ -1650,14 +1738,33 @@
         <div id="importStatus" style="font-size:12px;color:var(--text-pale);margin-top:10px;line-height:1.6;"></div>
       </div>
     </div>
-
     <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
       保存设置
     </button>
     <button onclick="clearChatHistory()" style="width:100%;padding:14px;border-radius:12px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#ef9999;font-size:15px;cursor:pointer;margin-bottom:40px;">
       🗑️ 清空聊天记录
     </button>
-
+    </div>
+    <div class="settings-subview" id="setGroup-lock" data-title="锁屏">
+    <!-- 锁屏 -->
+    <div class="s-section">
+      <div class="s-section-title">锁屏</div>
+      <div class="s-card" style="padding:14px 16px;">
+        <div id="lockStatus" style="font-size:13px;color:var(--text-dim);line-height:1.7;">还没开启。</div>
+        <div style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-top:8px;">防顺手翻看，不是加密。忘了图案用密保找回；密保也忘了只能清浏览器数据，记得导出备份。</div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button onclick="setupLockPattern()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;">设置 / 修改图案</button>
+          <button onclick="disableLock()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13.5px;cursor:pointer;">关闭锁屏</button>
+        </div>
+        <input id="lockQInput" type="text" placeholder="密保问题，如：我们的小猫叫什么？" style="width:100%;box-sizing:border-box;margin-top:14px;padding:11px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none;font-family:inherit;">
+        <input id="lockAInput" type="text" placeholder="密保答案（只有你知道的那种）" style="width:100%;box-sizing:border-box;margin-top:8px;padding:11px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none;font-family:inherit;">
+        <button onclick="saveLockQa()" style="width:100%;margin-top:10px;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13.5px;cursor:pointer;">保存密保问题</button>
+      </div>
+    </div>
+    <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
+      保存设置
+    </button>
+    </div>
   </div>
 </div>
 
@@ -4268,6 +4375,47 @@ function pickImgModel(v){
   saveSettings();
 }
 
+// ══ 设置分组列表：首页列表 ↔ 子页（原设置项只搬 DOM，id/handler/保存逻辑不变）══
+let settingsGroupOpen = null;
+function openSettingsGroup(key){
+  const sub = document.getElementById('setGroup-' + key);
+  if(!sub) return;
+  settingsGroupOpen = key;
+  document.getElementById('settingsHome').style.display = 'none';
+  document.querySelectorAll('.settings-subview').forEach(el=>el.classList.toggle('show', el === sub));
+  document.getElementById('settingsTitle').textContent = sub.dataset.title || 'Settings';
+  const body = document.getElementById('settingsBody'); if(body) body.scrollTop = 0;
+}
+function showSettingsHome(pop){
+  settingsGroupOpen = null;
+  document.querySelectorAll('.settings-subview').forEach(el=>el.classList.remove('show'));
+  const home = document.getElementById('settingsHome');
+  home.style.display = '';
+  if(pop && typeof mfActive === 'function' && mfActive()){
+    home.classList.remove('mf-pop'); void home.offsetWidth; home.classList.add('mf-pop');
+    setTimeout(()=>home.classList.remove('mf-pop'), 440);
+  }
+  document.getElementById('settingsTitle').textContent = 'Settings';
+  const body = document.getElementById('settingsBody'); if(body) body.scrollTop = 0;
+  refreshSettingsSummaries();
+}
+function settingsBack(){
+  if(settingsGroupOpen) showSettingsHome(true);
+  else goBack();
+}
+function refreshSettingsSummaries(){
+  const set = (id, t)=>{ const el = document.getElementById(id); if(el) el.textContent = t || ''; };
+  set('setSumModel', (typeof cfg !== 'undefined' && cfg.model) ? cfg.model : '');
+  const imgOk = !!(localStorage.getItem('z_imgBase') && localStorage.getItem('z_imgKey'));
+  set('setSumImage', imgOk ? (localStorage.getItem('z_imgModel') || 'gpt-image-2') : '未配置');
+  const themeNames = { dark:'深蓝夜空', light:'奶油白天', purple:'淡紫奶油', forest:'墨绿深林', rose:'玫瑰暮光', bunny:'奶糖小兔', kitty:'布丁小猫', melody:'粉点点' };
+  set('setSumAppearance', (typeof cfg !== 'undefined' && themeNames[cfg.theme]) ? themeNames[cfg.theme] : '');
+  const voiceNames = { mimo:'MiMo', minimax:'MiniMax', moss:'Mossland' };
+  set('setSumVoice', (typeof cfg !== 'undefined' && voiceNames[cfg.ttsProvider]) ? voiceNames[cfg.ttsProvider] : '');
+  set('setSumTools', (typeof mcpEnabled === 'function' && mcpEnabled()) ? 'MCP 开' : 'MCP 关');
+  set('setSumBackend', (typeof cfg !== 'undefined' && cfg.backendUrl) ? '已连接配置' : '未配置');
+}
+
 // ══ 导航 ══
 // 返回要「从哪来回哪去」：记住当前的大本营是 Home 还是 Chat，模块页的返回键回到大本营
 let pageBase = 'home';
@@ -4320,7 +4468,7 @@ function navTo(page){
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
   document.getElementById('nav-'+page)?.classList.add('active');
   mfPageAnim(page);
-  if(page==='settings'){ loadSettings(); renderLockSettings(); renderSchemes(); renderStorageInfo(); }
+  if(page==='settings'){ showSettingsHome(false); loadSettings(); renderLockSettings(); renderSchemes(); renderStorageInfo(); refreshSettingsSummaries(); }
   if(page==='memory') renderMemories();
   if(page==='journal') renderJournal();
   if(page==='wishes') renderWishes();
