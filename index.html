@@ -1388,6 +1388,7 @@
     .im-name{margin-top:-9px;height:28px;padding:0 21px 0 13px;border-radius:15px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:600;color:var(--im-ink);position:relative;z-index:2;background:rgba(255,255,255,.42);backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05)}
     .im-name::after{content:"";position:absolute;right:8px;width:6px;height:9px;border-top:1.8px solid var(--im-dim);border-right:1.8px solid var(--im-dim);transform:rotate(45deg)}
     .im-cam{position:absolute;top:40px;right:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.42);backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05);color:#111}
+    .im-call{right:64px}
     html.chat-imessage .chat-wrap{background:var(--im-bg);padding:10px 14px 18px;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
     html.chat-imessage #app{overflow-x:hidden}
     html.chat-imessage .msg-row{max-width:100%}
@@ -1479,6 +1480,13 @@
 .qm-topbtns{margin-left:auto;display:flex;gap:6px}
 .qm-chip{border:1px solid var(--qm-line);background:var(--qm-glass);color:var(--qm-ink);border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
 .qm-chip.on{background:var(--qm-accent);color:#fff;border-color:transparent}
+.qm-nav{display:flex;gap:6px;padding:12px 16px 2px;position:relative;z-index:1}
+.qm-navbtn{flex:1;padding:9px 0;border-radius:999px;border:1px solid var(--qm-line);background:var(--qm-glass);color:var(--qm-ink);font-size:13.5px;font-family:inherit;cursor:pointer;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+.qm-navbtn.on{background:var(--qm-accent);color:#fff;border-color:transparent;font-weight:700}
+#musicPage[data-qm-tab="home"] [data-qm-pane]:not([data-qm-pane~="home"]),
+#musicPage[data-qm-tab="list"] [data-qm-pane]:not([data-qm-pane~="list"]),
+#musicPage[data-qm-tab="play"] [data-qm-pane]:not([data-qm-pane~="play"]),
+#musicPage[data-qm-tab="search"] [data-qm-pane]:not([data-qm-pane~="search"]){display:none!important}
 .qm-hero{text-align:center;padding:18px 16px 16px;margin-bottom:14px}
 .qm-duo{display:flex;justify-content:center}
 .qm-av{width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;overflow:hidden;box-shadow:0 10px 24px rgba(80,70,140,.25);cursor:pointer;background:linear-gradient(145deg,#F1CFED,#ABABDC)}
@@ -1563,6 +1571,7 @@
     <div class="im-header">
       <button class="im-back" id="imBackBtn" title="返回"><span class="line"></span><svg class="star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6f6880" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l2.5 5.6 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.3 2.9 1.2-5.9L3.5 9.3l6-.7z"/></svg></button>
       <div class="im-who"><div class="im-face" id="imFace">辞</div><div class="im-name">夏辞</div></div>
+      <button class="im-cam im-call" id="imCallBtn" title="语音通话"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4h3l1.5 4-2 1.5a12 12 0 0 0 5.8 5.8l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A19.5 19.5 0 0 1 3.2 6.2 2 2 0 0 1 5.2 4z"/></svg></button>
       <button class="im-cam" id="imCamBtn" title="视频通话"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5 L20.8 7.6 C21.3 7.3 21.8 7.7 21.8 8.2 V15.8 C21.8 16.3 21.3 16.7 20.8 16.4 L15.5 13.5 Z"/></svg></button>
     </div>
     <div class="header-right">
@@ -3038,7 +3047,7 @@
 </div>
 
 <!-- ══ MUSIC PAGE ══ -->
-<div class="settings-page" id="musicPage">
+<div class="settings-page" id="musicPage" data-qm-tab="home">
   <div class="qm-bg" id="qmBg"></div>
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
@@ -3048,9 +3057,15 @@
       <button type="button" class="qm-chip" onclick="qmOpenCustom()">自定义</button>
     </div>
   </div>
+  <div class="qm-nav" id="qmNav">
+    <button type="button" class="qm-navbtn on" data-qm-nav="home" onclick="qmSwitchTab('home')">首页</button>
+    <button type="button" class="qm-navbtn" data-qm-nav="list" onclick="qmSwitchTab('list')">歌单</button>
+    <button type="button" class="qm-navbtn" data-qm-nav="play" onclick="qmSwitchTab('play')">播放</button>
+    <button type="button" class="qm-navbtn" data-qm-nav="search" onclick="qmSwitchTab('search')">搜歌</button>
+  </div>
   <div class="settings-body">
-    <div id="zListenBar"></div>
-    <div class="qm-glass qm-hero">
+    <div id="zListenBar" data-qm-pane="home"></div>
+    <div class="qm-glass qm-hero" data-qm-pane="home">
       <div class="qm-duo"><div class="qm-av" id="qmAvatarA" onclick="qmPoke(0)">糯</div><div class="qm-av b" id="qmAvatarB" onclick="qmPoke(1)">辞</div></div>
       <div class="qm-duoname" id="qmDuoName">糯糯 <i>&amp;</i> 夏辞</div>
       <div class="qm-duosub" id="qmDuoSub">我们一起听的第 189 天</div>
@@ -3062,12 +3077,12 @@
         <div class="qm-stat"><b id="qmStatArtists">0</b><span>歌手</span></div>
       </div>
     </div>
-    <div class="qm-glass qm-search">
+    <div class="qm-glass qm-search" data-qm-pane="search">
       <input id="gdQ" type="text" placeholder="搜歌曲：歌名或歌手" onkeydown="if(event.key==='Enter'){event.preventDefault();searchGdMusic();}">
       <button type="button" class="qm-searchbtn" onclick="searchGdMusic()">搜歌</button>
     </div>
-    <div id="gdResults"></div>
-    <div class="s-section">
+    <div id="gdResults" data-qm-pane="search"></div>
+    <div class="s-section" data-qm-pane="play">
       <div class="s-card" id="qmPlayerCard" style="padding:18px 16px;position:relative;overflow:hidden;">
         <div id="musicDanmaku" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5;"></div>
         <canvas id="musicHalo" width="220" height="220" style="display:none;"></canvas>
@@ -3120,15 +3135,15 @@
         </div>
       </div>
     </div>
-    <div class="s-section">
+    <div class="s-section" data-qm-pane="list">
       <div class="s-section-title" id="qmListTitle">我们的歌单</div>
       <div id="musicList"></div>
     </div>
-    <div class="s-section" id="carouselSection" style="display:none;">
+    <div class="s-section" id="carouselSection" data-qm-pane="list" style="display:none;">
       <div class="s-section-title">歌手</div>
       <div class="carousel-stage" id="carouselStage"><div class="carousel-ring" id="carouselRing"></div></div>
     </div>
-    <div class="s-section">
+    <div class="s-section" data-qm-pane="play">
       <div class="s-section-title">边听边聊</div>
       <div class="s-card" style="padding:14px 16px;">
         <div id="musicTalkLog" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
@@ -3138,7 +3153,7 @@
         </div>
       </div>
     </div>
-    <div class="s-section">
+    <div class="s-section" data-qm-pane="list">
       <div class="s-section-title">加一首歌</div>
       <div class="s-card" style="padding:14px 16px;">
         <input id="musTitle" type="text" placeholder="歌名" style="width:100%;background:transparent;border:none;outline:none;font-size:15px;font-family:inherit;padding:2px 0;">
@@ -3155,7 +3170,7 @@
         </div>
       </div>
     </div>
-    <button type="button" id="recBtn" class="qm-chip" style="width:100%;padding:13px;margin-bottom:14px;" onclick="askZephyrRecommend()">请他推荐一首歌</button>
+    <button type="button" id="recBtn" data-qm-pane="home" class="qm-chip" style="width:100%;padding:13px;margin-bottom:14px;" onclick="askZephyrRecommend()">请他推荐一首歌</button>
     <div class="qm-glass qm-mini" id="qmMini" onclick="qmScrollPlayer()">
       <img id="qmMiniCover" alt="" style="display:none;" onerror="this.style.display='none'"><div class="qm-minicov" id="qmMiniCov"></div>
       <div style="flex:1;min-width:0;"><div id="qmMiniTitle" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">还没开始放歌</div><div id="qmMiniArtist" style="font-size:12px;color:var(--qm-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">搜一首听听</div></div>
@@ -13080,7 +13095,14 @@ function qmCoverTap(e){
   if(now-qmLastTap<320){ qmLastTap=0; const cur=currentTrack(); if(cur&&!cur.liked) qmToggleLike(); }
   else qmLastTap=now;
 }
-function qmScrollPlayer(){ const el=document.getElementById('qmPlayerCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function qmSwitchTab(tab){
+  const page=document.getElementById('musicPage'); if(!page) return;
+  if(['home','list','play','search'].indexOf(tab)<0) tab='home';
+  page.dataset.qmTab=tab;
+  page.querySelectorAll('[data-qm-nav]').forEach(b=>b.classList.toggle('on',b.dataset.qmNav===tab));
+  const body=page.querySelector('.settings-body'); if(body) body.scrollTop=0;
+}
+function qmScrollPlayer(){ qmSwitchTab('play'); }
 try{ qmApplyCustom(); }catch(e){}
 
 const STUDIO_PROMPT = '你是一位擅长做可爱小作品的前端创作者。请根据用户的想法，生成一个完整独立的单文件 HTML 页面（小游戏、互动页面或小工具）。要求：1) 只输出 HTML 代码本身，不要任何解释文字，不要 markdown 代码块标记；2) CSS 和 JS 全部内联，不引用任何外部资源；3) 适配手机屏幕，能触摸操作；4) 风格可爱、配色柔和、圆角元素；5) 必须能独立运行、无报错；6) 给页面一个 <title> 作为作品名。';
@@ -14587,6 +14609,7 @@ function imSetQuote(q){
 function initImChat(){
   document.getElementById('imBackBtn')?.addEventListener('click', ()=>{ if(typeof openSidebar === 'function') openSidebar(); });
   document.getElementById('imCamBtn')?.addEventListener('click', ()=>document.getElementById('videoBtn')?.click());
+  document.getElementById('imCallBtn')?.addEventListener('click', ()=>document.getElementById('callBtn')?.click());
   document.getElementById('imQuoteX')?.addEventListener('click', ()=>imSetQuote(null));
   const inp = document.getElementById('msgInput');
   if(inp && chatStyleSms()) inp.placeholder = 'iMessage信息';
