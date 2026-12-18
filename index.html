@@ -1331,7 +1331,7 @@
     /* ══ 脉 · 竖版海岸：海在左、沙在右，指标是横测线（气质借蓝眼泪，自写 Canvas）══ */
     #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; background:transparent; border-bottom:none; }
     #pulsePage .back-btn { background:rgba(255,255,255,.28); color:#4a4458; border:1px solid rgba(74,68,88,.18); backdrop-filter:blur(6px); }
-    #pulsePage.ps-night .back-btn { background:rgba(20,24,48,.35); color:#e8e4f4; border-color:rgba(232,228,244,.25); }
+    #pulsePage.ps-night .back-btn { background:rgba(74,76,116,.38); color:#f2eefb; border-color:rgba(242,238,251,.34); }
     #pulsePage .ps-body { padding:0; overflow:hidden; }
     .ps-scene { position:relative; height:100%; min-height:560px; overflow:hidden; background:#f3f0f7; color:#4a4458; }
     .ps-scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
@@ -1353,30 +1353,30 @@
     .ps-row-val small { font-size:14px; letter-spacing:.08em; opacity:.75; margin-left:2px; }
     .ps-row.on .ps-row-name { color:#7a5f96; }
     .ps-foot { position:absolute; z-index:6; left:18px; right:18px; bottom:calc(14px + env(safe-area-inset-bottom)); }
-    .ps-detail { padding:13px 16px; border-radius:18px; background:rgba(255,255,255,.55); border:1px solid rgba(120,105,150,.18); backdrop-filter:blur(10px); box-shadow:0 8px 26px rgba(90,80,120,.14); }
+    .ps-detail { padding:13px 16px; border-radius:18px; background:rgba(255,255,255,.64); border:1px solid rgba(120,105,150,.18); backdrop-filter:blur(10px); box-shadow:0 8px 26px rgba(90,80,120,.14); }
     .ps-detail h3 { margin:0 0 4px; font-size:15px; font-weight:600; color:#453f55; font-family:'STKaiti','Kaiti SC','KaiTi',serif; letter-spacing:.1em; }
     .ps-detail p { margin:0; font-size:13px; line-height:1.6; color:#655c78; }
     .ps-nudge { margin-top:10px; display:flex; gap:8px; }
-    .ps-nudge input { flex:1; min-width:0; padding:12px 16px; border-radius:999px; border:1px solid rgba(120,105,150,.22); background:rgba(255,255,255,.6); color:#453f55; font-size:14px; outline:none; backdrop-filter:blur(10px); }
+    .ps-nudge input { flex:1; min-width:0; padding:12px 16px; border-radius:999px; border:1px solid rgba(120,105,150,.22); background:rgba(255,255,255,.68); color:#453f55; font-size:14px; outline:none; backdrop-filter:blur(10px); }
     .ps-nudge input::placeholder { color:rgba(101,92,120,.6); }
     .ps-nudge button { flex-shrink:0; padding:12px 20px; border-radius:999px; border:none; background:linear-gradient(150deg,#b79cc9,#8f74ad); color:#fff; font-size:14px; cursor:pointer; box-shadow:0 6px 18px rgba(143,116,173,.35); }
     .ps-nudge button:disabled { opacity:.55; }
     .ps-credit { margin-top:9px; text-align:center; font-size:11px; letter-spacing:.14em; color:rgba(101,92,120,.55); font-family:'STKaiti','Kaiti SC','KaiTi',serif; }
     /* 夜里 */
-    .ps-scene.ps-night { background:#141a33; color:#e8e4f4; }
+    .ps-scene.ps-night { background:#30365c; color:#eef0fb; }
     .ps-night .ps-bigtitle { color:#f0ecfa; }
     .ps-night .ps-mood { color:#cfc8e8; }
     .ps-night .ps-updated { color:rgba(207,200,232,.65); }
     .ps-night .ps-headrule { background:linear-gradient(90deg,rgba(200,190,235,.6),rgba(200,190,235,.08)); }
-    .ps-night .ps-tool { border-color:rgba(220,212,245,.3); background:rgba(24,28,56,.4); color:#e8e4f4; }
+    .ps-night .ps-tool { border-color:rgba(220,212,245,.3); background:rgba(76,78,118,.42); color:#f2eefb; }
     .ps-night .ps-row-name { color:#e2dcf2; }
     .ps-night .ps-row-idx { color:rgba(207,200,232,.7); }
     .ps-night .ps-row-val { color:#f0ecfa; }
     .ps-night .ps-row.on .ps-row-name { color:#c9a8e8; }
-    .ps-night .ps-detail { background:rgba(26,30,58,.55); border-color:rgba(190,178,230,.2); }
+    .ps-night .ps-detail { background:rgba(58,62,98,.58); border-color:rgba(205,196,238,.28); }
     .ps-night .ps-detail h3 { color:#f0ecfa; }
     .ps-night .ps-detail p { color:#c4bce0; }
-    .ps-night .ps-nudge input { background:rgba(26,30,58,.55); border-color:rgba(190,178,230,.25); color:#f0ecfa; }
+    .ps-night .ps-nudge input { background:rgba(58,62,98,.58); border-color:rgba(205,196,238,.3); color:#f4f1fc; }
     .ps-night .ps-nudge input::placeholder { color:rgba(196,188,224,.55); }
     .ps-night .ps-credit { color:rgba(196,188,224,.45); }
     @media (prefers-reduced-motion: reduce) { .ps-tool { transition:none; } }
@@ -8995,13 +8995,12 @@ function psGauges(d){
 }
 function psIsNight(){
   if(psNight != null) return psNight;
-  try{ const v = localStorage.getItem('z_pulseSeaNight'); if(v === '1') return true; if(v === '0') return false; }catch(e){}
-  const h = new Date().getHours();
-  return h >= 19 || h < 6;
+  // 默认白昼粉彩；只认她手动切过的昼夜（新键避开旧版按时辰存下的夜色）
+  try{ return localStorage.getItem('z_pulseSeaMode') === 'night'; }catch(e){ return false; }
 }
 function psToggleNight(){
   psNight = !psIsNight();
-  try{ localStorage.setItem('z_pulseSeaNight', psNight ? '1' : '0'); }catch(e){}
+  try{ localStorage.setItem('z_pulseSeaMode', psNight ? 'night' : 'day'); }catch(e){}
   psPaintTools(); psDrawSea(performance.now());
 }
 function psPaintTools(){
@@ -9079,7 +9078,7 @@ function psShoreX(y01, gs, t){
   }
   const wig = Math.sin(y01 * 11 + t * .35) * .012 + Math.sin(y01 * 23 - t * .22) * .007;
   const breathe = Math.sin(t * .5) * .006;
-  return .30 + v * .40 + wig + breathe;
+  return .545 + v * .125 + wig + breathe;
 }
 let psSpark = null, psSandDots = null;
 function psSeed(n, seed){
@@ -9105,11 +9104,11 @@ function psDrawSea(now){
   const gs = psGauges(psData);
   // 沙：雾白（夜里雾紫灰）+ 细噪点，不是平色块
   const sand = ctx.createLinearGradient(0, 0, W, H);
-  if(night){ sand.addColorStop(0, '#2a2f4e'); sand.addColorStop(1, '#1d2138'); }
-  else { sand.addColorStop(0, '#f6f2f8'); sand.addColorStop(.6, '#f1edf4'); sand.addColorStop(1, '#e9e4ef'); }
+  if(night){ sand.addColorStop(0, '#555275'); sand.addColorStop(.6, '#45466a'); sand.addColorStop(1, '#383c60'); }
+  else { sand.addColorStop(0, '#f8f4f9'); sand.addColorStop(.6, '#f3eff6'); sand.addColorStop(1, '#ebe5f0'); }
   ctx.fillStyle = sand; ctx.fillRect(0, 0, W, H);
   if(!psSandDots) psSandDots = psSeed(900, 24680);
-  ctx.fillStyle = night ? 'rgba(210,200,240,.10)' : 'rgba(150,135,175,.13)';
+  ctx.fillStyle = night ? 'rgba(225,218,248,.14)' : 'rgba(150,135,175,.15)';
   psSandDots.forEach(([x, y]) => ctx.fillRect(x * W, y * H, 1.1, 1.1));
   // 海：左岸以内，粉紫→淡蓝→青（夜里深蓝紫→蓝）
   const seaPath = (inset) => {
@@ -9122,8 +9121,8 @@ function psDrawSea(now){
     ctx.closePath();
   };
   const sea = ctx.createLinearGradient(0, 0, W * .85, H * .75);
-  if(night){ sea.addColorStop(0, '#3d3a6e'); sea.addColorStop(.45, '#2c4a7d'); sea.addColorStop(1, '#1e6f8e'); }
-  else { sea.addColorStop(0, '#e3c8e8'); sea.addColorStop(.38, '#b9cdef'); sea.addColorStop(.72, '#9fd4e6'); sea.addColorStop(1, '#8fd8dc'); }
+  if(night){ sea.addColorStop(0, '#7163a8'); sea.addColorStop(.42, '#4a6fae'); sea.addColorStop(.75, '#357fae'); sea.addColorStop(1, '#2b93a8'); }
+  else { sea.addColorStop(0, '#eec3ec'); sea.addColorStop(.36, '#bccdf3'); sea.addColorStop(.7, '#97d5e9'); sea.addColorStop(1, '#82d9dc'); }
   seaPath(0); ctx.fillStyle = sea; ctx.fill();
   // 海面柔光带（两层退潮线，越靠岸越亮）
   [[.035, night ? .10 : .16], [.07, night ? .07 : .11]].forEach(([inset, a]) => {
@@ -9136,7 +9135,7 @@ function psDrawSea(now){
     const x = (psShoreX(y / H, gs, t) + .018) * W;
     if(y === -4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = night ? 'rgba(140,190,235,.20)' : 'rgba(255,255,255,.55)';
+  ctx.strokeStyle = night ? 'rgba(165,215,245,.28)' : 'rgba(255,255,255,.58)';
   ctx.lineWidth = 9; ctx.stroke();
   // 浪花边
   ctx.beginPath();
@@ -9144,7 +9143,7 @@ function psDrawSea(now){
     const x = psShoreX(y / H, gs, t) * W;
     if(y === -4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = night ? 'rgba(170,220,250,.65)' : 'rgba(255,255,255,.9)';
+  ctx.strokeStyle = night ? 'rgba(190,232,255,.78)' : 'rgba(255,255,255,.92)';
   ctx.lineWidth = 1.6; ctx.stroke();
   // 碎光点：沿岸线内侧，白天白碎光、夜里蓝眼泪蓝光，数量克制
   if(!psSpark) psSpark = psSeed(130, 13579);
@@ -9164,12 +9163,12 @@ function psDrawSea(now){
     const y01 = psRowY01(i, gs.length), y = y01 * H;
     const nx = psShoreX(y01, gs, t) * W;
     ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(nx, y);
-    ctx.strokeStyle = night ? 'rgba(215,208,242,.45)' : 'rgba(105,95,135,.42)';
+    ctx.strokeStyle = night ? 'rgba(232,226,250,.55)' : 'rgba(105,95,135,.42)';
     ctx.lineWidth = 1; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(26, y - 4); ctx.lineTo(26, y + 4);
     ctx.stroke();
     const on = g.key === psSel;
-    ctx.fillStyle = on ? '#a58fc0' : (night ? 'rgba(24,28,56,.55)' : 'rgba(255,255,255,.75)');
+    ctx.fillStyle = on ? '#a58fc0' : (night ? 'rgba(70,74,112,.65)' : 'rgba(255,255,255,.78)');
     ctx.strokeStyle = on ? '#a58fc0' : (night ? 'rgba(225,218,248,.9)' : 'rgba(105,95,135,.75)');
     ctx.lineWidth = 1.2;
     ctx.fillRect(nx - 3.5, y - 3.5, 7, 7);
