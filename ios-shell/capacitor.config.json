@@ -9,8 +9,8 @@
   },
   "plugins": {
     "Keyboard": {
-      "resize": "none",
-      "style": "DARK",
+      "resize": "body",
+      "style": "LIGHT",
       "resizeOnFullScreen": true
     }
   }
