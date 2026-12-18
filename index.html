@@ -1370,7 +1370,7 @@
 
     /* ══ 聊天样式·短信（z_chatStyle=sms）：iMessage 形态适配真数据，微信不做 ══ */
     .im-header,.im-quotebar,.im-picker{display:none}
-    html.chat-imessage{--im-bg:#f3f4f8;--im-blue:#3b93f7;--im-grey:#e5e6eb;--im-ink:#111;--im-dim:#8e8e93}
+    html.chat-imessage{--im-bg:#f3f4f8;--im-blue:#3b93f7;--im-blue-text:#fff;--im-grey:#e5e6eb;--im-grey-text:#111;--im-ink:#111;--im-dim:#8e8e93}
     html.chat-imessage #app{background:var(--im-bg)}
     html.chat-imessage .header{height:132px;background:var(--im-bg)!important;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:none;box-shadow:none;padding:0}
     html.chat-imessage .header-left,html.chat-imessage .header-right{display:none}
@@ -1384,7 +1384,9 @@
     .im-name{margin-top:-9px;height:28px;padding:0 21px 0 13px;border-radius:15px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:600;color:var(--im-ink);position:relative;z-index:2;background:rgba(255,255,255,.42);backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05)}
     .im-name::after{content:"";position:absolute;right:8px;width:6px;height:9px;border-top:1.8px solid var(--im-dim);border-right:1.8px solid var(--im-dim);transform:rotate(45deg)}
     .im-cam{position:absolute;top:40px;right:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.42);backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05);color:#111}
-    html.chat-imessage .chat-wrap{background:var(--im-bg);padding:10px 14px 18px}
+    html.chat-imessage .chat-wrap{background:var(--im-bg);padding:10px 14px 18px;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
+    html.chat-imessage #app{overflow-x:hidden}
+    html.chat-imessage .msg-row{max-width:100%}
     html.chat-imessage #chatWatermark,html.chat-imessage .chat-charm{display:none!important}
     html.chat-imessage .msg-row{margin-bottom:4px;gap:0;position:relative}
     html.chat-imessage .msg-row.im-gap{margin-top:14px}
@@ -1394,11 +1396,11 @@
     html.chat-imessage .msg-time.seen-stamp{display:block;font-size:11px;color:var(--im-dim);text-align:right}
     html.chat-imessage .msg-col{max-width:76%}
     html.chat-imessage .msg{position:relative;padding:8px 14px;border-radius:22px;line-height:1.42;box-shadow:none!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-    html.chat-imessage .msg-row.user .msg{background:var(--im-blue)!important;color:#fff!important;border-radius:22px}
-    html.chat-imessage .msg-row.ai .msg{background:var(--im-grey)!important;color:var(--im-ink)!important;border-radius:22px}
+    html.chat-imessage .msg-row.user .msg{background:var(--im-blue)!important;color:var(--im-blue-text)!important;border-radius:22px}
+    html.chat-imessage .msg-row.ai .msg{background:var(--im-grey)!important;color:var(--im-grey-text)!important;border-radius:22px}
     html.chat-imessage .voice-bubble{position:relative;padding:8px 14px;border-radius:22px;box-shadow:none!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-width:150px}
-    html.chat-imessage .msg-row.user .voice-bubble{background:var(--im-blue)!important;color:#fff}
-    html.chat-imessage .msg-row.ai .voice-bubble{background:var(--im-grey)!important;color:var(--im-ink)}
+    html.chat-imessage .msg-row.user .voice-bubble{background:var(--im-blue)!important;color:var(--im-blue-text)}
+    html.chat-imessage .msg-row.ai .voice-bubble{background:var(--im-grey)!important;color:var(--im-grey-text)}
     html.chat-imessage .msg.im-tail::before,html.chat-imessage .voice-bubble.im-tail::before{content:"";position:absolute;bottom:0;width:20px;height:20px;background:inherit;z-index:-1}
     html.chat-imessage .msg.im-tail::after,html.chat-imessage .voice-bubble.im-tail::after{content:"";position:absolute;bottom:0;width:26px;height:20px;background:var(--im-bg);z-index:-1}
     html.chat-imessage .msg-row.user .im-tail::before{right:-7px;border-bottom-left-radius:16px 14px}
@@ -1425,7 +1427,7 @@
     .im-swipehint svg{width:17px;height:17px;display:block}
     html.chat-imessage .im-quotebar{display:none;align-items:center;gap:9px;margin:0 14px 6px 62px;padding:7px 8px 7px 11px;border-radius:16px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(0,0,0,.05)}
     html.chat-imessage .im-quotebar.on{display:flex}
-    .im-quotebar .qbar{width:3px;align-self:stretch;border-radius:2px;background:#3b93f7;flex:none}
+    .im-quotebar .qbar{width:3px;align-self:stretch;border-radius:2px;background:var(--im-blue);flex:none}
     .im-quotebar .qbody{flex:1;min-width:0}.im-quotebar .qwho{font-size:11px;font-weight:600;color:#8e8e93}
     .im-quotebar .qtxt{font-size:13px;color:#55555c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .im-quotebar .qx{width:24px;height:24px;border:0;border-radius:50%;background:#e5e6eb;color:#55555c;cursor:pointer;flex:none}
@@ -1444,7 +1446,7 @@
     .im-stackwrap.open .im-stack .ph:first-child{grid-column:span 2;aspect-ratio:16/10}
     html.chat-imessage .input-bar{background:transparent}
     html.chat-imessage .composer-capsule{background:rgba(255,255,255,.42)!important;backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05)}
-    html.chat-imessage .send-btn{background:var(--im-blue);color:#fff}
+    html.chat-imessage .send-btn{background:var(--im-blue);color:var(--im-blue-text)}
     html.chat-imessage .input-text{color:var(--im-ink)}
 
 /* ══ Music 2.0：软糯玻璃播放器（演示版装进栖）══ */
@@ -1469,9 +1471,9 @@
 .qm-av.b{margin-left:-18px;background:linear-gradient(145deg,#ABABDC,#7181C8)}
 .qm-av img{width:100%;height:100%;object-fit:cover}
 .qm-duoname{font-size:19px;font-weight:800;color:var(--qm-ink);margin-top:10px}
-.qm-duoname i{font-style:normal;color:#D98BB8}
+.qm-duoname i{font-style:normal;color:var(--qm-accent)}
 .qm-duosub{font-size:13px;color:var(--qm-dim);margin-top:4px}
-.qm-hello{font-size:13.5px;color:#C474A8;margin-top:5px}
+.qm-hello{font-size:13.5px;color:var(--qm-accent);margin-top:5px}
 .qm-stats{display:flex;gap:8px;margin-top:14px}
 .qm-stat{flex:1;padding:10px 2px;border-radius:16px;background:rgba(255,255,255,.28);border:1px solid var(--qm-line)}
 .qm-stat b{display:block;font-size:16px;color:var(--qm-ink)}
@@ -1487,7 +1489,7 @@
 .qm-nptitle{font-size:19px;font-weight:800;color:var(--qm-ink);text-align:center;margin-top:10px}
 .qm-npmeta{font-size:13px;color:var(--qm-dim);text-align:center;margin-top:3px}
 .qm-heart{border:none;background:none;font-size:22px;cursor:pointer;color:#C9BFD2;padding:4px}
-.qm-heart.liked{color:#E58BB8}
+.qm-heart.liked{color:var(--qm-accent)}
 .qm-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:14px}
 .qm-ctl{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.35);border:1px solid var(--qm-line);color:var(--qm-ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .qm-play{width:64px;height:64px;border-radius:50%;background:var(--qm-accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(113,129,200,.45)}
@@ -1497,7 +1499,7 @@
 .qm-times{display:flex;justify-content:space-between;font-size:11px;color:var(--qm-dim);margin-top:6px}
 #lyricsView{scrollbar-width:none}#lyricsView::-webkit-scrollbar{display:none}
 #lyricsView [data-lyr]{cursor:pointer;transition:opacity .3s}
-.qm-note{font-size:13.5px;color:#B45E92;margin-top:4px;line-height:1.6}
+.qm-note{font-size:13.5px;color:var(--qm-accent);margin-top:4px;line-height:1.6}
 .qm-rowcover{width:48px;height:48px;border-radius:13px;flex:none;object-fit:cover;background:linear-gradient(145deg,#B7D3F4,#F1CFED)}
 .qm-mini{position:sticky;bottom:10px;z-index:6;display:flex;gap:10px;align-items:center;padding:9px 12px;margin-top:14px;cursor:pointer}
 .qm-mini img,.qm-minicov{width:44px;height:44px;border-radius:12px;object-fit:cover;background:linear-gradient(145deg,#F1CFED,#ABABDC);flex:none}
@@ -2079,6 +2081,14 @@
         <div style="display:flex;gap:8px;padding:0 16px 14px;">
           <button id="chatStyleClassic" class="bg-mode-btn" onclick="setChatStyle('classic')">现行</button>
           <button id="chatStyleSms" class="bg-mode-btn" onclick="setChatStyle('sms')">短信</button>
+        </div>
+        <div style="display:flex;gap:16px;padding:0 16px 14px;flex-wrap:wrap;">
+          <label style="display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--text-pale);cursor:pointer;">
+            <input type="color" id="imBubbleUserPicker" value="#3b93f7" oninput="setCustomColor('imUser', this.value)" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">短信我的气泡
+          </label>
+          <label style="display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--text-pale);cursor:pointer;">
+            <input type="color" id="imBubbleAiPicker" value="#e5e6eb" oninput="setCustomColor('imAi', this.value)" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">短信他的气泡
+          </label>
         </div>
         <div class="s-row">
           <div>
@@ -4325,6 +4335,12 @@ function applyAppearance(){
     root.style.setProperty('--bubble-ai', ba);
     root.style.setProperty('--bubble-ai-text', readableTextOn(ba));
   }
+  const ibu = localStorage.getItem('z_imBubbleUser');
+  if(ibu){ root.style.setProperty('--im-blue', ibu); root.style.setProperty('--im-blue-text', readableTextOn(ibu)); }
+  else { root.style.removeProperty('--im-blue'); root.style.removeProperty('--im-blue-text'); }
+  const iba = localStorage.getItem('z_imBubbleAi');
+  if(iba){ root.style.setProperty('--im-grey', iba); root.style.setProperty('--im-grey-text', readableTextOn(iba)); }
+  else { root.style.removeProperty('--im-grey'); root.style.removeProperty('--im-grey-text'); }
   const mat = bubbleMaterial();
   root.classList.toggle('mat-frost', mat === 'frost');
   root.classList.toggle('mat-glass', mat === 'glass');
@@ -4346,6 +4362,8 @@ function applyAppearance(){
   const ap = document.getElementById('accentPicker'); if(ap && accent) ap.value = accent;
   const up = document.getElementById('bubbleUserPicker'); if(up && bu) up.value = bu;
   const ip = document.getElementById('bubbleAiPicker'); if(ip && ba) ip.value = ba;
+  const iup = document.getElementById('imBubbleUserPicker'); if(iup) iup.value = ibu || '#3b93f7';
+  const iap = document.getElementById('imBubbleAiPicker'); if(iap) iap.value = iba || '#e5e6eb';
   ['matSolid','matFrost','matGlass'].forEach((id, i)=>{
     const btn = document.getElementById(id);
     if(btn) btn.style.borderColor = ['solid','frost','glass'][i] === mat ? 'var(--accent)' : 'transparent';
@@ -4356,7 +4374,7 @@ function applyAppearance(){
   const rv = document.getElementById('radiusVal'); if(rv) rv.textContent = isNaN(radStored) ? 18 : radStored;
 }
 function setCustomColor(kind, val){
-  const key = kind === 'accent' ? 'z_accentCustom' : kind === 'user' ? 'z_bubbleUser' : 'z_bubbleAi';
+  const key = kind === 'accent' ? 'z_accentCustom' : kind === 'user' ? 'z_bubbleUser' : kind === 'imUser' ? 'z_imBubbleUser' : kind === 'imAi' ? 'z_imBubbleAi' : 'z_bubbleAi';
   localStorage.setItem(key, val);
   applyAppearance();
   refreshLiquidGlass();
@@ -5143,9 +5161,9 @@ function applyHomeLight(){
   if(stars) stars.style.opacity = L.stars.toFixed(2);
 }
 function resetAppearance(){
-  ['z_accentCustom','z_bubbleUser','z_bubbleAi','z_glass','z_bubbleMaterial','z_bubbleOpacity','z_bubbleRadius','z_bubbleTail'].forEach(k=>localStorage.removeItem(k));
+  ['z_accentCustom','z_bubbleUser','z_bubbleAi','z_imBubbleUser','z_imBubbleAi','z_glass','z_bubbleMaterial','z_bubbleOpacity','z_bubbleRadius','z_bubbleTail'].forEach(k=>localStorage.removeItem(k));
   const root = document.documentElement;
-  ['--accent','--accent-s','--bubble-user','--bubble-user-text','--bubble-ai','--bubble-ai-text','--bubble-alpha','--bubble-radius'].forEach(v=>root.style.removeProperty(v));
+  ['--accent','--accent-s','--bubble-user','--bubble-user-text','--bubble-ai','--bubble-ai-text','--im-blue','--im-blue-text','--im-grey','--im-grey-text','--bubble-alpha','--bubble-radius'].forEach(v=>root.style.removeProperty(v));
   applyAppearance();
   refreshLiquidGlass();
   showToast('外观恢复默认啦');
