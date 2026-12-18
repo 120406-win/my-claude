@@ -4296,6 +4296,7 @@ function mfDissolveRow(mid, mutate){
 }
 // ── 键盘跟手：visualViewport 变化时 #app 高度/顶边跟随，输入框贴键盘、列表不跳；玻璃每帧读矩形自动跟 ──
 function mfSyncViewport(){
+  if(window.Capacitor?.isNativePlatform?.()) return; // 原生壳子键盘高度由 Keyboard 插件事件管（见初始化区），visualViewport 不缩、别打架
   const vv = window.visualViewport;
   const app = document.getElementById('app');
   if(!vv || !app) return;
@@ -19109,8 +19110,27 @@ document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker（网络优先，改版刷新即新版；不支持的环境静默跳过）
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
-// 原生壳子（Capacitor）：藏掉键盘上方黑色附件条（^ v ✓）；PWA 里没有 Capacitor，自动跳过
+// 原生壳子（Capacitor）：键盘上方附件条（^ v ✓）她要留着，浅色样式由 config 的 style:LIGHT 管；PWA 里没有 Capacitor，自动跳过
 try { window.Capacitor?.Plugins?.Keyboard?.setAccessoryBarVisible?.({ isVisible:false }); } catch (e) {}
+// 原生键盘：resize:body 只缩 body、viewport 不变，#app 是 fixed inset:0 不吃 body 高度，
+// 所以听插件事件直接把 #app 高度收到键盘上方，输入胶囊（flex 底部）才贴得住键盘
+try {
+  const kbPlugin = window.Capacitor?.Plugins?.Keyboard;
+  const appEl = document.getElementById('app');
+  if(kbPlugin && appEl){
+    kbPlugin.addListener('keyboardWillShow', (info)=>{
+      const nearBottom = chatWrap.scrollHeight - chatWrap.scrollTop - chatWrap.clientHeight < 140;
+      appEl.style.height = (innerHeight - info.keyboardHeight) + 'px';
+      appEl.style.top = '0px';
+      if(nearBottom) chatWrap.scrollTop = chatWrap.scrollHeight;
+      if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass();
+    });
+    kbPlugin.addListener('keyboardWillHide', ()=>{
+      appEl.style.height = ''; appEl.style.top = '';
+      if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass();
+    });
+  }
+} catch (e) {}
 </script>
 </body>
 </html>
