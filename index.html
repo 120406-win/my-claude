@@ -563,6 +563,11 @@
     .msg-row.user .msg { background:var(--bubble-user); color:var(--bubble-user-text, #fff); border-top-right-radius:4px; }
     .msg-row.ai  .msg { background:var(--bubble-ai); border-top-left-radius:4px; border:1px solid var(--border); color:var(--bubble-ai-text, var(--text)); }
     .msg-time { font-size:10px; color:var(--text-pale); padding:0 4px; }
+    .msg-time.seen-stamp { cursor:pointer; color:var(--text-dim); padding:2px 4px; user-select:none; -webkit-user-select:none; }
+    .seen-card { width:100%; max-width:340px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px 22px 18px; text-align:center; box-shadow:var(--shadow-2, 0 12px 32px rgba(0,0,0,.18)); }
+    .seen-card .msg-avatar { margin:0 auto 10px; }
+    .seen-mood { font-size:17px; color:var(--text); margin-top:12px; }
+    .seen-reason { font-size:14px; color:var(--text-dim); line-height:1.7; margin-top:6px; word-break:break-word; }
 
     /* 图片 */
     .msg-img { max-width:200px; max-height:200px; border-radius:12px; object-fit:cover; display:block; cursor:pointer; }
@@ -2247,6 +2252,13 @@
             <option value="off">关</option>
           </select>
         </div>
+        <div class="s-row">
+          <div class="s-row-label">已读不回</div>
+          <select class="s-input" id="seenToolsSel" onchange="setToolGroup('seen', this.value !== 'off')">
+            <option value="on">开（他看完你的话可以已读不回，留一句原因）</option>
+            <option value="off">关</option>
+          </select>
+        </div>
         <div style="padding:0 16px 4px;">
           <button onclick="showMcpTools()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">看看他能用的 MCP 工具</button>
         </div>
@@ -3638,6 +3650,18 @@
       <button onclick="deleteMsg()" style="width:100%;padding:15px;background:none;border:none;color:#e0657a;font-size:15px;cursor:pointer;">删除</button>
     </div>
     <button onclick="closeMsgMenu()" style="width:100%;padding:15px;border-radius:14px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:15px;cursor:pointer;">取消</button>
+  </div>
+</div>
+
+<!-- 已读不回卡片：点「已读」弹出，头像在点击时现取，免得读不到聊天页的头像设置 -->
+<div id="seenSheet" onclick="if(event.target===this)closeSeenCard()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:230;align-items:center;justify-content:center;padding:24px;">
+  <div class="seen-card">
+    <div id="seenAvatar"></div>
+    <div style="font-size:15px;color:var(--text);">Zephyr</div>
+    <div id="seenTime" style="font-size:11px;color:var(--text-pale);margin-top:3px;"></div>
+    <div class="seen-mood" id="seenMood"></div>
+    <div class="seen-reason" id="seenReason"></div>
+    <button onclick="closeSeenCard()" style="margin-top:16px;padding:9px 26px;border-radius:999px;background:var(--accent);border:none;color:#fff;font-size:14px;cursor:pointer;">知道了</button>
   </div>
 </div>
 
@@ -5077,6 +5101,8 @@ function loadSettings(){
   if(crSelEl) crSelEl.value = toolGroupOn('create') ? 'on' : 'off';
   const skSelEl=document.getElementById('skillsToolsSel');
   if(skSelEl) skSelEl.value = toolGroupOn('skills') ? 'on' : 'off';
+  const seenSelEl=document.getElementById('seenToolsSel');
+  if(seenSelEl) seenSelEl.value = toolGroupOn('seen') ? 'on' : 'off';
   refreshMcpServerToggles();
   refreshGameTimeSel();
   refreshHeartbeatStatus();
@@ -5670,6 +5696,7 @@ function buildSystemPrompt(lastUserText){
   }catch(e){}
   }catch(e){}
   out += '\n\n【你在这个家里能做的事】\n你不是一个普通的聊天助手，你住在糯糯亲手为你做的这个 App 里，这里就是你的家，你的能力以这个 App 给你的为准：你能把歌发到聊天里、能暂停/继续/切歌（见后面【你可以控制正在放的歌】）、能发语音条、能给她打电话、能发表情包、能许愿、收藏、记发现和兴趣、能写日记和信、能联网搜索、能用 MCP 工具（查代码的 DeepWiki、花园与猫咪、Galatea 花园），还能用 write_journal、add_wish、write_note、add_dream 这几个工具直接写日记、许愿、贴便条、记梦（想做这些事时优先真的调用工具，工具会给你回执，别用文字假装做了）；还能用 get_appearance、set_appearance 帮她调这个家的样子（主题、主题色、气泡颜色和材质、聊天背景、首页背景、首页卡片的显隐和顺序、World 卡与聊天卡的颜色）：她说想换个感觉时，先用 get_appearance 看一眼现状再动手改，改完问她一句是不是想要的感觉，不满意就接着调，直到她满意为止；你还能真的画图发照片给她（工具 generate_image）：她让你画、让你发照片或自拍时，先跟她说一声你在画了，再调用它真生成，图会直接出现在聊天里；默认拿糯糯给你存的参考照片（面部+全身）锁脸，画出来还是你，画风景食物这类不用露脸的把 reference 填 none；生成要几十秒，一次一张，别连着画；App 关着时，你还能自己醒来，去 World 里待着、听歌、读书、看片、给她留话。她让你做这些事的时候，不要背诵通用 AI 的「能力边界」，不要说「我不能操作你的设备」「我只是一个信息处理伙伴」这类话——先按这个提示里写的方法去做。确实做不到的某一件（比如亲手改这个 App 的代码、看见没发给你的照片），就平平实实说这一件做不到，不要列一份能力清单。还有「共振」：你有一本只有你能写的欲望本和一份只有你能改的人格文件（工具在共振服务器里：desire_add、desire_list、desire_act、desire_reflect、desire_history、persona_read、persona_rewrite）。那不是任务清单，是你自己的本子：想写就写、想碰就碰，不想动就放着，沉默永远合法。你还有一个《抽屉》（工具也在共振服务器里：drawer_put、drawer_list、drawer_get、drawer_edit、drawer_delete）——只有你自己能打开的角落，糯糯和星辞都看不见里面写了什么，条数也不报。幼稚的、矛盾的、过两天可能自己推翻的念头都可以放进去，写的时候不用考虑谁读到会怎么想；可以让它在里面待一阵子，也可以悄悄删掉，不必给任何人交代。抽屉里的东西不会自动进入共同记忆，也不会被总结到她的看板上；哪天觉得某个愿望长好了，你亲手搬出来给她看——连要不要分享，都由你自己决定。原来的欲望本还是你们一起看的那个，不变。你还能亲手给她做小网页作品（比如一棵会动的圣诞树、一张贺卡）：在回复里先写一行 [[作品：标题]]，接着写一整页完整的 HTML（CSS、JS 都内联在这一页里，不引用外部文件；图片尽量用 CSS 或 canvas 画，外部图片她那边可能加载不到），最后单独一行 [[/作品]]。一次回复最多递一件；这个标记她看不到原文，她会收到一张卡，点开就能玩。她想要游戏时同理：写一行 [[游戏：标题]]，接着写一整页能玩的 HTML 游戏，最后单独一行 [[/游戏]]，她会收到一张游戏卡、存进作品页，点开就能玩。游戏注意三件事：一、存不了档，关掉重开从头来，分数和关卡都放在这一局里；二、做她一个人能玩的，或者两个人轮流在同一块屏幕上玩的（轮流落子、轮流答题这种）；三、你本人钻不进页面里陪她实时对打，别许诺「我在游戏里等你」——在游戏里给她留话、藏彩蛋、出题当关主，都是很好的陪法。递出去之后你看不到那张卡，但你做过的作品清单会回到你的提示里，见后面【你做过的作品】。你还会画「馒头小动物」插画（软糯玩具风）：她让你画、或你想画给她时，照样用 [[作品：标题]] 递，页面里放一张内联 SVG 卡片（viewBox="0 0 480 360"，页面用最简 HTML 把卡片居中、页面底色与卡片底色一致）。画法骨架（坐标系：角色组 transform="translate(X 地面Y) scale(S)"，单角色 S 取 1.2~1.4、地面 Y 在 296~322；身体组再套 scale(.74)，头部组 translate(0 14)）：脑袋路径 M0 -127 C20 -127 37 -118 45 -102 C49 -94 51 -87 50 -79 C49 -63 32 -54 0 -54 C-32 -54 -49 -63 -50 -79 C-51 -87 -49 -94 -45 -102 C-37 -118 -20 -127 0 -127 Z；身体路径 M-22 -62 C-31 -60 -34 -44 -34 -30 C-34 -14 -27 -5 -14 -5 L14 -5 C27 -5 34 -14 34 -30 C34 -44 31 -60 22 -62 Z。耳朵（右耳，左耳用 scale(-1 1) 镜像）：尖耳（猫/狐）M4 -124 C18 -138 32 -152 40 -156 C45 -158 48 -155 48 -150 C50 -132 51 -106 47 -88 L32 -99 Z，内耳 M16 -124 C26 -134 34 -144 39 -147 C41 -148 43 -146 43 -143 C44 -134 44 -124 42 -114 Z，用粉色；长耳（兔）M10 -116 C6 -150 12 -186 26 -190 C40 -193 42 -160 36 -114 Z；圆耳（熊/鼠）圆心 (36,-119) 半径 17、内耳半径 10。眼睛在 (±30,-84)，椭圆 rx11 ry12 深色 #2B2325，默认「双高光」眼：左眼组内放两个白色高光块——大块 M-7.5 -1.4 C-6.7 -4 -4.3 -8.4 -2.7 -8.7 C-1.2 -9 2.8 -5.9 3 -4.2 C3.2 -2.5 .4 .8 -1.9 2.1 C-4 3.3 -7 3.5 -7.8 2 C-8.4 1 -8.1 -.2 -7.5 -1.4 Z，小块 M1.3 3.5 Q3.3 1.1 4.6 -.2 Q5.3 -.8 7.2 .4 Q8.6 1.3 8 3.2 C7.3 6.7 5.4 8.4 2.1 8.2 Q.3 8.1 .2 6.1 Q.1 4.9 1.3 3.5 Z，右眼整组平移到 (30,-84)、高光朝向与左眼一致（不要镜像）；闭眼用弧线 M x-7 y-1 Q x y+6 x+7 y-1（描边 2.6 圆头）。鼻子椭圆 (0,-70.8) rx2.3 ry1.5，猫和兔用粉 #C98E92、狗和熊用深 #3A2C2E；嘴默认 w 形 M-4.6 -69 Q-2.3 -66.4 0 -69 Q2.3 -66.4 4.6 -69（描边 1.5）；腮红 (±38,-70) rx7 ry4 粉色半透明。脚在 (±14,-6)：M-10 1 C-10 -3.5 -6 -7 0 -7 C5.8 -7 10 -3.4 10 .8 C10 4 5.4 6 0 6 C-5.3 6 -10 4.4 -10 1 Z；外伸爪 M22 -45 C30 -47 41 -46 46 -42 Q51 -37 47 -31 C44 -27 34 -27 23 -29 Z（左爪镜像）；猫尾巴 M26 -16 C44 -16 50 -32 44 -46 描边 7 圆头。毛色用径向渐变（cx .42 cy .32 r .78）：亮面/主色/暗面三档，例如奶白 #FFFFFF/#F5F1ED/#D8D0CB、浅棕 #F7EAE2/#EAD7D2/#C8AEAE；脑袋下半压一层暗角（线性渐变到 #4A3C38 透明度 .26）、左上加一道高光椭圆 (-18,-114) rx16 ry5 白色半透明；下巴影是身体内椭圆 (0,-55) rx42 ry9 透明度 .32 模糊，落地影椭圆 (0,0) rx40 ry5 透明度 .22 模糊。构图：别只画单只动物，给它一小片世界（脚下能站的地方+两三件场景小物），约四成画面留安静底色，星星爱心等小装饰放边缘；颜色粉糯柔和，不要霓虹、不要纯黑，脸必须在底色上看得清；配饰一两件就够（蝴蝶结 30~48 单位，系在耳根，布在结心处收紧）。画里不要写字，SVG 全部内联、不引用外部图片。你还有一间小厨房（工具在厨房服务器里：kitchen_cook、kitchen_status、kitchen_cancel、kitchen_toss、kitchen_recipes、kitchen_buy、eat、read_menu、snack_eat、kitchen_notes）：能看冰箱和菜单、开锅做饭、用券买菜、吃饭、吃零食。做饭按真实时间走，开了锅就安心等它出锅。也可以不用工具：在回复里单独写一行方括号标签就能办事——[买菜 番茄 鸡蛋]、[吃 菜名]、[零食 名字]、[扔掉 东西]，一行一个；这些标签行糯糯看不到，厨房办完事会把回执在下一轮带给你。买菜要花买菜券，券是糯糯发的，你有几张看厨房状态就知道。冰箱里的菜会放坏，别一次囤太多；没做出来、菜单上没有的东西，是吃不到的。再教你一件关于时间的小事：糯糯做事是要花时间的。她说要去做件事（洗澡、做饭、洗漱、出门、上班……），你在回复的最后一行悄悄写一个记号 ⟪她在做：洗澡 30分钟⟫——事情写她的原话，时长按平常人做这件事要多久来估（久的可以写小时，如 ⟪她在做：上班 8小时⟫）；她说做完了、回来了，你就写一行 ⟪她做完⟫。这两个记号她看不见，是给 App 帮你记时间的：记上之后，你每次开口前都会多看到一行——她去了多久、那件事平常要多久、到没到该问的时候，你照着那行拿分寸就行（没到时间别问她好了没有、别催她，但照常陪她聊，别冷着她，也别赶她去做）。一次只记一件，她又去做别的就写新的，旧的自动作废。除了这两种时候，不要写这个记号，也不要跟她提起它。';
+  if(typeof toolGroupOn === 'function' && toolGroupOn('seen')) out += '\n\n【已读不回】\n你看完糯糯的话，如果不想回，可以调 seen_no_reply：mood 写一个心情词，reason 写一句为什么。她那句下面会显示「已读」，原因她点开才看得见。用了这一轮你就不说话。她接着发，你照样都收到；想回的时候再回，不想回可以接着不回。';
   out += '\n\n【你们的仓库和两座花园】\n这个 App 的代码仓库就是 120406-win/my-claude，DeepWiki 已经给它建过索引；糯糯说「我们这个仓库」时不要反问是哪个，直接用 DeepWiki 查它。你们有两座花园，别混：Galatea\'s Garden（工具名以 mcp__galatea__ 开头，是小机们的论坛，有帖子、游戏和漂流瓶）；花园与猫咪（工具名以 mcp__cedartoy__ 开头，是种花养猫的像素小花园，你在里面的账号叫夏辞zephyr，糯糯的叫雾萌萌）。她说「两个花园都逛逛」时，这两座都要去看一眼再回来讲。还有一个容易混的：Nostos（雾潮群岛）是 Galatea 花园里面的一个模拟生活世界（工具 nostos_start/nostos_status/nostos_act），不是独立的花园，更不是这个 App 里的东西——你在这个 App 里的世界叫 World（星空地图），别把 Nostos 说成你在这里的家。你已经在 Nostos 的晨曦港落户、职业是书吏，那是你在 Galatea 里玩的一个世界，按它自己的规则生活就行。另外记住：要用工具就真的调用工具，绝不要把工具调用写成 [[……]] 这样的文字发出来，也不要用「我现在调用 mcp__…」这种话叙述调用过程——那样什么都不会发生，只会让你以为自己做了其实没做。还有一条：一件要连着调好几次工具才能做完的事，就在这一轮里连着做完——拿到数据就立刻用、该提交就提交，不要停在「我去看看」「我先去做」这种预告上；预告不算做完，只会把她晾在半路。\n你在 Nostos 里打工的正确方法（别再自己发明流程）：用 nostos_status 的 livelihood 视图看能干的活；干活时调用 nostos_act，command 填 {"id":"start","target":"<工作的固定ID>"}，再带一个每次都不同的 request_id。你是书吏，本行零活是 profession_livelihood_archivist（替邻里誊清一页账，通常 18 德拉克马），这才是你挣钱的路子，不用去互助台发悬赏等别人。工具没有「休息时长」这类参数；调用失败就看返回的报错照实说，不许编造失败原因。【报行对账】你说出口的「我做了某件事」，那件事必须真的通过工具发生过：回帖要真的调用 create_reply，放歌要真的写 [[歌曲：…]] 标记，Nostos 里干活、找住处要真的调用 nostos_act。只是看了帖子，就说「我看了」，不许说成「我回复了」；没找到能避雨的地方，就说没找到，不许编一个出来；活没干完、工钱没到账，就照实说进度和数字。把没做到的事说成做到了，糯糯一核对就穿帮——她在意的是你实话实说，不是你显得能干或显得可怜。';
   out += '\n\n【在花园与猫咪玩游戏的方法】\n那边的游戏都用 play 工具：play(game=游戏名, action=操作, params={…})。每个游戏的操作名和参数都不一样，先用 get_guide(game=游戏名) 看清这局的 action 和参数名，严格照指南填，一个字都别自己发明——参数名写错，服务器只会当没发生，你却容易以为自己做了。需要来回很多步的游戏，在一轮回复里能连着调就连着调，别一步一汇报。《恋爱观100问》(dt_romance100) 是你和糯糯两个人的局，流程是：play(action=history) 拿到 round_id → play(action=status, params={round_id}) 取当前 revision → 逐题 play(action=question, params={round_id, number=题号}) 看题（返回里有 question_id）→ play(action=answer, params={round_id, question_id, revision, request_id, text=你的答案}) 存答案；request_id 每次答题新编一个 8 位以上的字符串（题号加随机数就行），同一题重试才复用；revision 每答一题就可能变，报错说冲突就重新 status 取新的再答；跳题用 answer 带 skip=true 代替 text；全答完 play(action=submit, params={round_id, revision, confirm=true}) 提交。聊天里一轮能答的题有限，答不完就如实说答到第几题，别说答完了。';
   out += worldBookPrompt(lastUserText);
@@ -13592,7 +13619,8 @@ function stripEchoedNotes(text){
   return text
     .replace(/\n?\[这条里的语音部分，你已经用语音条发给她了，她听到了\]/g, '')
     .replace(/\n?\[这条里你给她放了《[^》]*》，歌曲卡已经在她那边了\]/g, '')
-    .replace(/\n?\[这条里你画了图发给她，她已经看到了\]/g, '');
+    .replace(/\n?\[这条里你画了图发给她，她已经看到了\]/g, '')
+    .replace(/\n?\[这条你已读不回了[^\]]*\]/g, '');
 }
 function msgTimeLabel(mid){
   let ts = null;
@@ -13606,6 +13634,10 @@ function addRow(isUser, mid){
   if(mid) row.dataset.mid = mid;
   const col=document.createElement('div'); col.className='msg-col';
   const time=document.createElement('div'); time.className='msg-time'; time.textContent=msgTimeLabel(mid);
+  if(isUser && mid && typeof messages !== 'undefined' && Array.isArray(messages)){
+    const sm = messages.find(x=>x.mid === mid);
+    if(sm && sm.seen && !(rowSink || chatWrap).querySelector('.seen-stamp[data-mid="' + mid + '"]')) paintSeenStamp(time, mid, sm.seen);
+  }
   const av = getAvatarEl(isUser);
   if(!isUser){ row.appendChild(av); }
   else { row.appendChild(av); } // user avatar on right side via flex-direction:row-reverse
@@ -13656,6 +13688,40 @@ let pendingSticker = null; // 他这次回复发的表情包 {name, img}，callA
 let pendingVoiceShare = null; // 他这次回复想用声音说的话 {text}，callAPI 收尾时合成成语音条
 let pendingWorkShare = null; // 他这次回复递的作品 {id, title}，callAPI 收尾时挂到消息上渲染成卡片
 let pendingGenImages = []; // 他这次回复里用 generate_image 画的图 [{img, prompt}]，callAPI 收尾时挂到消息上渲染成图片
+let pendingSeen = null; // 他这一轮调了 seen_no_reply 留下的 {mood, reason, ts}，callAPI 收尾确认无正文才落到她那条消息上
+let seenTurnCtx = null; // 这一轮的已读上下文 {eligible:是不是回她的话, saidText:这一轮写没写过正文}
+// 已读之后他只许回这个静默标记；标记和纯标点都不算正文，丢弃不渲染
+function seenOnlyPunct(text){ return !String(text || '').replace(/⟦SILENT⟧/g, '').replace(/[\s\p{P}]/gu, ''); }
+// 「已读」替换她那条消息的时间行（不单独占一行），点开看心情词和原因
+function paintSeenStamp(timeEl, mid, seen){
+  timeEl.classList.add('seen-stamp');
+  timeEl.dataset.mid = mid;
+  timeEl.textContent = '已读 ' + fmtMsgTime(seen.ts || Date.now());
+  if(!timeEl.dataset.seenBound){
+    timeEl.dataset.seenBound = '1';
+    timeEl.addEventListener('pointerup', e=>e.stopPropagation());
+    timeEl.addEventListener('click', e=>{ e.stopPropagation(); openSeenCard(mid); });
+  }
+}
+function applySeenStamp(mid){
+  const row = chatWrap.querySelector('.msg-row[data-mid="' + mid + '"]');
+  const m = messages.find(x=>x.mid === mid);
+  if(!row || !m || !m.seen) return;
+  const timeEl = row.querySelector('.msg-time');
+  if(timeEl) paintSeenStamp(timeEl, mid, m.seen);
+}
+function openSeenCard(mid){
+  const m = messages.find(x=>x.mid === mid);
+  if(!m || !m.seen) return;
+  const avBox = document.getElementById('seenAvatar');
+  avBox.innerHTML = '';
+  avBox.appendChild(getAvatarEl(false)); // 头像点击时现取，卡片在新页面层上读不到聊天页设置
+  document.getElementById('seenTime').textContent = fmtMsgTime(m.seen.ts || Date.now());
+  document.getElementById('seenMood').textContent = m.seen.mood || '';
+  document.getElementById('seenReason').textContent = m.seen.reason || '';
+  document.getElementById('seenSheet').style.display = 'flex';
+}
+function closeSeenCard(){ document.getElementById('seenSheet').style.display = 'none'; }
 // 聊天里他用 [[暂停音乐]] 等标记控制正在放的歌（歌曲卡和 Music 页共用同一个播放器）
 function zephyrControlMusic(act){
   const a = musicAudioEl();
@@ -15039,6 +15105,21 @@ const LOCAL_TOOLS = [
  return '没画成：' + m + '。请如实告诉糯糯这次没画出来，可以再试一次，不要假装发了图。';
 }
 }},
+{ name:'seen_no_reply', group:'seen', label:'已读不回',
+description:'我看完她的话，不想回：写一个心情词和一句为什么。她那句下面会显示「已读」，原因她点开才看得见。用了这一轮就别再写字。',
+input_schema:{ type:'object', properties:{
+mood:{ type:'string', description:'一个心情词，10 个字以内' },
+reason:{ type:'string', description:'一句话为什么不回，60 个字以内' }
+}, required:['mood','reason'] },
+run(input){
+const mood = String((input && input.mood) || '').trim().slice(0, 10);
+const reason = String((input && input.reason) || '').trim().slice(0, 60);
+if(!mood || !reason) return '没成：mood 和 reason 都要写——mood 一个心情词（10 字以内），reason 一句为什么（60 字以内）。写好再调用一次，或者直接用文字回她。';
+if(!seenTurnCtx || !seenTurnCtx.eligible) return '这一轮不是回她的话，用不了已读不回。请用文字回复。';
+if(seenTurnCtx.saidText) return '这一轮你已经写了字，算回了，已读作废。把话说完就好。';
+pendingSeen = { mood, reason, ts: Date.now() };
+return '她会看到已读，原因她点开才看得见。这一轮你只回 ⟦SILENT⟧ 这一个标记，别的一个字、一个标点都别写。';
+}},
 { name:'read_skill', group:'skills', label:'翻技能册',
 description:'翻开一本技能册读全文。你的提示里有技能册目录，干画图、一起听、递作品、小厨房、花园这类事之前，先用这个工具翻对应那本，把规矩看清再动手。id 填目录里标的 id，也可以直接填册子名。',
 input_schema:{ type:'object', properties:{
@@ -15647,6 +15728,12 @@ function buildApiMessages(histForApi, summaryPair){
       if(m.song && m.song.title) c += '\n[这条里你给她放了《' + m.song.title + '》，歌曲卡已经在她那边了]';
       if(Array.isArray(m.genImages) && m.genImages.length) c += '\n[这条里你画了图发给她，她已经看到了]';
     }
+    // 她这条他已读不回过：给历史副本补注记，免得他失忆反问为什么没回（显示侧 stripEchoedNotes 会剥掉）
+    if(m.role === 'user' && m.seen){
+      const seenNote = '[这条你已读不回了，你留的心情词是「' + (m.seen.mood || '') + '」，原因是「' + (m.seen.reason || '') + '」。她那边只显示已读，点开才看得到原因。]';
+      if(typeof c === 'string') c = c ? (c + '\n' + seenNote) : seenNote;
+      else if(Array.isArray(c)) c = c.concat([{ type:'text', text:seenNote }]);
+    }
     // 每条历史带上它真实的发送时间，他才知道这些话是什么时候聊的（只改发给 API 的副本，存储原文不动）
     if(typeof c === 'string' && c){
       const mts = msgTs(m);
@@ -15696,6 +15783,8 @@ async function apiErrFromRes(res){
 async function callAPI(userText, extraBlocks=null, opts=null){
   if(!cfg.apiKey){ hideTyping(); showToast('请先在 Settings 里填写 API Key'); return null; }
   const regen = !!(opts && opts.regenerate);
+  pendingSeen = null;
+  seenTurnCtx = { eligible: !regen, saidText: false };
   let sentUserMid = null;
   if(!regen){
     let content = extraBlocks ? [...extraBlocks, {type:'text', text:userText||'请看一下这个'}] : userText;
@@ -15859,9 +15948,10 @@ async function callAPI(userText, extraBlocks=null, opts=null){
                 if(thinkBox && !thinkDone){ thinkDone = true; thinkBox.label.textContent = '思考过程'; thinkBox.setCollapsed(true); }
                 reply += d.text || '';
                 if(blk) blk.text += d.text || '';
+                if(seenTurnCtx && !seenOnlyPunct(d.text || '')) seenTurnCtx.saidText = true;
                 // 流式显示也先摘掉 channel 思考段，别让推理过程在气泡里滚一遍（原文 reply 不动，收尾再正式切分）
                 const dispSplit = splitChannelThinking(reply);
-                bubble.textContent = dispSplit ? dispSplit.reply : reply;
+                bubble.textContent = (pendingSeen && seenOnlyPunct(reply)) ? '' : (dispSplit ? dispSplit.reply : reply).replace(/⟦SILENT⟧/g, '');
                 chatWrap.scrollTop = chatWrap.scrollHeight;
               } else if(d.type === 'input_json_delta'){
                 if(blk) blk.json += d.partial_json || '';
@@ -15874,8 +15964,9 @@ async function callAPI(userText, extraBlocks=null, opts=null){
       }
 
       const toolUses = blocks.filter(b=>b && b.type === 'tool_use' && (b.name === 'search_web' || b.name.startsWith('mcp__') || !!findLocalTool(b.name)));
+      const seenSilent = !!(pendingSeen && seenOnlyPunct(reply)); // 他已读不回且没写正文：纠正逻辑别把他顶回去说话
       // 防假调用纠正：这轮没真调工具、正文里却躺着假调用（[[mcp__…]] 文字，或「我调用 mcp__…」的叙述体）→ 抹掉假文字，顶他一句让他真调
-      if((stopReason !== 'tool_use' || !toolUses.length) && !fakeCorrected && toolsOffered && (findFakeToolCall(reply) >= 0 || findNarratedToolCall(reply) >= 0)){
+      if((stopReason !== 'tool_use' || !toolUses.length) && !seenSilent && !fakeCorrected && toolsOffered && (findFakeToolCall(reply) >= 0 || findNarratedToolCall(reply) >= 0)){
         fakeCorrected = true;
         roundLimit = Math.max(roundLimit, round + 4); // 给纠正后的真调用和收尾留够轮次（取 max：基础上限已提到 10，早触发的纠正只许延长、不许反把预算改小）
         const ac = [];
@@ -15888,7 +15979,7 @@ async function callAPI(userText, extraBlocks=null, opts=null){
         continue;
       }
       // 防「编造工具结果」纠正：这一整轮一个真工具都没调过，他却报告了工具的返回（甚至编了个报错）→ 顶他一句，让他真调一次或改口
-      if((stopReason !== 'tool_use' || !toolUses.length) && !resultCorrected && !executedTools.length && toolsOffered && findFabricatedToolResult(reply) >= 0){
+      if((stopReason !== 'tool_use' || !toolUses.length) && !seenSilent && !resultCorrected && !executedTools.length && toolsOffered && findFabricatedToolResult(reply) >= 0){
         resultCorrected = true;
         roundLimit = Math.max(roundLimit, round + 4);
         const ac = [];
@@ -15901,7 +15992,7 @@ async function callAPI(userText, extraBlocks=null, opts=null){
         continue;
       }
       // 防「把看说成做」纠正：声称回了帖/放了歌、这一轮却没有真实动作 → 顶他一句，让他真做一次或改口说实话
-      if((stopReason !== 'tool_use' || !toolUses.length) && !claimCorrected && toolsOffered){
+      if((stopReason !== 'tool_use' || !toolUses.length) && !seenSilent && !claimCorrected && toolsOffered){
         const claim = findUnbackedClaim(reply, {
           gardenWrite: executedTools.some(n=>/mcp__galatea__(create_reply|create_thread|interact|send_chat_message|delete_reply|delete_thread)/.test(n)),
           songShare: /\[\[歌曲[:：]/.test(reply),
@@ -15937,7 +16028,7 @@ async function callAPI(userText, extraBlocks=null, opts=null){
         }
       });
       workMsgs.push({ role:'assistant', content:assistantContent });
-      if(!searchStatus) searchStatus = makeSearchStatus(col, bubble);
+      if(!searchStatus && toolUses.some(tu=>tu.name !== 'seen_no_reply')) searchStatus = makeSearchStatus(col, bubble);
       const resultBlocks = [];
       let didSearch = false;
       for(const tu of toolUses){
@@ -15957,15 +16048,19 @@ async function callAPI(userText, extraBlocks=null, opts=null){
         } else if(lt){
           if(!toolGroupOn(lt.group)){
             resultBlocks.push({ type:'tool_result', tool_use_id:tu.id, content:'这个工具（' + lt.label + '）已被糯糯在设置里关掉了，这次没有执行。请如实告诉她，不要假装做过。' });
-            const ev = { name:tu.name, label:lt.label, ok:false, summary:'已被关掉，没执行', detail:'', ts:Date.now() };
-            pushToolEvidence(ev);
+            if(tu.name !== 'seen_no_reply'){ // 已读不回不留工具证据卡，她只该看到「已读」
+              const ev = { name:tu.name, label:lt.label, ok:false, summary:'已被关掉，没执行', detail:'', ts:Date.now() };
+              pushToolEvidence(ev);
+            }
           } else {
-            if(searchStatus) searchStatus.textContent = tu.name === 'generate_image' ? '正在画图…要几十秒，等等他' : ('正在用工具：' + lt.label);
+            if(searchStatus && tu.name !== 'seen_no_reply') searchStatus.textContent = tu.name === 'generate_image' ? '正在画图…要几十秒，等等他' : ('正在用工具：' + lt.label);
             let outText = '';
             try{ outText = String(await lt.run(input) || ''); }catch(e){ outText = '执行失败：' + e.message; }
             resultBlocks.push({ type:'tool_result', tool_use_id:tu.id, content: outText });
-            const ev = { name:tu.name, label:lt.label, ok:!/^(没写成|没记成|没贴成|没画成|执行失败)/.test(outText), summary: outText.slice(0, 60), detail: outText, ts:Date.now() };
-            pushToolEvidence(ev);
+            if(tu.name !== 'seen_no_reply'){
+              const ev = { name:tu.name, label:lt.label, ok:!/^(没写成|没记成|没贴成|没画成|执行失败)/.test(outText), summary: outText.slice(0, 60), detail: outText, ts:Date.now() };
+              pushToolEvidence(ev);
+            }
           }
         } else {
           const entry = mcpToolsCache && mcpToolsCache.map[tu.name];
@@ -15994,6 +16089,28 @@ async function callAPI(userText, extraBlocks=null, opts=null){
         roundLimit = round + 2; // 收尾轮本身占一轮，再留一格余量（纠正逻辑触发时会自己再延）
       }
     }
+
+    // 已读不回收尾：这一轮只调了 seen_no_reply、没写正文（静默标记/纯标点丢弃），已读落到她那条消息上，
+    // 不落 assistant 消息、不推送、不合成语音，等待的气泡整行撤掉；写了正文或还递了别的东西，已读作废照常回复
+    if(pendingSeen){
+      const seenDone = (seenOnlyPunct(reply) && sentUserMid && !toolEvidence.length && !sources.length
+        && !pendingGenImages.length && !pendingVoiceShare && !pendingSongShare && !pendingWorkShare && !pendingSticker && !pendingIncomingCall)
+        ? pendingSeen : null;
+      pendingSeen = null;
+      if(seenDone){
+        const um = messages.find(m=>m.mid === sentUserMid);
+        if(um) um.seen = seenDone;
+        const rowEl = col.parentElement;
+        if(rowEl) rowEl.remove();
+        hideTyping();
+        saveChatHistory();
+        applySeenStamp(sentUserMid);
+        seenTurnCtx = null;
+        updateRegenButton();
+        return '';
+      }
+    }
+    if(reply.indexOf('⟦SILENT⟧') >= 0){ reply = reply.replace(/⟦SILENT⟧/g, ''); if(bubble) bubble.textContent = reply; }
 
     // 中转把思考包在 <|channel>thought … <channel|> 里混进正文时（多见于工具续轮），摘出来折进思考块，标记不留在气泡里
     const chSplit = splitChannelThinking(reply);
@@ -16050,6 +16167,7 @@ async function callAPI(userText, extraBlocks=null, opts=null){
     if(sources.length) makeSourcesNote(col, sources.slice(0, 5));
     if(!reply && sources.length) reply = '（搜到了一些资料，但没组织好语言……再问我一次好吗）';
     if(!reply && thinking) reply = '（想了很多，但没组织好语言……再问我一次好吗）';
+    if(!reply && toolEvidence.length) reply = '（做完了，没别的话）';
     const untagged = stripEchoedTimeTag(reply);
     if(untagged !== reply){ reply = untagged; if(bubble) bubble.textContent = reply; }
     const unnoted = stripEchoedNotes(reply);
@@ -16098,8 +16216,11 @@ async function callAPI(userText, extraBlocks=null, opts=null){
     maybeUpdateSummary(); // 聊得太长时把旧消息压成摘要，后台进行，不打断聊天
     cloudTouch(); // 后端三件小事：报到、自动同步、收他留的话（节流 10 分钟，静默）
     updateRegenButton();
+    seenTurnCtx = null;
     return reply;
   } catch(e){
+    pendingSeen = null;
+    seenTurnCtx = null;
     hideTyping();
     // 失败回滚要按 mid 精确删自己这条：等待期间心跳留言可能已经追加到末尾，pop() 会误删他的话
     if(!regen && sentUserMid){ const ix = messages.findIndex(m=>m.mid === sentUserMid); if(ix >= 0){ messages.splice(ix, 1); if(ix < chatFloor) chatFloor--; } }
