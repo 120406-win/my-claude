@@ -20827,5 +20827,126 @@ initTabs();
 apply();
 })();
 </script>
+<style>
+/* ══ 2026-12-19 她圈图整改：尾巴无断层 / 去白色硬边 / 小字图标色自选 / 条件设置折叠 ══ */
+/* 1) 短信尾巴：只留气泡外那截形状，不再伸进玻璃气泡底下叠出深色方块；渐变与气泡右下/左下同色同透，模糊同步 */
+html.chat-imessage .msg-row .msg.im-tail::before,html.chat-imessage .msg-row .voice-bubble.im-tail::before{
+ width:16px;height:20px;bottom:0;
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M7 0C7.5 7 10.5 13.5 16 19.2V20H0C1.2 13.5 3.8 6.5 7 0Z'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M7 0C7.5 7 10.5 13.5 16 19.2V20H0C1.2 13.5 3.8 6.5 7 0Z'/%3E%3C/svg%3E")}
+html.chat-imessage .msg-row.user .msg.im-tail::before,html.chat-imessage .msg-row.user .voice-bubble.im-tail::before{
+ right:-9px;left:auto;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 74%),transparent),color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 58%),transparent))}
+html.chat-imessage .msg-row.ai .msg.im-tail::before,html.chat-imessage .msg-row.ai .voice-bubble.im-tail::before{
+ left:-9px;right:auto;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 74%),transparent),color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 55%),transparent))}
+html.chat-imessage .msg-row.gb-live .msg.im-tail::before,html.chat-imessage .msg-row.gb-live .voice-bubble.im-tail::before{
+ backdrop-filter:blur(var(--im-glass-blur)) saturate(1.65) brightness(1.05);-webkit-backdrop-filter:blur(var(--im-glass-blur)) saturate(1.65) brightness(1.05)}
+/* 2) 去白色硬边框：玻璃/果冻只留柔和内高光（带模糊的顶光），不描白线 */
+html.chat-imessage .msg-row .msg,html.chat-imessage .msg-row .voice-bubble{
+ border:1px solid transparent!important;
+ box-shadow:inset 0 2px 8px rgba(255,255,255,calc(var(--im-glass-hi) * .42)),inset 0 -12px 20px rgba(20,24,60,calc(var(--im-glass-hi) * .08)),0 6px 18px rgba(30,35,70,.10)!important}
+.im-name,.im-cam,html.chat-imessage .composer-capsule,.im-picker,html.chat-imessage .im-quotebar{
+ border-color:rgba(255,255,255,.20)!important;
+ box-shadow:inset 0 2px 8px rgba(255,255,255,.36),inset 0 -4px 10px rgba(30,35,70,.05),0 3px 10px rgba(0,0,0,.05)!important}
+html.mat-glass .msg-row .msg,html.mat-glass .msg-row .voice-bubble,
+html.gb-on .msg-row .msg,html.gb-on .msg-row .voice-bubble{
+ border-color:transparent!important;
+ box-shadow:inset 0 2px 8px rgba(255,255,255,.30),inset 0 -10px 18px rgba(30,20,60,.06),0 7px 20px rgba(30,20,60,.10)!important}
+.set-item,.theme-btn,.bg-mode-btn,.page-bg-btn,.bg-swatch,.nav-grid .nav-item,.qm-navbtn,.qm-chip,.hbtn,.ibtn,.send-btn,.plus-btn,.home-card,.settings-page .s-card button,.settings-page .settings-subview>button,.settings-home-save,.set-tab{
+ box-shadow:inset 0 2px 8px rgba(255,255,255,.30),inset 0 -4px 10px rgba(0,0,0,.07),0 2px 7px color-mix(in srgb,var(--accent) 15%,transparent),0 8px 18px rgba(0,0,0,.10)}
+.nav-main .nav-item{box-shadow:inset 0 2px 7px rgba(255,255,255,.26),inset 0 -3px 8px rgba(0,0,0,.05),0 2px 6px color-mix(in srgb,var(--accent) 12%,transparent),0 6px 14px rgba(0,0,0,.09)}
+.set-item:active,.theme-btn:active,.bg-mode-btn:active,.page-bg-btn:active,.bg-swatch:active,.nav-grid .nav-item:active,.nav-main .nav-item:active,.qm-navbtn:active,.qm-chip:active,.hbtn:active,.ibtn:active,.send-btn:active,.plus-btn:active,.home-card:active,.settings-page .s-card button:active,.settings-page .settings-subview>button:active,.set-tab:active{
+ box-shadow:inset 0 2px 8px rgba(255,255,255,.24),inset 0 4px 10px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.10)}
+#settingsPage.page-bg-on .set-item,#settingsPage.page-bg-on .s-card,
+#sidebar.page-bg-on .nav-main,#sidebar.page-bg-on .nav-grid .nav-item{
+ border-color:color-mix(in srgb,var(--border) 32%,transparent);
+ box-shadow:0 10px 28px rgba(0,0,0,.12),inset 0 2px 9px rgba(255,255,255,.28)}
+#musicPage{--qm-line:rgba(255,255,255,.26)}
+#musicPage .s-card,#musicPage .qm-glass{box-shadow:0 14px 36px rgba(80,70,140,.14),inset 0 2px 9px rgba(255,255,255,.32)}
+.qm-av{border-color:rgba(255,255,255,.35)}
+.qm-sw{border-color:rgba(255,255,255,.40)}
+/* 3) 小字/图标色：背景图上默认加深保可读；她自选后全站小字与图标跟随 */
+#settingsPage.page-bg-on .set-item-sub,#settingsPage.page-bg-on .set-item-sum,#settingsPage.page-bg-on .set-chev,
+#settingsPage.page-bg-on .s-row-sub,#settingsPage.page-bg-on .slider-val{
+ color:color-mix(in srgb,var(--text) 68%,transparent);
+ text-shadow:0 1px 7px color-mix(in srgb,var(--bg) 65%,transparent)}
+html.smallc-text .set-item-sub,html.smallc-text .set-item-sum,html.smallc-text .set-chev,
+html.smallc-text .s-row-sub,html.smallc-text .skill-row-sub,html.smallc-text .page-bg-state,
+html.smallc-text .slider-val,html.smallc-text .msg-time,html.smallc-text .fontc-pick,
+html.smallc-text .fontc-val,html.smallc-text .header-sub,html.smallc-text .empty-tip,
+html.smallc-text #regen-row button{color:var(--small-text-color)!important}
+html.smallc-icon .set-chip,html.smallc-icon .nav-icon,html.smallc-icon .hbtn,html.smallc-icon .ibtn{
+ color:var(--small-icon-color)!important}
+/* 4) 条件设置折叠：没点开就不占地方 */
+.cond-fold{display:none!important}
+</style>
+<script>
+(function(){
+if(window.__qiCondFold)return;window.__qiCondFold=1;
+/* ── 小字/图标颜色自选（设置→外观→字体分区里注入，存 z_smallColor 随备份走）── */
+var cfg={text:'',icon:''};
+try{var s=JSON.parse(localStorage.getItem('z_smallColor')||'{}');if(s&&typeof s==='object')for(var k in cfg)if(k in s)cfg[k]=s[k];}catch(e){}
+function save(){try{localStorage.setItem('z_smallColor',JSON.stringify(cfg));}catch(e){}}
+function applySmall(){
+ var r=document.documentElement;
+ [['text','--small-text-color','smallc-text'],['icon','--small-icon-color','smallc-icon']].forEach(function(t){
+  if(cfg[t[0]]){r.style.setProperty(t[1],cfg[t[0]]);r.classList.add(t[2]);}
+  else{r.style.removeProperty(t[1]);r.classList.remove(t[2]);}
+ });
+ [['text','smallTextPick','.set-item-sub'],['icon','smallIconPick','.set-chip']].forEach(function(t){
+  var p=document.getElementById(t[1]);if(!p)return;
+  if(cfg[t[0]])p.value=cfg[t[0]];
+  else{var el=document.querySelector(t[2]);if(el){var c=getComputedStyle(el).color.match(/\d+/g);if(c)p.value='#'+c.slice(0,3).map(function(n){return (+n).toString(16).padStart(2,'0');}).join('');}}
+ });
+}
+function injectSmallPickers(){
+ var sec=document.getElementById('fontCustomSection');if(!sec||document.getElementById('smallTextPick'))return;
+ var card=sec.querySelector('.s-card');if(!card)return;
+ var row=document.createElement('div');row.className='fontc-row';row.style.cssText='gap:16px;justify-content:flex-start';
+ row.innerHTML='<label class="fontc-pick"><input type="color" id="smallTextPick" value="#8a8496">小字颜色</label>'
+  +'<label class="fontc-pick"><input type="color" id="smallIconPick" value="#a89cae">图标颜色</label>'
+  +'<button type="button" class="bg-mode-btn" id="smallColorReset" style="flex:0 0 auto;padding:8px 12px;margin-left:auto">恢复默认</button>';
+ card.appendChild(row);
+ [['text','smallTextPick'],['icon','smallIconPick']].forEach(function(t){
+  document.getElementById(t[1]).addEventListener('input',function(){cfg[t[0]]=this.value;save();applySmall();});
+ });
+ document.getElementById('smallColorReset').addEventListener('click',function(){cfg={text:'',icon:''};save();applySmall();});
+}
+/* ── 条件折叠：短信专属（气泡色/备注/玻璃三滑杆）点「短信」才展开；气泡透明度选了半磨砂/液态玻璃才展开 ── */
+function rowOf(id){var el=document.getElementById(id);return el?el.closest('.s-row'):null;}
+function wrapFold(els){
+ els=els.filter(Boolean);if(!els.length||els[0].parentNode.querySelector(':scope > .cond-fold-wrap'))return null;
+ var wrap=document.createElement('div');wrap.className='cond-fold-wrap';
+ els[0].parentNode.insertBefore(wrap,els[0]);
+ els.forEach(function(el){wrap.appendChild(el);});
+ return wrap;
+}
+var smsWrap=null,opacityRow=null;
+function setupFolds(){
+ if(!smsWrap){
+  var picker=document.getElementById('imBubbleUserPicker');
+  var pickerRow=picker?picker.closest('label').parentNode:null;
+  smsWrap=wrapFold([pickerRow,rowOf('imNameInput'),rowOf('imGlassTransSlider'),rowOf('imGlassBlurSlider'),rowOf('imGlassHiSlider')]);
+ }
+ if(!opacityRow)opacityRow=rowOf('opacitySlider');
+ syncFolds();
+}
+function syncFolds(){
+ var sms=document.documentElement.classList.contains('chat-imessage');
+ if(smsWrap)smsWrap.classList.toggle('cond-fold',!sms);
+ var mat='solid';try{mat=(typeof bubbleMaterial==='function')?bubbleMaterial():(localStorage.getItem('z_bubbleMaterial')||'solid');}catch(e){}
+ if(opacityRow)opacityRow.classList.toggle('cond-fold',mat==='solid');
+}
+injectSmallPickers();
+setupFolds();
+applySmall();
+/* 聊天样式/材质切换都走 applyAppearance 改 html 类，盯着类变化同步折叠 */
+new MutationObserver(syncFolds).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+['chatStyleClassic','chatStyleSms','matSolid','matFrost','matGlass'].forEach(function(id){
+ var b=document.getElementById(id);if(b)b.addEventListener('click',function(){setTimeout(syncFolds,0);});
+});
+})();
+</script>
 </body>
 </html>
