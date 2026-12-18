@@ -16629,11 +16629,67 @@ document.getElementById('msgInput').addEventListener('paste',e=>{
 document.getElementById('imgPreview').addEventListener('click',()=>document.getElementById('imgPreview').classList.remove('show'));
 
 // ══ 发文件 ══
+// .docx 是 zip 包着的 XML，不能按纯文本读（会乱码）；这里自己拆包抽正文，不引外部库
+async function extractDocxText(file){
+  const buf = await file.arrayBuffer();
+  const dv = new DataView(buf);
+  const u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for(let i = buf.byteLength - 22; i >= 0 && i >= buf.byteLength - 22 - 65536; i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('不是有效的 docx 文件');
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  let entry = null;
+  const dec = new TextDecoder();
+  for(let n = 0; n < count && p + 46 <= buf.byteLength; n++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const compSize = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const localOff = dv.getUint32(p + 42, true);
+    const entryName = dec.decode(u8.subarray(p + 46, p + 46 + nameLen));
+    if(entryName === 'word/document.xml'){ entry = {method, compSize, localOff}; break; }
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  if(!entry) throw new Error('docx 里没找到正文');
+  const lnLen = dv.getUint16(entry.localOff + 26, true);
+  const leLen = dv.getUint16(entry.localOff + 28, true);
+  const dataStart = entry.localOff + 30 + lnLen + leLen;
+  const comp = u8.subarray(dataStart, dataStart + entry.compSize);
+  let xmlBytes;
+  if(entry.method === 0){
+    xmlBytes = comp;
+  } else if(entry.method === 8){
+    const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    xmlBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  } else {
+    throw new Error('docx 压缩方式不支持');
+  }
+  let xml = dec.decode(xmlBytes);
+  xml = xml.replace(/<w:tab[^>]*\/>/g, '\t')
+           .replace(/<w:br[^>]*\/>/g, '\n')
+           .replace(/<\/w:p>/g, '\n')
+           .replace(/<[^>]+>/g, '');
+  xml = xml.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+           .replace(/&apos;/g, "'")
+           .replace(/&#(\d+);/g, (m, c) => String.fromCodePoint(+c))
+           .replace(/&#x([0-9a-fA-F]+);/g, (m, c) => String.fromCodePoint(parseInt(c, 16)))
+           .replace(/&amp;/g, '&');
+  return xml.replace(/\n{3,}/g, '\n\n').trim();
+}
 document.getElementById('docBtn').addEventListener('click',()=>document.getElementById('docInput').click());
 document.getElementById('docInput').addEventListener('change', async e=>{
   const file = e.target.files[0]; if(!file) return; e.target.value='';
   const name = file.name;
   const ext = name.split('.').pop().toLowerCase();
+  if(ext === 'doc' || ext === 'rtf'){
+    showToast('老式 .' + ext + ' 读不了，先转成 docx / PDF / txt 再发');
+    return;
+  }
   headerSub.textContent = '正在读取文件…';
 
   // 文件消息气泡
@@ -16660,8 +16716,9 @@ document.getElementById('docInput').addEventListener('change', async e=>{
       const reply = await callAPI(`（糯糯发来了一个PDF文件"${name}"，请阅读并回应她）`, [block]);
       hideTyping(); headerSub.textContent='在线';
     } else {
-      // 文本类文件，直接读文字内容拼进消息
-      const text = await file.text();
+      // docx 拆包抽正文；其余文本类直接读文字内容拼进消息
+      const text = ext === 'docx' ? await extractDocxText(file) : await file.text();
+      if(!text) throw new Error('文件里没读到文字');
       showTyping();
       const reply = await callAPI(`（糯糯发来了一个文件"${name}"，内容如下，请阅读并回应她）\n\n${text}`);
       hideTyping(); headerSub.textContent='在线';
