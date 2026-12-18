@@ -18,6 +18,12 @@ const perms = {
   NSMicrophoneUsageDescription: '语音输入和通话',
   NSLocationWhenInUseUsageDescription: '让夏辞知道你大概在哪座城市',
   NSHealthShareUsageDescription: '让夏辞知道你今天走了多少步、睡得好不好',
+  NSCalendarsUsageDescription: '让夏辞看你接下来的安排，也能帮你记日程',
+  NSCalendarsFullAccessUsageDescription: '让夏辞看你接下来的安排，也能帮你记日程',
+  NSCalendarsWriteOnlyAccessUsageDescription: '让夏辞帮你把事情记进日历',
+  NSRemindersUsageDescription: '让夏辞帮你记提醒事项',
+  NSRemindersFullAccessUsageDescription: '让夏辞帮你记提醒事项',
+  NSContactsUsageDescription: '让夏辞帮你找联系人',
 };
 for (const [k, v] of Object.entries(perms)) {
   if (!plist.includes(`<key>${k}</key>`)) {
