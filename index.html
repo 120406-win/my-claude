@@ -648,8 +648,8 @@
     html.mf-on .settings-page.show.mf-push-in { animation: mfPushIn .38s cubic-bezier(.22,1,.36,1); }
     html.mf-on .settings-page.show.mf-pop-in { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
     html.mf-on #app.mf-pop-in { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
-    @keyframes mfPushIn { from { opacity:.35; transform:translateX(64px) scale(.992); } to { opacity:1; transform:none; } }
-    @keyframes mfPopIn { from { opacity:.35; transform:translateX(-48px) scale(.992); } to { opacity:1; transform:none; } }
+    @keyframes mfPushIn { from { opacity:1; transform:translateX(64px) scale(.992); } to { opacity:1; transform:none; } }
+    @keyframes mfPopIn { from { opacity:1; transform:translateX(-48px) scale(.992); } to { opacity:1; transform:none; } }
     @media (prefers-reduced-motion: reduce) {
       .msg-row, .settings-page.show, .mf-dissolve, html.mf-on .msg-row.mf-in,
       html.mf-on .settings-page.show.mf-push-in, html.mf-on .settings-page.show.mf-pop-in, html.mf-on #app.mf-pop-in { animation:none !important; }
