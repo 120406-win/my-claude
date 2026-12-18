@@ -5014,8 +5014,11 @@ function refreshLiquidGlassBtn(){
   if(b){ b.textContent = liquidGlassOn() ? '开' : '关'; b.style.borderColor = liquidGlassOn() ? 'var(--accent)' : 'transparent'; }
 }
 function lgWanted(){ return liquidGlassOn() && !lgFailed; }
-function lgIsImage(){ return cfg.bgMode === 'image' && !!cfg.bgImage; }
+function lgSmsBg(){ try{ return (typeof chatStyleSms === 'function' && chatStyleSms() && typeof loadPageBgs === 'function') ? (loadPageBgs().sms || '') : ''; }catch(e){ return ''; } }
+function lgIsImage(){ return !!lgSmsBg() || (cfg.bgMode === 'image' && !!cfg.bgImage); }
 function lgTexKeyNow(){
+  const sms = lgSmsBg();
+  if(sms) return 'sms:' + sms;
   if(lgIsImage()) return 'img:' + cfg.bgImage;
   return 'proc:' + cfg.bgMode + ':' + cfg.theme + ':' + cfg.bgColor + ':' + (localStorage.getItem('z_accentCustom') || '');
 }
@@ -5170,7 +5173,7 @@ function lgEnsureTexture(){
   if(lgTexSrc === key) return false; // 图片正在加载
   lgTexSrc = key; lgTexReady = false;
   if(!lgIsImage()){ const ok = lgProcTexture(); if(!ok) lgFailed = true; return ok; }
-  const src = cfg.bgImage;
+  const src = lgSmsBg() || cfg.bgImage;
   const img = new Image();
   img.onload = ()=>{
     if(lgTexSrc !== key || !lgGl) return;
@@ -5209,10 +5212,12 @@ function lgTick(now){
   gl.uniform1i(lgU.tex, 0);
   gl.uniform2f(lgU.res, w, h);
   gl.uniform2f(lgU.imgSize, lgImgSize[0], lgImgSize[1]);
-  gl.uniform1f(lgU.dim, lgIsImage() ? (cfg.bgDim || 0) / 100 : 0);
+  gl.uniform1f(lgU.dim, lgSmsBg() ? ((typeof pageBgDim === 'function' ? pageBgDim() : 22) / 100) : (lgIsImage() ? (cfg.bgDim || 0) / 100 : 0));
   gl.uniform1f(lgU.t, now / 1000);
   gl.enable(gl.SCISSOR_TEST);
-  ['.header', '.composer-capsule'].forEach(sel=>{
+  /* 短信样式下顶栏不整条涂折射（会盖住短信背景图、显得奶白发闷），
+     只画输入胶囊；备注/通话钮走 clear 玻璃 CSS，背景原样透进来 */
+  ((typeof chatStyleSms === 'function' && chatStyleSms()) ? ['.composer-capsule'] : ['.header', '.composer-capsule']).forEach(sel=>{
     const el = document.querySelector('#app > ' + sel) || document.querySelector(sel);
     if(!el) return;
     const r = el.getBoundingClientRect();
@@ -5618,6 +5623,7 @@ function applyPageBg(){
   }
   const slider = document.getElementById('pageBgDimSlider'); if(slider) slider.value = pageBgDim();
   const val = document.getElementById('pageBgDimVal'); if(val) val.textContent = pageBgDim() + '%';
+  try{ if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass(); }catch(e){}
 }
 function renderPageBgList(){
   const box = document.getElementById('pageBgList');
@@ -21095,6 +21101,142 @@ if(wrap&&typeof MutationObserver!=='undefined'){
 }
 window.addEventListener('resize',queue);
 window.addEventListener('orientationchange',queue);
+})();
+</script>
+<style>
+/* ══ 2026-12-19 iOS Liquid Glass「clear」版整改（她说不够玻璃）══
+   苹果官方 Liquid Glass 不是开源的：它是 iOS 26 系统材质（SwiftUI glassEffect），
+   网页拿不到。开源的是社区复刻（多为 MIT，如 nikdelvin/liquid-glass、
+   nordify/css-liquid-glass、deepika-builds/liquid-glass），共同配方：
+   中心几乎全透、只在边缘弯折背景（折射）+ 边缘高光 + 一点色散彩边，
+   而不是整片奶白磨砂。真折射靠 backdrop-filter:url(SVG位移)，
+   只有 Chromium 支持，iOS Safari 不支持（硬上会把模糊也弄丢），
+   所以 iPhone 上走 clear 玻璃 CSS：填充降到一成、模糊变小、
+   饱和/亮度拉高、菲涅尔边缘反光（中心透、边缘亮）+ 色散细边；
+   Chromium 桌面再叠 SVG 位移折射（下方脚本，思路借社区、代码自写）。 */
+/* ── 备注框 + 电话/视频钮 + 输入胶囊：clear 玻璃 ── */
+.im-name,.im-cam,html.chat-imessage .composer-capsule{
+ border:1px solid rgba(255,255,255,.55)!important;
+ background:
+  radial-gradient(130% 170% at 50% -45%,rgba(255,255,255,.55),rgba(255,255,255,.10) 40%,rgba(255,255,255,0) 62%),
+  linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 42%,rgba(170,195,235,.07) 78%,rgba(255,255,255,.16)),
+  rgba(220,232,250,.10)!important;
+ backdrop-filter:blur(3px) saturate(215%) brightness(1.10) contrast(1.03)!important;
+ -webkit-backdrop-filter:blur(3px) saturate(215%) brightness(1.10) contrast(1.03)!important;
+ box-shadow:
+  inset 0 1.5px 1px rgba(255,255,255,.98),
+  inset 0 -1.5px 1.5px rgba(255,255,255,.70),
+  inset 1.5px 0 2px rgba(255,255,255,.55),
+  inset -1.5px 0 2px rgba(255,255,255,.45),
+  inset 3px 0 5px rgba(125,205,255,.20),
+  inset -3px 0 5px rgba(255,155,205,.16),
+  inset 0 8px 13px rgba(255,255,255,.20),
+  inset 0 -9px 14px rgba(105,130,185,.16),
+  0 8px 20px rgba(45,60,105,.18),
+  0 1.5px 4px rgba(45,60,105,.14)!important}
+.im-name::before,.im-cam::before{
+ background:
+  radial-gradient(100% 78% at 50% -28%,rgba(255,255,255,.85),rgba(255,255,255,0) 54%),
+  linear-gradient(118deg,rgba(255,255,255,.38),rgba(255,255,255,0) 38%),
+  radial-gradient(95% 65% at 50% 128%,rgba(255,255,255,.50),rgba(255,255,255,0) 62%);
+ box-shadow:
+  inset 0 0 0 1px rgba(255,255,255,.22),
+  inset 0 3px 5px rgba(255,255,255,.45),
+  inset 0 -4px 7px rgba(128,154,202,.20),
+  inset 3px 0 6px rgba(255,255,255,.30),
+  inset -3px 0 6px rgba(118,144,192,.16)}
+/* ── 短信气泡：中心更透、边缘着色反光（菲涅尔），模糊滑杆按 55% 生效更清透 ── */
+html.chat-imessage .msg-row.user .msg,html.chat-imessage .msg-row.user .voice-bubble,
+html.im-tail-integrated.chat-imessage .msg-row.user .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.user .voice-bubble.im-tail::before{
+ background:
+  radial-gradient(125% 150% at 50% 50%,rgba(255,255,255,0) 52%,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 46%),transparent) 100%),
+  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .20)),rgba(255,255,255,0) 42%),
+  linear-gradient(140deg,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 84%),transparent),color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 40%),transparent))!important}
+html.chat-imessage .msg-row.ai .msg,html.chat-imessage .msg-row.ai .voice-bubble,
+html.im-tail-integrated.chat-imessage .msg-row.ai .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.ai .voice-bubble.im-tail::before{
+ background:
+  radial-gradient(125% 150% at 50% 50%,rgba(255,255,255,0) 52%,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 48%),transparent) 100%),
+  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .22)),rgba(255,255,255,0) 44%),
+  linear-gradient(140deg,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 86%),transparent),color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 38%),transparent))!important}
+html.chat-imessage .msg-row .msg,html.chat-imessage .msg-row .voice-bubble{
+ box-shadow:
+  inset 0 1.5px 1px rgba(255,255,255,calc(var(--im-glass-hi) * .95)),
+  inset 0 -1.5px 2px rgba(255,255,255,calc(var(--im-glass-hi) * .55)),
+  inset 1.5px 0 2px rgba(255,255,255,calc(var(--im-glass-hi) * .42)),
+  inset -1.5px 0 2px rgba(255,255,255,calc(var(--im-glass-hi) * .34)),
+  inset 3px 0 6px rgba(125,205,255,calc(var(--im-glass-hi) * .16)),
+  inset -3px 0 6px rgba(255,155,205,calc(var(--im-glass-hi) * .13)),
+  inset 0 9px 15px rgba(255,255,255,calc(var(--im-glass-hi) * .18)),
+  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .07)),
+  0 6px 18px rgba(30,35,70,.10)!important}
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail{
+ background:transparent!important;box-shadow:none!important}
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail::after,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::after{
+ background:
+  radial-gradient(135% 100% at 50% -30%,rgba(255,255,255,calc(var(--im-glass-hi) * .34)),rgba(255,255,255,0) 52%),
+  radial-gradient(110% 80% at 50% 132%,rgba(255,255,255,calc(var(--im-glass-hi) * .28)),rgba(255,255,255,0) 60%);
+ box-shadow:
+  inset 0 1.5px 1px rgba(255,255,255,calc(var(--im-glass-hi) * .95)),
+  inset 0 -1.5px 2px rgba(255,255,255,calc(var(--im-glass-hi) * .55)),
+  inset 2px 0 6px rgba(255,255,255,calc(var(--im-glass-hi) * .30)),
+  inset -2px 0 6px rgba(20,24,60,calc(var(--im-glass-hi) * .05)),
+  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .07))}
+/* 无尾气泡的镜面斜光层（有尾的走一体化 ::after，不重复） */
+html.chat-imessage .msg-row .msg:not(.im-tail)::after,
+html.chat-imessage .msg-row .voice-bubble:not(.im-tail)::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:
+  radial-gradient(135% 100% at 50% -30%,rgba(255,255,255,calc(var(--im-glass-hi) * .34)),rgba(255,255,255,0) 52%),
+  linear-gradient(118deg,rgba(255,255,255,calc(var(--im-glass-hi) * .22)),rgba(255,255,255,0) 36%),
+  radial-gradient(110% 80% at 50% 132%,rgba(255,255,255,calc(var(--im-glass-hi) * .26)),rgba(255,255,255,0) 60%)}
+html.chat-imessage .msg-row.gb-live .msg,html.chat-imessage .msg-row.gb-live .voice-bubble,
+html.im-tail-integrated.chat-imessage .msg-row.gb-live .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.gb-live .voice-bubble.im-tail::before{
+ backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(195%) brightness(1.08) contrast(1.03)!important;
+ -webkit-backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(195%) brightness(1.08) contrast(1.03)!important}
+/* Chromium 桌面真折射（JS 探活后加 .lg-svg；iOS 不加，保住上面的 clear 玻璃） */
+html.lg-svg .im-name,html.lg-svg .im-cam,html.lg-svg.chat-imessage .composer-capsule{
+ backdrop-filter:url(#qiLiquidLens) blur(1.5px) saturate(200%) brightness(1.09)!important}
+</style>
+<script>
+(function(){
+if(window.__qiLiquidSvg)return;window.__qiLiquidSvg=1;
+/* SVG 位移折射只在真 Chromium 上启用：iOS 所有浏览器都是 WebKit，
+   backdrop-filter:url() 不支持，硬上可能整条失效把模糊也弄丢，故按 UA 严挡 */
+var ua=navigator.userAgent||'';
+var chromium=/(Chrome|Chromium|Edg)\//.test(ua)&&!/CriOS|EdgiOS|iPhone|iPad|iPod/.test(ua);
+if(!chromium)return;
+try{
+ var probe=document.createElement('div');
+ probe.style.cssText='backdrop-filter:url(#probe)';
+ if(!probe.style.backdropFilter)return;
+ /* 位移图：中心中性灰（不弯），越靠边缘越把背景往里拉（透镜边缘折射），
+    R 通道管横移、G 通道管纵移，128=不动（社区复刻的通用配方，自写生成） */
+ var S=160,cv=document.createElement('canvas');cv.width=cv.height=S;
+ var ctx=cv.getContext('2d');if(!ctx)return;
+ var img=ctx.createImageData(S,S);
+ for(var y=0;y<S;y++)for(var x=0;x<S;x++){
+  var nx=x/(S-1)*2-1,ny=y/(S-1)*2-1;
+  var ex=Math.sign(nx)*Math.pow(Math.abs(nx),6),ey=Math.sign(ny)*Math.pow(Math.abs(ny),6);
+  var i=(y*S+x)*4;
+  img.data[i]=128-ex*110;img.data[i+1]=128-ey*110;img.data[i+2]=128;img.data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('width','0');svg.setAttribute('height','0');
+ svg.setAttribute('aria-hidden','true');
+ svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+ svg.innerHTML='<defs><filter id="qiLiquidLens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">'
+  +'<feImage href="'+cv.toDataURL()+'" x="-20%" y="-20%" width="140%" height="140%" preserveAspectRatio="none" result="map"/>'
+  +'<feDisplacementMap in="SourceGraphic" in2="map" scale="-70" xChannelSelector="R" yChannelSelector="G"/>'
+  +'</filter></defs>';
+ document.body.appendChild(svg);
+ document.documentElement.classList.add('lg-svg');
+}catch(e){}
 })();
 </script>
 </body>
