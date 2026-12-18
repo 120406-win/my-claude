@@ -14568,6 +14568,7 @@ function makePhotoStack(srcs){
   w.addEventListener('click', e=>{
     if(window.__suppressImgClick && Date.now() - window.__suppressImgClick < 900) return;
     if(!w.classList.contains('open')){ w.classList.add('open'); chatWrap.scrollTop = chatWrap.scrollHeight; return; }
+    if(e.target.closest('.im-stacklabel')){ w.classList.remove('open'); return; }
     const img = e.target.closest('img'); if(!img) return;
     document.getElementById('imgPreviewEl').src = img.src;
     document.getElementById('imgPreview').classList.add('show');
