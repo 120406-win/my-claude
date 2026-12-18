@@ -7,11 +7,17 @@
     "sync-www": "node scripts/sync-www.mjs"
   },
   "dependencies": {
+    "@capacitor-community/contacts": "8.0.0",
     "@capacitor/camera": "9.0.1",
+    "@capacitor/clipboard": "9.0.2",
     "@capacitor/core": "9.2.0",
+    "@capacitor/device": "9.0.2",
     "@capacitor/geolocation": "9.0.0",
     "@capacitor/ios": "9.2.0",
     "@capacitor/keyboard": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0",
+    "@capgo/capacitor-calendar": "9.1.0",
+    "@capgo/capacitor-flash": "9.0.1",
     "@capgo/capacitor-health": "9.0.1"
   },
   "devDependencies": {
