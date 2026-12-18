@@ -1476,7 +1476,6 @@
     html.chat-imessage .chat-wrap{background:var(--im-bg);padding:10px 14px 18px;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
     html.chat-imessage.im-bg-on #app{background-size:cover;background-position:center;background-repeat:no-repeat}
     html.chat-imessage.im-bg-on .header,html.chat-imessage.im-bg-on .chat-wrap{background:transparent!important}
-    html.chat-imessage.im-bg-on .msg.im-tail::after,html.chat-imessage.im-bg-on .voice-bubble.im-tail::after{display:none}
     html.chat-imessage #app{overflow-x:hidden}
     html.chat-imessage .msg-row{max-width:100%}
     html.chat-imessage #chatWatermark,html.chat-imessage .chat-charm{display:none!important}
@@ -1493,12 +1492,10 @@
     html.chat-imessage .voice-bubble{position:relative;padding:8px 14px;border-radius:22px;box-shadow:none!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-width:150px}
     html.chat-imessage .msg-row.user .voice-bubble{background:var(--im-blue)!important;color:var(--im-blue-text)}
     html.chat-imessage .msg-row.ai .voice-bubble{background:var(--im-grey)!important;color:var(--im-grey-text)}
-    html.chat-imessage .msg.im-tail::before,html.chat-imessage .voice-bubble.im-tail::before{content:"";position:absolute;bottom:0;width:20px;height:20px;background:inherit;z-index:-1}
-    html.chat-imessage .msg.im-tail::after,html.chat-imessage .voice-bubble.im-tail::after{content:"";position:absolute;bottom:0;width:26px;height:20px;background:var(--im-bg);z-index:-1}
-    html.chat-imessage .msg-row.user .im-tail::before{right:-7px;border-bottom-left-radius:16px 14px}
-    html.chat-imessage .msg-row.user .im-tail::after{right:-26px;border-bottom-left-radius:10px}
-    html.chat-imessage .msg-row.ai .im-tail::before{left:-7px;border-bottom-right-radius:16px 14px}
-    html.chat-imessage .msg-row.ai .im-tail::after{left:-26px;border-bottom-right-radius:10px}
+    /* 尾巴形状直接做进 SVG 遮罩（旧版靠底色 ::after 挖弧，背景图下挖不掉变方块）；纯色/背景图通用，弧线与旧版一致 */
+    html.chat-imessage .msg-row .msg.im-tail::before,html.chat-imessage .msg-row .voice-bubble.im-tail::before{content:"";position:absolute;top:auto;bottom:0;width:20px;height:20px;border:none;z-index:-1;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M0 0h13v10a10 10 0 0 0 7 9.54V20H0z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M0 0h13v10a10 10 0 0 0 7 9.54V20H0z'/%3E%3C/svg%3E");-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+    html.chat-imessage .msg-row.user .msg.im-tail::before,html.chat-imessage .msg-row.user .voice-bubble.im-tail::before{right:-7px;left:auto;transform:none;background:var(--im-blue)}
+    html.chat-imessage .msg-row.ai .msg.im-tail::before,html.chat-imessage .msg-row.ai .voice-bubble.im-tail::before{left:-7px;right:auto;transform:scaleX(-1);background:var(--im-grey)}
     html.chat-imessage .typing-dots span{background:#787880}
     .im-tapbadge{position:absolute;top:-14px;width:30px;height:30px;border-radius:50%;background:#e5e6eb;color:#55555c;display:grid;place-items:center;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.12);z-index:5;animation:imPop .3s cubic-bezier(.2,.9,.25,1.3) backwards}
     .im-tapbadge::after{content:'';position:absolute;bottom:-3px;width:9px;height:9px;border-radius:50%;background:inherit}
