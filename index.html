@@ -2003,7 +2003,7 @@
         </div>
         <div class="s-row">
           <div>
-            <div class="s-row-label">桌宠</div>
+            <div class="s-row-label">桌宠</div><div class="s-row-sub">辞在界面里溜达 · 随时开 / 关</div>
           </div>
           <button id="deskPetBtn" class="bg-mode-btn" onclick="toggleDeskPet()" style="min-width:60px;">开</button>
         </div>
@@ -3898,6 +3898,7 @@ function enterApp(){
   const app = document.getElementById('app'); app.classList.add('show');
   setTimeout(()=>{ sp.style.display = 'none'; }, 900);
   navTo('home'); // 开屏之后先回到星空首页
+  if(typeof initDeskPet==='function') initDeskPet(); // 开屏结束才放桌宠出来
 }
 function spawnSplashRipple(x, y){
   const sp = document.getElementById('splash'); if(!sp) return;
@@ -4249,7 +4250,7 @@ function petPlay(name, ms, line){
 }
 function petBounds(){
   const w=innerWidth, h=innerHeight;
-  return { x0:6, x1:Math.max(6,w-78), y0:Math.max(70,h-260), y1:Math.max(80,h-150) };
+  return { x0:6, x1:Math.max(6,w-78), y0:96, y1:Math.max(120,h-176) }; // 全屏溜达：避开顶栏与输入框
 }
 function petPickTarget(){
   const b=petBounds();
@@ -4262,10 +4263,10 @@ function petIdleNext(now){
   if(idleFor>90000){ petPlay('sleep',14000,'sleep'); return; }
   if(idleFor>55000){ petPlay(Math.random()<.5?'lie':'lean',9000,'sit'); return; }
   if(idleFor>32000 && r<.45){ petPlay(Math.random()<.5?'sit':'sit_think',7000,'sit'); return; }
-  if(r<.42){ petPickTarget(); return; }
+  if(r<.66){ petPickTarget(); return; }
   if(r<.58){ const life=['drink','eat','phone','read','stretch','peek','confused','like','back'];
     const a=life[Math.floor(Math.random()*life.length)]; petPlay(a,4200,a); return; }
-  pet.state='idle'; pet.until=now+2200+Math.random()*3800; petSetAction('idle');
+  pet.state='idle'; pet.until=now+1400+Math.random()*2600; petSetAction('idle');
 }
 function petPose(t){
   if(!petBody) return;
@@ -4295,7 +4296,7 @@ function petTick(t){
       const dx=pet.tx-pet.x, dy=pet.ty-pet.y, d=Math.hypot(dx,dy);
       if(d<3){ pet.state='idle'; pet.until=t+1600+Math.random()*3000; petSetAction('idle'); }
       else{
-        const sp=0.04*dt;
+        const sp=0.055*dt;
         pet.x+=dx/d*Math.min(sp,d); pet.y+=dy/d*Math.min(sp,d);
         if(Math.abs(dx)>2) pet.face=dx<0?-1:1;
         pet.phase+=dt*0.014;
@@ -4336,6 +4337,7 @@ function petTap(head){
 }
 function initDeskPet(){
   refreshDeskPetBtn();
+  if(typeof splashGone!=='undefined' && !splashGone) return; // 开屏界面绝不出现桌宠
   if(!deskPetOn()){ if(petEl){ petEl.remove(); petEl=null; petLayers=[]; } if(petRAF) cancelAnimationFrame(petRAF); petRAF=0; return; }
   if(petEl) return;
   petEl=document.createElement('div'); petEl.id='deskPet'; petEl.dataset.action='idle';
