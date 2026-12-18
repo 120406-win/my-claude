@@ -11687,7 +11687,10 @@ async function playTrack(id, keepPos, isErrRetry){
   const d2 = loadMusic(); // 等待期间歌单可能被改过，写 lastId 前重读，别用旧快照覆盖
   d2.lastId = id;
   storeMusic(d2);
-  a.play().catch(()=>showToast('这首歌放不出来 qwq 换个来源试试'));
+  a.play().catch(()=>{
+    if(src.indexOf('http://') === 0){ a.src = 'https://' + src.slice(7); a.play().catch(()=>showToast('这首歌放不出来 qwq 链接可能是 http 被拦了，换个来源试试')); }
+    else showToast('这首歌放不出来 qwq 换个来源试试');
+  });
   renderMusic();
   if(!t.synced && !t.plain && t.title && !(t.url && t.url.indexOf('somafm.com') >= 0)) fetchLyrics(false);
 }
@@ -11718,8 +11721,7 @@ function lazyCarouselCover(trackId, img){
   const d = loadMusic();
   const t = d.tracks.find(x => x.id === trackId);
   if(!t || t.cover || !t.gdSource || !t.gdId) return;
-  gdApi('types=pic&source=' + encodeURIComponent(t.gdSource) + '&id=' + encodeURIComponent(t.gdId)).then(j => {
-    const url = j && j.url;
+  fetchTrackCover(t).then(url => {
     if(!url) return;
     const probe = new Image();
     probe.onload = () => {
@@ -11990,7 +11992,14 @@ async function fetchLyrics(manual){
   if(!t.title){ if(manual) showToast('这首还没有歌名，找不到歌词'); return; }
   lyrBusy = true;
   try{
-    const got = await queryLrclib(t.title, t.artist || '');
+    let got = null;
+    if(t.gdSource === 'netease' && t.gdId){
+      try{
+        const r = await backendFetch('/netease/lyric', { id: t.gdId });
+        if(r && r.lyric) got = { synced: r.lyric, plain: '' };
+      }catch(e){}
+    }
+    if(!got) got = await queryLrclib(t.title, t.artist || '');
     if(got){
       const d = loadMusic();
       const tr = d.tracks.find(x=>x.id===t.id);
@@ -12068,17 +12077,53 @@ function fixMojibake(s){
   }
   return str;
 }
-// ══ 全网找歌：聚合接口（GD Studio）网易云搜索（QQ 等源已不支持现取）；直链会过期，存源+id，播放时现取 ══
+// ══ 全网找歌：后端网易云搜索/取链（gdstudio 已宕机，gdApi 只留作兜底）；直链会过期，存源+id，播放时现取 ══
 let gdItems = [], gdBusy = false;
 const GD_SOURCE_NAMES = { netease:'网易云', tencent:'QQ音乐', kugou:'酷狗', kuwo:'酷我' };
+function fetchTimeout(url, ms){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal }).finally(()=>clearTimeout(timer));
+}
 async function gdApi(params){
-  const r = await fetch('https://music-api.gdstudio.xyz/api.php?' + params);
-  return r.json();
+  // 先走后端代理（workers.dev 她魔法开着是通的）；后端没部署/没开魔法时直连兜底
+  try{
+    const out = await Promise.race([
+      backendFetch('/gd/api', { params }),
+      new Promise((_, rej)=>setTimeout(()=>rej(new Error('timeout')), 18000))
+    ]);
+    return out.data;
+  }catch(e){
+    const r = await fetchTimeout('https://music-api.gdstudio.xyz/api.php?' + params, 15000);
+    return r.json();
+  }
+}
+// 后端网易云搜索结果映射成旧搜索形状（artist 数组、url_id、pic），渲染/配源代码不用改
+function mapNeSongs(songs){
+  return (Array.isArray(songs) ? songs : []).filter(x=>x && x.id).map(x=>({
+    name: x.name || '',
+    artist: x.artist ? String(x.artist).split(' / ') : [],
+    album: x.album || '',
+    source: 'netease',
+    url_id: x.id,
+    pic: x.picUrl || '',
+  }));
+}
+async function neSearchItems(q){
+  const r = await backendFetch('/netease/search', { keywords: q, limit: 10 });
+  return mapNeSongs(r && r.songs);
 }
 async function fetchGdUrl(source, id){
+  if(source !== 'netease') return '';
+  return neBackendUrl(id);
+}
+// 封面：后端网易云搜索按 id 对上 picUrl；非网易云源/搜不到就跳过不报错
+async function fetchTrackCover(t){
+  if(!t || t.gdSource !== 'netease' || !t.gdId) return '';
   try{
-    const j = await gdApi('types=url&source=' + encodeURIComponent(source) + '&id=' + encodeURIComponent(id) + '&br=320');
-    return (j && j.url) || '';
+    const items = await neSearchItems(((t.title || '') + ' ' + (t.artist || '')).trim());
+    const hit = items.find(x=>String(x.url_id) === String(t.gdId)) || items[0];
+    return (hit && hit.pic) || '';
   }catch(e){ return ''; }
 }
 async function searchGdMusic(){
@@ -12089,10 +12134,11 @@ async function searchGdMusic(){
   gdBusy = true;
   box.innerHTML = '<div style="font-size:12.5px;color:var(--text-pale);padding:10px 0 2px;">正在全网翻…</div>';
   try{
-    const lists = await Promise.all(['netease'].map(s => gdApi('types=search&source=' + s + '&name=' + encodeURIComponent(q) + '&count=10').catch(()=>[])));
+    let gdFailed = false;
+    const list = await neSearchItems(q).catch(()=>{ gdFailed = true; return []; });
     const seen = {};
     gdItems = [];
-    lists.forEach(list => { (Array.isArray(list) ? list : []).forEach(it => {
+    [list].forEach(list => { (Array.isArray(list) ? list : []).forEach(it => {
       if(!it || !it.url_id) return;
       const key = String(it.name || '') + '|' + (Array.isArray(it.artist) ? it.artist.join('/') : '');
       if(seen[key]) return;
@@ -12100,7 +12146,7 @@ async function searchGdMusic(){
       gdItems.push(it);
     }); });
     gdItems = gdItems.slice(0, 15);
-    if(!gdItems.length){ box.innerHTML = '<div style="font-size:12.5px;color:var(--text-pale);padding:10px 0 2px;">没找到，换个关键词试试</div>'; return; }
+    if(!gdItems.length){ box.innerHTML = '<div style="font-size:12.5px;color:var(--text-pale);padding:10px 0 2px;">' + (gdFailed ? '找歌的路堵了，看看魔法开没开' : '没找到，换个关键词试试') + '</div>'; if(gdFailed) showToast('找歌的路堵了，看看魔法'); return; }
     box.innerHTML = gdItems.map((it, i)=>'<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--border);">'
       + '<div style="flex:1;min-width:0;"><div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(it.name || '') + '</div>'
       + '<div style="font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((Array.isArray(it.artist) ? it.artist.join(' / ') : '') + (it.album ? ' · ' + it.album : '')) + '（' + (GD_SOURCE_NAMES[it.source] || it.source) + '）</div></div>'
@@ -12117,7 +12163,7 @@ async function addGdTrack(i, btn){
   if(d.tracks.some(t => (t.gdSource === it.source && String(t.gdId) === String(it.url_id)) || (t.title === it.name && t.artist === artist))){ showToast('这首已经在歌单里啦'); return; }
   if(btn){ btn.disabled = true; btn.textContent = '取链接…'; }
   const url = await fetchGdUrl(it.source, it.url_id);
-  d.tracks.unshift({ id:'t' + Date.now().toString(36) + Math.floor(Math.random()*999), title: String(it.name || '未知歌曲').slice(0, 120), artist: artist.slice(0, 80), url: url || '', gdSource: it.source, gdId: String(it.url_id), by:'lumi', ts:Date.now(), notes:[] });
+  d.tracks.unshift({ id:'t' + Date.now().toString(36) + Math.floor(Math.random()*999), title: String(it.name || '未知歌曲').slice(0, 120), artist: artist.slice(0, 80), url: url || '', gdSource: it.source, gdId: String(it.url_id), cover: it.pic || '', by:'lumi', ts:Date.now(), notes:[] });
   if(storeMusic(d)){ renderMusic(); showToast(url ? '加进歌单啦，点它就能放' : '先加进歌单了，放的时候现取链接'); }
   if(btn){ btn.disabled = false; btn.textContent = '加进歌单'; }
 }
@@ -12143,9 +12189,7 @@ async function gdFindBest(title, artist){
   const queries = [(title + ' ' + (artist || '')).trim(), title];
   for(const q of queries){
     if(!q) continue;
-    const lists = await Promise.all(['netease'].map(s => gdApi('types=search&source=' + s + '&name=' + encodeURIComponent(q) + '&count=10').catch(()=>[])));
-    const items = [];
-    lists.forEach(l => (Array.isArray(l) ? l : []).forEach(it => items.push(it)));
+    const items = await neSearchItems(q).catch(()=>[]);
     const best = pickGdMatch(items, title, artist);
     if(best) return best;
   }
@@ -12169,8 +12213,9 @@ async function resolveSharedSongGd(song){
     if(tr){
       if(!tr.gdSource){ tr.gdSource = it.source; tr.gdId = String(it.url_id); }
       if(!tr.url && url) tr.url = url;
+      if(!tr.cover && it.pic) tr.cover = it.pic;
     } else {
-      tr = { id:'t' + Date.now().toString(36) + Math.floor(Math.random()*999), title: String(it.name || song.title).slice(0, 120), artist: (artistStr || song.artist || '').slice(0, 80), url: url || '', gdSource: it.source, gdId: String(it.url_id), by:'zephyr', ts:Date.now(), notes:[] };
+      tr = { id:'t' + Date.now().toString(36) + Math.floor(Math.random()*999), title: String(it.name || song.title).slice(0, 120), artist: (artistStr || song.artist || '').slice(0, 80), url: url || '', gdSource: it.source, gdId: String(it.url_id), cover: it.pic || '', by:'zephyr', ts:Date.now(), notes:[] };
       d.tracks.unshift(tr);
     }
     if(storeMusic(d)){
@@ -15809,14 +15854,13 @@ function songCoverBad(img, trackId){
   const tr = d.tracks.find(x=>x.id===trackId);
   if(tr && tr.cover){ delete tr.cover; storeMusic(d); }
 }
-// 全网歌的封面：卡上先占位，背后从 GD 取一次封面图、先试加载成功才存进曲目并显示
+// 全网歌的封面：卡上先占位，背后从后端网易云搜索取一次封面图、先试加载成功才存进曲目并显示
 function ensureSongCover(trackId, img){
   if(!img) return;
   const d = loadMusic();
   const t = d.tracks.find(x=>x.id===trackId);
   if(!t || t.cover || !t.gdSource || !t.gdId) return;
-  gdApi('types=pic&source=' + encodeURIComponent(t.gdSource) + '&id=' + encodeURIComponent(t.gdId)).then(j=>{
-    const url = j && j.url;
+  fetchTrackCover(t).then(url=>{
     if(!url) return;
     const probe = new Image();
     probe.onload = ()=>{
