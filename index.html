@@ -1446,6 +1446,75 @@
     html.chat-imessage .composer-capsule{background:rgba(255,255,255,.42)!important;backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05)}
     html.chat-imessage .send-btn{background:var(--im-blue);color:#fff}
     html.chat-imessage .input-text{color:var(--im-ink)}
+
+/* ══ Music 2.0：软糯玻璃播放器（演示版装进栖）══ */
+#musicPage{--qm-accent:#7181C8;--qm-bubble:#F1E5F6;--qm-glass:rgba(241,229,246,.62);--qm-ink:#33355E;--qm-dim:#6B6E96;--qm-line:rgba(255,255,255,.65);
+ background:linear-gradient(160deg,#F1E5F6,#E7EAF8 45%,#DCE9F7);}
+#musicPage.qm-dark{--qm-ink:#F1E5F6;--qm-dim:#C9BFD2;--qm-line:rgba(255,255,255,.18);background:linear-gradient(160deg,#17101F,#241631 55%,#0E1420);}
+#musicPage .qm-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#musicPage .qm-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(241,229,246,var(--qm-dimv,.28)),rgba(220,233,247,var(--qm-dimv,.28)))}
+#musicPage.qm-dark .qm-bg::after{background:linear-gradient(180deg,rgba(10,6,18,var(--qm-dimv,.28)),rgba(10,6,18,var(--qm-dimv,.28)))}
+#musicPage .settings-topbar,#musicPage .settings-body{position:relative;z-index:1;background:transparent}
+#musicPage .settings-topbar-title{color:var(--qm-ink)}
+#musicPage .s-card,#musicPage .qm-glass{background:var(--qm-glass)!important;border:1px solid var(--qm-line)!important;border-radius:24px!important;box-shadow:0 14px 36px rgba(80,70,140,.14),inset 0 1px 0 rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);color:var(--qm-ink)}
+#musicPage .s-section-title{color:var(--qm-ink);font-size:15px;font-weight:700;letter-spacing:.02em}
+#musicPage input,#musicPage textarea{color:var(--qm-ink)!important}
+#musicPage input::placeholder,#musicPage textarea::placeholder{color:var(--qm-dim)}
+.qm-topbtns{margin-left:auto;display:flex;gap:6px}
+.qm-chip{border:1px solid var(--qm-line);background:var(--qm-glass);color:var(--qm-ink);border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+.qm-chip.on{background:var(--qm-accent);color:#fff;border-color:transparent}
+.qm-hero{text-align:center;padding:18px 16px 16px;margin-bottom:14px}
+.qm-duo{display:flex;justify-content:center}
+.qm-av{width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;overflow:hidden;box-shadow:0 10px 24px rgba(80,70,140,.25);cursor:pointer;background:linear-gradient(145deg,#F1CFED,#ABABDC)}
+.qm-av.b{margin-left:-18px;background:linear-gradient(145deg,#ABABDC,#7181C8)}
+.qm-av img{width:100%;height:100%;object-fit:cover}
+.qm-duoname{font-size:19px;font-weight:800;color:var(--qm-ink);margin-top:10px}
+.qm-duoname i{font-style:normal;color:#D98BB8}
+.qm-duosub{font-size:13px;color:var(--qm-dim);margin-top:4px}
+.qm-hello{font-size:13.5px;color:#C474A8;margin-top:5px}
+.qm-stats{display:flex;gap:8px;margin-top:14px}
+.qm-stat{flex:1;padding:10px 2px;border-radius:16px;background:rgba(255,255,255,.28);border:1px solid var(--qm-line)}
+.qm-stat b{display:block;font-size:16px;color:var(--qm-ink)}
+.qm-stat span{font-size:11px;color:var(--qm-dim)}
+.qm-search{display:flex;gap:8px;align-items:center;padding:10px 10px 10px 16px;margin-bottom:14px}
+.qm-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:14.5px;font-family:inherit}
+.qm-searchbtn{flex:none;padding:10px 18px;border-radius:999px;background:var(--qm-accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;box-shadow:0 8px 18px rgba(113,129,200,.35)}
+#gdResults{padding:0 6px}
+.qm-coverwrap{position:relative;width:min(72vw,280px);aspect-ratio:1;margin:14px auto 6px;border-radius:26px;overflow:hidden;background:linear-gradient(150deg,#B7D3F4,#ABABDC 55%,#F1CFED);box-shadow:0 22px 44px rgba(80,70,140,.28);transition:transform .55s cubic-bezier(.2,1.35,.32,1)}
+#musicPage:not(.qm-playing) .qm-coverwrap{transform:scale(.94)}
+.qm-coverwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qm-coverword{position:absolute;left:18px;bottom:14px;right:18px;color:#fff;font-size:24px;font-weight:800;text-shadow:0 2px 14px rgba(50,40,90,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm-nptitle{font-size:19px;font-weight:800;color:var(--qm-ink);text-align:center;margin-top:10px}
+.qm-npmeta{font-size:13px;color:var(--qm-dim);text-align:center;margin-top:3px}
+.qm-heart{border:none;background:none;font-size:22px;cursor:pointer;color:#C9BFD2;padding:4px}
+.qm-heart.liked{color:#E58BB8}
+.qm-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:14px}
+.qm-ctl{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.35);border:1px solid var(--qm-line);color:var(--qm-ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qm-play{width:64px;height:64px;border-radius:50%;background:var(--qm-accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(113,129,200,.45)}
+.qm-prog{height:3px;border-radius:3px;background:rgba(120,120,170,.3);cursor:pointer;margin-top:16px;position:relative}
+.qm-prog::before{content:"";position:absolute;inset:-12px 0}
+#npProgress{height:100%;width:0%;border-radius:3px;background:var(--qm-accent)}
+.qm-times{display:flex;justify-content:space-between;font-size:11px;color:var(--qm-dim);margin-top:6px}
+#lyricsView{scrollbar-width:none}#lyricsView::-webkit-scrollbar{display:none}
+#lyricsView [data-lyr]{cursor:pointer;transition:opacity .3s}
+.qm-note{font-size:13.5px;color:#B45E92;margin-top:4px;line-height:1.6}
+.qm-rowcover{width:48px;height:48px;border-radius:13px;flex:none;object-fit:cover;background:linear-gradient(145deg,#B7D3F4,#F1CFED)}
+.qm-mini{position:sticky;bottom:10px;z-index:6;display:flex;gap:10px;align-items:center;padding:9px 12px;margin-top:14px;cursor:pointer}
+.qm-mini img,.qm-minicov{width:44px;height:44px;border-radius:12px;object-fit:cover;background:linear-gradient(145deg,#F1CFED,#ABABDC);flex:none}
+.qm-custom{position:absolute;inset:0;z-index:40;display:none}
+.qm-custom.show{display:block}
+.qm-scrim{position:absolute;inset:0;background:rgba(40,30,70,.32)}
+.qm-panel{position:absolute;left:10px;right:10px;bottom:10px;max-height:82%;overflow-y:auto;padding:18px;border-radius:28px;background:var(--qm-glass);border:1px solid var(--qm-line);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);color:var(--qm-ink);box-shadow:0 24px 60px rgba(50,40,100,.3)}
+.qm-panel h3{margin:0 0 12px;font-size:16px}
+.qm-panel label{display:block;font-size:12.5px;color:var(--qm-dim);margin:14px 0 7px}
+.qm-panel input[type=text]{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:13px;border:1px solid var(--qm-line);background:rgba(255,255,255,.35);outline:none;font-family:inherit}
+.qm-panel input[type=range]{width:100%}
+.qm-swatches{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.qm-sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.85);cursor:pointer;box-shadow:0 4px 10px rgba(80,70,140,.25)}
+.qm-person{display:flex;gap:10px;align-items:center}
+.qm-person .qm-av{width:52px;height:52px;font-size:19px;flex:none;margin:0}
+.qm-person input{flex:1}
+@media (prefers-reduced-motion:reduce){.qm-coverwrap{transition:none}}
   </style>
 </head>
 <body>
@@ -2946,110 +3015,146 @@
 
 <!-- ══ MUSIC PAGE ══ -->
 <div class="settings-page" id="musicPage">
+  <div class="qm-bg" id="qmBg"></div>
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
-    <div class="settings-topbar-title">Music</div>
+    <div class="settings-topbar-title">一起听</div>
+    <div class="qm-topbtns">
+      <button type="button" class="qm-chip" id="qmThemeBtn" onclick="qmToggleTheme()">深色</button>
+      <button type="button" class="qm-chip" onclick="qmOpenCustom()">自定义</button>
+    </div>
   </div>
   <div class="settings-body">
     <div id="zListenBar"></div>
+    <div class="qm-glass qm-hero">
+      <div class="qm-duo"><div class="qm-av" id="qmAvatarA" onclick="qmPoke(0)">糯</div><div class="qm-av b" id="qmAvatarB" onclick="qmPoke(1)">辞</div></div>
+      <div class="qm-duoname" id="qmDuoName">糯糯 <i>&amp;</i> 夏辞</div>
+      <div class="qm-duosub" id="qmDuoSub">我们一起听的第 189 天</div>
+      <div class="qm-hello" id="qmHello"></div>
+      <div class="qm-stats">
+        <div class="qm-stat"><b id="qmStatTracks">0</b><span>歌单</span></div>
+        <div class="qm-stat"><b id="qmStatLiked">0</b><span>喜欢</span></div>
+        <div class="qm-stat"><b id="qmStatZephyr">0</b><span>他加的</span></div>
+        <div class="qm-stat"><b id="qmStatArtists">0</b><span>歌手</span></div>
+      </div>
+    </div>
+    <div class="qm-glass qm-search">
+      <input id="gdQ" type="text" placeholder="搜歌曲：歌名或歌手" onkeydown="if(event.key==='Enter'){event.preventDefault();searchGdMusic();}">
+      <button type="button" class="qm-searchbtn" onclick="searchGdMusic()">搜歌</button>
+    </div>
+    <div id="gdResults"></div>
     <div class="s-section">
-      <div class="s-card" style="padding:16px;position:relative;overflow:hidden;">
+      <div class="s-card" id="qmPlayerCard" style="padding:18px 16px;position:relative;overflow:hidden;">
         <div id="musicDanmaku" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5;"></div>
-        <div style="font-size:12px;color:var(--text-pale);letter-spacing:.08em;">正在一起听</div>
-        <div id="npTitle" style="font-size:17px;margin-top:6px;">还没开始放歌</div>
-        <div id="npMeta" style="font-size:12px;color:var(--text-dim);margin-top:3px;">从下面的歌单里挑一首吧</div>
-        <div style="display:flex;justify-content:center;margin:12px 0 4px;">
-          <div style="position:relative;width:190px;height:190px;flex-shrink:0;">
-            <canvas id="musicHalo" width="220" height="220" style="position:absolute;left:0;top:0;width:190px;height:190px;"></canvas>
-            <div id="musicDisc" style="position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-s));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 30px color-mix(in srgb, var(--accent) 35%, transparent);">
-              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18.5V6l10-2v11.5"/><circle cx="6.8" cy="18.5" r="2.4"/><circle cx="16.8" cy="15.5" r="2.4"/></svg>
-            </div>
-          </div>
+        <canvas id="musicHalo" width="220" height="220" style="display:none;"></canvas>
+        <div id="musicDisc" style="display:none;"></div>
+        <div class="qm-coverwrap" id="qmCoverWrap" onclick="qmCoverTap(event)">
+          <img id="qmCoverImg" alt="" style="display:none;" onerror="this.style.display='none'">
+          <div class="qm-coverword" id="qmCoverWord"></div>
         </div>
-        <div id="npNote" style="display:none;font-size:13px;color:var(--text-dim);line-height:1.7;margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;white-space:pre-wrap;"></div>
-        <div id="lyricsBox" style="display:none;margin-top:12px;">
+        <div class="qm-nptitle"><span id="npTitle">还没开始放歌</span> <button type="button" class="qm-heart" id="qmNowHeart" onclick="qmToggleLike()" aria-label="喜欢">♥</button></div>
+        <div class="qm-npmeta" id="npMeta">搜一首，或者从歌单里挑一首吧</div>
+        <div id="npNote" style="display:none;font-size:13px;color:var(--qm-dim);line-height:1.7;margin-top:10px;border:1px solid var(--qm-line);border-radius:14px;padding:10px 12px;white-space:pre-wrap;"></div>
+        <div id="lyricsBox" style="display:none;margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="font-size:12px;color:var(--text-pale);letter-spacing:.08em;">歌词</div>
+            <div style="font-size:12px;color:var(--qm-dim);letter-spacing:.08em;">歌词</div>
             <div style="display:flex;gap:6px;">
-              <button onclick="fetchLyrics(true)" style="padding:6px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">找歌词</button>
-              <button onclick="toggleLyricsEdit()" style="padding:6px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">贴歌词</button>
+              <button type="button" class="qm-chip" onclick="fetchLyrics(true)">找歌词</button>
+              <button type="button" class="qm-chip" onclick="toggleLyricsEdit()">贴歌词</button>
             </div>
           </div>
-          <div id="lyricsView" style="max-height:190px;overflow-y:auto;margin-top:6px;padding:4px 2px;text-align:center;"></div>
+          <div id="lyricsView" style="max-height:210px;overflow-y:auto;margin-top:6px;padding:4px 2px;text-align:center;"></div>
+          <div id="qmNotes"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="qmNoteInput" placeholder="给这首歌留一句批注…" maxlength="120" onkeydown="if(event.key==='Enter')qmSaveNote()" style="flex:1;min-width:0;padding:10px 12px;border-radius:999px;border:1px solid var(--qm-line);background:rgba(255,255,255,.3);outline:none;font-family:inherit;font-size:13px;">
+            <button type="button" class="qm-chip" onclick="qmSaveNote()">贴上</button>
+          </div>
           <div id="lyricsEdit" style="display:none;margin-top:8px;">
-            <textarea id="lyricsText" rows="7" placeholder="把歌词贴进来（带 [00:12.00] 时间戳的 LRC 格式会自动滚动）" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:13px;line-height:1.6;outline:none;font-family:inherit;resize:vertical;"></textarea>
+            <textarea id="lyricsText" rows="7" placeholder="把歌词贴进来（带 [00:12.00] 时间戳的 LRC 格式会自动滚动）" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.3);border:1px solid var(--qm-line);font-size:13px;line-height:1.6;outline:none;font-family:inherit;resize:vertical;"></textarea>
             <div style="display:flex;gap:8px;margin-top:8px;">
-              <button onclick="saveLyrics()" style="flex:1;padding:9px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:12.5px;cursor:pointer;">保存</button>
-              <button onclick="clearLyrics()" style="flex:1;padding:9px;border-radius:10px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12.5px;cursor:pointer;">清除歌词</button>
-              <button onclick="toggleLyricsEdit(true)" style="flex:1;padding:9px;border-radius:10px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12.5px;cursor:pointer;">取消</button>
+              <button type="button" class="qm-chip" style="flex:1" onclick="saveLyrics()">保存</button>
+              <button type="button" class="qm-chip" style="flex:1" onclick="clearLyrics()">清除歌词</button>
+              <button type="button" class="qm-chip" style="flex:1" onclick="toggleLyricsEdit(true)">取消</button>
             </div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px;">
-          <button onclick="playStep(-1)" style="width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--border);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 6h2.2v12H7zM19.5 6l-9.8 6 9.8 6z"/></svg></button>
-          <button onclick="togglePlay()" style="width:52px;height:52px;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span id="playBtnIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>
-          <button onclick="playStep(1)" style="width:40px;height:40px;border-radius:50%;background:var(--bg);border:1px solid var(--border);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14.8 6H17v12h-2.2zM4.5 6l9.8 6-9.8 6z"/></svg></button>
+        <div class="qm-prog" onclick="seekMusic(event)"><div id="npProgress"></div></div>
+        <div class="qm-times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
+        <div class="qm-controls">
+          <button type="button" class="qm-ctl" onclick="playStep(-1)" aria-label="上一首"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M7 6h2.2v12H7zM19.5 6l-9.8 6 9.8 6z"/></svg></button>
+          <button type="button" class="qm-play" onclick="togglePlay()" aria-label="播放暂停"><span id="playBtnIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>
+          <button type="button" class="qm-ctl" onclick="playStep(1)" aria-label="下一首"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M14.8 6H17v12h-2.2zM4.5 6l9.8 6-9.8 6z"/></svg></button>
         </div>
-        <div style="margin-top:14px;">
-          <div onclick="seekMusic(event)" style="height:6px;border-radius:3px;background:var(--border);cursor:pointer;"><div id="npProgress" style="height:100%;width:0%;border-radius:3px;background:var(--accent);"></div></div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-pale);margin-top:4px;"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button id="musicModeBtn" onclick="cycleMusicMode()" style="flex:1;padding:9px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">播放：顺序</button>
-          <button id="musicSleepBtn" onclick="cycleSleepTimer()" style="flex:1;padding:9px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">定时：关</button>
-          <button id="proactiveMusicBtn" onclick="toggleProactive('music')" style="flex:1;padding:9px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">他主动说话：开</button>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" id="musicModeBtn" class="qm-chip" style="flex:1" onclick="cycleMusicMode()">播放：顺序</button>
+          <button type="button" id="musicSleepBtn" class="qm-chip" style="flex:1" onclick="cycleSleepTimer()">定时：关</button>
+          <button type="button" id="proactiveMusicBtn" class="qm-chip" style="flex:1" onclick="toggleProactive('music')">他主动说话：开</button>
         </div>
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <button id="pickBtn" onclick="askZephyrPick()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">请 Zephyr 点一首</button>
-          <button id="commentBtn" onclick="askZephyrComment()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">听听 Zephyr 怎么说</button>
+          <button type="button" id="pickBtn" class="qm-chip" style="flex:1;padding:11px" onclick="askZephyrPick()">请他点一首</button>
+          <button type="button" id="commentBtn" class="qm-chip" style="flex:1;padding:11px" onclick="askZephyrComment()">听听他怎么说</button>
         </div>
       </div>
+    </div>
+    <div class="s-section">
+      <div class="s-section-title" id="qmListTitle">我们的歌单</div>
+      <div id="musicList"></div>
+    </div>
+    <div class="s-section" id="carouselSection" style="display:none;">
+      <div class="s-section-title">歌手</div>
+      <div class="carousel-stage" id="carouselStage"><div class="carousel-ring" id="carouselRing"></div></div>
     </div>
     <div class="s-section">
       <div class="s-section-title">边听边聊</div>
       <div class="s-card" style="padding:14px 16px;">
         <div id="musicTalkLog" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <input id="musicTalkInput" placeholder="听着这首，跟他说句话…" maxlength="300" onkeydown="if(event.key==='Enter')musicTalkSend()" style="flex:1;padding:10px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:13px;outline:none;font-family:inherit;min-width:0;">
-          <button id="musicTalkBtn" onclick="musicTalkSend()" style="padding:10px 18px;border-radius:999px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;flex-shrink:0;">发送</button>
+          <input id="musicTalkInput" placeholder="听着这首，跟他说句话…" maxlength="300" onkeydown="if(event.key==='Enter')musicTalkSend()" style="flex:1;padding:10px 12px;border-radius:999px;background:rgba(255,255,255,.3);border:1px solid var(--qm-line);font-size:13px;outline:none;font-family:inherit;min-width:0;">
+          <button type="button" id="musicTalkBtn" class="qm-searchbtn" onclick="musicTalkSend()">发送</button>
         </div>
       </div>
     </div>
     <div class="s-section">
       <div class="s-section-title">加一首歌</div>
       <div class="s-card" style="padding:14px 16px;">
-        <input id="musTitle" type="text" placeholder="歌名" style="width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:15px;font-family:inherit;padding:2px 0;">
-        <input id="musArtist" type="text" placeholder="歌手（可不填）" style="width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:14px;font-family:inherit;padding:2px 0;margin-top:8px;">
-        <input id="musUrl" type="text" placeholder="音频链接，或网易云的分享链接" style="width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:13px;font-family:inherit;padding:2px 0;margin-top:8px;">
-        <button onclick="addTrack()" style="width:100%;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;margin-top:12px;">加进歌单</button>
+        <input id="musTitle" type="text" placeholder="歌名" style="width:100%;background:transparent;border:none;outline:none;font-size:15px;font-family:inherit;padding:2px 0;">
+        <input id="musArtist" type="text" placeholder="歌手（可不填）" style="width:100%;background:transparent;border:none;outline:none;font-size:14px;font-family:inherit;padding:2px 0;margin-top:8px;">
+        <input id="musUrl" type="text" placeholder="音频链接，或网易云的分享链接" style="width:100%;background:transparent;border:none;outline:none;font-size:13px;font-family:inherit;padding:2px 0;margin-top:8px;">
+        <button type="button" class="qm-searchbtn" style="width:100%;margin-top:12px;" onclick="addTrack()">加进歌单</button>
         <input type="file" id="musFile" accept="audio/*" style="display:none;" onchange="addLocalTrack(this)">
-        <button onclick="document.getElementById('musFile').click()" style="width:100%;padding:11px;border-radius:10px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;margin-top:8px;">从手机里选一首歌存进来</button>
+        <button type="button" class="qm-chip" style="width:100%;padding:11px;margin-top:8px;" onclick="document.getElementById('musFile').click()">从手机里选一首歌存进来</button>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-          <button onclick="addPreset(0)" style="padding:7px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">示例曲 1</button>
-          <button onclick="addPreset(1)" style="padding:7px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">示例曲 2</button>
-          <button onclick="addPreset(2)" style="padding:7px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">示例曲 3</button>
-          <button onclick="addPreset(3)" style="padding:7px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">Groove Salad 电台</button>
+          <button type="button" class="qm-chip" onclick="addPreset(0)">示例曲 1</button>
+          <button type="button" class="qm-chip" onclick="addPreset(1)">示例曲 2</button>
+          <button type="button" class="qm-chip" onclick="addPreset(2)">示例曲 3</button>
+          <button type="button" class="qm-chip" onclick="addPreset(3)">Groove Salad 电台</button>
         </div>
-        <div style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-top:10px;">把歌弄进来的办法：① 在网易云里对歌曲点「分享 → 复制链接」，把整段贴进上面的链接框，歌名能自动认出来——但实测下来，网易云的歌大多会被它挡住在外面放不了（版权限制，会员也绕不过去），少数免费歌可以试试运气；② 点上面的按钮，把手机里现成的 mp3 直接存进 App 里放；③ 把 mp3 文件发到你和我的聊天里，我帮你存好、生成能用的链接。</div>
       </div>
     </div>
-    <div class="s-section">
-      <div class="s-section-title">在线找歌</div>
-      <div class="s-card" style="padding:14px 16px;">
-        <div style="display:flex;gap:8px;">
-          <input id="gdQ" type="text" placeholder="全网找歌：歌名或歌手，如：周杰伦 屋顶" onkeydown="if(event.key==='Enter'){event.preventDefault();searchGdMusic();}" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text);font-size:14px;font-family:inherit;padding:2px 0;">
-          <button type="button" onclick="searchGdMusic()" style="flex:none;padding:9px 16px;border-radius:999px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;">全网搜</button>
-        </div>
-        <div id="gdResults"></div>
-      </div>
+    <button type="button" id="recBtn" class="qm-chip" style="width:100%;padding:13px;margin-bottom:14px;" onclick="askZephyrRecommend()">请他推荐一首歌</button>
+    <div class="qm-glass qm-mini" id="qmMini" onclick="qmScrollPlayer()">
+      <img id="qmMiniCover" alt="" style="display:none;" onerror="this.style.display='none'"><div class="qm-minicov" id="qmMiniCov"></div>
+      <div style="flex:1;min-width:0;"><div id="qmMiniTitle" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">还没开始放歌</div><div id="qmMiniArtist" style="font-size:12px;color:var(--qm-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">搜一首听听</div></div>
+      <button type="button" class="qm-ctl" style="width:40px;height:40px" onclick="event.stopPropagation();togglePlay()" aria-label="播放暂停"><span id="qmMiniIcon">▶</span></button>
+      <button type="button" class="qm-ctl" style="width:40px;height:40px" onclick="event.stopPropagation();playStep(1)" aria-label="下一首"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14.8 6H17v12h-2.2zM4.5 6l9.8 6-9.8 6z"/></svg></button>
     </div>
-    <button id="recBtn" onclick="askZephyrRecommend()" style="width:100%;padding:13px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;margin-bottom:18px;">请 Zephyr 推荐一首歌</button>
-    <div class="s-section" id="carouselSection" style="display:none;">
-      <div class="s-section-title">歌手旋转木马</div>
-      <div class="carousel-stage" id="carouselStage"><div class="carousel-ring" id="carouselRing"></div></div>
-    </div>
-    <div id="musicList"></div>
     <audio id="musicAudio" preload="none"></audio>
+  </div>
+  <div class="qm-custom" id="qmCustom">
+    <div class="qm-scrim" onclick="qmCloseCustom()"></div>
+    <div class="qm-panel">
+      <h3>自定义</h3>
+      <label>两个人</label>
+      <div class="qm-person"><div class="qm-av" id="qmPrevA">糯</div><input type="text" id="qmNameA" maxlength="12" oninput="qmSetName('A',this.value)"><button type="button" class="qm-chip" onclick="document.getElementById('qmAvatarFileA').click()">换头像</button><input type="file" id="qmAvatarFileA" accept="image/*" hidden onchange="qmUploadAvatar('A',this)"></div>
+      <div class="qm-person" style="margin-top:10px;"><div class="qm-av b" id="qmPrevB">辞</div><input type="text" id="qmNameB" maxlength="12" oninput="qmSetName('B',this.value)"><button type="button" class="qm-chip" onclick="document.getElementById('qmAvatarFileB').click()">换头像</button><input type="file" id="qmAvatarFileB" accept="image/*" hidden onchange="qmUploadAvatar('B',this)"></div>
+      <label>背景图</label>
+      <div style="display:flex;gap:8px;"><button type="button" class="qm-chip" onclick="document.getElementById('qmBgFile').click()">上传背景</button><button type="button" class="qm-chip" onclick="qmRemoveBg()">移除</button><input type="file" id="qmBgFile" accept="image/*" hidden onchange="qmUploadBg(this)"></div>
+      <label>背景遮罩</label><input type="range" id="qmDim" min="0" max="70" value="28" oninput="qmSetRange('dim',this.value)">
+      <label>玻璃浓度</label><input type="range" id="qmGlass" min="25" max="92" value="62" oninput="qmSetRange('glass',this.value)">
+      <label>主色</label><div class="qm-swatches" id="qmAccentSw"></div>
+      <label>气泡色</label><div class="qm-swatches" id="qmBubbleSw"></div>
+      <div style="display:flex;gap:8px;margin-top:18px;"><button type="button" class="qm-chip" style="flex:1;padding:11px" onclick="qmResetCustom()">恢复默认</button><button type="button" class="qm-searchbtn" style="flex:1" onclick="qmCloseCustom()">好了</button></div>
+    </div>
   </div>
 </div>
 
@@ -11826,8 +11931,8 @@ function bindMusicAudio(){
     syncLyrics();
   });
   a.addEventListener('ended', ()=>onMusicEnded());
-  a.addEventListener('play', ()=>{ musicErrRetries = 0; const ic = document.getElementById('playBtnIcon'); if(ic) ic.innerHTML = MUS_PAUSE_ICON; updateSongCards(); haloSync(); });
-  a.addEventListener('pause', ()=>{ const ic = document.getElementById('playBtnIcon'); if(ic) ic.innerHTML = MUS_PLAY_ICON; updateSongCards(); haloSync(); });
+  a.addEventListener('play', ()=>{ try{ qmSyncUI(); }catch(e){} musicErrRetries = 0; const ic = document.getElementById('playBtnIcon'); if(ic) ic.innerHTML = MUS_PAUSE_ICON; updateSongCards(); haloSync(); });
+  a.addEventListener('pause', ()=>{ try{ qmSyncUI(); }catch(e){} const ic = document.getElementById('playBtnIcon'); if(ic) ic.innerHTML = MUS_PLAY_ICON; updateSongCards(); haloSync(); });
   a.addEventListener('ended', ()=>haloSync());
   a.addEventListener('seeked', ()=>{ if(haloShadow && !haloShadow.paused && isFinite(a.currentTime) && isFinite(a.duration)){ try{ haloShadow.currentTime = a.currentTime; }catch(e){} } });
   a.addEventListener('error', ()=>{
@@ -11965,6 +12070,7 @@ function renderMusic(){
   else note.style.display = 'none';
   try{ renderMusicTalk(); }catch(e){}
   renderLyrics();
+  try{ qmSyncUI(); }catch(e){}
   try{ renderArtistCarousel(); }catch(e){}
   const ic = document.getElementById('playBtnIcon');
   if(ic) ic.innerHTML = (a && !a.paused) ? MUS_PAUSE_ICON : MUS_PLAY_ICON;
@@ -11983,12 +12089,14 @@ function renderMusic(){
       ? '<button onclick="playTrack(\'' + t.id + '\')" style="width:36px;height:36px;flex:none;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>'
       : '<button onclick="fillTrackUrl(\'' + t.id + '\')" style="flex:none;padding:8px 10px;border-radius:999px;background:var(--bg);border:1px dashed var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">补链接</button>';
     const srcTag = t.local ? ' · 手机里的文件' : (t.url && t.url.indexOf('music.163.com') >= 0 ? ' · 网易云' : '');
-    row.innerHTML = mainBtn
+    row.innerHTML = (t.cover ? '<img class="qm-rowcover" src="' + escapeHtml(t.cover) + '" alt="" onerror="this.outerHTML=\'<div class=&quot;qm-rowcover&quot;></div>\'">' : '<div class="qm-rowcover"></div>')
+      + mainBtn
       + '<div style="flex:1;min-width:0;">'
       + '<div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(t.title) + (isCur ? ' <span style="font-size:11px;color:var(--accent);">· 在听</span>' : '') + '</div>'
       + '<div style="font-size:12px;color:var(--text-dim);margin-top:2px;">' + escapeHtml(t.artist || '佚名') + ' · ' + (t.by === 'zephyr' ? 'Zephyr 加的' : '糯糯加的') + srcTag + (hasPlayable(t) ? '' : ' · 还没补链接') + '</div>'
       + '</div>'
-      + '<button onclick="deleteTrack(\'' + t.id + '\')" style="flex:none;background:none;border:none;color:var(--text-pale);font-size:18px;cursor:pointer;padding:4px 6px;">×</button>';
+      + '<button type="button" class="qm-heart' + (t.liked ? ' liked' : '') + '" onclick="qmToggleLike(\'' + t.id + '\')" aria-label="喜欢">♥</button>'
+      + '<button onclick="deleteTrack(\'' + t.id + '\')" style="flex:none;background:none;border:none;color:var(--qm-dim);font-size:18px;cursor:pointer;padding:4px 6px;">×</button>';
     list.appendChild(row);
   });
 }
@@ -12276,7 +12384,7 @@ function renderLyrics(){
   const L = cur ? currentLyrics() : null;
   if(!L){ lyrLines = []; view.innerHTML = '<div style="font-size:12.5px;color:var(--text-pale);padding:10px 0;">还没有歌词，点「找歌词」试试，或者把歌词贴进来</div>'; return; }
   lyrLines = L.lines;
-  view.innerHTML = L.lines.map((ln, i)=>'<div data-lyr="' + i + '" style="font-size:13px;line-height:1.9;color:var(--text-dim);">' + (escapeHtml(ln.text) || '· · ·') + '</div>').join('');
+  view.innerHTML = L.lines.map((ln, i)=>'<div data-lyr="' + i + '" onclick="qmLyricTap(' + i + ')" style="font-size:13px;line-height:1.9;color:var(--qm-dim);">' + (escapeHtml(ln.text) || '· · ·') + '</div>').join('');
 }
 function syncLyrics(){
   if(!lyrLines.length || lyrLines[0].t < 0) return;
@@ -12481,10 +12589,12 @@ async function searchGdMusic(){
     }); });
     gdItems = gdItems.slice(0, 15);
     if(!gdItems.length){ box.innerHTML = '<div style="font-size:12.5px;color:var(--text-pale);padding:10px 0 2px;">' + (gdFailed ? '找歌的路堵了，看看魔法开没开' : '没找到，换个关键词试试') + '</div>'; if(gdFailed) showToast('找歌的路堵了，看看魔法'); return; }
-    box.innerHTML = gdItems.map((it, i)=>'<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--border);">'
+    box.innerHTML = '<div class="qm-glass" style="padding:6px 14px;margin-bottom:14px;">' + gdItems.map((it, i)=>'<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--qm-line);">'
+      + (it.pic ? '<img class="qm-rowcover" src="' + escapeHtml(it.pic) + '" alt="" onerror="this.style.display=\'none\'">' : '<div class="qm-rowcover"></div>')
       + '<div style="flex:1;min-width:0;"><div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(it.name || '') + '</div>'
-      + '<div style="font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((Array.isArray(it.artist) ? it.artist.join(' / ') : '') + (it.album ? ' · ' + it.album : '')) + '（' + (GD_SOURCE_NAMES[it.source] || it.source) + '）</div></div>'
-      + '<button type="button" onclick="addGdTrack(' + i + ', this)" style="flex:none;padding:6px 11px;border-radius:999px;background:var(--accent);border:none;color:#fff;font-size:12px;cursor:pointer;">加进歌单</button></div>').join('');
+      + '<div style="font-size:12px;color:var(--qm-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml((Array.isArray(it.artist) ? it.artist.join(' / ') : '') + (it.album ? ' · ' + it.album : '')) + '</div></div>'
+      + '<button type="button" class="qm-chip" onclick="qmPlaySearch(' + i + ', this)">播放</button>'
+      + '<button type="button" onclick="addGdTrack(' + i + ', this)" style="flex:none;padding:7px 12px;border-radius:999px;background:var(--qm-accent);border:none;color:#fff;font-size:12px;cursor:pointer;">加进歌单</button></div>').join('') + '</div>';
   }catch(e){
     box.innerHTML = '<div style="font-size:12.5px;color:var(--text-pale);padding:10px 0 2px;">没搜成，待会儿再试 qwq</div>';
   }finally{ gdBusy = false; restoreScroll(); requestAnimationFrame(restoreScroll); setTimeout(restoreScroll, 350); }
@@ -12808,6 +12918,139 @@ async function musicTalkSend(){
 }
 
 // ══ Studio：Zephyr 生成单文件小作品，在 sandbox iframe 里隔离运行，可保存/重开/继续修改 ══
+
+// ══ Music 2.0 UI：自定义/封面/喜欢/批注/搜歌即播（真数据走上面现有逻辑）══
+const QM_DEFAULT={theme:'light',accent:'#7181C8',bubble:'#F1E5F6',dim:28,glass:62,bg:'',nameA:'糯糯',nameB:'夏辞',avatarA:'',avatarB:''};
+let qmCustom=null, qmPokes=0, qmCoverBusy='';
+function qmLoadCustom(){ if(qmCustom) return qmCustom; try{ qmCustom=Object.assign({},QM_DEFAULT,JSON.parse(localStorage.getItem('z_musicCustom')||'{}')); }catch(e){ qmCustom=Object.assign({},QM_DEFAULT); } return qmCustom; }
+function qmSaveCustom(){ try{ localStorage.setItem('z_musicCustom',JSON.stringify(qmLoadCustom())); }catch(e){ showToast('本地空间不够了，换张小一点的图试试'); } }
+function qmRgba(hex,a){ const m=/^#?([0-9a-fA-F]{6})$/.exec(String(hex||'').trim()); if(!m) return 'rgba(241,229,246,'+a+')'; const n=parseInt(m[1],16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
+function qmAvatarHtml(el,img,name){ if(!el) return; if(img && /^data:|^https?:/.test(img)) el.innerHTML='<img src="'+escapeHtml(img)+'" alt="">'; else el.textContent=(name||'·').slice(0,1); }
+function qmApplyCustom(){
+  const c=qmLoadCustom(), page=document.getElementById('musicPage'); if(!page) return;
+  page.classList.toggle('qm-dark',c.theme==='dark');
+  page.style.setProperty('--qm-accent',c.accent);
+  page.style.setProperty('--qm-bubble',c.bubble);
+  page.style.setProperty('--qm-glass',qmRgba(c.bubble,(+c.glass||62)/100));
+  page.style.setProperty('--qm-dimv',String((+c.dim||0)/100));
+  const bg=document.getElementById('qmBg');
+  if(bg){ bg.style.backgroundImage=c.bg?'url("'+c.bg+'")':'none'; bg.style.opacity=c.bg?'1':'0'; }
+  const tb=document.getElementById('qmThemeBtn'); if(tb) tb.textContent=c.theme==='dark'?'浅色':'深色';
+  const avA=c.avatarA||((typeof cfg!=='undefined'&&/^data:/.test(cfg.avatarUser||''))?cfg.avatarUser:'');
+  const avB=c.avatarB||((typeof cfg!=='undefined'&&/^data:/.test(cfg.avatarZephyr||''))?cfg.avatarZephyr:'');
+  qmAvatarHtml(document.getElementById('qmAvatarA'),avA,c.nameA);
+  qmAvatarHtml(document.getElementById('qmAvatarB'),avB,c.nameB);
+  qmAvatarHtml(document.getElementById('qmPrevA'),avA,c.nameA);
+  qmAvatarHtml(document.getElementById('qmPrevB'),avB,c.nameB);
+  const dn=document.getElementById('qmDuoName'); if(dn) dn.innerHTML=escapeHtml(c.nameA)+' <i>&amp;</i> '+escapeHtml(c.nameB);
+  const na=document.getElementById('qmNameA'), nb=document.getElementById('qmNameB');
+  if(na&&document.activeElement!==na) na.value=c.nameA;
+  if(nb&&document.activeElement!==nb) nb.value=c.nameB;
+  const dm=document.getElementById('qmDim'), gl=document.getElementById('qmGlass');
+  if(dm) dm.value=c.dim; if(gl) gl.value=c.glass;
+  qmRenderSwatches();
+}
+function qmRenderSwatches(){
+  const cols=['#7181C8','#ABABDC','#8FB8D8','#7FB5A8','#D98BB8','#B48AC9','#E5A3B8','#5E6FA8'];
+  [['qmAccentSw','accent'],['qmBubbleSw','bubble']].forEach(([id,key])=>{
+    const box=document.getElementById(id); if(!box) return;
+    box.innerHTML=cols.map(col=>'<button type="button" class="qm-sw" style="background:'+col+'" onclick="qmSetColor(\''+key+'\',\''+col+'\')" aria-label="'+col+'"></button>').join('')
+      +'<label class="qm-chip">自己调<input type="color" value="'+escapeHtml(qmLoadCustom()[key])+'" onchange="qmSetColor(\''+key+'\',this.value)" style="width:0;height:0;opacity:0;position:absolute;"></label>';
+  });
+}
+function qmSetColor(key,val){ qmLoadCustom()[key]=val; qmSaveCustom(); qmApplyCustom(); }
+function qmSetRange(key,val){ qmLoadCustom()[key]=+val; qmSaveCustom(); qmApplyCustom(); }
+function qmSetName(which,val){ const c=qmLoadCustom(); c[which==='A'?'nameA':'nameB']=String(val||'').slice(0,12)||(which==='A'?'糯糯':'夏辞'); qmSaveCustom(); qmApplyCustom(); }
+function qmToggleTheme(){ const c=qmLoadCustom(); c.theme=c.theme==='dark'?'light':'dark'; qmSaveCustom(); qmApplyCustom(); }
+function qmOpenCustom(){ qmApplyCustom(); document.getElementById('qmCustom').classList.add('show'); }
+function qmCloseCustom(){ document.getElementById('qmCustom').classList.remove('show'); }
+function qmResetCustom(){ qmCustom=Object.assign({},QM_DEFAULT); qmSaveCustom(); qmApplyCustom(); showToast('恢复软糯默认啦'); }
+function qmRemoveBg(){ qmLoadCustom().bg=''; qmSaveCustom(); qmApplyCustom(); }
+async function qmReadImage(input,max,q){ const f=input.files&&input.files[0]; input.value=''; if(!f) return ''; const data=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result)); r.onerror=rej; r.readAsDataURL(f); }); return compressImgDataUrl(data,max,q); }
+async function qmUploadBg(input){ try{ const d=await qmReadImage(input,1200,0.82); if(!d) return; qmLoadCustom().bg=d; qmSaveCustom(); qmApplyCustom(); }catch(e){ showToast('背景没存下，换张图试试'); } }
+async function qmUploadAvatar(which,input){ try{ const d=await qmReadImage(input,512,0.85); if(!d) return; qmLoadCustom()[which==='A'?'avatarA':'avatarB']=d; qmSaveCustom(); qmApplyCustom(); }catch(e){ showToast('头像没存下，换张图试试'); } }
+function qmPoke(k){ const c=qmLoadCustom(); if(!k){ showToast('戳了戳自己'); return; } qmPokes++; showToast(qmPokes<4?'戳了戳'+c.nameB:qmPokes<8?c.nameB+'：干嘛呀':c.nameB+'：再戳我要回戳了'); }
+function qmSyncUI(){
+  qmApplyCustom();
+  const d=loadMusic(), cur=currentTrack(), a=musicAudioEl(), c=qmLoadCustom();
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('qmStatTracks',d.tracks.length);
+  set('qmStatLiked',d.tracks.filter(t=>t.liked).length);
+  set('qmStatZephyr',d.tracks.filter(t=>t.by==='zephyr').length);
+  set('qmStatArtists',new Set(d.tracks.map(t=>t.artist).filter(Boolean)).size);
+  set('qmDuoSub','我们一起听的第 '+Math.max(1,Math.floor((Date.now()-new Date(2026,5,13).getTime())/86400000))+' 天');
+  const h=new Date().getHours();
+  set('qmHello',h<5?'夜很深了，慢一点听':h<11?'早，今天先放哪首':h<14?'中午了，听一首再歇会':h<18?'下午好，来点轻的':'晚上好，今天想听什么');
+  set('qmListTitle',c.nameA+' & '+c.nameB+' 的歌单');
+  const page=document.getElementById('musicPage'); if(page) page.classList.toggle('qm-playing',!!(a&&!a.paused));
+  const heart=document.getElementById('qmNowHeart'); if(heart) heart.classList.toggle('liked',!!(cur&&cur.liked));
+  const img=document.getElementById('qmCoverImg'), word=document.getElementById('qmCoverWord');
+  if(img){ if(cur&&cur.cover){ img.src=cur.cover; img.style.display=''; } else img.style.display='none'; }
+  if(word) word.textContent=cur?cur.title:'一起听';
+  const mc=document.getElementById('qmMiniCover'), mcv=document.getElementById('qmMiniCov');
+  if(mc&&mcv){ if(cur&&cur.cover){ mc.src=cur.cover; mc.style.display=''; mcv.style.display='none'; } else { mc.style.display='none'; mcv.style.display=''; } }
+  set('qmMiniTitle',cur?cur.title:'还没开始放歌');
+  set('qmMiniArtist',cur?(cur.artist||'佚名'):'搜一首听听');
+  set('qmMiniIcon',(a&&!a.paused)?'❚❚':'▶');
+  qmRenderNotes();
+  if(cur&&!cur.cover&&cur.gdSource==='netease'&&cur.gdId&&qmCoverBusy!==cur.id){
+    qmCoverBusy=cur.id;
+    fetchTrackCover(cur).then(url=>{ if(!url) return; const d2=loadMusic(); const tr=d2.tracks.find(t=>t.id===cur.id); if(tr&&!tr.cover){ tr.cover=url; storeMusic(d2); renderMusic(); } }).catch(()=>{});
+  }
+}
+function qmToggleLike(id){
+  const d=loadMusic(); const t=id?d.tracks.find(x=>x.id===id):d.tracks.find(x=>x.id===d.lastId);
+  if(!t){ showToast('先放一首歌吧'); return; }
+  t.liked=!t.liked; storeMusic(d); renderMusic();
+}
+function qmRenderNotes(){
+  const box=document.getElementById('qmNotes'); if(!box) return;
+  const cur=currentTrack(), c=qmLoadCustom();
+  const notes=(cur&&Array.isArray(cur.notes))?cur.notes:[];
+  box.innerHTML=notes.map(n=>'<div class="qm-note">'+escapeHtml(n.by==='zephyr'?c.nameB:c.nameA)+'：'+escapeHtml(n.text||'')+(n.line?' <span style="opacity:.65">「'+escapeHtml(n.line)+'」</span>':'')+'</div>').join('');
+}
+let qmNoteLine='';
+function qmLyricTap(i){
+  const ln=lyrLines[i]; if(!ln) return;
+  const a=musicAudioEl();
+  if(ln.t>=0&&a&&isFinite(a.duration)){ a.currentTime=ln.t; }
+  qmNoteLine=ln.text||'';
+  const inp=document.getElementById('qmNoteInput');
+  if(inp) inp.placeholder=qmNoteLine?('对「'+qmNoteLine.slice(0,18)+'」说一句…'):'给这首歌留一句批注…';
+}
+function qmSaveNote(){
+  const inp=document.getElementById('qmNoteInput'); const text=(inp.value||'').trim();
+  if(!text) return;
+  const d=loadMusic(); const t=d.tracks.find(x=>x.id===d.lastId);
+  if(!t){ showToast('先放一首歌吧'); return; }
+  t.notes=Array.isArray(t.notes)?t.notes:[];
+  t.notes.push({by:'lumi',text:text.slice(0,120),line:qmNoteLine.slice(0,60),ts:Date.now()});
+  storeMusic(d); inp.value=''; qmNoteLine=''; inp.placeholder='给这首歌留一句批注…';
+  renderMusic(); showToast('批注贴好啦');
+}
+async function qmPlaySearch(i,btn){
+  const it=gdItems[i]; if(!it) return;
+  const d=loadMusic(); const artist=Array.isArray(it.artist)?it.artist.join(' / '):'';
+  let t=d.tracks.find(x=>(x.gdSource===it.source&&String(x.gdId)===String(it.url_id))||(x.title===it.name&&x.artist===artist));
+  if(!t){
+    if(btn){ btn.disabled=true; btn.textContent='取链接…'; }
+    const url=await fetchGdUrl(it.source,it.url_id).catch(()=>'');
+    t={id:'t'+Date.now().toString(36)+Math.floor(Math.random()*999),title:String(it.name||'未知歌曲').slice(0,120),artist:artist.slice(0,80),url:url||'',gdSource:it.source,gdId:String(it.url_id),cover:it.pic||'',by:'lumi',ts:Date.now(),notes:[]};
+    const d2=loadMusic(); d2.tracks.unshift(t); storeMusic(d2);
+    if(btn){ btn.disabled=false; btn.textContent='播放'; }
+  }
+  playTrack(t.id);
+  qmScrollPlayer();
+}
+let qmLastTap=0;
+function qmCoverTap(e){
+  const now=Date.now();
+  if(now-qmLastTap<320){ qmLastTap=0; const cur=currentTrack(); if(cur&&!cur.liked) qmToggleLike(); }
+  else qmLastTap=now;
+}
+function qmScrollPlayer(){ const el=document.getElementById('qmPlayerCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+try{ qmApplyCustom(); }catch(e){}
+
 const STUDIO_PROMPT = '你是一位擅长做可爱小作品的前端创作者。请根据用户的想法，生成一个完整独立的单文件 HTML 页面（小游戏、互动页面或小工具）。要求：1) 只输出 HTML 代码本身，不要任何解释文字，不要 markdown 代码块标记；2) CSS 和 JS 全部内联，不引用任何外部资源；3) 适配手机屏幕，能触摸操作；4) 风格可爱、配色柔和、圆角元素；5) 必须能独立运行、无报错；6) 给页面一个 <title> 作为作品名。';
 let studioHtml = '';
 let studioProjectId = null;
