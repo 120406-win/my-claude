@@ -20617,5 +20617,159 @@ try {
   }
 } catch (e) {}
 </script>
+<style>
+/* ══ 字体自定义 + 果冻按钮 + 设置长页导航页签（2026-12-19 她点单）══ */
+:root{--emboss:1;--display-font:'Cormorant Garamond','STKaiti','Kaiti SC','KaiTi',Georgia,serif}
+.sidebar-title,.sidebar-sub,.nav-label,.nav-item,.conv-item,.settings-topbar-title{font-family:var(--display-font)}
+.sidebar-title{text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.6)),calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*38%),transparent),calc(var(--emboss)*2px) calc(var(--emboss)*2px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*27%),transparent),calc(var(--emboss)*3px) calc(var(--emboss)*3px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*18%),transparent),calc(var(--emboss)*4px) calc(var(--emboss)*6px) calc(var(--emboss)*12px) rgba(0,0,0,calc(var(--emboss)*.24))}
+.sidebar-sub,.nav-label{text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.55)),calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*30%),transparent),calc(var(--emboss)*2px) calc(var(--emboss)*2px) calc(var(--emboss)*5px) rgba(0,0,0,calc(var(--emboss)*.16))}
+.nav-item,.conv-item{text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.45)),calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*24%),transparent),calc(var(--emboss)*2px) calc(var(--emboss)*3px) calc(var(--emboss)*6px) rgba(0,0,0,calc(var(--emboss)*.15))}
+.settings-topbar-title{text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.5)),calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*26%),transparent),calc(var(--emboss)*2px) calc(var(--emboss)*3px) calc(var(--emboss)*6px) rgba(0,0,0,calc(var(--emboss)*.14))}
+#sidebar.page-bg-on .sidebar-title{text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.65)),calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*40%),transparent),calc(var(--emboss)*2px) calc(var(--emboss)*2px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*28%),transparent),calc(var(--emboss)*3px) calc(var(--emboss)*3px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*18%),transparent),0 calc(var(--emboss)*2px) calc(var(--emboss)*12px) color-mix(in srgb,var(--bg) calc(var(--emboss)*80%),transparent),calc(var(--emboss)*4px) calc(var(--emboss)*6px) calc(var(--emboss)*12px) rgba(0,0,0,calc(var(--emboss)*.26))}
+#sidebar.page-bg-on .sidebar-sub,#sidebar.page-bg-on .nav-label{text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.6)),calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*32%),transparent),0 calc(var(--emboss)*1px) calc(var(--emboss)*10px) color-mix(in srgb,var(--bg) calc(var(--emboss)*80%),transparent),calc(var(--emboss)*2px) calc(var(--emboss)*2px) calc(var(--emboss)*5px) rgba(0,0,0,calc(var(--emboss)*.18))}
+html.fontc-label .sidebar-sub,html.fontc-label .nav-label{color:var(--nav-label-color)}
+html.fontc-title .sidebar-title{color:var(--nav-title-color)}
+html.fontc-item .nav-item,html.fontc-item .conv-item{color:var(--nav-item-color)}
+html.fontc-item .nav-item.active,html.fontc-item .conv-item.active{color:var(--nav-item-color)}
+/* 果冻立体按钮：高光顶+暗底边+投影立起来，按下 squash 回弹 */
+.set-item,.theme-btn,.bg-mode-btn,.page-bg-btn,.bg-swatch,.nav-grid .nav-item,.qm-navbtn,.qm-chip,.hbtn,.ibtn,.send-btn,.plus-btn,.home-card,.settings-page .s-card button,.settings-page .settings-subview>button,.settings-home-save,.set-tab{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 6px rgba(0,0,0,.10),inset 0 8px 14px rgba(255,255,255,.14),0 3px 0 color-mix(in srgb,var(--accent) 26%,rgba(0,0,0,.16)),0 7px 16px rgba(0,0,0,.14);
+ transform:translateY(-1px);
+ transition:transform .22s cubic-bezier(.34,1.8,.5,1),box-shadow .22s ease,background var(--dur,.25s) var(--ease,ease),color var(--dur,.25s) var(--ease,ease);
+ -webkit-tap-highlight-color:transparent}
+.nav-main .nav-item{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 5px rgba(0,0,0,.06),0 2px 0 color-mix(in srgb,var(--accent) 18%,rgba(0,0,0,.12)),0 5px 12px rgba(0,0,0,.10);transform:translateY(-1px);transition:transform .22s cubic-bezier(.34,1.8,.5,1),box-shadow .22s ease,background var(--dur,.25s) var(--ease,ease)}
+.set-item:active,.theme-btn:active,.bg-mode-btn:active,.page-bg-btn:active,.bg-swatch:active,.nav-grid .nav-item:active,.nav-main .nav-item:active,.qm-navbtn:active,.qm-chip:active,.hbtn:active,.ibtn:active,.send-btn:active,.plus-btn:active,.home-card:active,.settings-page .s-card button:active,.settings-page .settings-subview>button:active,.set-tab:active{
+ transform:translateY(2px) scale(.965,.92);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 3px 8px rgba(0,0,0,.14),0 1px 0 color-mix(in srgb,var(--accent) 22%,rgba(0,0,0,.14)),0 3px 8px rgba(0,0,0,.12)}
+@media (prefers-reduced-motion:reduce){.set-item,.theme-btn,.bg-mode-btn,.page-bg-btn,.nav-grid .nav-item,.nav-main .nav-item,.qm-navbtn,.hbtn,.ibtn,.send-btn,.plus-btn,.home-card,.set-tab{transition:none!important;transform:none!important}}
+/* 设置长页导航页签（同 music 分区） */
+.set-tabs{display:flex;gap:6px;position:sticky;top:-12px;z-index:6;padding:10px 2px;margin:-6px -2px 16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-radius:0 0 18px 18px}
+.set-tabs::-webkit-scrollbar{display:none}
+#settingsPage.page-bg-on .set-tabs{background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.set-tab{flex:1 0 auto;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--text-dim);font-size:13.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.set-tab.on{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.set-pane-off{display:none!important}
+.fontc-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.fontc-row:last-child{border-bottom:none}
+.fontc-label{flex:1;font-size:14px;color:var(--text)}
+.fontc-val{font-size:12.5px;color:var(--text-pale);min-width:38px;text-align:right}
+.fontc-pick{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--text-pale);cursor:pointer}
+.fontc-pick input{width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0}
+</style>
+<script>
+(function(){
+if(window.__qiFontJellyTabs)return;window.__qiFontJellyTabs=1;
+var FONTS={serif:"'Cormorant Garamond','STKaiti','Kaiti SC','KaiTi',Georgia,serif",kaiti:"'STKaiti','Kaiti SC','KaiTi',serif",round:"'Yuanti SC','PingFang SC','Hiragino Sans GB',sans-serif",system:"-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif"};
+var cfg={emboss:100,font:'serif',label:'',title:'',item:''};
+try{var s=JSON.parse(localStorage.getItem('z_fontCustom')||'{}');if(s&&typeof s==='object')for(var k in cfg)if(k in s)cfg[k]=s[k];}catch(e){}
+function save(){try{localStorage.setItem('z_fontCustom',JSON.stringify(cfg));}catch(e){}}
+function apply(){
+ var r=document.documentElement;
+ r.style.setProperty('--emboss',String(Math.max(0,Math.min(150,cfg.emboss))/100));
+ r.style.setProperty('--display-font',FONTS[cfg.font]||FONTS.serif);
+ [['label','--nav-label-color','fontc-label'],['title','--nav-title-color','fontc-title'],['item','--nav-item-color','fontc-item']].forEach(function(t){
+  if(cfg[t[0]]){r.style.setProperty(t[1],cfg[t[0]]);r.classList.add(t[2]);}
+  else{r.style.removeProperty(t[1]);r.classList.remove(t[2]);}
+ });
+ var sl=document.getElementById('embossSlider');if(sl)sl.value=cfg.emboss;
+ var v=document.getElementById('embossVal');if(v)v.textContent=cfg.emboss+'%';
+ document.querySelectorAll('[data-fontc-font]').forEach(function(b){b.classList.toggle('on',b.dataset.fontcFont===cfg.font);b.style.outline=b.dataset.fontcFont===cfg.font?'2px solid var(--accent)':'none';});
+ [['label','fontcLabelPick','.nav-label'],['title','fontcTitlePick','.sidebar-title'],['item','fontcItemPick','.nav-grid .nav-item']].forEach(function(t){
+  var p=document.getElementById(t[1]);if(!p)return;
+  if(cfg[t[0]])p.value=cfg[t[0]];
+  else{var el=document.querySelector(t[2]);if(el){var c=getComputedStyle(el).color.match(/\d+/g);if(c)p.value='#'+c.slice(0,3).map(function(n){return (+n).toString(16).padStart(2,'0');}).join('');}}
+ });
+}
+/* 字体自定义控件注入外观页（字体分区） */
+function injectFontSection(){
+ var sub=document.getElementById('setGroup-appearance');if(!sub||document.getElementById('fontCustomSection'))return;
+ var sec=document.createElement('div');sec.className='s-section';sec.id='fontCustomSection';
+ sec.innerHTML='<div class="s-section-title">字体</div><div class="s-card">'
+ +'<div class="fontc-row"><div class="fontc-label">浮雕强弱</div><input type="range" id="embossSlider" min="0" max="150" step="5" value="100" style="flex:1.4"><div class="fontc-val" id="embossVal">100%</div></div>'
+ +'<div class="fontc-row"><div class="fontc-label">字体</div>'
+ +'<button type="button" class="bg-mode-btn" data-fontc-font="serif" style="flex:0 0 auto;padding:8px 12px">衬线</button>'
+ +'<button type="button" class="bg-mode-btn" data-fontc-font="kaiti" style="flex:0 0 auto;padding:8px 12px">楷体</button>'
+ +'<button type="button" class="bg-mode-btn" data-fontc-font="round" style="flex:0 0 auto;padding:8px 12px">圆体</button>'
+ +'<button type="button" class="bg-mode-btn" data-fontc-font="system" style="flex:0 0 auto;padding:8px 12px">系统</button></div>'
+ +'<div class="fontc-row" style="gap:16px;justify-content:flex-start">'
+ +'<label class="fontc-pick"><input type="color" id="fontcLabelPick" value="#a89cae">分组字色</label>'
+ +'<label class="fontc-pick"><input type="color" id="fontcTitlePick" value="#3a3340">标题字色</label>'
+ +'<label class="fontc-pick"><input type="color" id="fontcItemPick" value="#3a3340">功能字色</label>'
+ +'<button type="button" class="bg-mode-btn" id="fontcReset" style="flex:0 0 auto;padding:8px 12px;margin-left:auto">恢复默认</button></div>'
+ +'</div>';
+ var secs=sub.querySelectorAll(':scope > .s-section');
+ if(secs.length>1)sub.insertBefore(sec,secs[1]);else sub.appendChild(sec);
+ document.getElementById('embossSlider').addEventListener('input',function(){cfg.emboss=+this.value;save();apply();});
+ sec.querySelectorAll('[data-fontc-font]').forEach(function(b){b.addEventListener('click',function(){cfg.font=b.dataset.fontcFont;save();apply();});});
+ [['label','fontcLabelPick'],['title','fontcTitlePick'],['item','fontcItemPick']].forEach(function(t){
+  document.getElementById(t[1]).addEventListener('input',function(){cfg[t[0]]=this.value;save();apply();});
+ });
+ document.getElementById('fontcReset').addEventListener('click',function(){cfg={emboss:100,font:'serif',label:'',title:'',item:''};save();apply();});
+}
+/* 设置长页导航页签：按分区切换，不再一拉到底 */
+function labelOf(sec){var t=sec.querySelector('.s-section-title');var x=t?t.textContent.trim().replace(/\s+/g,' '):'分区';return {'Model Parameters':'参数','System Prompt':'提示词','Appearance':'外观'}[x]||x.slice(0,12);}
+function buildTabs(sub,panes){
+ if(panes.length<2||sub.querySelector(':scope > .set-tabs'))return;
+ var nav=document.createElement('div');nav.className='set-tabs';
+ panes.forEach(function(p,i){
+  var b=document.createElement('button');b.type='button';b.className='set-tab'+(i===0?' on':'');b.textContent=p.label;
+  b.addEventListener('click',function(){
+   nav.querySelectorAll('.set-tab').forEach(function(x){x.classList.toggle('on',x===b);});
+   panes.forEach(function(q,j){q.els.forEach(function(el){el.classList.toggle('set-pane-off',j!==i);});});
+   var body=document.getElementById('settingsBody');if(body)body.scrollTop=0;
+  });
+  nav.appendChild(b);
+ });
+ sub.insertBefore(nav,sub.firstChild);
+ panes.forEach(function(p,i){if(i>0)p.els.forEach(function(el){el.classList.add('set-pane-off');});});
+}
+function splitAppearance(sub){
+ var sec=sub.querySelector(':scope > .s-section');if(!sec)return null;
+ var card=sec.querySelector('.s-card');if(!card)return null;
+ var kids=Array.prototype.slice.call(card.children);
+ function idxOf(txt){for(var i=0;i<kids.length;i++){var l=kids[i].querySelector&&kids[i].querySelector('.s-row-label');if(l&&l.textContent.trim()===txt)return i;}return -1;}
+ var cuts=[['主题',0],['气泡',idxOf('气泡材质')],['开关',idxOf('首页时光')],['背景',idxOf('聊天背景')]];
+ if(cuts.some(function(c){return c[1]<0;}))return null;
+ var panes=[];
+ cuts.forEach(function(c,i){
+  var wrap=document.createElement('div');wrap.className='set-subpane';
+  var end=i+1<cuts.length?cuts[i+1][1]:kids.length;
+  for(var j=c[1];j<end;j++)wrap.appendChild(kids[j]);
+  card.appendChild(wrap);panes.push({label:c[0],els:[wrap]});
+ });
+ /* 首个 section 标题随分区走，藏掉避免重复 */
+ var t=sec.querySelector('.s-section-title');if(t)t.style.display='none';
+ return {sec:sec,panes:panes};
+}
+function initTabs(){
+ document.querySelectorAll('.settings-subview').forEach(function(sub){
+  var secs=Array.prototype.slice.call(sub.querySelectorAll(':scope > .s-section')).filter(function(s){return s.style.display!=='none';});
+  if(sub.id==='setGroup-appearance'){
+   var split=splitAppearance(sub);
+   if(split){
+    var panes=split.panes.slice();
+    secs.slice(1).forEach(function(s){panes.push({label:labelOf(s),els:[s]});});
+    /* 主题/气泡/开关/背景分区时，首 section 容器只在前四页显示 */
+    var orig=panes.map(function(p){return p.els;});
+    panes.forEach(function(p,i){if(i<4)p.els=[split.sec].concat(orig[i]);});
+    /* 首 section 内非当前 subpane 已由 wrap 显隐，容器本身前四页都在 */
+    buildTabs(sub,panes.map(function(p,i){
+     if(i<4)return{label:p.label,els:orig[i]};
+     return p;
+    }));
+    /* 容器显隐：切到后面分区时藏首 section */
+    var nav=sub.querySelector(':scope > .set-tabs');
+    if(nav)nav.querySelectorAll('.set-tab').forEach(function(b,i){b.addEventListener('click',function(){split.sec.classList.toggle('set-pane-off',i>=4);});});
+    return;
+   }
+  }
+  buildTabs(sub,secs.map(function(s){return{label:labelOf(s),els:[s]};}));
+ });
+}
+injectFontSection();
+initTabs();
+apply();
+})();
+</script>
 </body>
 </html>
