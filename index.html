@@ -1470,11 +1470,13 @@
     .im-who{position:absolute;top:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
     .im-face{width:64px;height:64px;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,#57497a,#1d1a2b 70%);color:#e9e2ff;display:grid;place-items:center;font-size:26px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.12);position:relative;z-index:1}
     .im-face img{width:100%;height:100%;object-fit:cover}
-    .im-name{margin-top:-9px;height:28px;padding:0 21px 0 13px;border-radius:15px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:600;color:var(--im-ink);position:relative;z-index:2;background:rgba(255,255,255,.42);backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05)}
-    .im-name::after{content:"";position:absolute;right:8px;width:6px;height:9px;border-top:1.8px solid var(--im-dim);border-right:1.8px solid var(--im-dim);transform:rotate(45deg)}
+    .im-name{margin-top:-9px;height:28px;padding:0 13px;border-radius:15px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:600;color:var(--im-ink);position:relative;z-index:2;background:rgba(255,255,255,.42);backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05)}
     .im-cam{position:absolute;top:40px;right:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.42);backdrop-filter:blur(8px) saturate(180%);-webkit-backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 1.5px #fff,0 3px 10px rgba(0,0,0,.05);color:#111}
     .im-call{right:64px}
     html.chat-imessage .chat-wrap{background:var(--im-bg);padding:10px 14px 18px;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
+    html.chat-imessage.im-bg-on #app{background-size:cover;background-position:center;background-repeat:no-repeat}
+    html.chat-imessage.im-bg-on .header,html.chat-imessage.im-bg-on .chat-wrap{background:transparent!important}
+    html.chat-imessage.im-bg-on .msg.im-tail::after,html.chat-imessage.im-bg-on .voice-bubble.im-tail::after{display:none}
     html.chat-imessage #app{overflow-x:hidden}
     html.chat-imessage .msg-row{max-width:100%}
     html.chat-imessage #chatWatermark,html.chat-imessage .chat-charm{display:none!important}
@@ -1659,7 +1661,7 @@
     </div>
     <div class="im-header">
       <button class="im-back" id="imBackBtn" title="返回"><span class="line"></span><svg class="star" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6f6880" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l2.5 5.6 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.3 2.9 1.2-5.9L3.5 9.3l6-.7z"/></svg></button>
-      <div class="im-who"><div class="im-face" id="imFace">辞</div><div class="im-name">夏辞</div></div>
+      <div class="im-who"><div class="im-face" id="imFace">辞</div><div class="im-name" id="imName">夏辞</div></div>
       <button class="im-cam im-call" id="imCallBtn" title="语音通话"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4h3l1.5 4-2 1.5a12 12 0 0 0 5.8 5.8l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A19.5 19.5 0 0 1 3.2 6.2 2 2 0 0 1 5.2 4z"/></svg></button>
       <button class="im-cam" id="imCamBtn" title="视频通话"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5 L20.8 7.6 C21.3 7.3 21.8 7.7 21.8 8.2 V15.8 C21.8 16.3 21.3 16.7 20.8 16.4 L15.5 13.5 Z"/></svg></button>
     </div>
@@ -2201,6 +2203,12 @@
           <label style="display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--text-pale);cursor:pointer;">
             <input type="color" id="imBubbleAiPicker" value="#e5e6eb" oninput="setCustomColor('imAi', this.value)" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">短信他的气泡
           </label>
+        </div>
+        <div class="s-row">
+          <div>
+            <div class="s-row-label">短信备注</div>
+          </div>
+          <input type="text" id="imNameInput" maxlength="12" placeholder="夏辞" oninput="setImName(this.value)" style="width:130px;text-align:right;background:none;border:none;outline:none;color:var(--text);font-size:14px;font-family:inherit;">
         </div>
         <div class="s-row">
           <div>
@@ -4482,6 +4490,7 @@ function applyAppearance(){
   root.classList.toggle('chat-imessage', chatStyleSms());
   ['chatStyleClassic','chatStyleSms'].forEach((id,i)=>{ const b=document.getElementById(id); if(b) b.style.borderColor = (i===1)===chatStyleSms() ? 'var(--accent)' : 'transparent'; });
   try{ syncImHeader(); }catch(e){}
+  try{ applyPageBg(); }catch(e){}
   const gb = document.getElementById('glassBubbleBtn');
   if(gb){ gb.textContent = glassBubblesOn() ? '开' : '关'; gb.style.borderColor = glassBubblesOn() ? 'var(--accent)' : 'transparent'; }
   try { if(glassBubblesOn()) gbObserveRows(); } catch(e){}
@@ -4556,7 +4565,16 @@ function setChatStyle(v){
   const inp = document.getElementById('msgInput');
   if(inp) inp.placeholder = chatStyleSms() ? 'iMessage信息' : '和 Zephyr 说点什么…';
 }
+function imDisplayName(){ return (localStorage.getItem('z_imName') || '').trim() || '夏辞'; }
+function setImName(v){
+  const name = String(v || '').slice(0, 12);
+  try{ if(name.trim()) localStorage.setItem('z_imName', name); else localStorage.removeItem('z_imName'); }catch(e){}
+  const el = document.getElementById('imName'); if(el) el.textContent = imDisplayName();
+}
 function syncImHeader(){
+  const nameEl = document.getElementById('imName'); if(nameEl) nameEl.textContent = imDisplayName();
+  const nameInp = document.getElementById('imNameInput');
+  if(nameInp && document.activeElement !== nameInp) nameInp.value = localStorage.getItem('z_imName') || '';
   const face = document.getElementById('imFace'); if(!face) return;
   const src = (typeof cfg !== 'undefined' && cfg.avatarZephyr) || '';
   if(src && src.startsWith('data:')){ face.innerHTML=''; const img=document.createElement('img'); img.src=src; face.appendChild(img); }
@@ -5526,6 +5544,7 @@ function homeConfigSummary(){
 // ══ 页面背景图：侧边栏 + 设置首页 + 每个子页各一张（没设跟随设置首页），压缩存 z_pageBgs 随备份走 ══
 const PAGE_BG_PAGES = [
   { key:'sidebar', label:'侧边栏' },
+  { key:'sms', label:'短信聊天' },
   { key:'home', label:'设置首页' },
   { key:'model', label:'模型与接口' },
   { key:'image', label:'生图' },
@@ -5560,6 +5579,12 @@ function applyPageBg(){
     if(sImg){ sidebar.style.backgroundImage = bgCss(sImg); sidebar.classList.add('page-bg-on'); }
     else { sidebar.style.backgroundImage = ''; sidebar.classList.remove('page-bg-on'); }
   }
+  const app = document.getElementById('app');
+  if(app){
+    const smsImg = (typeof chatStyleSms === 'function' && chatStyleSms()) ? (bgs.sms || '') : '';
+    if(smsImg){ app.style.backgroundImage = bgCss(smsImg); document.documentElement.classList.add('im-bg-on'); }
+    else { app.style.backgroundImage = ''; document.documentElement.classList.remove('im-bg-on'); }
+  }
   const slider = document.getElementById('pageBgDimSlider'); if(slider) slider.value = pageBgDim();
   const val = document.getElementById('pageBgDimVal'); if(val) val.textContent = pageBgDim() + '%';
 }
@@ -5569,7 +5594,7 @@ function renderPageBgList(){
   const bgs = loadPageBgs();
   box.innerHTML = PAGE_BG_PAGES.map(pg=>{
     const own = bgs[pg.key] || '';
-    const shown = own || (pg.key !== 'home' ? (bgs.home || '') : '');
+    const shown = own || ((pg.key !== 'home' && pg.key !== 'sms') ? (bgs.home || '') : '');
     const state = own ? '已设置' : (shown ? '跟随设置首页' : '');
     return '<div class="page-bg-row">'
       + (shown ? '<img class="page-bg-thumb" src="' + shown + '" alt="">' : '<div class="page-bg-empty"></div>')
