@@ -2,7 +2,7 @@
 <html lang="zh-CN" style="background:#08081c">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>栖</title>
   <link rel="manifest" href="manifest.webmanifest"/>
   <meta name="theme-color" content="#0a1030"/>
@@ -324,7 +324,7 @@
       position:fixed; inset:0;
       transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1);
     }
-    #app { opacity:0; pointer-events:none; z-index:5; display:flex; flex-direction:column; }
+    #app { opacity:0; pointer-events:none; z-index:5; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top); box-sizing:border-box; }
     #app.show { opacity:1; pointer-events:all; }
     #splash.hide { opacity:0; pointer-events:none; }
 
@@ -430,7 +430,7 @@
     }
     .sidebar.show { left:0; }
 
-    .sidebar-header { padding:52px 24px 4px; }
+    .sidebar-header { padding:calc(env(safe-area-inset-top) + 52px) 24px 4px; }
     .sidebar-title {
       font-family:'Cormorant Garamond','Playfair Display',Didot,Georgia,'Times New Roman',serif;
       font-size:37px; font-weight:400; font-style:italic; line-height:1.1;
@@ -623,6 +623,7 @@
     ══════════════════════════ */
     .settings-page {
       position:fixed; inset:0; z-index:70;
+      padding-top:env(safe-area-inset-top); box-sizing:border-box;
       background:var(--bg); color:var(--text);
       display:none; flex-direction:column;
       transition: background 0.3s;
@@ -889,6 +890,8 @@
     #studioPreviewWrap.studio-fs #studioFrame { flex:1; height:auto; }
     #studioFsClose { display:none; }
     #studioPreviewWrap.studio-fs #studioFsClose { display:block; }
+    #artistSheet, #memVaultOverlay, #workPlayer, #callDetail { padding-top:env(safe-area-inset-top); box-sizing:border-box; }
+    #studioPreviewWrap.studio-fs { padding-top:calc(10px + env(safe-area-inset-top)); }
     .settings-topbar {
       height:60px; display:flex; align-items:center;
       padding:0 16px; gap:12px;
@@ -1339,6 +1342,7 @@
     }
 
     /* ══ 脉 · 原版蓝眼泪海岸（pulse-sea.html，PolyForm 非商业，© Kuroha）══ */
+    #pulsePage { padding-top:0; }
     #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; height:auto; padding:env(safe-area-inset-top) 0 0; background:transparent; border-bottom:none; pointer-events:none; justify-content:flex-end; }
     /* 返回钮 = 垂线吊星星：细线从顶边垂下，末端一颗星，轻摇 */
     #pulsePage .back-btn { pointer-events:auto; height:72px; margin:0 118px 0 0; color:rgba(96,82,118,.9); }
@@ -19105,6 +19109,8 @@ document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker（网络优先，改版刷新即新版；不支持的环境静默跳过）
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+// 原生壳子（Capacitor）：藏掉键盘上方黑色附件条（^ v ✓）；PWA 里没有 Capacitor，自动跳过
+try { window.Capacitor?.Plugins?.Keyboard?.setAccessoryBarVisible?.({ isVisible:false }); } catch (e) {}
 </script>
 </body>
 </html>
