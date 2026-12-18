@@ -1329,9 +1329,13 @@
     }
 
     /* ══ 脉 · 原版蓝眼泪海岸（pulse-sea.html，PolyForm 非商业，© Kuroha）══ */
-    #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; height:auto; padding:calc(6px + env(safe-area-inset-top)) 10px 0; background:transparent; border-bottom:none; pointer-events:none; }
-    #pulsePage .back-btn { pointer-events:auto; width:30px; height:30px; background:rgba(255,255,255,.16); color:rgba(74,68,88,.72); border:1px solid rgba(74,68,88,.10); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:none; }
-    #pulsePage .back-btn svg { width:15px; height:15px; display:block; }
+    #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; height:auto; padding:env(safe-area-inset-top) 0 0; background:transparent; border-bottom:none; pointer-events:none; }
+    /* 返回钮 = 垂线吊星星：细线从顶边垂下，末端一颗星，轻摇 */
+    #pulsePage .back-btn { pointer-events:auto; width:48px; height:72px; margin-left:4px; padding:0; border-radius:0; background:none; border:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; cursor:pointer; transform-origin:50% 0; animation:psStarSway 5.2s ease-in-out infinite alternate; }
+    #pulsePage .ps-star-line { width:1px; height:32px; background:linear-gradient(to bottom, rgba(96,82,118,0), rgba(96,82,118,.5)); box-shadow:0 0 2px rgba(255,255,255,.55); }
+    #pulsePage .ps-star { width:19px; height:19px; margin-top:1px; display:block; filter:drop-shadow(0 1px 4px rgba(255,255,255,.65)); }
+    @keyframes psStarSway { from { transform:rotate(-2.4deg); } to { transform:rotate(2.4deg); } }
+    @media (prefers-reduced-motion: reduce) { #pulsePage .back-btn { animation:none; } }
     #pulsePage .ps-body { padding:0; overflow:hidden; }
     .ps-scene { position:relative; height:100%; min-height:560px; overflow:hidden; background:#f3f0f7; }
     .ps-frame { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
@@ -3074,7 +3078,7 @@
 </div>
 <div class="settings-page" id="pulsePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="ps-star-line"></span><svg class="ps-star" viewBox="0 0 24 24" fill="rgba(255,252,240,.35)" stroke="rgba(96,82,118,.85)" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
   </div>
   <div class="settings-body ps-body">
     <div class="ps-scene" id="psScene">
