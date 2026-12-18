@@ -21034,8 +21034,8 @@ html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::after{
 .im-cam{transition:transform .22s cubic-bezier(.2,.9,.25,1.35)}
 .im-cam:active{transform:scale(.92)}
 .im-cam svg{position:relative;z-index:1;
- filter:drop-shadow(0 1px 0 rgba(255,255,255,.90)) drop-shadow(0 -0.5px 0 rgba(68,90,132,.38))}
-.im-name{text-shadow:0 1px 0 rgba(255,255,255,.80),0 -0.5px 0 rgba(68,90,132,.28)}
+ filter:drop-shadow(0 1px 1px rgba(255,255,255,.40))}
+.im-name{text-shadow:0 1px 2px rgba(255,255,255,.35)}
 </style>
 <script>
 (function(){
@@ -21114,93 +21114,86 @@ window.addEventListener('orientationchange',queue);
    所以 iPhone 上走 clear 玻璃 CSS：填充降到一成、模糊变小、
    饱和/亮度拉高、菲涅尔边缘反光（中心透、边缘亮）+ 色散细边；
    Chromium 桌面再叠 SVG 位移折射（下方脚本，思路借社区、代码自写）。 */
-/* ── 备注框 + 电话/视频钮 + 输入胶囊：clear 玻璃 ── */
+/* ── 备注框 + 电话/视频钮 + 输入胶囊：clear 玻璃（2026-12-19 她圈图：高光太假/白边太重，硬白边与镜面斜光全撤，只留带模糊的柔光，边框降到 .16）── */
 .im-name,.im-cam,html.chat-imessage .composer-capsule{
- border:1px solid rgba(255,255,255,.55)!important;
+ border:1px solid rgba(255,255,255,.16)!important;
  background:
-  radial-gradient(130% 170% at 50% -45%,rgba(255,255,255,.55),rgba(255,255,255,.10) 40%,rgba(255,255,255,0) 62%),
-  linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 42%,rgba(170,195,235,.07) 78%,rgba(255,255,255,.16)),
-  rgba(220,232,250,.10)!important;
- backdrop-filter:blur(3px) saturate(215%) brightness(1.10) contrast(1.03)!important;
- -webkit-backdrop-filter:blur(3px) saturate(215%) brightness(1.10) contrast(1.03)!important;
+  radial-gradient(130% 170% at 50% -45%,rgba(255,255,255,.20),rgba(255,255,255,.03) 42%,rgba(255,255,255,0) 64%),
+  linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 42%,rgba(170,195,235,.04) 78%,rgba(255,255,255,.05)),
+  rgba(220,232,250,.07)!important;
+ backdrop-filter:blur(4px) saturate(175%) brightness(1.04) contrast(1.01)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(175%) brightness(1.04) contrast(1.01)!important;
  box-shadow:
-  inset 0 1.5px 1px rgba(255,255,255,.98),
-  inset 0 -1.5px 1.5px rgba(255,255,255,.70),
-  inset 1.5px 0 2px rgba(255,255,255,.55),
-  inset -1.5px 0 2px rgba(255,255,255,.45),
-  inset 3px 0 5px rgba(125,205,255,.20),
-  inset -3px 0 5px rgba(255,155,205,.16),
-  inset 0 8px 13px rgba(255,255,255,.20),
-  inset 0 -9px 14px rgba(105,130,185,.16),
-  0 8px 20px rgba(45,60,105,.18),
-  0 1.5px 4px rgba(45,60,105,.14)!important}
+  inset 0 1px 6px rgba(255,255,255,.26),
+  inset 0 -1px 6px rgba(255,255,255,.14),
+  inset 1px 0 6px rgba(255,255,255,.10),
+  inset -1px 0 6px rgba(255,255,255,.08),
+  inset 0 8px 16px rgba(255,255,255,.07),
+  inset 0 -9px 16px rgba(105,130,185,.10),
+  0 6px 16px rgba(45,60,105,.14),
+  0 1px 3px rgba(45,60,105,.10)!important}
 .im-name::before,.im-cam::before{
  background:
-  radial-gradient(100% 78% at 50% -28%,rgba(255,255,255,.85),rgba(255,255,255,0) 54%),
-  linear-gradient(118deg,rgba(255,255,255,.38),rgba(255,255,255,0) 38%),
-  radial-gradient(95% 65% at 50% 128%,rgba(255,255,255,.50),rgba(255,255,255,0) 62%);
+  radial-gradient(100% 78% at 50% -28%,rgba(255,255,255,.24),rgba(255,255,255,0) 56%),
+  radial-gradient(95% 65% at 50% 128%,rgba(255,255,255,.11),rgba(255,255,255,0) 64%);
  box-shadow:
-  inset 0 0 0 1px rgba(255,255,255,.22),
-  inset 0 3px 5px rgba(255,255,255,.45),
-  inset 0 -4px 7px rgba(128,154,202,.20),
-  inset 3px 0 6px rgba(255,255,255,.30),
-  inset -3px 0 6px rgba(118,144,192,.16)}
+  inset 0 2px 6px rgba(255,255,255,.15),
+  inset 0 -3px 8px rgba(128,154,202,.10),
+  inset 3px 0 7px rgba(255,255,255,.07),
+  inset -3px 0 7px rgba(118,144,192,.06)}
 /* ── 短信气泡：中心更透、边缘着色反光（菲涅尔），模糊滑杆按 55% 生效更清透 ── */
 html.chat-imessage .msg-row.user .msg,html.chat-imessage .msg-row.user .voice-bubble,
 html.im-tail-integrated.chat-imessage .msg-row.user .msg.im-tail::before,
 html.im-tail-integrated.chat-imessage .msg-row.user .voice-bubble.im-tail::before{
  background:
   radial-gradient(125% 150% at 50% 50%,rgba(255,255,255,0) 52%,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 46%),transparent) 100%),
-  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .20)),rgba(255,255,255,0) 42%),
+  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .07)),rgba(255,255,255,0) 44%),
   linear-gradient(140deg,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 84%),transparent),color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 40%),transparent))!important}
 html.chat-imessage .msg-row.ai .msg,html.chat-imessage .msg-row.ai .voice-bubble,
 html.im-tail-integrated.chat-imessage .msg-row.ai .msg.im-tail::before,
 html.im-tail-integrated.chat-imessage .msg-row.ai .voice-bubble.im-tail::before{
  background:
   radial-gradient(125% 150% at 50% 50%,rgba(255,255,255,0) 52%,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 48%),transparent) 100%),
-  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .22)),rgba(255,255,255,0) 44%),
+  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .08)),rgba(255,255,255,0) 46%),
   linear-gradient(140deg,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 86%),transparent),color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 38%),transparent))!important}
 html.chat-imessage .msg-row .msg,html.chat-imessage .msg-row .voice-bubble{
  box-shadow:
-  inset 0 1.5px 1px rgba(255,255,255,calc(var(--im-glass-hi) * .95)),
-  inset 0 -1.5px 2px rgba(255,255,255,calc(var(--im-glass-hi) * .55)),
-  inset 1.5px 0 2px rgba(255,255,255,calc(var(--im-glass-hi) * .42)),
-  inset -1.5px 0 2px rgba(255,255,255,calc(var(--im-glass-hi) * .34)),
-  inset 3px 0 6px rgba(125,205,255,calc(var(--im-glass-hi) * .16)),
-  inset -3px 0 6px rgba(255,155,205,calc(var(--im-glass-hi) * .13)),
-  inset 0 9px 15px rgba(255,255,255,calc(var(--im-glass-hi) * .18)),
-  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .07)),
-  0 6px 18px rgba(30,35,70,.10)!important}
+  inset 0 1px 6px rgba(255,255,255,calc(var(--im-glass-hi) * .26)),
+  inset 0 -1px 6px rgba(255,255,255,calc(var(--im-glass-hi) * .13)),
+  inset 1px 0 6px rgba(255,255,255,calc(var(--im-glass-hi) * .10)),
+  inset -1px 0 6px rgba(255,255,255,calc(var(--im-glass-hi) * .08)),
+  inset 0 9px 16px rgba(255,255,255,calc(var(--im-glass-hi) * .07)),
+  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .06)),
+  0 5px 15px rgba(30,35,70,.08)!important}
 html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail,
 html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail{
  background:transparent!important;box-shadow:none!important}
 html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail::after,
 html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::after{
  background:
-  radial-gradient(135% 100% at 50% -30%,rgba(255,255,255,calc(var(--im-glass-hi) * .34)),rgba(255,255,255,0) 52%),
-  radial-gradient(110% 80% at 50% 132%,rgba(255,255,255,calc(var(--im-glass-hi) * .28)),rgba(255,255,255,0) 60%);
+  radial-gradient(135% 100% at 50% -30%,rgba(255,255,255,calc(var(--im-glass-hi) * .12)),rgba(255,255,255,0) 54%),
+  radial-gradient(110% 80% at 50% 132%,rgba(255,255,255,calc(var(--im-glass-hi) * .09)),rgba(255,255,255,0) 62%);
  box-shadow:
-  inset 0 1.5px 1px rgba(255,255,255,calc(var(--im-glass-hi) * .95)),
-  inset 0 -1.5px 2px rgba(255,255,255,calc(var(--im-glass-hi) * .55)),
-  inset 2px 0 6px rgba(255,255,255,calc(var(--im-glass-hi) * .30)),
-  inset -2px 0 6px rgba(20,24,60,calc(var(--im-glass-hi) * .05)),
-  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .07))}
+  inset 0 1px 6px rgba(255,255,255,calc(var(--im-glass-hi) * .24)),
+  inset 0 -1px 6px rgba(255,255,255,calc(var(--im-glass-hi) * .12)),
+  inset 2px 0 7px rgba(255,255,255,calc(var(--im-glass-hi) * .09)),
+  inset -2px 0 7px rgba(20,24,60,calc(var(--im-glass-hi) * .04)),
+  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .06))}
 /* 无尾气泡的镜面斜光层（有尾的走一体化 ::after，不重复） */
 html.chat-imessage .msg-row .msg:not(.im-tail)::after,
 html.chat-imessage .msg-row .voice-bubble:not(.im-tail)::after{
  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
  background:
-  radial-gradient(135% 100% at 50% -30%,rgba(255,255,255,calc(var(--im-glass-hi) * .34)),rgba(255,255,255,0) 52%),
-  linear-gradient(118deg,rgba(255,255,255,calc(var(--im-glass-hi) * .22)),rgba(255,255,255,0) 36%),
-  radial-gradient(110% 80% at 50% 132%,rgba(255,255,255,calc(var(--im-glass-hi) * .26)),rgba(255,255,255,0) 60%)}
+  radial-gradient(135% 100% at 50% -30%,rgba(255,255,255,calc(var(--im-glass-hi) * .12)),rgba(255,255,255,0) 54%),
+  radial-gradient(110% 80% at 50% 132%,rgba(255,255,255,calc(var(--im-glass-hi) * .09)),rgba(255,255,255,0) 62%)}
 html.chat-imessage .msg-row.gb-live .msg,html.chat-imessage .msg-row.gb-live .voice-bubble,
 html.im-tail-integrated.chat-imessage .msg-row.gb-live .msg.im-tail::before,
 html.im-tail-integrated.chat-imessage .msg-row.gb-live .voice-bubble.im-tail::before{
- backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(195%) brightness(1.08) contrast(1.03)!important;
- -webkit-backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(195%) brightness(1.08) contrast(1.03)!important}
+ backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(175%) brightness(1.04) contrast(1.01)!important;
+ -webkit-backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(175%) brightness(1.04) contrast(1.01)!important}
 /* Chromium 桌面真折射（JS 探活后加 .lg-svg；iOS 不加，保住上面的 clear 玻璃） */
 html.lg-svg .im-name,html.lg-svg .im-cam,html.lg-svg.chat-imessage .composer-capsule{
- backdrop-filter:url(#qiLiquidLens) blur(1.5px) saturate(200%) brightness(1.09)!important}
+ backdrop-filter:url(#qiLiquidLens) blur(1.5px) saturate(175%) brightness(1.04)!important}
 </style>
 <script>
 (function(){
