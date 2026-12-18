@@ -1247,7 +1247,7 @@ i[lang=fr]{font:italic 400 1em/1 var(--fr)}
     [["breath"], tone(255, 136, 0)],
     [["temp"], tone(255, 61, 77)]
   ];
-  var CALM = { colA: [0, 0.784, 1], colB: [0.102, 0.776, 1], blend: 0, sat: 1, light: 1, hue: 0 };
+  var CALM = tone(255, 97, 196, [10 / 255, 220 / 255, 1]);
   var tide = structuredClone(CALM);
   function stepTide() {
     const high = (key) => (rows.find((r) => r.key === key)?.target ?? 0) > 70;
