@@ -628,14 +628,13 @@
       display:none; flex-direction:column;
       transition: background 0.3s;
     }
-    .settings-page.show { display:flex; animation: pageIn .38s cubic-bezier(.22,1,.36,1); }
+    .settings-page.show { display:flex; } /* 页面推拉已撤（2026-12-19 她不要）：直进直出，不晃 */
     /* ══ 交互手感：页面进场、按压回弹、消息与卡片入场，治「啪地闪现」的死板感 ══ */
-    @keyframes pageIn { from { opacity:1; transform:translateX(48px); } to { opacity:1; transform:none; } } /* 不从透明起：整页先空白再显形就是一闪 */
     button { transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
     button:active { transform: scale(.9); }
     html:not(.mf-on) .msg-row.mf-in { animation: msgIn .32s cubic-bezier(.34,1.35,.64,1) both; transform-origin: 50% 100%; } /* 只给新消息，历史批量渲染不整表播入场（闪烁源） */
     @keyframes msgIn { from { opacity:0; transform:translateY(10px) scale(.96); } to { opacity:1; transform:none; } }
-    /* ══ 动效手感（z_motionFeel，默认开）：发送飞行/落位弹性/长按浮起/消散/页面推拉，全部自写 ══
+    /* ══ 动效手感（z_motionFeel，默认开）：发送飞行/落位弹性/长按浮起/消散，全部自写 ══
        只动 transform/opacity（消散短时 blur 且限单克隆元素）；历史行不带 .mf-in，窗口化滚动不播动画 */
     html.mf-on .msg-row.mf-in { animation: mfLand .38s cubic-bezier(.34,1.45,.64,1) both; transform-origin: 50% 100%; }
     @keyframes mfLand { 0% { opacity:0; transform:translateY(14px) scale(.94); } 60% { opacity:1; transform:translateY(-2px) scale(1.012); } 100% { opacity:1; transform:none; } }
@@ -646,14 +645,8 @@
     html.mf-on .msg-row.mf-lift .msg, html.mf-on .msg-row.mf-lift .voice-bubble, html.mf-on .msg-row.mf-lift .msg-img-wrap { transform: scale(1.045); box-shadow: 0 14px 34px rgba(0,0,0,.28); }
     .mf-dissolve { animation: mfDissolve .36s cubic-bezier(.22,1,.36,1) both; }
     @keyframes mfDissolve { from { opacity:1; transform:none; filter:blur(0); } to { opacity:0; transform:translateY(-8px) scale(.9); filter:blur(6px); } }
-    html.mf-on .settings-page.show.mf-push-in { animation: mfPushIn .38s cubic-bezier(.22,1,.36,1); }
-    html.mf-on .settings-page.show.mf-pop-in { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
-    html.mf-on #app.mf-pop-in { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
-    @keyframes mfPushIn { from { opacity:1; transform:translateX(64px) scale(.992); } to { opacity:1; transform:none; } }
-    @keyframes mfPopIn { from { opacity:1; transform:translateX(-48px) scale(.992); } to { opacity:1; transform:none; } }
     @media (prefers-reduced-motion: reduce) {
-      .msg-row, .settings-page.show, .mf-dissolve, html.mf-on .msg-row.mf-in,
-      html.mf-on .settings-page.show.mf-push-in, html.mf-on .settings-page.show.mf-pop-in, html.mf-on #app.mf-pop-in { animation:none !important; }
+      .msg-row, .mf-dissolve, html.mf-on .msg-row.mf-in { animation:none !important; }
       html.mf-on .msg-row .msg, html.mf-on .msg-row .voice-bubble, html.mf-on .msg-row .msg-img-wrap { transition:none !important; }
     }
     .song-share-card, .work-share-card { animation: cardIn .32s cubic-bezier(.22,1,.36,1) both; }
@@ -947,11 +940,9 @@
     .skill-switch { width:20px; height:20px; accent-color:var(--accent); flex-shrink:0; cursor:pointer; }
     .skill-input { width:100%; box-sizing:border-box; padding:11px 13px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:14px; outline:none; font-family:inherit; }
     .settings-subview { display:none; }
-    .settings-subview.show { display:block; animation: pageIn .38s cubic-bezier(.22,1,.36,1); }
-    html.mf-on .settings-subview.show { animation: mfPushIn .38s cubic-bezier(.22,1,.36,1); }
-    #settingsHome.mf-pop { animation: mfPopIn .38s cubic-bezier(.22,1,.36,1); }
+    .settings-subview.show { display:block; }
     @media (prefers-reduced-motion: reduce) {
-      .set-item, .settings-subview.show, #settingsHome.mf-pop { animation:none !important; }
+      .set-item { animation:none !important; }
     }
 
     .s-section { margin-bottom:28px; }
@@ -4423,7 +4414,7 @@ function refreshDustBtn(){
   if(b){ b.textContent = dustOn() ? '开' : '关'; b.style.borderColor = dustOn() ? 'var(--accent)' : 'transparent'; }
 }
 
-// ══ 动效手感：发送飞行/落位弹性/长按浮起/撤回消散/键盘跟手/页面推拉（外观开关 z_motionFeel，默认开）══
+// ══ 动效手感：发送飞行/落位弹性/长按浮起/撤回消散/键盘跟手（外观开关 z_motionFeel，默认开）══
 // 思路借 CompanionChatUI 的动效描述，代码全部自写。只动 transform/opacity；历史行（rowSink 批量渲染）
 // 不带 .mf-in，窗口化滚动不播动画。系统减弱动态或开关关时全部退回现状。
 const MF_TUNE = { flyMs:420, landMs:380, liftMs:380, liftScale:1.045, dissolveMs:360, pageMs:380,
@@ -4576,18 +4567,8 @@ function mfSyncViewport(){
   if(kbOpen && nearBottom) chatWrap.scrollTop = chatWrap.scrollHeight;
   if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass();
 }
-// ── 页面推拉：进模块页从右推入，回 Home/聊天从左退回 ──
-function mfPageAnim(page){
-  const back = (page === 'home' || page === 'chat');
-  mfCurPage = page;
-  const el = page === 'chat' ? document.getElementById('app') : document.querySelector('.settings-page.show');
-  if(!el) return;
-  el.classList.remove('mf-push-in', 'mf-pop-in');
-  if(!mfActive()) return;
-  void el.offsetWidth;
-  el.classList.add(back ? 'mf-pop-in' : 'mf-push-in');
-  setTimeout(()=>el.classList.remove('mf-push-in', 'mf-pop-in'), MF_TUNE.pageMs + 60);
-}
+// ── 页面推拉已撤（2026-12-19 她不要晃）：切页直进直出，只记当前页 ──
+function mfPageAnim(page){ mfCurPage = page; }
 function initMotionFeel(){
   applyMotionFeel();
   refreshMotionFeelBtn();
@@ -5606,10 +5587,6 @@ function showSettingsHome(pop){
   document.querySelectorAll('.settings-subview').forEach(el=>el.classList.remove('show'));
   const home = document.getElementById('settingsHome');
   home.style.display = '';
-  if(pop && typeof mfActive === 'function' && mfActive()){
-    home.classList.remove('mf-pop'); void home.offsetWidth; home.classList.add('mf-pop');
-    setTimeout(()=>home.classList.remove('mf-pop'), 440);
-  }
   document.getElementById('settingsTitle').textContent = 'Settings';
   const body = document.getElementById('settingsBody'); if(body) body.scrollTop = 0;
   refreshSettingsSummaries();
@@ -19839,7 +19816,7 @@ applyHomeLight(); refreshHomeLightBtn(); setInterval(applyHomeLight, 60000); // 
 initDust(); refreshDustBtn(); // 星尘粒子：背景细尘缓漂（外观可关）
 initLiquidGlass(); // 液态玻璃试点：顶栏/输入框折射（外观可关）
 initDeskPet(); // 桌宠：辞在界面里溜达（外观可关）
-initMotionFeel(); // 动效手感：发送飞行/落位/长按浮起/消散/键盘跟手/页面推拉（外观可关）
+initMotionFeel(); // 动效手感：发送飞行/落位/长按浮起/消散/键盘跟手（外观可关）
 chatWrap.addEventListener('scroll', onChatScroll, { passive:true }); // 消息窗口化：滚到接近顶部时向前补旧消息
 bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定只对家·客厅生效）
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
