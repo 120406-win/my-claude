@@ -1525,6 +1525,10 @@
 .qm-rowcover{width:48px;height:48px;border-radius:13px;flex:none;object-fit:cover;background:linear-gradient(145deg,#B7D3F4,#F1CFED)}
 .qm-mini{position:sticky;bottom:10px;z-index:6;display:flex;gap:10px;align-items:center;padding:9px 12px;margin-top:14px;cursor:pointer}
 .qm-mini img,.qm-minicov{width:44px;height:44px;border-radius:12px;object-fit:cover;background:linear-gradient(145deg,#F1CFED,#ABABDC);flex:none}
+#musicPage .artist-card{background:var(--qm-glass);border:1px solid color-mix(in srgb,var(--qm-accent) 42%,transparent);box-shadow:0 14px 30px color-mix(in srgb,var(--qm-accent) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+#musicPage .artist-card .ac-cover{background:linear-gradient(135deg,var(--qm-accent),var(--qm-bubble))}
+#musicPage .artist-card .ac-name{color:var(--qm-ink)}
+#musicPage .artist-card .ac-count{color:var(--qm-dim)}
 .qm-custom{position:absolute;inset:0;z-index:40;display:none}
 .qm-custom.show{display:block}
 .qm-scrim{position:absolute;inset:0;background:rgba(40,30,70,.32)}
@@ -3139,10 +3143,6 @@
       <div class="s-section-title" id="qmListTitle">我们的歌单</div>
       <div id="musicList"></div>
     </div>
-    <div class="s-section" id="carouselSection" data-qm-pane="list" style="display:none;">
-      <div class="s-section-title">歌手</div>
-      <div class="carousel-stage" id="carouselStage"><div class="carousel-ring" id="carouselRing"></div></div>
-    </div>
     <div class="s-section" data-qm-pane="play">
       <div class="s-section-title">边听边聊</div>
       <div class="s-card" style="padding:14px 16px;">
@@ -3171,6 +3171,10 @@
       </div>
     </div>
     <button type="button" id="recBtn" data-qm-pane="home" class="qm-chip" style="width:100%;padding:13px;margin-bottom:14px;" onclick="askZephyrRecommend()">请他推荐一首歌</button>
+    <div class="s-section" id="carouselSection" data-qm-pane="home" style="display:none;">
+      <div class="s-section-title">歌手</div>
+      <div class="carousel-stage" id="carouselStage"><div class="carousel-ring" id="carouselRing"></div></div>
+    </div>
     <div class="qm-glass qm-mini" id="qmMini" onclick="qmScrollPlayer()">
       <img id="qmMiniCover" alt="" style="display:none;" onerror="this.style.display='none'"><div class="qm-minicov" id="qmMiniCov"></div>
       <div style="flex:1;min-width:0;"><div id="qmMiniTitle" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">还没开始放歌</div><div id="qmMiniArtist" style="font-size:12px;color:var(--qm-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">搜一首听听</div></div>
