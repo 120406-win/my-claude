@@ -978,6 +978,54 @@
     .page-bg-state { font-size:11.5px; color:var(--text-pale); margin-top:2px; }
     .page-bg-btn { padding:8px 13px; border-radius:8px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13px; cursor:pointer; flex-shrink:0; font-family:inherit; }
     .page-bg-btn.dim { color:var(--text-pale); }
+    /* ══ 立体字：侧边栏多层高光+深度阴影浮雕；各功能页顶栏标题与侧边栏同字体 ══ */
+    .sidebar-title {
+      text-shadow:
+        0 1px 0 rgba(255,255,255,.6),
+        1px 1px 0 color-mix(in srgb, var(--accent) 38%, transparent),
+        2px 2px 0 color-mix(in srgb, var(--accent) 27%, transparent),
+        3px 3px 0 color-mix(in srgb, var(--accent) 18%, transparent),
+        4px 6px 12px rgba(0,0,0,.24);
+    }
+    .sidebar-sub, .nav-label {
+      text-shadow:
+        0 1px 0 rgba(255,255,255,.55),
+        1px 1px 0 color-mix(in srgb, var(--accent) 30%, transparent),
+        2px 2px 5px rgba(0,0,0,.16);
+    }
+    .nav-item, .conv-item {
+      text-shadow:
+        0 1px 0 rgba(255,255,255,.45),
+        1px 1px 0 color-mix(in srgb, var(--accent) 24%, transparent),
+        2px 3px 6px rgba(0,0,0,.15);
+    }
+    .nav-icon svg {
+      filter:drop-shadow(0 1px 0 rgba(255,255,255,.4)) drop-shadow(1px 2px 2px rgba(0,0,0,.18));
+    }
+    #sidebar.page-bg-on .sidebar-title {
+      text-shadow:
+        0 1px 0 rgba(255,255,255,.65),
+        1px 1px 0 color-mix(in srgb, var(--accent) 40%, transparent),
+        2px 2px 0 color-mix(in srgb, var(--accent) 28%, transparent),
+        3px 3px 0 color-mix(in srgb, var(--accent) 18%, transparent),
+        0 2px 12px color-mix(in srgb, var(--bg) 80%, transparent),
+        4px 6px 12px rgba(0,0,0,.26);
+    }
+    #sidebar.page-bg-on .sidebar-sub, #sidebar.page-bg-on .nav-label {
+      text-shadow:
+        0 1px 0 rgba(255,255,255,.6),
+        1px 1px 0 color-mix(in srgb, var(--accent) 32%, transparent),
+        0 1px 10px color-mix(in srgb, var(--bg) 80%, transparent),
+        2px 2px 5px rgba(0,0,0,.18);
+    }
+    .settings-topbar-title {
+      font-family:'Cormorant Garamond','STKaiti','Kaiti SC','KaiTi',Georgia,serif;
+      font-size:21px; font-weight:500; letter-spacing:.02em;
+      text-shadow:
+        0 1px 0 rgba(255,255,255,.5),
+        1px 1px 0 color-mix(in srgb, var(--accent) 26%, transparent),
+        2px 3px 6px rgba(0,0,0,.14);
+    }
     @media (prefers-reduced-motion: reduce) {
       .set-item { animation:none !important; }
     }
