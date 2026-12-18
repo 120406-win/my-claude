@@ -11410,6 +11410,35 @@ async function musPutFile(id, file){ const db = await musDb(); return new Promis
 async function musGetFile(id){ const db = await musDb(); return new Promise((res, rej)=>{ const rq = db.transaction('files').objectStore('files').get(id); rq.onsuccess = ()=>res(rq.result || null); rq.onerror = ()=>rej(rq.error); }); }
 async function musDelFile(id){ try{ const db = await musDb(); db.transaction('files', 'readwrite').objectStore('files').delete(id); }catch(e){} }
 let musObjUrl = null;
+// 后端 VIP 中转取网易云直链；取不到回 ''（魔法没开/后端没填时 backendFetch 会抛，这里吞掉走下一条路）
+async function neBackendUrl(id){
+  try{
+    const r = await backendFetch('/netease/url', { id });
+    return (r && r.url) || '';
+  }catch(e){ return ''; }
+}
+// 把歌单里某首的字段改掉并落盘（重读再写，别用旧快照覆盖播放期间的改动）
+function persistTrackPatch(id, patch){
+  const d = loadMusic();
+  const tr = d.tracks.find(x=>x.id===id);
+  if(tr){ Object.assign(tr, patch); storeMusic(d); }
+}
+// QQ/酷狗/酷我源 gdstudio 已不支持现取了：按歌名+歌手去后端网易云搜索重配一个 id
+async function rematchToNetease(t){
+  const queries = [(t.title + ' ' + (t.artist || '')).trim(), t.title];
+  for(const q of queries){
+    if(!q) continue;
+    let songs = [];
+    try{
+      const r = await backendFetch('/netease/search', { keywords: q, limit: 10 });
+      songs = (r && Array.isArray(r.songs)) ? r.songs : [];
+    }catch(e){ return ''; }
+    const items = songs.map(s=>({ url_id: s.id, name: s.name, artist: s.artist || '' }));
+    const best = pickGdMatch(items, t.title, t.artist || '');
+    if(best) return String(best.url_id);
+  }
+  return '';
+}
 async function resolveTrackSrc(t){
   if(t.local){
     const blob = await musGetFile(t.id).catch(()=>null);
@@ -11419,14 +11448,19 @@ async function resolveTrackSrc(t){
     return musObjUrl;
   }
   if(t.gdSource && t.gdId){
-    if(t.gdSource === 'netease'){
-      try{
-        const r = await backendFetch('/netease/url', { id: t.gdId });
-        if(r && r.url){ t.url = r.url; return r.url; }
-      }catch(e){}
+    if(t.gdSource !== 'netease'){
+      // 死源的歌先重配网易云，配上就把源改掉落盘，下次直接走 VIP 中转
+      const nid = await rematchToNetease(t).catch(()=> '');
+      if(!nid) return '';
+      t.gdSource = 'netease'; t.gdId = nid;
+      persistTrackPatch(t.id, { gdSource: 'netease', gdId: nid });
     }
-    const u = await fetchGdUrl(t.gdSource, t.gdId).catch(()=> '');
-    if(u){ t.url = u; return u; }
+    const u = await neBackendUrl(t.gdId);
+    if(u){ t.url = u; persistTrackPatch(t.id, { url: u }); return u; }
+    const g = await fetchGdUrl('netease', t.gdId).catch(()=> '');
+    if(g){ t.url = g; persistTrackPatch(t.id, { url: g }); return g; }
+    // 两条都取不到就回空说真话，别拿歌单里过期的旧直链硬放（必 403，还误导她反复点）
+    return '';
   }
   return t.url || '';
 }
@@ -11448,6 +11482,7 @@ function musicAudioEl(){ return document.getElementById('musicAudio'); }
 function currentTrack(){ const d = loadMusic(); return d.tracks.find(t=>t.id===d.lastId) || null; }
 function fmtTime(s){ if(s == null || !isFinite(s)) return '0:00'; s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
 let musicBound = false, musicBusy = false;
+let musicErrRetries = 0; // 播放报错自动重取一次的计数，用户点歌/成功出声时清零，防死循环
 function bindMusicAudio(){
   if(musicBound) return;
   const a = musicAudioEl();
@@ -11464,14 +11499,20 @@ function bindMusicAudio(){
     syncLyrics();
   });
   a.addEventListener('ended', ()=>onMusicEnded());
-  a.addEventListener('play', ()=>{ const ic = document.getElementById('playBtnIcon'); if(ic) ic.innerHTML = MUS_PAUSE_ICON; updateSongCards(); haloSync(); });
+  a.addEventListener('play', ()=>{ musicErrRetries = 0; const ic = document.getElementById('playBtnIcon'); if(ic) ic.innerHTML = MUS_PAUSE_ICON; updateSongCards(); haloSync(); });
   a.addEventListener('pause', ()=>{ const ic = document.getElementById('playBtnIcon'); if(ic) ic.innerHTML = MUS_PLAY_ICON; updateSongCards(); haloSync(); });
   a.addEventListener('ended', ()=>haloSync());
   a.addEventListener('seeked', ()=>{ if(haloShadow && !haloShadow.paused && isFinite(a.currentTime) && isFinite(a.duration)){ try{ haloShadow.currentTime = a.currentTime; }catch(e){} } });
   a.addEventListener('error', ()=>{
     if(!a.src) return;
     const cur = currentTrack();
-    if(cur && cur.gdSource) showToast('这首歌的链接失效了，再点一次它会重新取 ~');
+    // 现取的直链偶尔瞬时失败：自动重取一次再放，还不行才说话，不让她反复点
+    if(cur && cur.gdSource && musicErrRetries < 1){
+      musicErrRetries++;
+      playTrack(cur.id, true, true);
+      return;
+    }
+    if(cur && cur.gdSource) showToast('取不到这首的链接，看看魔法开没开');
     else if(cur && cur.url && cur.url.indexOf('music.163.com') >= 0) showToast('网易云把这首歌挡住了（版权限制），换个来源吧 qwq');
     else showToast('这首歌的链接打不开 qwq 换个链接试试');
   });
@@ -11623,7 +11664,8 @@ function renderMusic(){
   });
 }
 let playSeq = 0; // 连点两首歌时，先点的那首取链慢也不能在后面盖掉新点的
-async function playTrack(id, keepPos){
+async function playTrack(id, keepPos, isErrRetry){
+  if(!isErrRetry) musicErrRetries = 0;
   const mySeq = ++playSeq;
   const d = loadMusic();
   const t = d.tracks.find(x=>x.id===id);
@@ -11634,7 +11676,7 @@ async function playTrack(id, keepPos){
   const pos = (keepPos && d.lastId === id) ? (a.currentTime || 0) : 0;
   const src = await resolveTrackSrc(t);
   if(mySeq !== playSeq) return; // 取链期间又点了别的歌，这次作废
-  if(!src){ showToast(t.local ? '这个文件找不到了，可能被浏览器清理了 qwq' : '这首歌的链接取不到 qwq 换个来源试试'); return; }
+  if(!src){ showToast(t.local ? '这个文件找不到了，可能被浏览器清理了 qwq' : '取不到这首的链接，看看魔法开没开'); return; }
   if(t.local || t.gdSource || d.lastId !== id || !a.src){
     a.src = src;
     if(pos > 0){
@@ -12026,7 +12068,7 @@ function fixMojibake(s){
   }
   return str;
 }
-// ══ 全网找歌：聚合接口（GD Studio）跨网易云/QQ 音乐多源搜索；直链会过期，存源+id，播放时现取 ══
+// ══ 全网找歌：聚合接口（GD Studio）网易云搜索（QQ 等源已不支持现取）；直链会过期，存源+id，播放时现取 ══
 let gdItems = [], gdBusy = false;
 const GD_SOURCE_NAMES = { netease:'网易云', tencent:'QQ音乐', kugou:'酷狗', kuwo:'酷我' };
 async function gdApi(params){
@@ -12047,7 +12089,7 @@ async function searchGdMusic(){
   gdBusy = true;
   box.innerHTML = '<div style="font-size:12.5px;color:var(--text-pale);padding:10px 0 2px;">正在全网翻…</div>';
   try{
-    const lists = await Promise.all(['netease', 'tencent'].map(s => gdApi('types=search&source=' + s + '&name=' + encodeURIComponent(q) + '&count=10').catch(()=>[])));
+    const lists = await Promise.all(['netease'].map(s => gdApi('types=search&source=' + s + '&name=' + encodeURIComponent(q) + '&count=10').catch(()=>[])));
     const seen = {};
     gdItems = [];
     lists.forEach(list => { (Array.isArray(list) ? list : []).forEach(it => {
@@ -12088,7 +12130,7 @@ function pickGdMatch(items, title, artist){
   (Array.isArray(items) ? items : []).forEach(it => {
     if(!it || !it.url_id) return;
     const nn = gdNorm(it.name || '');
-    const nar = gdNorm(Array.isArray(it.artist) ? it.artist.join('/') : '');
+    const nar = gdNorm(Array.isArray(it.artist) ? it.artist.join('/') : (it.artist || ''));
     let score = 0;
     if(nt && nn === nt) score += 50;
     else if(nt && nn && (nn.includes(nt) || nt.includes(nn))) score += 30;
@@ -12101,7 +12143,7 @@ async function gdFindBest(title, artist){
   const queries = [(title + ' ' + (artist || '')).trim(), title];
   for(const q of queries){
     if(!q) continue;
-    const lists = await Promise.all(['netease', 'tencent'].map(s => gdApi('types=search&source=' + s + '&name=' + encodeURIComponent(q) + '&count=10').catch(()=>[])));
+    const lists = await Promise.all(['netease'].map(s => gdApi('types=search&source=' + s + '&name=' + encodeURIComponent(q) + '&count=10').catch(()=>[])));
     const items = [];
     lists.forEach(l => (Array.isArray(l) ? l : []).forEach(it => items.push(it)));
     const best = pickGdMatch(items, title, artist);
