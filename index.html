@@ -1329,8 +1329,9 @@
     }
 
     /* ══ 脉 · 原版蓝眼泪海岸（pulse-sea.html，PolyForm 非商业，© Kuroha）══ */
-    #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; background:transparent; border-bottom:none; pointer-events:none; }
-    #pulsePage .back-btn { pointer-events:auto; background:rgba(255,255,255,.28); color:#4a4458; border:1px solid rgba(74,68,88,.18); backdrop-filter:blur(6px); }
+    #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; height:auto; padding:calc(6px + env(safe-area-inset-top)) 10px 0; background:transparent; border-bottom:none; pointer-events:none; }
+    #pulsePage .back-btn { pointer-events:auto; width:30px; height:30px; background:rgba(255,255,255,.16); color:rgba(74,68,88,.72); border:1px solid rgba(74,68,88,.10); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:none; }
+    #pulsePage .back-btn svg { width:15px; height:15px; display:block; }
     #pulsePage .ps-body { padding:0; overflow:hidden; }
     .ps-scene { position:relative; height:100%; min-height:560px; overflow:hidden; background:#f3f0f7; }
     .ps-frame { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
@@ -3073,7 +3074,7 @@
 </div>
 <div class="settings-page" id="pulsePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
   </div>
   <div class="settings-body ps-body">
     <div class="ps-scene" id="psScene">
