@@ -4264,7 +4264,7 @@ function petIdleNext(now){
   if(idleFor>55000){ petPlay(Math.random()<.5?'lie':'lean',9000,'sit'); return; }
   if(idleFor>32000 && r<.45){ petPlay(Math.random()<.5?'sit':'sit_think',7000,'sit'); return; }
   if(r<.66){ petPickTarget(); return; }
-  if(r<.58){ const life=['drink','eat','phone','read','stretch','peek','confused','like','back'];
+  if(r<.88){ const life=['drink','eat','phone','read','stretch','peek','confused','like','back'];
     const a=life[Math.floor(Math.random()*life.length)]; petPlay(a,4200,a); return; }
   pet.state='idle'; pet.until=now+1400+Math.random()*2600; petSetAction('idle');
 }
@@ -13763,11 +13763,18 @@ function getAvatarEl(isUser){
 function setupAvatarUpload(inputId, previewId, cfgKey, storeKey){
   document.getElementById(inputId).addEventListener('change', e=>{
     const file = e.target.files[0]; if(!file) return;
+    e.target.value = ''; // 清掉选择，存失败后重选同一张也能再次触发
     const reader = new FileReader();
-    reader.onload = ev=>{
-      const data = ev.target.result;
+    reader.onload = async ev=>{
+      // 头像只显示小圆图，先压到 256px 再存，别把几 MB 原图塞进 localStorage
+      const data = await compressImgDataUrl(String(ev.target.result), 256, 0.85);
+      try{
+        localStorage.setItem(storeKey, data);
+      }catch(err){
+        showToast('头像没存下，本地空间可能满了，换张小一点的试试');
+        return;
+      }
       cfg[cfgKey] = data;
-      localStorage.setItem(storeKey, data);
       const preview = document.getElementById(previewId);
       preview.innerHTML = '';
       const img = document.createElement('img');
@@ -13781,6 +13788,7 @@ function setupAvatarUpload(inputId, previewId, cfgKey, storeKey){
       if(storeKey==='z_avatarZephyr') syncCallAvatars();
       showToast('头像已更新 ✓');
     };
+    reader.onerror = ()=>showToast('这张图没读出来，换一张试试');
     reader.readAsDataURL(file);
   });
 }
