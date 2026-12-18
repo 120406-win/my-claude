@@ -956,6 +956,20 @@
     #settingsPage.page-bg-on .set-chip { background:color-mix(in srgb, var(--surface) 42%, transparent); }
     #settingsPage.page-bg-on .bg-mode-btn { background:color-mix(in srgb, var(--surface) 58%, transparent); }
     #settingsPage.page-bg-on .s-section-title { color:var(--text); text-shadow:0 1px 8px color-mix(in srgb, var(--bg) 70%, transparent); }
+    #sidebar.page-bg-on { background-size:cover; background-position:center; background-repeat:no-repeat; border-right-color:color-mix(in srgb, var(--border) 55%, transparent); }
+    #sidebar.page-bg-on .sidebar-title, #sidebar.page-bg-on .sidebar-sub, #sidebar.page-bg-on .nav-label { text-shadow:0 1px 10px color-mix(in srgb, var(--bg) 75%, transparent); }
+    #sidebar.page-bg-on .nav-main, #sidebar.page-bg-on .nav-grid .nav-item {
+      background:color-mix(in srgb, var(--surface) 46%, transparent);
+      backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
+      box-shadow:0 10px 28px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    #sidebar.page-bg-on .nav-grid .nav-item { border-color:color-mix(in srgb, var(--border) 60%, transparent); }
+    #sidebar.page-bg-on .nav-main .nav-item.active, #sidebar.page-bg-on .conv-item.active, #sidebar.page-bg-on .nav-grid .nav-item.active {
+      background:color-mix(in srgb, var(--bg) 66%, transparent);
+      backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
+    }
+    #sidebar.page-bg-on .nav-item:hover, #sidebar.page-bg-on .conv-item:hover { background:color-mix(in srgb, var(--surface) 52%, transparent); }
+    #sidebar.page-bg-on .nav-divider { background:color-mix(in srgb, var(--border) 55%, transparent); }
     .page-bg-row { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border); }
     .page-bg-row:last-child { border-bottom:none; }
     .page-bg-thumb { width:44px; height:44px; border-radius:10px; object-fit:cover; flex-shrink:0; border:1px solid var(--border); }
@@ -5461,8 +5475,9 @@ function homeConfigSummary(){
     + '；聊天卡颜色：' + (cc === 'theme' || !cc ? '跟随主题' : cc) + '；首页卡片顺序：' + cards;
 }
 
-// ══ 设置各页背景图：设置首页 + 每个子页各一张（子页没设跟随设置首页），压缩存 z_pageBgs 随备份走 ══
+// ══ 页面背景图：侧边栏 + 设置首页 + 每个子页各一张（没设跟随设置首页），压缩存 z_pageBgs 随备份走 ══
 const PAGE_BG_PAGES = [
+  { key:'sidebar', label:'侧边栏' },
   { key:'home', label:'设置首页' },
   { key:'model', label:'模型与接口' },
   { key:'image', label:'生图' },
@@ -5481,18 +5496,21 @@ function loadPageBgs(){
 }
 function pageBgDim(){ const n = parseInt(localStorage.getItem('z_pageBgDim') || '22', 10); return isNaN(n) ? 22 : Math.min(70, Math.max(0, n)); }
 function applyPageBg(){
-  const page = document.getElementById('settingsPage');
-  if(!page) return;
   const bgs = loadPageBgs();
-  const key = (typeof settingsGroupOpen !== 'undefined' && settingsGroupOpen) ? settingsGroupOpen : 'home';
-  const img = bgs[key] || (key !== 'home' ? bgs.home : '');
-  if(img){
-    const dim = pageBgDim() / 100;
-    page.style.backgroundImage = 'linear-gradient(rgba(0,0,0,' + dim + '), rgba(0,0,0,' + dim + ')), url("' + img + '")';
-    page.classList.add('page-bg-on');
-  } else {
-    page.style.backgroundImage = '';
-    page.classList.remove('page-bg-on');
+  const dim = pageBgDim() / 100;
+  const bgCss = img => 'linear-gradient(rgba(0,0,0,' + dim + '), rgba(0,0,0,' + dim + ')), url("' + img + '")';
+  const page = document.getElementById('settingsPage');
+  if(page){
+    const key = (typeof settingsGroupOpen !== 'undefined' && settingsGroupOpen) ? settingsGroupOpen : 'home';
+    const img = bgs[key] || (key !== 'home' ? bgs.home : '');
+    if(img){ page.style.backgroundImage = bgCss(img); page.classList.add('page-bg-on'); }
+    else { page.style.backgroundImage = ''; page.classList.remove('page-bg-on'); }
+  }
+  const sidebar = document.getElementById('sidebar');
+  if(sidebar){
+    const sImg = bgs.sidebar || bgs.home || '';
+    if(sImg){ sidebar.style.backgroundImage = bgCss(sImg); sidebar.classList.add('page-bg-on'); }
+    else { sidebar.style.backgroundImage = ''; sidebar.classList.remove('page-bg-on'); }
   }
   const slider = document.getElementById('pageBgDimSlider'); if(slider) slider.value = pageBgDim();
   const val = document.getElementById('pageBgDimVal'); if(val) val.textContent = pageBgDim() + '%';
