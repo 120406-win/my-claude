@@ -681,7 +681,7 @@
 
     /* ══ 他的记忆 · 夜窗书房：场景头+立体书+木层板（这一页是房间不是列表，纯 CSS 无大图）══ */
     #memoryBucketsPage .settings-topbar { background:linear-gradient(180deg,#1c1730,#261e40); border-bottom:none; color:#FAF5F2; }
-    #memoryBucketsPage .back-btn { background:rgba(250,245,242,.12); color:#FAF5F2; border:1px solid rgba(250,245,242,.18); }
+    #memoryBucketsPage .back-btn { color:#e8d9c8; }
     .hb-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.1em; color:#FAF5F2; }
     #memoryBucketsPage .hb-body { padding-top:0; }
     .hb-scene { position:relative; margin:0 -16px; padding:14px 22px 40px; overflow:hidden; border-radius:0 0 26px 26px; color:#FAF5F2;
@@ -770,7 +770,7 @@
         radial-gradient(1.5px 1.5px at 74% 90%, rgba(242,236,223,.55), transparent 60%),
         linear-gradient(180deg,#0b1026 0%,#121a3a 42%,#1b2350 74%,#2a2145 100%); }
     #capsulePage .settings-topbar { background:linear-gradient(180deg,#0b1026,#101736); border-bottom:none; color:#f2ecdf; }
-    #capsulePage .back-btn { background:rgba(242,236,223,.10); color:#f2ecdf; border:1px solid rgba(242,236,223,.18); }
+    #capsulePage .back-btn { color:#f2ecdf; }
     .tc-title { font-family:'STKaiti','Kaiti SC','KaiTi',serif; font-size:20px; letter-spacing:0.14em; color:#f2ecdf; }
     #capsulePage .tc-body { padding-top:0; }
     .tc-scene { position:relative; margin:0 -16px; padding:8px 22px 34px; overflow:hidden;
@@ -890,12 +890,18 @@
       border-bottom:1px solid var(--border);
       flex-shrink:0;
     }
+    /* 全站返回键 = 垂线吊星星：细线从顶边垂下，末端一颗星，轻摇 */
     .back-btn {
-      width:36px; height:36px; border-radius:50%;
-      background:var(--surface); border:none; cursor:pointer;
-      color:var(--text); display:flex; align-items:center; justify-content:center;
-      font-size:18px; -webkit-tap-highlight-color:transparent;
+      width:48px; height:60px; margin:-0px 0 0 -12px; padding:0; flex-shrink:0; align-self:flex-start;
+      background:none; border:none; cursor:pointer; color:var(--text-dim);
+      display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+      -webkit-tap-highlight-color:transparent; transform-origin:50% 0;
+      animation:starSway 5.2s ease-in-out infinite alternate;
     }
+    .back-btn .star-line { width:1px; height:26px; background:linear-gradient(to bottom, transparent, currentColor); opacity:.55; }
+    .back-btn .star-icon { width:19px; height:19px; margin-top:1px; display:block; filter:drop-shadow(0 1px 4px rgba(255,255,255,.45)); }
+    @keyframes starSway { from { transform:rotate(-2.4deg); } to { transform:rotate(2.4deg); } }
+    @media (prefers-reduced-motion: reduce) { .back-btn { animation:none; } }
     .settings-topbar-title { font-size:17px; font-weight:600; }
     .settings-body { flex:1; overflow-y:auto; padding:20px 16px; }
 
@@ -1329,13 +1335,10 @@
     }
 
     /* ══ 脉 · 原版蓝眼泪海岸（pulse-sea.html，PolyForm 非商业，© Kuroha）══ */
-    #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; height:auto; padding:env(safe-area-inset-top) 0 0; background:transparent; border-bottom:none; pointer-events:none; }
+    #pulsePage .settings-topbar { position:absolute; top:0; left:0; right:0; z-index:8; height:auto; padding:env(safe-area-inset-top) 0 0; background:transparent; border-bottom:none; pointer-events:none; justify-content:flex-end; }
     /* 返回钮 = 垂线吊星星：细线从顶边垂下，末端一颗星，轻摇 */
-    #pulsePage .back-btn { pointer-events:auto; width:48px; height:72px; margin-left:4px; padding:0; border-radius:0; background:none; border:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; cursor:pointer; transform-origin:50% 0; animation:psStarSway 5.2s ease-in-out infinite alternate; }
-    #pulsePage .ps-star-line { width:1px; height:32px; background:linear-gradient(to bottom, rgba(96,82,118,0), rgba(96,82,118,.5)); box-shadow:0 0 2px rgba(255,255,255,.55); }
-    #pulsePage .ps-star { width:19px; height:19px; margin-top:1px; display:block; filter:drop-shadow(0 1px 4px rgba(255,255,255,.65)); }
-    @keyframes psStarSway { from { transform:rotate(-2.4deg); } to { transform:rotate(2.4deg); } }
-    @media (prefers-reduced-motion: reduce) { #pulsePage .back-btn { animation:none; } }
+    #pulsePage .back-btn { pointer-events:auto; height:72px; margin:0 118px 0 0; color:rgba(96,82,118,.9); }
+    #pulsePage .back-btn .star-line { height:32px; }
     #pulsePage .ps-body { padding:0; overflow:hidden; }
     .ps-scene { position:relative; height:100%; min-height:560px; overflow:hidden; background:#f3f0f7; }
     .ps-frame { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
@@ -1648,7 +1651,7 @@
 <!-- ══ SETTINGS PAGE ══ -->
 <div class="settings-page" id="settingsPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="settingsBack()">←</button>
+    <button class="back-btn" onclick="settingsBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title" id="settingsTitle">Settings</div>
   </div>
   <div class="settings-body" id="settingsBody">
@@ -2434,7 +2437,7 @@
 <!-- ══ MEMORY PAGE ══ -->
 <div class="settings-page" id="memoryPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Memory</div>
   </div>
   <div class="settings-body">
@@ -2527,7 +2530,7 @@
 <!-- ══ JOURNAL PAGE ══ -->
 <div class="settings-page" id="journalPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Journal</div>
   </div>
   <div class="settings-body">
@@ -2539,7 +2542,7 @@
 <!-- ══ WISHES PAGE ══ -->
 <div class="settings-page" id="wishesPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Wishes</div>
   </div>
   <div class="settings-body">
@@ -2565,7 +2568,7 @@
 <!-- ══ LETTERS PAGE ══ -->
 <div class="settings-page" id="lettersPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Letters</div>
   </div>
   <div class="settings-body">
@@ -2589,7 +2592,7 @@
 <!-- ══ CALENDAR PAGE ══ -->
 <div class="settings-page" id="calendarPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Calendar</div>
   </div>
   <div class="settings-body">
@@ -2625,7 +2628,7 @@
 <!-- ══ GALLERY PAGE ══ -->
 <div class="settings-page" id="galleryPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Gallery</div>
   </div>
   <div class="settings-body">
@@ -2657,7 +2660,7 @@
 <!-- ══ IMAGEGEN PAGE ══ -->
 <div class="settings-page" id="imageGenPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">生图</div>
   </div>
   <div class="settings-body">
@@ -2701,7 +2704,7 @@
 <!-- ══ WEATHER PAGE ══ -->
 <div class="settings-page" id="weatherPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Weather</div>
   </div>
   <div class="settings-body">
@@ -2726,7 +2729,7 @@
 <!-- ══ STUDIO PAGE ══ -->
 <div class="settings-page" id="studioPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Studio</div>
   </div>
   <div class="settings-body">
@@ -2759,7 +2762,7 @@
 <!-- ══ DREAMS PAGE ══ -->
 <div class="settings-page" id="dreamsPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Dreams</div>
   </div>
   <div class="settings-body">
@@ -2784,7 +2787,7 @@
 <!-- ══ MUSIC PAGE ══ -->
 <div class="settings-page" id="musicPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Music</div>
   </div>
   <div class="settings-body">
@@ -2893,7 +2896,7 @@
 <!-- ══ WATCHLIST PAGE ══ -->
 <div class="settings-page" id="watchlistPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Watchlist</div>
   </div>
   <div class="settings-body">
@@ -2954,7 +2957,7 @@
 
 <div class="settings-page" id="collectPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">共同收藏</div>
   </div>
   <div class="settings-body">
@@ -2997,7 +3000,7 @@
 
 <div class="settings-page" id="discoverPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Discoveries</div>
   </div>
   <div class="settings-body">
@@ -3013,7 +3016,7 @@
 
 <div class="settings-page" id="worldbookPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">世界书</div>
   </div>
   <div class="settings-body">
@@ -3043,7 +3046,7 @@
 </div>
 <div class="settings-page" id="ringsPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">共振</div>
   </div>
   <div class="settings-body">
@@ -3067,7 +3070,7 @@
 </div>
 <div class="settings-page" id="memoryBucketsPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title hb-title">他的记忆</div>
   </div>
   <div class="settings-body hb-body">
@@ -3078,7 +3081,7 @@
 </div>
 <div class="settings-page" id="pulsePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="ps-star-line"></span><svg class="ps-star" viewBox="0 0 24 24" fill="rgba(255,252,240,.35)" stroke="rgba(96,82,118,.85)" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.35)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
   </div>
   <div class="settings-body ps-body">
     <div class="ps-scene" id="psScene">
@@ -3096,7 +3099,7 @@
 </div>
 <div class="settings-page" id="worksPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">作品</div>
   </div>
   <div class="settings-body">
@@ -3105,7 +3108,7 @@
 </div>
 <div id="artistSheet" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:206;flex-direction:column;">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="closeArtistSheet()">←</button>
+    <button class="back-btn" onclick="closeArtistSheet()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title" id="artistSheetTitle">歌手</div>
   </div>
   <div id="artistSheetBody" style="flex:1;overflow-y:auto;padding:14px;"></div>
@@ -3113,7 +3116,7 @@
 
 <div id="memVaultOverlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:205;flex-direction:column;">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="closeMemVault()">←</button>
+    <button class="back-btn" onclick="closeMemVault()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">记忆仓</div>
   </div>
   <div class="mem-vault" id="memVault">
@@ -3130,21 +3133,21 @@
 </div>
 <div id="workPlayer" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:200;flex-direction:column;">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="closeWorkPlayer()">←</button>
+    <button class="back-btn" onclick="closeWorkPlayer()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title" id="workPlayerTitle">作品</div>
   </div>
   <iframe id="workFrame" sandbox="allow-scripts" style="flex:1;width:100%;border:none;background:#fff;"></iframe>
 </div>
 <div id="callDetail" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:198;flex-direction:column;">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="closeCallDetail()">←</button>
+    <button class="back-btn" onclick="closeCallDetail()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">通话详情</div>
   </div>
   <div id="callDetailBody" style="flex:1;overflow-y:auto;padding:14px 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;"></div>
 </div>
 <div class="settings-page" id="interestsPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Interests</div>
   </div>
   <div class="settings-body">
@@ -3164,7 +3167,7 @@
 
 <div class="settings-page" id="stickerPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">表情包</div>
   </div>
   <div class="settings-body">
@@ -3194,7 +3197,7 @@
 
 <div class="settings-page" id="gamesPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">一起玩</div>
   </div>
   <div class="settings-body">
@@ -3235,7 +3238,7 @@
 
 <div class="settings-page" id="readerPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="closeReader()">←</button>
+    <button class="back-btn" onclick="closeReader()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title" id="readerTitle">读书</div>
   </div>
   <div class="settings-body" id="readerScroll">
@@ -3257,7 +3260,7 @@
 <!-- ══ EXPLORE PAGE ══ -->
 <div class="settings-page" id="explorePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Explore</div>
   </div>
   <div class="settings-body">
@@ -3302,7 +3305,7 @@
 <!-- ══ LOUNGE PAGE ══ -->
 <div class="settings-page" id="loungePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Lounge</div>
   </div>
   <div class="settings-body">
@@ -3337,7 +3340,7 @@
 <!-- ══ FAVORITES PAGE（片刻） ══ -->
 <div class="settings-page" id="favPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">片刻</div>
   </div>
   <div class="settings-body">
@@ -3348,7 +3351,7 @@
 <!-- ══ NOTE PAGE（便条） ══ -->
 <div class="settings-page" id="notePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">便条</div>
   </div>
   <div class="settings-body">
@@ -3366,7 +3369,7 @@
 <!-- ══ WORLD PAGE ══ -->
 <div class="settings-page" id="worldPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Zephyr World</div>
   </div>
   <div class="settings-body">
@@ -3392,7 +3395,7 @@
 <!-- ══ WORLD PLACE PAGE ══ -->
 <div class="settings-page" id="worldPlacePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="navTo('world')">←</button>
+    <button class="back-btn" onclick="navTo('world')" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title" id="placeName">公园</div>
   </div>
   <div class="settings-body">
@@ -3425,7 +3428,7 @@
 
 <div class="settings-page" id="cinemaPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">观影室</div>
   </div>
   <div class="settings-body">
@@ -3480,7 +3483,7 @@
 
 <div class="settings-page" id="readingPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Reading</div>
   </div>
   <div class="settings-body">
@@ -3550,7 +3553,7 @@
 <!-- ══ 回忆墙 Memory Wall ══ -->
 <div class="settings-page" id="wallPage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Memory Wall</div>
   </div>
   <div class="settings-body">
@@ -3578,7 +3581,7 @@
 <!-- ══ 时间胶囊：深空漂流，胶囊本身是主角 ══ -->
 <div class="settings-page" id="capsulePage">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="goBack()">←</button>
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title tc-title">时间胶囊</div>
   </div>
   <div class="settings-body tc-body">
@@ -3711,7 +3714,7 @@
 <!-- 错误详情：报错 toast 点开后看全文，可滚动、可长按复制 -->
 <div class="settings-page" id="errDetailPage" style="z-index:600;">
   <div class="settings-topbar">
-    <button class="back-btn" onclick="closeErrorDetail()">←</button>
+    <button class="back-btn" onclick="closeErrorDetail()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">错误详情</div>
   </div>
   <div class="settings-body">
