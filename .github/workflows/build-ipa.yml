@@ -1,0 +1,45 @@
+name: 打包栖 IPA（未签名）
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'pulse-sea.html'
+      - 'ios-shell/**'
+      - '.github/workflows/build-ipa.yml'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ios-shell/package-lock.json
+      - name: 安装 Capacitor 并同步前端
+        working-directory: ios-shell
+        run: |
+          npm ci
+          node scripts/sync-www.mjs
+          npx cap add ios
+          node scripts/patch-ios.mjs
+          npx cap sync ios
+      - name: 未签名打包
+        working-directory: ios-shell/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry qi-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qi-unsigned-ipa
+          path: ios-shell/ios/App/qi-unsigned.ipa
+          retention-days: 30
