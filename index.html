@@ -20948,5 +20948,154 @@ new MutationObserver(syncFolds).observe(document.documentElement,{attributes:tru
 });
 })();
 </script>
+<style>
+/* ══ 2026-12-19 短信尾巴一体化 + 顶栏浮雕液态玻璃（她圈图整改）══
+   尾巴不再是叠贴的小片：整只气泡（主体+尾巴）由 JS 按真实宽高描成一条
+   连续轮廓（--im-tail-clip / --im-tail-mask），玻璃层 ::before 与高光层
+   ::after 共用同一轮廓，颜色/透明度/模糊全程一致，无圆角外露、无小凸起。
+   气泡本体只留文字，底色/边框/阴影/模糊全交给轮廓层。 */
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail{
+ background:transparent!important;border-color:transparent!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail::after,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::after{
+ content:"";position:absolute;top:0;bottom:0;width:auto;height:auto;
+ z-index:-1;pointer-events:none;transform:none;border:none;border-radius:0;
+ -webkit-mask-image:var(--im-tail-mask);mask-image:var(--im-tail-mask);
+ -webkit-mask-size:100% 100%;mask-size:100% 100%;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ clip-path:var(--im-tail-clip)}
+html.im-tail-integrated.chat-imessage .msg-row.user .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.user .voice-bubble.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.user .msg.im-tail::after,
+html.im-tail-integrated.chat-imessage .msg-row.user .voice-bubble.im-tail::after{left:0;right:-9px}
+html.im-tail-integrated.chat-imessage .msg-row.ai .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.ai .voice-bubble.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.ai .msg.im-tail::after,
+html.im-tail-integrated.chat-imessage .msg-row.ai .voice-bubble.im-tail::after{left:-9px;right:0}
+/* 玻璃层：与无尾气泡完全同一套渐变（自选色半透明着色+顶光），一气呵成到尾巴尖 */
+html.im-tail-integrated.chat-imessage .msg-row.user .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.user .voice-bubble.im-tail::before{
+ background:linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .38)),rgba(255,255,255,0) 46%),linear-gradient(140deg,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 100%),transparent),color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 58%),transparent))}
+html.im-tail-integrated.chat-imessage .msg-row.ai .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.ai .voice-bubble.im-tail::before{
+ background:linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .42)),rgba(255,255,255,0) 48%),linear-gradient(140deg,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 100%),transparent),color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 55%),transparent))}
+html.im-tail-integrated.chat-imessage .msg-row.gb-live .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.gb-live .voice-bubble.im-tail::before{
+ backdrop-filter:blur(var(--im-glass-blur)) saturate(1.65) brightness(1.05);
+ -webkit-backdrop-filter:blur(var(--im-glass-blur)) saturate(1.65) brightness(1.05)}
+/* 高光层：顶光+内凹厚度，同样被轮廓裁切，沿尾巴一起收 */
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail::after,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::after{
+ background:radial-gradient(130% 95% at 50% -25%,rgba(255,255,255,calc(var(--im-glass-hi) * .40)),rgba(255,255,255,0) 55%);
+ box-shadow:inset 0 2px 7px rgba(255,255,255,calc(var(--im-glass-hi) * .50)),
+  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .09)),
+  inset 2px 0 7px rgba(255,255,255,calc(var(--im-glass-hi) * .22)),
+  inset -2px 0 7px rgba(20,24,60,calc(var(--im-glass-hi) * .05))}
+/* ── 备注框 + 电话/视频钮：浮雕液态玻璃（厚边、内凹、凸起、高光、投影）── */
+.im-name,.im-cam{
+ border:1px solid rgba(255,255,255,.38)!important;
+ background:
+  radial-gradient(125% 150% at 50% -35%,rgba(255,255,255,.88),rgba(255,255,255,.20) 42%,rgba(255,255,255,0) 64%),
+  linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,255,255,.10) 46%,rgba(158,180,222,.20) 80%,rgba(255,255,255,.32)),
+  rgba(212,226,248,.26)!important;
+ backdrop-filter:blur(10px) saturate(195%) brightness(1.09)!important;
+ -webkit-backdrop-filter:blur(10px) saturate(195%) brightness(1.09)!important;
+ box-shadow:
+  inset 0 1.5px 1px rgba(255,255,255,.95),
+  inset 0 -2px 3px rgba(255,255,255,.55),
+  inset 2px 0 3px rgba(255,255,255,.45),
+  inset -2px 0 3px rgba(118,144,192,.30),
+  inset 0 7px 11px rgba(255,255,255,.38),
+  inset 0 -9px 13px rgba(108,134,186,.24),
+  0 7px 17px rgba(45,60,105,.22),
+  0 1.5px 4px rgba(45,60,105,.16)!important}
+.im-name::before,.im-cam::before{
+ content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;
+ background:
+  radial-gradient(95% 72% at 50% -20%,rgba(255,255,255,.95),rgba(255,255,255,0) 56%),
+  linear-gradient(118deg,rgba(255,255,255,.50),rgba(255,255,255,0) 40%),
+  radial-gradient(90% 60% at 50% 122%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);
+ box-shadow:
+  inset 0 0 0 1px rgba(255,255,255,.30),
+  inset 0 3px 5px rgba(255,255,255,.60),
+  inset 0 -4px 7px rgba(128,154,202,.28),
+  inset 3px 0 6px rgba(255,255,255,.35),
+  inset -3px 0 6px rgba(118,144,192,.20)}
+.im-cam{transition:transform .22s cubic-bezier(.2,.9,.25,1.35)}
+.im-cam:active{transform:scale(.92)}
+.im-cam svg{position:relative;z-index:1;
+ filter:drop-shadow(0 1px 0 rgba(255,255,255,.90)) drop-shadow(0 -0.5px 0 rgba(68,90,132,.38))}
+.im-name{text-shadow:0 1px 0 rgba(255,255,255,.80),0 -0.5px 0 rgba(68,90,132,.28)}
+</style>
+<script>
+(function(){
+if(window.__qiImTailIntegrated)return;window.__qiImTailIntegrated=1;
+/* 短信气泡一体化轮廓：按气泡真实宽高描一条连续路径——圆角主体在下角
+   平滑收成尾巴尖再回到下边，整只气泡共用同一玻璃层，不再叠贴尾巴片。
+   轮廓层比气泡宽 9px（尾巴伸出那截），路径坐标就画在这层自己的盒子里。 */
+var EXT=9;
+function f(n){return Math.round(n*10)/10;}
+function shapePath(w,h,user){
+ var W=w+EXT, r=Math.min(22,h/2,w/2);
+ var joinY=Math.max(r,h-17), tipX=w+7, bx=Math.max(r*.6,w-13);
+ var X=user?function(x){return f(x);}:function(x){return f(W-x);};
+ var s=user?1:0;
+ return {W:W,d:'M'+X(r)+' 0H'+X(w-r)
+  +'A'+f(r)+' '+f(r)+' 0 0 '+s+' '+X(w)+' '+f(r)
+  +'V'+f(joinY)
+  +'C'+X(w)+' '+f(h-9)+' '+X(w+2.5)+' '+f(h-4)+' '+X(tipX)+' '+f(h-.6)
+  +'C'+X(w+2)+' '+f(h)+' '+X(w-5)+' '+f(h)+' '+X(bx)+' '+f(h)
+  +'H'+X(r)
+  +'A'+f(r)+' '+f(r)+' 0 0 '+s+' '+X(0)+' '+f(h-r)
+  +'V'+f(r)
+  +'A'+f(r)+' '+f(r)+' 0 0 '+s+' '+X(r)+' 0Z'};
+}
+function shape(el){
+ var row=el.closest?el.closest('.msg-row'):null;if(!row)return;
+ var user=row.classList.contains('user');
+ var w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+ var key=w+'x'+h+(user?'u':'a');if(el.__imShapeKey===key)return;el.__imShapeKey=key;
+ var p=shapePath(w,h,user);
+ el.style.setProperty('--im-tail-clip','path("'+p.d+'")');
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+p.W+'" height="'+h+'" viewBox="0 0 '+p.W+' '+h+'"><path d="'+p.d+'"/></svg>';
+ el.style.setProperty('--im-tail-mask','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+}
+var observed=(typeof WeakSet!=='undefined')?new WeakSet():null;
+var ro=(typeof ResizeObserver!=='undefined')?new ResizeObserver(function(es){
+ es.forEach(function(en){shape(en.target);});
+}):null;
+function scan(){
+ document.querySelectorAll('.msg.im-tail,.voice-bubble.im-tail').forEach(function(el){
+  shape(el);
+  if(ro&&observed&&!observed.has(el)){observed.add(el);ro.observe(el);}
+ });
+}
+scan();
+document.documentElement.classList.add('im-tail-integrated');
+/* 新气泡入场 / im-tail 类轮换时补描；rAF 合批，流式输出不反复扫全表 */
+var wrap=document.getElementById('chatWrap'),queued=false;
+function queue(){
+ if(queued)return;queued=true;
+ var run=function(){queued=false;scan();};
+ if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(run);else setTimeout(run,16);
+}
+if(wrap&&typeof MutationObserver!=='undefined'){
+ new MutationObserver(function(muts){
+  for(var i=0;i<muts.length;i++){
+   var m=muts[i];
+   if(m.type==='childList'){queue();return;}
+   var t=m.target;
+   if(t&&t.classList&&(t.classList.contains('msg')||t.classList.contains('voice-bubble'))){queue();return;}
+  }
+ }).observe(wrap,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+}
+window.addEventListener('resize',queue);
+window.addEventListener('orientationchange',queue);
+})();
+</script>
 </body>
 </html>
