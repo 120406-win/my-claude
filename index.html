@@ -2337,6 +2337,15 @@
         <div style="padding:0 16px 4px;">
           <button onclick="testPushNotification()" style="width:100%;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">发一条测试通知</button>
         </div>
+        <div class="s-row">
+          <div class="s-row-label">Bark 推送</div>
+          <input class="s-input" type="password" id="barkKey" placeholder="Bark 的 key">
+        </div>
+        <div style="display:flex;gap:8px;padding:12px 16px 4px;">
+          <button onclick="saveBarkKey()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;">保存 Bark</button>
+          <button onclick="testBark()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">测试 Bark</button>
+        </div>
+        <div id="barkStatus" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;padding:2px 16px 0;"></div>
         <div id="cloudSyncStatus" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;padding:6px 16px 12px;"></div>
       </div>
     </div>
@@ -7279,6 +7288,23 @@ async function enablePushNotifications(){
     await backendFetch('/push/subscribe', { subscription: sub.toJSON() });
     showToast('通知开好啦，他给你留言时手机会弹出来');
   }catch(e){ showToast('没开成：' + e.message); }
+}
+async function saveBarkKey(){
+  const el = document.getElementById('barkKey');
+  const key = el ? el.value.trim() : '';
+  if(!key){ showToast('先把 Bark 的 key 粘进来'); return; }
+  try{
+    await backendFetch('/bark/config', { key });
+    if(el){ el.value = ''; el.placeholder = '已配置'; }
+    const st = document.getElementById('barkStatus'); if(st) st.textContent = '已配置，key 只存后端。';
+    showToast('Bark 存好了');
+  }catch(e){ showToast('保存失败：' + e.message); }
+}
+async function testBark(){
+  try{
+    await backendFetch('/bark/test', {});
+    showToast('测试推送发出去啦，看看手机弹出来没');
+  }catch(e){ showToast('测试失败：' + e.message); }
 }
 async function testPushNotification(){
   try{
