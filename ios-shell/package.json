@@ -7,9 +7,12 @@
     "sync-www": "node scripts/sync-www.mjs"
   },
   "dependencies": {
+    "@capacitor/camera": "9.0.1",
     "@capacitor/core": "9.2.0",
+    "@capacitor/geolocation": "9.0.0",
     "@capacitor/ios": "9.2.0",
-    "@capacitor/keyboard": "9.0.0"
+    "@capacitor/keyboard": "9.0.0",
+    "@capgo/capacitor-health": "9.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0"
