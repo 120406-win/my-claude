@@ -2346,6 +2346,10 @@
           <button onclick="testBark()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">测试 Bark</button>
         </div>
         <div id="barkStatus" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;padding:2px 16px 0;"></div>
+        <div style="padding:12px 16px 4px;">
+          <button onclick="syncNativeHealthLoc(true)" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">同步健康与定位</button>
+        </div>
+        <div id="nativeSyncStatus" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;padding:2px 16px 0;"></div>
         <div id="cloudSyncStatus" style="font-size:11.5px;color:var(--text-pale);line-height:1.7;padding:6px 16px 12px;"></div>
       </div>
     </div>
@@ -7288,6 +7292,58 @@ async function enablePushNotifications(){
     await backendFetch('/push/subscribe', { subscription: sub.toJSON() });
     showToast('通知开好啦，他给你留言时手机会弹出来');
   }catch(e){ showToast('没开成：' + e.message); }
+}
+
+// ══ 原生采集：健康（步数/睡眠/心率）+ 定位，只在 Capacitor 壳子里跑，PWA 自动跳过 ══
+function isNativeApp(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+async function syncNativeHealthLoc(manual){
+  const st = document.getElementById('nativeSyncStatus');
+  const say = t => { if(st) st.textContent = t; if(manual) showToast(t); };
+  if(!isNativeApp()){ say('这个要在栖 App 里用，网页版读不到健康和定位。'); return; }
+  const P = window.Capacitor.Plugins || {};
+  const done = [];
+  try{
+    if(P.Health){
+      await P.Health.requestAuthorization({ read: ['steps','sleep','heartRate'] });
+      const now = new Date();
+      const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const rec = {};
+      try{
+        const r = await P.Health.readSamples({ dataType:'steps', startDate: dayStart.toISOString(), endDate: now.toISOString(), limit: 500 });
+        const sum = (r.samples || []).reduce((a,x)=>a + (Number(x.value)||0), 0);
+        if(sum > 0) rec.steps = Math.round(sum);
+      }catch(e){}
+      try{
+        const from = new Date(now.getTime() - 36*3600000);
+        const r = await P.Health.readSamples({ dataType:'sleep', startDate: from.toISOString(), endDate: now.toISOString(), limit: 200 });
+        let mins = 0;
+        for(const x of (r.samples || [])){
+          if(x.sleepState && !['asleep','rem','deep','light'].includes(x.sleepState)) continue;
+          const d = (new Date(x.endDate) - new Date(x.startDate)) / 60000;
+          if(isFinite(d) && d > 0 && d < 24*60) mins += d;
+        }
+        if(mins > 30) rec.sleepMin = Math.round(Math.min(mins, 16*60));
+      }catch(e){}
+      try{
+        const from = new Date(now.getTime() - 24*3600000);
+        const r = await P.Health.readSamples({ dataType:'heartRate', startDate: from.toISOString(), endDate: now.toISOString(), limit: 50 });
+        const last = (r.samples || []).filter(x=>Number(x.value) > 0).sort((a,b)=>new Date(b.endDate)-new Date(a.endDate))[0];
+        if(last) rec.heartRate = Math.round(Number(last.value));
+      }catch(e){}
+      if(Object.keys(rec).length){ await backendFetch('/health/report', rec); done.push('健康' + (rec.steps!=null?' '+rec.steps+'步':'') + (rec.sleepMin!=null?' 睡'+(rec.sleepMin/60).toFixed(1)+'小时':'') + (rec.heartRate!=null?' 心率'+rec.heartRate:'')); }
+    }
+  }catch(e){ if(manual) say('健康没读到：' + e.message); }
+  try{
+    if(P.Geolocation){
+      await P.Geolocation.requestPermissions();
+      const pos = await P.Geolocation.getCurrentPosition({ enableHighAccuracy:false, timeout:10000 });
+      const lat = Math.round(pos.coords.latitude*100)/100, lng = Math.round(pos.coords.longitude*100)/100;
+      await backendFetch('/location/report', { lat, lng });
+      done.push('定位已报（粗化到约1公里）');
+    }
+  }catch(e){ if(manual && !done.length) say('定位没拿到：' + e.message); }
+  if(done.length) say('同步好了：' + done.join('；'));
+  else if(manual && st && !st.textContent) say('没同步到东西，检查一下健康和定位权限开没开。');
 }
 async function saveBarkKey(){
   const el = document.getElementById('barkKey');
@@ -16763,7 +16819,21 @@ async function stageImageFiles(files){
   if(list.length) renderPendingImgs();
   const inp = document.getElementById('msgInput'); if(inp) inp.focus();
 }
-document.getElementById('imgBtn').addEventListener('click',()=>document.getElementById('fileInput').click());
+document.getElementById('imgBtn').addEventListener('click', async ()=>{
+  const cam = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera;
+  if(!cam){ document.getElementById('fileInput').click(); return; }
+  try{
+    const r = await cam.chooseFromGallery({ allowMultipleSelection:true, limit:6 });
+    const files = [];
+    for(const m of (r.results || [])){
+      const src = m.webPath || (m.uri && window.Capacitor.convertFileSrc ? window.Capacitor.convertFileSrc(m.uri) : '');
+      if(!src) continue;
+      const blob = await (await fetch(src)).blob();
+      files.push(new File([blob], 'photo.' + (m.format || 'jpg'), { type: blob.type || 'image/jpeg' }));
+    }
+    if(files.length) stageImageFiles(files);
+  }catch(e){ /* 取消选择不算错，不回退 file input 免得又弹一次 */ }
+});
 document.getElementById('cameraBtn').addEventListener('click',()=>document.getElementById('cameraInput').click());
 document.getElementById('cameraInput').addEventListener('change',e=>{
   stageImageFiles(e.target.files);
@@ -19138,6 +19208,7 @@ refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 // 原生壳子（Capacitor）：键盘上方附件条（^ v ✓）她要留着，浅色样式由 config 的 style:LIGHT 管；PWA 里没有 Capacitor，自动跳过
 try { window.Capacitor?.Plugins?.Keyboard?.setAccessoryBarVisible?.({ isVisible:false }); } catch (e) {}
+try { if(isNativeApp()) setTimeout(()=>syncNativeHealthLoc(false), 4000); } catch (e) {}
 // 原生键盘：resize:body 只缩 body、viewport 不变，#app 是 fixed inset:0 不吃 body 高度，
 // 所以听插件事件直接把 #app 高度收到键盘上方，输入胶囊（flex 底部）才贴得住键盘
 try {
