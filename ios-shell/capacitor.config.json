@@ -1,0 +1,10 @@
+{
+  "appId": "com.lumi.qi",
+  "appName": "栖",
+  "webDir": "www",
+  "backgroundColor": "#1b1626",
+  "ios": {
+    "contentInset": "always",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
