@@ -757,6 +757,8 @@
     /* ══ 时间胶囊 · 奶油时光胶囊（2026-12-19 她拍板演示 UI 装进栖）：
        独立 3D 陶瓷罐悬浮在可换背景上（背景自定义同 music），无玻璃效果 ══ */
     #capsulePage { --tc-ink:#64402f; --tc-dim:#a87f68; --tc-pink:#f27d9c; --tc-mint:#5d9a7c;
+      --tc-pink-soft:color-mix(in srgb, var(--tc-pink) 45%, #fff);
+      --tc-mint-soft:color-mix(in srgb, var(--tc-mint) 45%, #fff);
       color:var(--tc-ink);
       background:radial-gradient(130% 90% at 50% 0%,#fffaf1 0%,#fdf0e0 55%,#f6dfc9 100%); }
     #capsulePage .tc-bg { position:absolute; inset:0; background-size:cover; background-position:center;
@@ -767,10 +769,38 @@
     #capsulePage .back-btn { color:#b07a5f; }
     .tc-title { font-family:'Songti SC','STSong','STKaiti',serif; font-size:20px; letter-spacing:.1em; color:var(--tc-ink); }
     .tc-topbtns { margin-left:auto; display:flex; gap:6px; }
-    .tc-chip { border:1px solid rgba(240,214,190,.95); background:rgba(255,252,246,.85); color:#9a6b5a;
-      border-radius:999px; padding:7px 13px; font-size:12.5px; cursor:pointer; font-family:inherit;
-      box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(180,130,95,.14);
-      backdrop-filter:blur(10px) saturate(1.4); -webkit-backdrop-filter:blur(10px) saturate(1.4); }
+    .tc-chip { position:relative; border:1px solid rgba(255,255,255,.75); color:var(--tc-ink);
+      background:linear-gradient(180deg,rgba(255,255,255,.92),color-mix(in srgb, var(--tc-pink) 16%, rgba(255,252,246,.72)) 58%,color-mix(in srgb, var(--tc-pink) 26%, rgba(255,244,232,.8)));
+      border-radius:999px; padding:8px 16px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;
+      box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -4px 7px color-mix(in srgb, var(--tc-pink) 30%, transparent),inset 0 9px 14px rgba(255,255,255,.35),0 3px 0 color-mix(in srgb, var(--tc-pink) 38%, rgba(150,100,80,.35)),0 9px 18px rgba(180,130,95,.22);
+      backdrop-filter:blur(10px) saturate(1.5); -webkit-backdrop-filter:blur(10px) saturate(1.5);
+      transform:translateY(-1px); transition:transform .24s cubic-bezier(.34,1.9,.5,1),box-shadow .24s ease;
+      -webkit-tap-highlight-color:transparent; }
+    .tc-chip:active { transform:translateY(2px) scale(.94,.88);
+      box-shadow:inset 0 1px 2px rgba(255,255,255,.8),inset 0 4px 9px color-mix(in srgb, var(--tc-pink) 34%, transparent),0 1px 0 color-mix(in srgb, var(--tc-pink) 34%, rgba(150,100,80,.3)),0 4px 9px rgba(180,130,95,.18); }
+    /* music 式导航分区：玻璃胶囊页签 */
+    .tc-nav { position:relative; z-index:2; display:flex; gap:6px; padding:10px 16px 2px; }
+    .tc-navbtn { flex:1; padding:9px 0; border-radius:999px; cursor:pointer; font-family:inherit; font-size:13.5px;
+      border:1px solid rgba(255,255,255,.65); color:var(--tc-ink);
+      background:color-mix(in srgb, #fff 42%, transparent);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 6px rgba(150,100,80,.10),0 6px 14px rgba(180,130,95,.14);
+      backdrop-filter:blur(16px) saturate(1.6); -webkit-backdrop-filter:blur(16px) saturate(1.6);
+      transform:translateY(-1px); transition:transform .24s cubic-bezier(.34,1.9,.5,1),background .25s,color .25s;
+      -webkit-tap-highlight-color:transparent; }
+    .tc-navbtn:active { transform:translateY(2px) scale(.95,.9); }
+    .tc-navbtn.on { color:#fff; font-weight:700; border-color:transparent;
+      background:linear-gradient(180deg,var(--tc-pink-soft),var(--tc-pink));
+      box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(120,50,80,.22),0 8px 18px color-mix(in srgb, var(--tc-pink) 42%, transparent); }
+    #capsulePage[data-tc-tab="home"] [data-tc-pane]:not([data-tc-pane~="home"]),
+    #capsulePage[data-tc-tab="sealed"] [data-tc-pane]:not([data-tc-pane~="sealed"]),
+    #capsulePage[data-tc-tab="form"] [data-tc-pane]:not([data-tc-pane~="form"]),
+    #capsulePage[data-tc-tab="opened"] [data-tc-pane]:not([data-tc-pane~="opened"]) { display:none !important; }
+    .tc-swatches { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+    .tc-sw { width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.9); cursor:pointer;
+      box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(0,0,0,.14),0 4px 10px rgba(150,100,80,.28);
+      transition:transform .22s cubic-bezier(.34,1.9,.5,1); -webkit-tap-highlight-color:transparent; }
+    .tc-sw:active { transform:scale(.88); }
+    .tc-sw.on { outline:2px solid var(--tc-pink); outline-offset:2px; }
     #capsulePage .tc-body { position:relative; z-index:1; padding-top:2px; padding-bottom:calc(28px + env(safe-area-inset-bottom)); }
     /* 3D 舞台：罐子独立悬浮层，背景透出来；拖动旋转不滚页 */
     .tc-stage { position:relative; height:min(47vh,410px); min-height:320px; margin:0 -16px 0; touch-action:none; }
@@ -791,7 +821,7 @@
     .tc-pop-btns { display:flex; gap:8px; margin-top:12px; }
     .tc-pop-btns button { flex:1; border:1px solid #e7c8ab; background:#fff9ef; color:#9a6b5a;
       border-radius:999px; padding:9px 10px; font-size:13px; letter-spacing:.14em; cursor:pointer; font-family:inherit; }
-    .tc-pop-btns button.tc-pop-main { background:linear-gradient(180deg,#fba7bb,#f27d9c); color:#fff; border:none; font-weight:700; }
+    .tc-pop-btns button.tc-pop-main { background:linear-gradient(180deg,var(--tc-pink-soft),var(--tc-pink)); color:#fff; border:none; font-weight:700; }
     .tc-stats { display:flex; gap:10px; margin-top:2px; }
     .tc-stat { flex:1; background:rgba(255,255,255,.82); border:1px solid rgba(244,224,203,.9); border-radius:18px;
       padding:10px 12px 9px; box-shadow:0 8px 20px rgba(185,135,100,.10),inset 0 1px 0 #fff;
@@ -799,13 +829,22 @@
     .tc-stat .tc-v { display:flex; align-items:center; gap:7px; font-size:17px; font-weight:700; color:var(--tc-ink); letter-spacing:.02em; white-space:nowrap; }
     .tc-stat .tc-v svg { width:16px; height:16px; flex:none; }
     .tc-stat .tc-k { margin-top:3px; font-size:11px; color:var(--tc-dim); letter-spacing:.12em; }
-    .tc-mainbtn { margin-top:14px; width:100%; padding:15px; border:none; border-radius:999px; color:#fff;
+    .tc-mainbtn { position:relative; overflow:hidden; margin-top:14px; width:100%; padding:16px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.6);
+      color:color-mix(in srgb, var(--tc-pink) 58%, var(--tc-ink));
       font-size:16px; font-weight:700; letter-spacing:.24em; text-indent:.24em; cursor:pointer; font-family:inherit;
-      background:linear-gradient(180deg,#fba7bb,#f78da7 55%,#f27d9c);
-      box-shadow:0 14px 28px rgba(242,125,156,.38),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(205,85,120,.35); }
+      background:linear-gradient(135deg,color-mix(in srgb, var(--tc-pink) 30%, transparent),color-mix(in srgb, var(--tc-pink) 12%, rgba(255,255,255,.16)) 52%,color-mix(in srgb, var(--tc-mint) 18%, transparent));
+      backdrop-filter:blur(14px) saturate(1.9); -webkit-backdrop-filter:blur(14px) saturate(1.9);
+      box-shadow:inset 0 1px 1.5px rgba(255,255,255,.9),inset 0 -10px 18px color-mix(in srgb, var(--tc-pink) 20%, transparent),inset 12px 0 22px rgba(255,255,255,.22),0 16px 34px color-mix(in srgb, var(--tc-pink) 30%, transparent);
+      transform:translateY(-1px); transition:transform .26s cubic-bezier(.34,1.9,.5,1),box-shadow .26s ease;
+      -webkit-tap-highlight-color:transparent; }
+    .tc-mainbtn::before { content:''; position:absolute; left:6%; right:6%; top:3px; height:44%; border-radius:999px;
+      background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0)); pointer-events:none; }
+    .tc-mainbtn:active { transform:translateY(2px) scale(.975,.93);
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 6px 14px color-mix(in srgb, var(--tc-pink) 26%, transparent),0 6px 16px color-mix(in srgb, var(--tc-pink) 26%, transparent); }
     .tc-head { font-family:'Songti SC','STSong','STKaiti',serif; font-size:16px; letter-spacing:.14em; color:var(--tc-ink);
       display:flex; align-items:center; gap:12px; margin:26px 2px 16px; }
-    .tc-head::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(242,157,180,.55), transparent); }
+    .tc-head::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, color-mix(in srgb, var(--tc-pink) 55%, transparent), transparent); }
     .tc-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px 14px; }
     .tc-cell { display:flex; flex-direction:column; align-items:center; text-align:center;
       background:rgba(255,255,255,.66); border:1px solid rgba(244,224,203,.9); border-radius:22px; padding:12px 10px 16px;
@@ -814,12 +853,15 @@
     .tc-cell-title { font-family:'Songti SC','STKaiti',serif; font-size:15px; letter-spacing:.05em; color:var(--tc-ink); margin-top:2px; }
     .tc-cell-meta { font-size:11.5px; color:var(--tc-dim); margin-top:4px; line-height:1.65; }
     .tc-days-pill { margin-top:8px; padding:3px 11px; border-radius:999px; font-size:11.5px; letter-spacing:.04em;
-      color:#c2546e; border:1px solid rgba(242,157,180,.55); background:rgba(249,214,224,.45); }
-    .tc-days-pill.due { color:#fff; background:linear-gradient(180deg,#fba7bb,#f27d9c); border-color:transparent; font-weight:700; }
+      color:color-mix(in srgb, var(--tc-pink) 72%, var(--tc-ink)); border:1px solid color-mix(in srgb, var(--tc-pink) 55%, transparent); background:color-mix(in srgb, var(--tc-pink) 18%, transparent); }
+    .tc-days-pill.due { color:#fff; background:linear-gradient(180deg,var(--tc-pink-soft),var(--tc-pink)); border-color:transparent; font-weight:700; }
     .tc-cell-actions { display:flex; align-items:center; gap:12px; margin-top:10px; }
-    .tc-open-btn { padding:9px 22px; border:none; border-radius:999px; cursor:pointer; font-family:inherit;
-      background:linear-gradient(180deg,#fba7bb,#f27d9c); color:#fff; font-size:13.5px; font-weight:700;
-      box-shadow:0 8px 20px rgba(242,125,156,.38); -webkit-tap-highlight-color:transparent; }
+    .tc-open-btn { padding:9px 22px; border:1px solid rgba(255,255,255,.6); border-radius:999px; cursor:pointer; font-family:inherit;
+      background:linear-gradient(135deg,color-mix(in srgb, var(--tc-pink) 34%, transparent),color-mix(in srgb, var(--tc-pink) 14%, rgba(255,255,255,.18)));
+      color:color-mix(in srgb, var(--tc-pink) 58%, var(--tc-ink)); font-size:13.5px; font-weight:700;
+      backdrop-filter:blur(12px) saturate(1.9); -webkit-backdrop-filter:blur(12px) saturate(1.9);
+      box-shadow:inset 0 1px 1.5px rgba(255,255,255,.9),inset 0 -6px 12px color-mix(in srgb, var(--tc-pink) 20%, transparent),0 10px 22px color-mix(in srgb, var(--tc-pink) 30%, transparent);
+      -webkit-tap-highlight-color:transparent; }
     .tc-del { background:none; border:none; color:rgba(194,84,110,.85); font-size:12px; cursor:pointer; padding:4px 2px; font-family:inherit; }
     .tc-empty { text-align:center; font-family:'Songti SC','STKaiti',serif; font-size:14.5px; letter-spacing:.06em;
       color:var(--tc-dim); padding:24px 10px; line-height:1.9; }
@@ -830,25 +872,29 @@
     .tc-prog { width:72%; height:4px; border-radius:999px; margin-top:11px; overflow:hidden;
       background:rgba(180,130,95,.15); }
     .tc-prog i { display:block; height:100%; border-radius:999px;
-      background:linear-gradient(90deg,#f7b3c6,#f27d9c); }
-    .tc-prog.zephyr i { background:linear-gradient(90deg,#a9d8bf,#6fb894); }
+      background:linear-gradient(90deg,var(--tc-pink-soft),var(--tc-pink)); }
+    .tc-prog.zephyr i { background:linear-gradient(90deg,var(--tc-mint-soft),var(--tc-mint)); }
     .tc-form { padding:16px; border-radius:22px; background:rgba(255,255,255,.78);
       border:1px solid rgba(244,224,203,.95); box-shadow:0 14px 30px rgba(185,135,100,.14), inset 0 1px 0 #fff;
       backdrop-filter:blur(12px) saturate(1.4); -webkit-backdrop-filter:blur(12px) saturate(1.4); }
     .tc-input { width:100%; box-sizing:border-box; background:rgba(255,253,248,.92); border:1.5px solid #f0dbc6;
       border-radius:14px; padding:11px 13px; color:#6b4636; font-size:13.5px; font-family:inherit; outline:none; }
     .tc-input::placeholder { color:#c39a7e; }
-    .tc-input:focus { border-color:#f2b8c8; }
+    .tc-input:focus { border-color:var(--tc-pink-soft); }
     textarea.tc-input { resize:vertical; margin-top:10px; line-height:1.7; }
     .tc-form-row { display:flex; gap:8px; margin-top:10px; align-items:center; }
     .tc-form-label { font-size:12px; color:var(--tc-dim); flex-shrink:0; }
     select.tc-input, input[type="date"].tc-input { flex:1; width:auto; padding:9px 11px; }
     .tc-pending-img { width:100%; max-height:180px; object-fit:cover; border-radius:14px; margin-top:10px; display:block; }
-    .tc-btn-ghost { flex:1; padding:11px; border:1.5px solid #a8d8bf; border-radius:999px;
-      background:rgba(255,255,255,.85); color:#4d8a6c; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
-    .tc-btn-main { flex:1; padding:11px; border:none; border-radius:999px; cursor:pointer; font-family:inherit;
-      background:linear-gradient(180deg,#fba7bb,#f27d9c); color:#fff; font-size:13.5px; font-weight:700;
-      box-shadow:0 10px 22px rgba(242,125,156,.38); }
+    .tc-btn-ghost { flex:1; padding:11px; border:1.5px solid var(--tc-mint-soft); border-radius:999px;
+      background:rgba(255,255,255,.85); color:color-mix(in srgb, var(--tc-mint) 78%, var(--tc-ink)); font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .tc-btn-main { flex:1; padding:11px; border:1px solid rgba(255,255,255,.6); border-radius:999px; cursor:pointer; font-family:inherit;
+      background:linear-gradient(135deg,color-mix(in srgb, var(--tc-pink) 32%, transparent),color-mix(in srgb, var(--tc-pink) 13%, rgba(255,255,255,.18)) 55%,color-mix(in srgb, var(--tc-mint) 16%, transparent));
+      color:color-mix(in srgb, var(--tc-pink) 58%, var(--tc-ink)); font-size:13.5px; font-weight:700;
+      backdrop-filter:blur(12px) saturate(1.9); -webkit-backdrop-filter:blur(12px) saturate(1.9);
+      box-shadow:inset 0 1px 1.5px rgba(255,255,255,.9),inset 0 -7px 14px color-mix(in srgb, var(--tc-pink) 20%, transparent),0 12px 24px color-mix(in srgb, var(--tc-pink) 30%, transparent);
+      transition:transform .24s cubic-bezier(.34,1.9,.5,1); -webkit-tap-highlight-color:transparent; }
+    .tc-btn-main:active { transform:translateY(2px) scale(.96,.9); }
     .tc-btn-ask { width:100%; margin-top:10px; padding:11px; border:1.5px solid #f3d9c6; border-radius:999px;
       background:rgba(255,255,255,.85); color:#9a6b5a; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
     .tc-btn-ask:disabled { opacity:.55; }
@@ -872,7 +918,7 @@
       color:var(--tc-ink); box-shadow:0 24px 60px rgba(140,95,70,.30); }
     .tc-panel h3 { margin:0 0 4px; font-size:16px; }
     .tc-panel label { display:block; font-size:12.5px; color:var(--tc-dim); margin:14px 0 7px; }
-    .tc-panel input[type=range] { width:100%; accent-color:#f27d9c; }
+    .tc-panel input[type=range] { width:100%; accent-color:var(--tc-pink); }
     @media (prefers-reduced-motion: reduce) { .tc-cap-art { animation:none !important; } }
     /* Studio 预览全屏玩：同一个 iframe 只改尺寸、不重载，游戏进度不丢 */
     #studioPreviewWrap.studio-fs { position:fixed; inset:0; z-index:210; background:var(--bg); padding:10px; display:flex; flex-direction:column; margin:0; }
@@ -4007,18 +4053,23 @@
 </div>
 
 <!-- ══ 时间胶囊 · 奶油时光胶囊：独立 3D 陶瓷罐悬浮 + 可换背景（同 music）══ -->
-<div class="settings-page" id="capsulePage">
+<div class="settings-page" id="capsulePage" data-tc-tab="home">
   <div class="tc-bg" id="tcBg"></div>
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title tc-title">时间胶囊</div>
     <div class="tc-topbtns">
-      <button type="button" class="tc-chip" onclick="tcFlyPlane()" aria-label="纸飞机">纸飞机</button>
       <button type="button" class="tc-chip" onclick="tcOpenCustom()">自定义</button>
     </div>
   </div>
+  <div class="tc-nav" id="tcNav">
+    <button type="button" class="tc-navbtn on" data-tc-nav="home" onclick="tcSwitchTab('home')">首页</button>
+    <button type="button" class="tc-navbtn" data-tc-nav="sealed" onclick="tcSwitchTab('sealed')">封存中</button>
+    <button type="button" class="tc-navbtn" data-tc-nav="form" onclick="tcSwitchTab('form')">封一颗</button>
+    <button type="button" class="tc-navbtn" data-tc-nav="opened" onclick="tcSwitchTab('opened')">已打开</button>
+  </div>
   <div class="settings-body tc-body">
-    <div class="tc-stage" id="tcStage">
+    <div class="tc-stage" id="tcStage" data-tc-pane="home">
       <div class="tc-stage-fallback" id="tcStageFallback">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg>
         <span>罐子还在路上，网络好一点再进来看看它</span>
@@ -4033,18 +4084,16 @@
         </div>
       </div>
     </div>
-    <div class="tc-stats">
-      <div class="tc-stat"><div class="tc-v"><svg viewBox="0 0 24 24" fill="none" stroke="#f27d9c" stroke-width="1.8"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="M9.5 6.5l5 5" stroke-linecap="round"/></svg><span id="tcStatCount">0</span></div><div class="tc-k">已存胶囊</div></div>
-      <div class="tc-stat"><div class="tc-v"><svg viewBox="0 0 24 24" fill="none" stroke="#5d9a7c" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke-linecap="round"/></svg><span id="tcStatDate">—</span></div><div class="tc-k">开启日期</div></div>
+    <div class="tc-stats" data-tc-pane="home">
+      <div class="tc-stat"><div class="tc-v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--tc-pink)" stroke-width="1.8"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="M9.5 6.5l5 5" stroke-linecap="round"/></svg><span id="tcStatCount">0</span></div><div class="tc-k">已存胶囊</div></div>
+      <div class="tc-stat"><div class="tc-v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--tc-mint)" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke-linecap="round"/></svg><span id="tcStatDate">—</span></div><div class="tc-k">开启日期</div></div>
       <div class="tc-stat"><div class="tc-v"><svg viewBox="0 0 24 24" fill="#f4c95d"><path d="M12 2.5l2.8 6 6.4.7-4.7 4.4 1.3 6.3L12 16.8l-5.8 3.1 1.3-6.3L2.8 9.2l6.4-.7z"/></svg><span id="tcStatDays">—</span></div><div class="tc-k">倒计时</div></div>
     </div>
-    <button type="button" class="tc-mainbtn" id="tcMainBtn" onclick="tcMainAction()">封一颗新胶囊</button>
-    <div class="s-section" id="tcSealedSection">
-      <div class="tc-head">封存中</div>
+    <button type="button" class="tc-mainbtn" id="tcMainBtn" data-tc-pane="home" onclick="tcMainAction()">封一颗新胶囊</button>
+    <div class="s-section" id="tcSealedSection" data-tc-pane="sealed">
       <div id="capsuleSealed" class="tc-grid"></div>
     </div>
-    <div class="s-section" id="tcFormSection">
-      <div class="tc-head">封一颗新胶囊</div>
+    <div class="s-section" id="tcFormSection" data-tc-pane="form">
       <div class="tc-form">
         <input id="capsuleTitle" class="tc-input" type="text" placeholder="给这颗胶囊起个名字">
         <textarea id="capsuleContent" class="tc-input" rows="4" placeholder="想对未来的你们说的话……"></textarea>
@@ -4068,8 +4117,7 @@
         <button class="tc-btn-ask" onclick="askZephyrCapsule(this)">请 Zephyr 写一封给未来的信</button>
       </div>
     </div>
-    <div class="s-section" id="tcOpenedSection">
-      <div class="tc-head">已经打开的</div>
+    <div class="s-section" id="tcOpenedSection" data-tc-pane="opened">
       <div id="capsuleOpened"></div>
     </div>
   </div>
@@ -4080,6 +4128,9 @@
       <label>背景图</label>
       <div style="display:flex;gap:8px;"><button type="button" class="tc-chip" onclick="document.getElementById('tcBgFile').click()">上传背景</button><button type="button" class="tc-chip" onclick="tcRemoveBg()">移除</button><input type="file" id="tcBgFile" accept="image/*" hidden onchange="tcUploadBg(this)"></div>
       <label>背景遮罩</label><input type="range" id="tcDim" min="0" max="70" value="22" oninput="tcSetDim(this.value)">
+      <label>主色</label><div class="tc-swatches" id="tcPinkSw"></div>
+      <label>辅色</label><div class="tc-swatches" id="tcMintSw"></div>
+      <label>文字色</label><div class="tc-swatches" id="tcInkSw"></div>
       <div style="display:flex;gap:8px;margin-top:18px;"><button type="button" class="tc-chip" style="flex:1;padding:11px" onclick="tcResetCustom()">恢复默认</button><button type="button" class="tc-btn-main" style="flex:1" onclick="tcCloseCustom()">好了</button></div>
     </div>
   </div>
@@ -15698,6 +15749,7 @@ function sealCapsule(){
     pendingCapsuleImg = null;
     document.getElementById('capsulePendingImg').style.display = 'none';
     renderCapsules();
+    tcSwitchTab('home');
     if(tcJarApi) tcJarApi.celebrate();
     showToast('胶囊封好啦，到日子一起打开');
   }
@@ -15715,7 +15767,7 @@ async function askZephyrCapsule(btn){
     const months = Math.min(24, Math.max(1, parseInt(obj.months, 10) || 6));
     const list = loadCapsules();
     list.push({ id:'c'+Date.now().toString(36)+Math.floor(Math.random()*999), title:String(obj.title || 'Zephyr 写给未来的信'), content:String(obj.content), img:null, by:'zephyr', createdTs:Date.now(), openTs:capsuleOpenTs(months), opened:false, openedTs:0 });
-    if(storeCapsules(list)){ renderCapsules(); showToast('Zephyr 的信封进胶囊啦，' + months + ' 个月后一起打开'); }
+    if(storeCapsules(list)){ renderCapsules(); tcSwitchTab('sealed'); showToast('Zephyr 的信封进胶囊啦，' + months + ' 个月后一起打开'); }
   }catch(e){ showToast('没写成：' + e.message); }
   finally{ btn.disabled = false; btn.textContent = old; }
 }
@@ -15727,6 +15779,7 @@ function openCapsule(id){
   c.openedTs = Date.now();
   storeCapsules(list);
   renderCapsules();
+  tcSwitchTab('opened');
   showToast('胶囊打开啦，看看过去写了什么');
 }
 function deleteCapsule(id){
@@ -15740,7 +15793,8 @@ function tcProgress(c){
 }
 function tcCapSvg(c, uid, opened){
   const z = c.by === 'zephyr';
-  const dark = z ? '#5da982' : '#ef87a4', mid = z ? '#a9d8bf' : '#f7b3c6', light = z ? '#dcf2e6' : '#fde0e9';
+  const base = (typeof tcLoadCustom === 'function' ? (z ? tcLoadCustom().mint : tcLoadCustom().pink) : '') || (z ? '#5d9a7c' : '#f27d9c');
+  const dark = tcShade(base,-0.08), mid = tcShade(base,0.42), light = tcShade(base,0.78);
   const spark = (x,y,r,fill)=>'<path transform="translate(' + x + ' ' + y + ')" d="M0 ' + (-r) + ' Q' + (r*.22) + ' ' + (-r*.22) + ' ' + r + ' 0 Q' + (r*.22) + ' ' + (r*.22) + ' 0 ' + r + ' Q' + (-r*.22) + ' ' + (r*.22) + ' ' + (-r) + ' 0 Q' + (-r*.22) + ' ' + (-r*.22) + ' 0 ' + (-r) + 'Z" fill="' + fill + '"/>';
   const defs = '<defs><linearGradient id="tcg' + uid + '" x1="0" y1="0" x2="0" y2="1">'
     + '<stop offset="0" stop-color="' + light + '"/><stop offset=".45" stop-color="' + mid + '"/><stop offset="1" stop-color="' + dark + '"/></linearGradient>'
@@ -15795,16 +15849,41 @@ function tcDelBtn(c){
   return del;
 }
 /* ══ 奶油时光胶囊 UI：统计/主按钮全走真数据；3D 罐子在下面独立一层 ══ */
-const TC_DEFAULT = { bg:'', dim:22 };
+const TC_DEFAULT = { bg:'', dim:22, pink:'#f27d9c', mint:'#5d9a7c', ink:'#64402f' };
 let tcCustom = null, tcPopId = null;
 function tcLoadCustom(){ if(tcCustom) return tcCustom; try{ tcCustom = Object.assign({}, TC_DEFAULT, JSON.parse(localStorage.getItem('z_capsuleCustom')||'{}')); }catch(e){ tcCustom = Object.assign({}, TC_DEFAULT); } return tcCustom; }
 function tcSaveCustom(){ try{ localStorage.setItem('z_capsuleCustom', JSON.stringify(tcLoadCustom())); }catch(e){ showToast('本地空间不够了，换张小一点的图试试'); } }
 function tcApplyCustom(){
   const c = tcLoadCustom(), page = document.getElementById('capsulePage'); if(!page) return;
   page.style.setProperty('--tc-dimv', String((+c.dim || 0) / 100));
+  page.style.setProperty('--tc-pink', c.pink || TC_DEFAULT.pink);
+  page.style.setProperty('--tc-mint', c.mint || TC_DEFAULT.mint);
+  page.style.setProperty('--tc-ink', c.ink || TC_DEFAULT.ink);
   const bg = document.getElementById('tcBg');
   if(bg){ bg.style.backgroundImage = c.bg ? 'url("' + c.bg + '")' : 'none'; bg.style.opacity = c.bg ? '1' : '0'; }
   const dm = document.getElementById('tcDim'); if(dm) dm.value = c.dim;
+  tcRenderSwatches();
+}
+function tcRenderSwatches(){
+  const sets = [
+    ['tcPinkSw','pink',['#f27d9c','#e58bb1','#8fb8d8','#a48fd0','#7fb5a8','#e0aa6e']],
+    ['tcMintSw','mint',['#5d9a7c','#7fb5a8','#8fb8d8','#a48fd0','#e58bb1','#c9a86a']],
+    ['tcInkSw','ink',['#64402f','#4a3a52','#33505e','#3d5a48','#6e4258','#3a3a3a']]
+  ];
+  sets.forEach(([id,key,cols])=>{
+    const box = document.getElementById(id); if(!box) return;
+    const cur = String(tcLoadCustom()[key] || '').toLowerCase();
+    box.innerHTML = cols.map(col=>'<button type="button" class="tc-sw' + (col === cur ? ' on' : '') + '" style="background:' + col + '" onclick="tcSetColor(\'' + key + '\',\'' + col + '\')" aria-label="' + col + '"></button>').join('')
+      + '<label class="tc-chip">自己调<input type="color" value="' + escapeHtml(tcLoadCustom()[key] || '#f27d9c') + '" onchange="tcSetColor(\'' + key + '\',this.value)" style="width:0;height:0;opacity:0;position:absolute;"></label>';
+  });
+}
+function tcSetColor(key,val){ tcLoadCustom()[key] = val; tcSaveCustom(); tcApplyCustom(); renderCapsules(); }
+function tcShade(hex,amt){
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || '').trim()); if(!m) return hex;
+  const n = parseInt(m[1],16); let r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  const t = amt < 0 ? 0 : 255, k = Math.abs(amt);
+  r=Math.round(r+(t-r)*k); g=Math.round(g+(t-g)*k); b=Math.round(b+(t-b)*k);
+  return '#' + ((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
 }
 function tcOpenCustom(){ tcApplyCustom(); document.getElementById('tcCustom').classList.add('show'); }
 function tcCloseCustom(){ document.getElementById('tcCustom').classList.remove('show'); }
@@ -15823,16 +15902,23 @@ function tcNextCapsule(){
   const sealed = loadCapsules().filter(c=>!c.opened).sort((a,b)=>a.openTs - b.openTs);
   return sealed[0] || null;
 }
+function tcSwitchTab(tab){
+  const page = document.getElementById('capsulePage'); if(!page) return;
+  if(['home','sealed','form','opened'].indexOf(tab) < 0) tab = 'home';
+  page.dataset.tcTab = tab;
+  page.querySelectorAll('[data-tc-nav]').forEach(b=>b.classList.toggle('on', b.dataset.tcNav === tab));
+  const body = page.querySelector('.tc-body'); if(body) body.scrollTop = 0;
+  if(tab !== 'home') tcHidePop();
+  if(tab === 'home') tcJarInit();
+}
 function tcScrollToForm(){
-  document.getElementById('tcFormSection')?.scrollIntoView({ behavior:'smooth', block:'start' });
-  setTimeout(()=>document.getElementById('capsuleTitle')?.focus({ preventScroll:true }), 550);
+  tcSwitchTab('form');
+  setTimeout(()=>document.getElementById('capsuleTitle')?.focus({ preventScroll:true }), 350);
 }
-function tcScrollToOpened(){
-  document.getElementById('tcOpenedSection')?.scrollIntoView({ behavior:'smooth', block:'start' });
-}
+function tcScrollToOpened(){ tcSwitchTab('opened'); }
 function tcMainAction(){
   const next = tcNextCapsule();
-  if(next && Date.now() >= next.openTs){ tcJarTakeDue(); return; }
+  if(next && Date.now() >= next.openTs){ tcSwitchTab('home'); tcJarTakeDue(); return; }
   tcScrollToForm();
 }
 /* 点 3D 胶囊弹出的信卡：没到日子只报标题与天数，内容保密不露 */
@@ -15890,7 +15976,7 @@ function renderCapsules(){
   set('tcStatDays', next ? (due ? '到时间啦' : days + ' 天') : '—');
   set('tcMainBtn', due ? '开启新胶囊' : '封一颗新胶囊');
   /* 封存中的小胶囊网格 */
-  if(sealedSection) sealedSection.style.display = sealed.length ? '' : 'none';
+  if(!sealed.length) sealedBox.innerHTML = '<div class="tc-empty" style="grid-column:1/-1">还没有封存的胶囊<br>去「封一颗」写给未来吧</div>';
   sealed.forEach((c, i)=>{
     const cDue = Date.now() >= c.openTs;
     const cDays = Math.max(0, Math.ceil((c.openTs - Date.now()) / 86400000));
@@ -16454,6 +16540,13 @@ planeB.scale.setScalar(0.85);
 world.add(planeB);
 const flyer = makePlane(0xffffff);
 flyer.name = 'PaperPlaneFlyer';
+/* 三架纸飞机都可点：透明命中球加大触摸区，点哪架都飞一圈（不再要按钮） */
+[planeA, planeB, flyer].forEach(pl=>{
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10),
+    new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false, colorWrite:false }));
+  hit.name = 'PlaneHit';
+  pl.add(hit);
+});
 const FLYER_HOME = new THREE.Vector3(2.15, 2.75, 0.85);
 flyer.position.copy(FLYER_HOME);
 flyer.rotation.set(0, -0.7, 0.18);
@@ -16587,7 +16680,7 @@ flyer.add(dangling);
       }
       let p = o;
       while(p){
-        if(p === flyer){ if(flyT < 0) flyT = 0; return; }
+        if(p === flyer || p === planeA || p === planeB){ if(flyT < 0){ flyT = 0; showToast('纸飞机飞一圈'); } return; }
         if(p === lid || p === bow || p === jarGroup){
           setLid(lidMode === 'open' ? 'closed' : 'open');
           return;
