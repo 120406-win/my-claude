@@ -339,6 +339,9 @@
       font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
     }
     #shardCanvas { position:absolute; inset:0; width:100%; height:100%; z-index:1; }
+    /* 开屏背景图：她上传的图只换底，碎片 canvas 与文案层原样在上面漂 */
+    #splash.splash-bg-on { background-size:cover; background-position:center; background-repeat:no-repeat; }
+    #splash.splash-bg-on .splash-line, #splash.splash-bg-on .splash-sub, #splash.splash-bg-on .splash-hint { text-shadow:0 1px 14px rgba(5,4,24,.75), 0 0 3px rgba(5,4,24,.6); }
     .splash-stage { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 30px; pointer-events:none; animation:stagePulse 3.4s ease-in-out infinite; }
     @keyframes stagePulse { 0%,100% { opacity:.62; } 50% { opacity:1; } }
     .splash-line { color:#f2efff; transition:opacity .19s ease, transform .19s ease, filter .19s ease; }
@@ -4533,6 +4536,7 @@ function initShards(){
     if(!reduced) requestAnimationFrame(tick); else shardRunning = false;
   })(performance.now());
 }
+try{ applyPageBg(); }catch(e){} // 开屏底图先上（她上传的图），碎片照旧在上面漂
 showSplashBeat();
 try{ initShards(); }catch(e){}
 document.getElementById('splash').addEventListener('click', e => {
@@ -5762,6 +5766,7 @@ function homeConfigSummary(){
 
 // ══ 页面背景图：侧边栏 + 设置首页 + 每个子页各一张（没设跟随设置首页），压缩存 z_pageBgs 随备份走 ══
 const PAGE_BG_PAGES = [
+  { key:'splash', label:'开屏' },
   { key:'sidebar', label:'侧边栏' },
   { key:'sms', label:'短信聊天' },
   { key:'home', label:'设置首页' },
@@ -5804,6 +5809,12 @@ function applyPageBg(){
     if(smsImg){ app.style.backgroundImage = bgCss(smsImg); document.documentElement.classList.add('im-bg-on'); }
     else { app.style.backgroundImage = ''; document.documentElement.classList.remove('im-bg-on'); }
   }
+  const splash = document.getElementById('splash');
+  if(splash){
+    const spImg = bgs.splash || '';
+    if(spImg){ splash.style.backgroundImage = bgCss(spImg); splash.classList.add('splash-bg-on'); }
+    else { splash.style.backgroundImage = ''; splash.classList.remove('splash-bg-on'); }
+  }
   const slider = document.getElementById('pageBgDimSlider'); if(slider) slider.value = pageBgDim();
   const val = document.getElementById('pageBgDimVal'); if(val) val.textContent = pageBgDim() + '%';
   try{ if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass(); }catch(e){}
@@ -5814,7 +5825,7 @@ function renderPageBgList(){
   const bgs = loadPageBgs();
   box.innerHTML = PAGE_BG_PAGES.map(pg=>{
     const own = bgs[pg.key] || '';
-    const shown = own || ((pg.key !== 'home' && pg.key !== 'sms') ? (bgs.home || '') : '');
+    const shown = own || ((pg.key !== 'home' && pg.key !== 'sms' && pg.key !== 'splash') ? (bgs.home || '') : '');
     const state = own ? '已设置' : (shown ? '跟随设置首页' : '');
     return '<div class="page-bg-row">'
       + (shown ? '<img class="page-bg-thumb" src="' + shown + '" alt="">' : '<div class="page-bg-empty"></div>')
