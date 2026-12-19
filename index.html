@@ -1007,20 +1007,24 @@
     .settings-topbar-title { font-size:17px; font-weight:600; }
     .settings-body { flex:1; overflow-y:auto; padding:20px 16px; }
     /* ══ 功能归类枢纽页签（2026-12-20）：只合入口外壳，页面与数据不动 ══ */
-    /* 枢纽页顶栏与页签合一行（2026-12-20 她嫌深蓝标题栏多余）：标题藏掉，返回星与玻璃页签同行，选中态软糯粉紫不用黑块 */
-    #hubBar{position:fixed;left:56px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:76;display:none;gap:4px;padding:5px;border-radius:16px;background:rgba(255,250,253,.55);border:1px solid rgba(241,194,229,.45);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 24px rgba(150,89,122,.14),inset 0 1px 0 rgba(255,255,255,.65);overflow-x:auto;scrollbar-width:none;}
+    /* 枢纽页（2026-12-20 她纠正）：顶栏写外面功能名，背景跟随主题/页面背景，颜色不写死 */
+    #hubBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 66px);z-index:76;display:none;gap:4px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--bg) 52%,transparent);border:1px solid var(--border);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);box-shadow:0 8px 24px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.45);overflow-x:auto;scrollbar-width:none;}
     #hubBar::-webkit-scrollbar{display:none}
     #hubBar.show{display:flex}
-    .hub-tab{flex:1;white-space:nowrap;border:none;background:transparent;color:#8a6d84;font-size:13px;padding:8px 10px;border-radius:11px;cursor:pointer;font-family:inherit;transition:background .25s,color .25s;}
-    .hub-tab.on{background:linear-gradient(135deg,rgba(241,207,237,.95),rgba(216,200,242,.95));color:#6B578A;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px rgba(171,171,220,.35);}
-    body.hub-on .settings-page.show .settings-topbar{background:transparent;border-bottom:none;color:#8a6d84;}
-    body.hub-on .settings-page.show .settings-topbar-title{display:none;}
-    body.hub-on .settings-page.show .settings-body{padding-top:14px;}
-    body.hub-on #memoryBucketsPage .settings-body{padding-top:0;}
-    #memoryBucketsPage{background:linear-gradient(180deg,#e9dff2,#d9cdea);}
-    body.hub-on #memoryBucketsPage .settings-topbar{background:transparent;}
-    body.hub-on #memoryBucketsPage .back-btn{color:#96597A;}
-    #starlitWrap{height:100%;}
+    .hub-tab{flex:1;white-space:nowrap;border:1px solid transparent;background:color-mix(in srgb,var(--surface) 65%,transparent);color:var(--small-text-color,var(--text-dim));font-size:13.5px;padding:8px 10px;border-radius:999px;cursor:pointer;font-family:var(--display-font);transition:background .25s,color .25s,transform .22s cubic-bezier(.34,1.8,.5,1);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(0,0,0,.07),0 3px 9px rgba(0,0,0,.08);text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.55)),calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*26%),transparent),calc(var(--emboss)*2px) calc(var(--emboss)*3px) calc(var(--emboss)*6px) rgba(0,0,0,calc(var(--emboss)*.14));}
+    .hub-tab:active{transform:translateY(2px) scale(.965,.92)}
+    .hub-tab.on{background:linear-gradient(150deg,color-mix(in srgb,#fff 30%,var(--accent)),var(--accent) 58%,color-mix(in srgb,#000 14%,var(--accent)));color:#fff;font-weight:600;border-color:color-mix(in srgb,#fff 35%,transparent);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.65),inset 0 -4px 8px rgba(0,0,0,.16),0 5px 14px color-mix(in srgb,var(--accent) 38%,transparent);text-shadow:0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.35)),calc(var(--emboss)*1px) calc(var(--emboss)*2px) calc(var(--emboss)*4px) rgba(0,0,0,calc(var(--emboss)*.28));}
+    body.hub-on .settings-page.show .settings-topbar{background:var(--header-bg);border-bottom:1px solid var(--border);color:var(--text);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);}
+    body.hub-on .settings-page.show .settings-topbar-title{display:block;color:var(--text);}
+    body.hub-on .settings-page.show .settings-body{padding-top:66px;}
+    body.hub-on #memoryBucketsPage .settings-body{padding-top:54px;}
+    body.hub-on #memoryBucketsPage #starlitWrap{height:calc(100dvh - env(safe-area-inset-top) - 134px);}
+    #memoryBucketsPage{background:var(--bg);}
+    body.hub-on #memoryBucketsPage .settings-topbar{background:var(--header-bg);}
+    body.hub-on #memoryBucketsPage .back-btn{color:var(--text-dim);}
+    body.hub-on #memoryBucketsPage .hb-title{color:var(--text);}
+    .settings-page.page-bg-on{background-size:cover;background-position:center;background-repeat:no-repeat;}
+    .settings-page.page-bg-on .settings-topbar{background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px) saturate(1.45);}
     #starlitWrap{position:relative;margin:0 -16px;height:calc(100dvh - env(safe-area-inset-top) - 118px);min-height:420px;background:#17122b;}
     #starlitFrame{width:100%;height:100%;border:0;display:block;}
     #starlitMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8d9c8;font-size:13.5px;padding:24px;text-align:center;line-height:1.8;}
@@ -5820,6 +5824,11 @@ function applyPageBg(){
     if(spImg){ splash.style.backgroundImage = bgCss(spImg); splash.classList.add('splash-bg-on'); }
     else { splash.style.backgroundImage = ''; splash.classList.remove('splash-bg-on'); }
   }
+  ['memoryPage','wallPage','worksPage','studioPage','cinemaPage','watchlistPage','lettersPage','journalPage','wishesPage','dreamsPage','notePage','collectPage','discoverPage','interestsPage','explorePage','galleryPage','imageGenPage','stickerPage'].forEach(function(id){
+    const el = document.getElementById(id); if(!el) return;
+    if(bgs.home){ el.style.backgroundImage = bgCss(bgs.home); el.classList.add('page-bg-on'); }
+    else { el.style.backgroundImage = ''; el.classList.remove('page-bg-on'); }
+  });
   const slider = document.getElementById('pageBgDimSlider'); if(slider) slider.value = pageBgDim();
   const val = document.getElementById('pageBgDimVal'); if(val) val.textContent = pageBgDim() + '%';
   try{ if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass(); }catch(e){}
@@ -10503,12 +10512,12 @@ function renderHisMemShelf(){
 
 // ══ 功能归类枢纽（2026-12-20）：六组只合入口，页签切原页面，数据键不变 ══
 const HUBS = [
-  { key:'memory', tabs:[['memoryBuckets','他的记忆'],['memory','Memory'],['wall','回忆墙']] },
-  { key:'works', tabs:[['works','作品'],['studio','Studio']] },
-  { key:'cinema', tabs:[['cinema','观影室'],['watchlist','Watchlist']] },
-  { key:'paper', tabs:[['letters','信'],['journal','日记'],['wishes','许愿'],['dreams','梦'],['note','便条']] },
-  { key:'collect', tabs:[['collect','收藏'],['discover','发现'],['interests','兴趣'],['explore','想去']] },
-  { key:'pics', tabs:[['gallery','相册'],['imagegen','生图'],['sticker','表情包']] }
+  { key:'memory', name:'记忆', tabs:[['memoryBuckets','他的记忆'],['memory','Memory'],['wall','回忆墙']] },
+  { key:'works', name:'作品', tabs:[['works','作品'],['studio','Studio']] },
+  { key:'cinema', name:'观影', tabs:[['cinema','观影室'],['watchlist','Watchlist']] },
+  { key:'paper', name:'纸品', tabs:[['letters','信'],['journal','日记'],['wishes','许愿'],['dreams','梦'],['note','便条']] },
+  { key:'collect', name:'收藏', tabs:[['collect','收藏'],['discover','发现'],['interests','兴趣'],['explore','想去']] },
+  { key:'pics', name:'图片', tabs:[['gallery','相册'],['imagegen','生图'],['sticker','表情包']] }
 ];
 function updateHubBar(page){
   const bar = document.getElementById('hubBar');
@@ -10519,6 +10528,8 @@ function updateHubBar(page){
   bar.innerHTML = hub.tabs.map(t =>
     '<button type="button" class="hub-tab' + (t[0] === page ? ' on' : '') + '" onclick="navTo(\'' + t[0] + '\')">' + t[1] + '</button>').join('');
   bar.classList.add('show');
+  const titleEl = document.querySelector('.settings-page.show .settings-topbar-title');
+  if(titleEl) titleEl.textContent = hub.name;
 }
 // ══ 他的记忆 = 星河记忆树（原版瘦身静态页 starlit-tree.html，署名在树控台关于行）══
 // 只读：进页拉一次 /memory/view（打开即打点 feel 读取，是他定的规矩），映射成星写同源 payload 后懒加载 iframe；抽屉不在记忆桶里、永不进视图；剪枝等写操作在静态页内只存本地、不回写后端。
@@ -22619,6 +22630,27 @@ html.chat-imessage .msg-row.ai .msg,html.chat-imessage .msg-row.ai .voice-bubble
 html.chat-imessage .msg-row.gb-live .msg,html.chat-imessage .msg-row.gb-live .voice-bubble,html.im-tail-integrated.chat-imessage .msg-row.gb-live .msg.im-tail::before,html.im-tail-integrated.chat-imessage .msg-row.gb-live .voice-bubble.im-tail::before{
  backdrop-filter:blur(calc(var(--im-glass-blur) * .18)) saturate(135%) brightness(1.03)!important;-webkit-backdrop-filter:blur(calc(var(--im-glass-blur) * .18)) saturate(135%) brightness(1.03)!important}
 html.lg-on.chat-imessage .im-name,html.lg-on.chat-imessage .im-cam,html.lg-on.chat-imessage .composer-capsule{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+
+<style>
+/* 输入框里面的按键果冻浮雕（2026-12-20 她圈图五电话/视频圆钮）：只改按键，不改输入框本身 */
+.composer-capsule .plus-btn,.composer-capsule .capsule-icon,.composer-capsule .send-btn{
+ position:relative;width:38px;height:38px;border-radius:50%;flex-shrink:0;
+ color:var(--small-icon-color,var(--text-dim));
+ background:radial-gradient(125% 150% at 50% -35%,rgba(255,255,255,.85),rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 64%),linear-gradient(180deg,color-mix(in srgb,#fff 42%,transparent),color-mix(in srgb,var(--surface) 55%,transparent) 52%,color-mix(in srgb,var(--accent) 14%,transparent));
+ border:1px solid color-mix(in srgb,#fff 45%,var(--border));
+ backdrop-filter:blur(8px) saturate(1.5);-webkit-backdrop-filter:blur(8px) saturate(1.5);
+ box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -2px 3px rgba(255,255,255,.5),inset 2px 0 3px rgba(255,255,255,.4),inset -2px 0 3px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 7px 11px rgba(255,255,255,.32),inset 0 -9px 13px color-mix(in srgb,var(--accent) 16%,transparent),0 5px 13px rgba(0,0,0,.14),0 1.5px 4px rgba(0,0,0,.10);
+ transition:transform .22s cubic-bezier(.34,1.8,.5,1),box-shadow .22s ease,color .2s,opacity .2s;
+ -webkit-tap-highlight-color:transparent}
+.composer-capsule .plus-btn svg,.composer-capsule .capsule-icon svg,.composer-capsule .send-btn svg{position:relative;z-index:1;filter:drop-shadow(0 calc(var(--emboss)*1px) 0 rgba(255,255,255,calc(var(--emboss)*.45))) drop-shadow(calc(var(--emboss)*1px) calc(var(--emboss)*2px) calc(var(--emboss)*3px) rgba(0,0,0,calc(var(--emboss)*.18)))}
+.composer-capsule .plus-btn:active,.composer-capsule .capsule-icon:active,.composer-capsule .send-btn:active{transform:translateY(2px) scale(.9,.84);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 4px 9px rgba(0,0,0,.14),inset 0 -3px 6px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.12)}
+.composer-capsule .plus-btn.open{transform:rotate(45deg);color:var(--accent)}
+.composer-capsule .plus-btn.open:active{transform:rotate(45deg) scale(.9,.84)}
+.composer-capsule .capsule-icon.recording{background:linear-gradient(160deg,color-mix(in srgb,#fff 26%,var(--accent)),var(--accent) 58%,color-mix(in srgb,#000 14%,var(--accent)));color:#fff}
+.composer-capsule .send-btn{background:radial-gradient(125% 150% at 50% -35%,rgba(255,255,255,.55),rgba(255,255,255,.10) 45%,rgba(255,255,255,0) 66%),linear-gradient(160deg,color-mix(in srgb,#fff 26%,var(--accent)),var(--accent) 56%,color-mix(in srgb,#000 16%,var(--accent)));color:#fff}
+html.chat-imessage .composer-capsule .send-btn{background:radial-gradient(125% 150% at 50% -35%,rgba(255,255,255,.55),rgba(255,255,255,.10) 45%,rgba(255,255,255,0) 66%),linear-gradient(160deg,color-mix(in srgb,#fff 26%,var(--im-blue)),var(--im-blue) 56%,color-mix(in srgb,#000 16%,var(--im-blue)));color:var(--im-blue-text)}
+@media (prefers-reduced-motion:reduce){.composer-capsule .plus-btn,.composer-capsule .capsule-icon,.composer-capsule .send-btn{transition:none}}
 </style>
 </body>
 </html>

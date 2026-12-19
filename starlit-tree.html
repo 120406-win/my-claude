@@ -4400,30 +4400,91 @@ void main(){
 </script>
 
 <style>
-/* 栖内改版（2026-12-20）：音乐+树控台右上角竖排细线图标钮，玻璃粉紫 */
-body .tree-music-btn,body .tree-side-toggle{position:fixed!important;right:14px!important;left:auto!important;width:44px;height:44px;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;background:rgba(255,250,253,.5)!important;border:1px solid rgba(241,194,229,.55)!important;color:#96597A!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 6px 18px rgba(150,89,122,.18),inset 0 1px 0 rgba(255,255,255,.7);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s,background .25s,color .25s}
+/* 栖内改版（2026-12-20 她纠正）：音乐/树控台/场景 = 图三那种胶囊按钮，右上角竖排；
+   颜色读栖的设置（小字/图标色 z_smallColor、主题色 z_accentCustom），文字浮雕读 z_fontCustom，不写死 */
+:root{--qi-ink:#5b4a68;--qi-accent:#8a6d9e;--qi-emboss:1}
+body .tree-music-btn,body .tree-side-toggle,body .qi-scene-btn{position:fixed!important;right:14px!important;left:auto!important;width:auto!important;min-width:78px;height:40px;padding:0 18px!important;border-radius:999px!important;display:flex;align-items:center;justify-content:center;background:radial-gradient(125% 160% at 50% -40%,rgba(255,255,255,.75),rgba(255,255,255,.18) 45%,rgba(255,255,255,0) 68%),linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.14) 52%,color-mix(in srgb,var(--qi-accent) 16%,transparent))!important;border:1px solid rgba(255,255,255,.55)!important;color:var(--qi-ink)!important;font-size:14px;letter-spacing:.06em;backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -3px 6px rgba(255,255,255,.4),inset 0 7px 12px rgba(255,255,255,.3),inset 0 -8px 13px color-mix(in srgb,var(--qi-accent) 18%,transparent),0 6px 17px rgba(45,35,70,.20);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.34,1.8,.5,1),background .25s,color .25s;text-shadow:0 calc(var(--qi-emboss)*1px) 0 rgba(255,255,255,calc(var(--qi-emboss)*.6)),calc(var(--qi-emboss)*1px) calc(var(--qi-emboss)*1px) 0 color-mix(in srgb,var(--qi-accent) calc(var(--qi-emboss)*30%),transparent),calc(var(--qi-emboss)*2px) calc(var(--qi-emboss)*3px) calc(var(--qi-emboss)*6px) rgba(0,0,0,calc(var(--qi-emboss)*.16))}
 body .tree-music-btn{top:calc(env(safe-area-inset-top) + 12px)!important;z-index:21}
-body .tree-side-toggle{top:calc(env(safe-area-inset-top) + 64px)!important;z-index:21}
-body.side-open .tree-side-toggle{right:14px!important;top:calc(env(safe-area-inset-top) + 64px)!important}
-body .tree-music-btn:active,body .tree-side-toggle:active{transform:scale(.92)}
-body .tree-music-btn svg,body .tree-side-toggle svg{width:21px;height:21px;display:block}
-body .tree-music-btn.on{background:linear-gradient(135deg,rgba(241,207,237,.9),rgba(216,200,242,.9))!important;color:#6B578A!important;border-color:rgba(255,255,255,.7)!important}
-body .tree-music-btn .note-slash{display:none}
-body .tree-music-btn:not(.on) .note-slash{display:block}
-body .tree-music-btn:not(.on){color:#b08fa5!important}
-body .music-pop{left:auto!important;right:66px;top:calc(env(safe-area-inset-top) + 12px)!important}
+body .tree-side-toggle{top:calc(env(safe-area-inset-top) + 60px)!important;z-index:21}
+body.side-open .tree-side-toggle{right:14px!important;top:calc(env(safe-area-inset-top) + 60px)!important}
+body .qi-scene-btn{top:calc(env(safe-area-inset-top) + 108px);z-index:21;font-family:inherit}
+body .tree-music-btn:active,body .tree-side-toggle:active,body .qi-scene-btn:active{transform:translateY(2px) scale(.94,.9)}
+body .tree-music-btn.on{background:radial-gradient(125% 160% at 50% -40%,rgba(255,255,255,.5),rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 70%),linear-gradient(155deg,color-mix(in srgb,#fff 28%,var(--qi-accent)),var(--qi-accent) 60%,color-mix(in srgb,#000 14%,var(--qi-accent)))!important;color:#fff!important}
+body .music-pop{left:auto!important;right:104px;top:calc(env(safe-area-inset-top) + 12px)!important}
+.qi-scene-menu{position:fixed;right:104px;top:calc(env(safe-area-inset-top) + 108px);z-index:22;display:none;flex-direction:column;gap:6px;padding:8px;border-radius:20px;background:color-mix(in srgb,#fff 34%,transparent);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 10px 28px rgba(45,35,70,.22),inset 0 1px 0 rgba(255,255,255,.7)}
+.qi-scene-menu.show{display:flex}
+.qi-scene-menu button{min-width:86px;height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.16));color:var(--qi-ink);font-size:13.5px;letter-spacing:.06em;font-family:inherit;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -3px 6px rgba(255,255,255,.35),0 4px 11px rgba(45,35,70,.14);text-shadow:0 calc(var(--qi-emboss)*1px) 0 rgba(255,255,255,calc(var(--qi-emboss)*.6)),calc(var(--qi-emboss)*1px) calc(var(--qi-emboss)*2px) calc(var(--qi-emboss)*4px) rgba(0,0,0,calc(var(--qi-emboss)*.15));transition:transform .22s cubic-bezier(.34,1.8,.5,1)}
+.qi-scene-menu button:active{transform:translateY(2px) scale(.94,.9)}
+.qi-scene-menu button.on{background:linear-gradient(155deg,color-mix(in srgb,#fff 28%,var(--qi-accent)),var(--qi-accent) 60%,color-mix(in srgb,#000 14%,var(--qi-accent)));color:#fff}
 </style>
 <script>
 (function(){
-  var NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18.5V6l10-2v11.5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path class="note-slash" d="M4 4l16 16"/></svg>';
-  var SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>';
+  /* 颜色/浮雕跟栖设置走：同源 localStorage，改完设置回来自动跟上 */
+  function applyQiVars(){
+    var ink='', accent='', emboss=1;
+    try{ var sc=JSON.parse(localStorage.getItem('z_smallColor')||'{}'); ink=sc.text||sc.icon||''; }catch(e){}
+    try{ accent=localStorage.getItem('z_accentCustom')||''; }catch(e){}
+    try{ var fc=JSON.parse(localStorage.getItem('z_fontCustom')||'{}'); if(typeof fc.emboss==='number') emboss=Math.max(0,Math.min(150,fc.emboss))/100; }catch(e){}
+    var r=document.documentElement.style;
+    if(ink) r.setProperty('--qi-ink',ink); else r.removeProperty('--qi-ink');
+    if(accent) r.setProperty('--qi-accent',accent); else if(ink) r.setProperty('--qi-accent',ink); else r.removeProperty('--qi-accent');
+    r.setProperty('--qi-emboss',String(emboss));
+  }
+  applyQiVars(); setInterval(applyQiVars,2000);
+
   function paint(){
     var mb=document.getElementById('treeMusicBtn'), tb=document.getElementById('treeSideToggle');
-    if(mb && !mb.querySelector('svg')){ mb.innerHTML=NOTE; mb.setAttribute('aria-label','背景音乐开关'); }
-    if(tb && !tb.querySelector('svg')){ tb.innerHTML=SLIDERS; tb.setAttribute('aria-label','树控台'); }
+    if(mb && mb.textContent!=='音乐'){ mb.textContent='音乐'; mb.setAttribute('aria-label','背景音乐开关'); }
+    if(tb && tb.textContent!=='树控台'){ tb.textContent='树控台'; tb.setAttribute('aria-label','树控台'); }
   }
   paint();
   new MutationObserver(paint).observe(document.body,{childList:true,subtree:true,characterData:true});
+
+  /* 场景切换：白天/粉雾/极光/黑夜，页面里直接切，选择记住（z_starlit_scene） */
+  var SCENES=[['dawn','白天'],['pink','粉雾'],['aurora','极光'],['night','黑夜']];
+  var sceneBtn=document.createElement('button');
+  sceneBtn.type='button'; sceneBtn.className='qi-scene-btn'; sceneBtn.textContent='场景';
+  sceneBtn.setAttribute('aria-label','切换场景');
+  var menu=document.createElement('div'); menu.className='qi-scene-menu';
+  menu.innerHTML=SCENES.map(function(x){return '<button type="button" data-qi-scene="'+x[0]+'">'+x[1]+'</button>';}).join('');
+  document.body.appendChild(sceneBtn); document.body.appendChild(menu);
+  function currentScene(){ try{return localStorage.getItem('z_starlit_scene')||'pink';}catch(e){return 'pink';} }
+  function markMenu(){ var cur=currentScene(); menu.querySelectorAll('[data-qi-scene]').forEach(function(b){b.classList.toggle('on',b.dataset.qiScene===cur);}); }
+  function applyScene(name,save){
+    var dl=window.__daylight;
+    if(name==='night'){
+      var nb=document.querySelector('[data-day-preset="night"]');
+      if(nb) nb.click();
+      else if(dl && dl.on()){ try{localStorage.setItem('memoryTreeDaylightOn','0');}catch(e){} }
+    } else if(dl && dl.preset){
+      dl.preset(name);
+      try{ localStorage.setItem('memoryTreeDaylight',JSON.stringify(dl.state())); localStorage.setItem('memoryTreeDaylightOn','1'); }catch(e){}
+    } else {
+      var pb=document.querySelector('[data-day-preset="'+name+'"]');
+      if(pb) pb.click(); else return false;
+    }
+    if(save){ try{localStorage.setItem('z_starlit_scene',name);}catch(e){} }
+    markMenu();
+    return true;
+  }
+  sceneBtn.addEventListener('click',function(ev){ ev.stopPropagation(); markMenu(); menu.classList.toggle('show'); });
+  menu.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-qi-scene]'); if(!b) return;
+    applyScene(b.dataset.qiScene,true);
+    menu.classList.remove('show');
+  });
+  document.addEventListener('click',function(ev){ if(!menu.contains(ev.target)) menu.classList.remove('show'); });
+  /* 上次选的场景，树种出来后自动切回去 */
+  var tries=0, iv=setInterval(function(){
+    tries++;
+    if(window.__daylight || document.querySelector('[data-day-preset]')){
+      clearInterval(iv);
+      var saved=currentScene();
+      if(saved && saved!=='pink') applyScene(saved,false);
+      markMenu();
+    } else if(tries>80) clearInterval(iv);
+  },500);
+
   // iOS 音频解锁：playback 类别绕开静音开关压制 + 静音音轨保活 + 音量抬到听得见
   var keepAlive=null;
   function unlockAudio(){
@@ -4452,7 +4513,7 @@ body .music-pop{left:auto!important;right:66px;top:calc(env(safe-area-inset-top)
     if(t) t.click();
     setTimeout(paint,60);
   },true);
-  document.addEventListener('pointerdown',function(){ 
+  document.addEventListener('pointerdown',function(){
     var amb=window.__ambient;
     if(amb && amb.playing) unlockAudio();
   },true);
