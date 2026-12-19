@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
+<meta name="zephyr-version" content="20261220-022861d-pwa2">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -2125,6 +2126,13 @@
         <span class="set-chev">›</span>
       </button>
       </div>
+    <div class="s-section">
+      <div class="s-section-title">版本更新</div>
+      <div class="s-card" style="padding:14px 16px;">
+        <div id="appVersionInfo" style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-bottom:12px;">当前版本 20261220-022861d-pwa2</div>
+        <button onclick="checkAppUpdate(true)" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">检查更新</button>
+      </div>
+    </div>
     <button onclick="saveSettings()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px;">
       保存设置
     </button>
@@ -21979,8 +21987,53 @@ chatWrap.addEventListener('scroll', onChatScroll, { passive:true }); // 消息�
 bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定只对家·客厅生效）
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
-// PWA：注册 Service Worker（网络优先，改版刷新即新版；不支持的环境静默跳过）
-if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+// PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
+const APP_VERSION = '20261220-022861d-pwa2';
+let _appUpdateChecking = false;
+async function checkAppUpdate(manual){
+  if(_appUpdateChecking) return; _appUpdateChecking = true;
+  const info = document.getElementById('appVersionInfo');
+  try{
+    if('serviceWorker' in navigator){
+      const reg = await navigator.serviceWorker.getRegistration().catch(()=>null);
+      if(reg) await reg.update().catch(()=>{});
+    }
+    const res = await fetch('version.txt?t=' + Date.now(), { cache:'no-store' });
+    if(!res.ok) throw new Error('version fetch ' + res.status);
+    const remote = (await res.text()).trim();
+    if(remote && remote !== APP_VERSION){
+      const guard = 'z_reloaded_for_' + remote;
+      if(!sessionStorage.getItem(guard)){
+        sessionStorage.setItem(guard,'1');
+        if(info) info.textContent = '发现新版 ' + remote + '，正在更新…';
+        location.reload();
+        return;
+      }
+      if(info) info.textContent = '新版 ' + remote + ' 已发布，完全关掉再重开即可。';
+    } else if(info){
+      info.textContent = '当前版本 ' + APP_VERSION + '，已是最新。';
+    }
+  }catch(e){
+    if(info && manual) info.textContent = '暂时连不上检查更新，当前版本 ' + APP_VERSION + '。';
+  } finally { _appUpdateChecking = false; }
+}
+if ('serviceWorker' in navigator) {
+  try {
+    let _swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if(_swReloaded) return; _swReloaded = true;
+      if(sessionStorage.getItem('z_sw_reloaded')) return;
+      sessionStorage.setItem('z_sw_reloaded','1');
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache:'none' })
+      .then((reg)=>{ try{ reg.update(); }catch(e){} })
+      .catch(() => {});
+  } catch (e) {}
+  // 启动后与回到前台时悄悄查一次新版（小文件 version.txt，不拉整个 index）
+  setTimeout(()=>checkAppUpdate(false), 4000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkAppUpdate(false); });
+}
 // 原生壳子（Capacitor）：键盘上方附件条（^ v ✓）她要留着，浅色样式由 config 的 style:LIGHT 管；PWA 里没有 Capacitor，自动跳过
 try { window.Capacitor?.Plugins?.Keyboard?.setAccessoryBarVisible?.({ isVisible:false }); } catch (e) {}
 try { if(isNativeApp()) setTimeout(()=>syncNativeHealthLoc(false), 4000); } catch (e) {}

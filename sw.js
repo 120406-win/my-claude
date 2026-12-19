@@ -1,12 +1,19 @@
-// Zephyr PWA Service Worker
-// 策略：同源请求一律网络优先——改完代码她刷新就是新版，缓存只在断网时兜底打开。
-// 跨域请求（聊天接口、后端、音乐直链等）和音频/视频不拦截、不缓存。
-const CACHE = 'zephyr-pwa-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+// Zephyr PWA Service Worker v2 (20261220-022861d-pwa2)
+// 病根修复：旧版缓存名恒为 v1、fetch 走 HTTP 缓存、且同源所有图片都进缓存易爆配额，
+// 网络一卡就供出很久以前的旧 index（跳回旧版本）。新版：
+// - HTML/导航/version.txt 一律 no-store 网络优先，绝不吃 HTTP 缓存的旧页；
+// - 只缓存核心小文件 + index/starlit 兜底，大图/媒体不进缓存防爆配额；
+// - 版本化缓存名，激活清全部旧缓存，skipWaiting + clients.claim 立即接管。
+const VERSION = '20261220-022861d-pwa2';
+const CACHE = 'zephyr-pwa-' + VERSION;
+const CORE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const HTML_PATHS = ['/', '/index.html', '/starlit-tree.html'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((c) => c.addAll(CORE).catch(() => {}))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -18,6 +25,11 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+function isHtml(req, url) {
+  return req.mode === 'navigate' || req.destination === 'document' ||
+    HTML_PATHS.some((p) => url.pathname.endsWith(p)) || url.pathname.endsWith('.html');
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -26,10 +38,37 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   const dest = req.destination;
   if (dest === 'audio' || dest === 'video') return;
+
+  // version.txt：永远直连网络，绝不缓存（版本检测靠它）
+  if (url.pathname.endsWith('/version.txt')) {
+    e.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
+  if (isHtml(req, url)) {
+    // HTML：no-store 网络优先；断网才用缓存兜底（缓存里存的始终是最近一次成功的新版）
+    e.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            const key = url.pathname.endsWith('/starlit-tree.html') ? './starlit-tree.html' : './index.html';
+            caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(url.pathname.endsWith('/starlit-tree.html') ? './starlit-tree.html' : './index.html', { ignoreSearch: true })
+          .then((hit) => hit || caches.match(req, { ignoreSearch: true })))
+    );
+    return;
+  }
+
+  // 其余同源静态：网络优先，只缓存小核心文件；图片等大文件不进缓存防爆配额
+  const cacheable = CORE.some((p) => url.pathname.endsWith(p.replace('./', '/')));
   e.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.ok) {
+        if (cacheable && res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
