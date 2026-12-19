@@ -5064,35 +5064,35 @@ function lgInitGl(){
     '  vec2 q=abs(pc)-halfS+rad;',
     '  float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;',
     '  float depth=-sd;',
-    '  float mask=smoothstep(-.75*dpr,.75*dpr,depth);',
+    '  float mask=smoothstep(-1.1*dpr,1.1*dpr,depth);',
     '  if(mask<=0.001){ gl_FragColor=vec4(0.); return; }',
-    '  vec2 inner=clamp(pc,-halfS+rad,halfS-rad);',
-    '  vec2 delta=pc-inner;',
-    '  vec2 n;',
-    '  if(length(delta)>.001){ n=delta/length(delta); }',
-    '  else if(halfS.x-abs(pc.x)<halfS.y-abs(pc.y)){ n=vec2(sign(pc.x),0.); }',
-    '  else { n=vec2(0.,sign(pc.y)); }',
+    '  vec2 en=vec2(pc.x/max(halfS.x*halfS.x,1.),pc.y/max(halfS.y*halfS.y,1.));',
+    '  float enl=length(en);',
+    '  vec2 n=enl>.000001?en/enl:vec2(0.,-1.);',
     '  float band=min(.30*min(rect.z,rect.w),36.*dpr);',
     '  float bt=clamp(depth/max(band,1.),0.,1.);',
-    '  float bendAmt=band*.62*pow(1.-bt,1.7);',
+    '  float bendAmt=band*.58*pow(1.-bt,2.1)*(.45+.55*smoothstep(0.,.25,bt));',
     '  vec2 bend=n*bendAmt;',
-    '  bend+=vec2(sin(t*1.2+px.y*.05),cos(t*1.05+px.x*.04))*' + LG_TUNE.wobble + '*dpr*(.25+(1.-bt)*.75)*pilot;',
-    '  float fr=mix(2.2,1.1,pilot)*dpr;',
+    '  bend+=vec2(sin(t*1.2+px.y*.05),cos(t*1.05+px.x*.04))*' + LG_TUNE.wobble + '*dpr*(.25+(1.-bt)*.75)*.45*pilot;',
+    '  float fr=mix(2.2,.55,pilot)*dpr;',
     '  vec3 col;',
     '  col.r=frostAt(px+bend*1.12,fr).r;',
     '  col.g=frostAt(px+bend,fr).g;',
     '  col.b=frostAt(px+bend*.88,fr).b;',
     '  float lum=dot(col,vec3(.2126,.7152,.0722));',
-    '  col=mix(vec3(lum),col,mix(1.06,1.14,pilot));',
-    '  col=mix(col,vec3(1.),mix(' + LG_TUNE.milk + ',.035,pilot));',
+    '  col=mix(vec3(lum),col,mix(1.06,1.07,pilot));',
+    '  col=mix(col,vec3(1.),mix(' + LG_TUNE.milk + ',.012,pilot));',
     '  float facing=abs(n.x+n.y);',
-    '  float rimW=1.22*dpr*sqrt(max(1.,facing));',
-    '  float rim=depth<rimW?pow(1.-max(depth,0.)/rimW,1.5)*pow(min(1.,facing),1.5):0.;',
-    '  col+=rim*mix(.10,.20,pilot);',
-    '  float topGlow=exp(-max(depth,0.)/(7.*dpr))*max(-n.y,0.);',
-    '  col+=topGlow*mix(.05,.045,pilot);',
-    '  float botShade=exp(-max(depth,0.)/(7.*dpr))*max(n.y,0.);',
-    '  col-=botShade*.035*pilot;',
+    '  float rimW=2.1*dpr*sqrt(max(1.,facing));',
+    '  float rim=depth<rimW?pow(1.-max(depth,0.)/rimW,2.)*pow(min(1.,facing),1.5):0.;',
+    '  col+=rim*mix(.10,.30,pilot);',
+    '  float topGlow=exp(-max(depth,0.)/(11.*dpr))*max(-n.y,0.);',
+    '  col+=topGlow*mix(.05,.085,pilot);',
+    '  float spec=exp(-pow((depth-4.*dpr)/(2.6*dpr),2.))*max(-n.y,0.);',
+    '  col+=spec*.055*pilot;',
+    '  float botShade=exp(-max(depth,0.)/(9.*dpr))*max(n.y,0.);',
+    '  col-=botShade*.018*pilot;',
+    '  col*=mix(1.,1.025,pilot);',
     '  gl_FragColor=vec4(col*mask,mask);',
     '}'
   ].join('\n');
@@ -21287,5 +21287,90 @@ try{
 }catch(e){}
 })();
 </script>
+
+<style>
+/* ══ 2026-12-19 玻璃分界线整改（她圈图：还有分界线痕迹/高光可回加一点/底子太闷不透）══
+   分界线三来源一起消：①折射法线改椭圆平滑场（shader 内，不再在拐角/中轴跳变）；
+   ②备注/通话钮 ::before 原 inset:2px 描出一圈内框线，改 inset:0 与外轮廓同形；
+   ③边框再降一档。底子减填充、减模糊、减饱和（不再奶蓝发闷），
+   高光适度回加在顶光/rim/内顶光上（带模糊的柔光，不描硬白线）。 */
+.im-name,.im-cam,html.chat-imessage .composer-capsule{
+ border-color:rgba(255,255,255,.10)!important;
+ background:
+  radial-gradient(130% 170% at 50% -45%,rgba(255,255,255,.26),rgba(255,255,255,.04) 42%,rgba(255,255,255,0) 64%),
+  linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 42%,rgba(170,195,235,.025) 78%,rgba(255,255,255,.04)),
+  rgba(220,232,250,.035)!important;
+ backdrop-filter:blur(2.5px) saturate(150%) brightness(1.06) contrast(1.01)!important;
+ -webkit-backdrop-filter:blur(2.5px) saturate(150%) brightness(1.06) contrast(1.01)!important;
+ box-shadow:
+  inset 0 1px 7px rgba(255,255,255,.36),
+  inset 0 -1px 7px rgba(255,255,255,.16),
+  inset 1px 0 7px rgba(255,255,255,.13),
+  inset -1px 0 7px rgba(255,255,255,.10),
+  inset 0 9px 17px rgba(255,255,255,.09),
+  inset 0 -9px 16px rgba(105,130,185,.07),
+  0 6px 16px rgba(45,60,105,.12),
+  0 1px 3px rgba(45,60,105,.08)!important}
+.im-name::before,.im-cam::before{
+ inset:0;
+ background:
+  radial-gradient(100% 78% at 50% -28%,rgba(255,255,255,.38),rgba(255,255,255,0) 56%),
+  radial-gradient(95% 65% at 50% 128%,rgba(255,255,255,.16),rgba(255,255,255,0) 64%);
+ box-shadow:
+  inset 0 2px 7px rgba(255,255,255,.20),
+  inset 0 -3px 8px rgba(128,154,202,.08),
+  inset 3px 0 8px rgba(255,255,255,.09),
+  inset -3px 0 8px rgba(118,144,192,.05)}
+/* 短信气泡：着色再减一档更透，顶光/高光层适度回加，模糊系数再降保清透 */
+html.chat-imessage .msg-row.user .msg,html.chat-imessage .msg-row.user .voice-bubble,
+html.im-tail-integrated.chat-imessage .msg-row.user .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.user .voice-bubble.im-tail::before{
+ background:
+  radial-gradient(125% 150% at 50% 50%,rgba(255,255,255,0) 52%,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 34%),transparent) 100%),
+  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .14)),rgba(255,255,255,0) 44%),
+  linear-gradient(140deg,color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 60%),transparent),color-mix(in srgb,var(--im-blue) calc(var(--im-glass-alpha) * 27%),transparent))!important}
+html.chat-imessage .msg-row.ai .msg,html.chat-imessage .msg-row.ai .voice-bubble,
+html.im-tail-integrated.chat-imessage .msg-row.ai .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.ai .voice-bubble.im-tail::before{
+ background:
+  radial-gradient(125% 150% at 50% 50%,rgba(255,255,255,0) 52%,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 36%),transparent) 100%),
+  linear-gradient(180deg,rgba(255,255,255,calc(var(--im-glass-hi) * .15)),rgba(255,255,255,0) 46%),
+  linear-gradient(140deg,color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 62%),transparent),color-mix(in srgb,var(--im-grey) calc(var(--im-glass-alpha) * 26%),transparent))!important}
+html.chat-imessage .msg-row .msg,html.chat-imessage .msg-row .voice-bubble{
+ box-shadow:
+  inset 0 1px 7px rgba(255,255,255,calc(var(--im-glass-hi) * .36)),
+  inset 0 -1px 7px rgba(255,255,255,calc(var(--im-glass-hi) * .16)),
+  inset 1px 0 7px rgba(255,255,255,calc(var(--im-glass-hi) * .13)),
+  inset -1px 0 7px rgba(255,255,255,calc(var(--im-glass-hi) * .10)),
+  inset 0 10px 17px rgba(255,255,255,calc(var(--im-glass-hi) * .10)),
+  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .045)),
+  0 5px 15px rgba(30,35,70,.07)!important}
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail{
+ background:transparent!important;box-shadow:none!important}
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail::after,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::after,
+html.chat-imessage .msg-row .msg:not(.im-tail)::after,
+html.chat-imessage .msg-row .voice-bubble:not(.im-tail)::after{
+ background:
+  radial-gradient(135% 100% at 50% -30%,rgba(255,255,255,calc(var(--im-glass-hi) * .20)),rgba(255,255,255,0) 54%),
+  radial-gradient(110% 80% at 50% 132%,rgba(255,255,255,calc(var(--im-glass-hi) * .13)),rgba(255,255,255,0) 62%)}
+html.im-tail-integrated.chat-imessage .msg-row .msg.im-tail::after,
+html.im-tail-integrated.chat-imessage .msg-row .voice-bubble.im-tail::after{
+ box-shadow:
+  inset 0 1px 7px rgba(255,255,255,calc(var(--im-glass-hi) * .34)),
+  inset 0 -1px 7px rgba(255,255,255,calc(var(--im-glass-hi) * .15)),
+  inset 2px 0 8px rgba(255,255,255,calc(var(--im-glass-hi) * .12)),
+  inset -2px 0 8px rgba(20,24,60,calc(var(--im-glass-hi) * .03)),
+  inset 0 -11px 18px rgba(20,24,60,calc(var(--im-glass-hi) * .045))}
+html.chat-imessage .msg-row.gb-live .msg,html.chat-imessage .msg-row.gb-live .voice-bubble,
+html.im-tail-integrated.chat-imessage .msg-row.gb-live .msg.im-tail::before,
+html.im-tail-integrated.chat-imessage .msg-row.gb-live .voice-bubble.im-tail::before{
+ backdrop-filter:blur(calc(var(--im-glass-blur) * .38)) saturate(150%) brightness(1.06) contrast(1.01)!important;
+ -webkit-backdrop-filter:blur(calc(var(--im-glass-blur) * .38)) saturate(150%) brightness(1.06) contrast(1.01)!important}
+/* WebGL 折射开着时四件套本体仍透明（canvas 画玻璃），只留上面这套柔边/投影 */
+html.lg-on.chat-imessage .im-name,html.lg-on.chat-imessage .im-cam,html.lg-on.chat-imessage .composer-capsule{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
 </body>
 </html>
