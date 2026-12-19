@@ -772,21 +772,8 @@
       box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(180,130,95,.14);
       backdrop-filter:blur(10px) saturate(1.4); -webkit-backdrop-filter:blur(10px) saturate(1.4); }
     #capsulePage .tc-body { position:relative; z-index:1; padding-top:2px; padding-bottom:calc(28px + env(safe-area-inset-bottom)); }
-    .tc-headblock { padding:2px 2px 0; }
-    .tc-pill { display:inline-flex; align-items:center; gap:6px; background:rgba(205,236,220,.88); color:#4d8a6c;
-      font-size:11px; font-weight:600; letter-spacing:.14em; padding:6px 13px; border-radius:999px;
-      box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(120,170,145,.18); }
-    .tc-pill svg { width:11px; height:11px; }
-    .tc-h1 { margin:10px 0 0; font-family:'Songti SC','STSong',serif; font-size:32px; font-weight:700; letter-spacing:.04em; color:var(--tc-ink); }
-    .tc-h1 .tc-heart { color:#f49db4; font-size:19px; vertical-align:7px; margin-left:6px; }
-    .tc-subrow { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:5px; }
-    .tc-sub { font-size:13px; color:#96705c; letter-spacing:.05em; }
-    .tc-badge { flex:none; background:rgba(255,252,246,.92); border:1px solid rgba(243,220,198,.95); border-radius:999px;
-      padding:6px 13px; font-size:12.5px; font-weight:600; color:#7d5a48;
-      box-shadow:0 8px 20px rgba(180,130,95,.16),inset 0 1px 0 #fff; }
-    .tc-badge b { color:#ef87a4; }
     /* 3D 舞台：罐子独立悬浮层，背景透出来；拖动旋转不滚页 */
-    .tc-stage { position:relative; height:min(42vh,370px); min-height:300px; margin:2px -16px 0; touch-action:none; }
+    .tc-stage { position:relative; height:min(47vh,410px); min-height:320px; margin:0 -16px 0; touch-action:none; }
     .tc-stage canvas { display:block; position:absolute; inset:0; }
     .tc-stage-fallback { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
       gap:10px; color:var(--tc-dim); font-size:13px; letter-spacing:.08em; text-align:center; padding:0 30px; line-height:1.8; }
@@ -805,38 +792,26 @@
     .tc-pop-btns button { flex:1; border:1px solid #e7c8ab; background:#fff9ef; color:#9a6b5a;
       border-radius:999px; padding:9px 10px; font-size:13px; letter-spacing:.14em; cursor:pointer; font-family:inherit; }
     .tc-pop-btns button.tc-pop-main { background:linear-gradient(180deg,#fba7bb,#f27d9c); color:#fff; border:none; font-weight:700; }
-    .tc-stats { display:flex; gap:10px; margin-top:6px; }
+    .tc-stats { display:flex; gap:10px; margin-top:2px; }
     .tc-stat { flex:1; background:rgba(255,255,255,.82); border:1px solid rgba(244,224,203,.9); border-radius:18px;
       padding:10px 12px 9px; box-shadow:0 8px 20px rgba(185,135,100,.10),inset 0 1px 0 #fff;
       backdrop-filter:blur(10px) saturate(1.4); -webkit-backdrop-filter:blur(10px) saturate(1.4); }
     .tc-stat .tc-v { display:flex; align-items:center; gap:7px; font-size:17px; font-weight:700; color:var(--tc-ink); letter-spacing:.02em; white-space:nowrap; }
     .tc-stat .tc-v svg { width:16px; height:16px; flex:none; }
     .tc-stat .tc-k { margin-top:3px; font-size:11px; color:var(--tc-dim); letter-spacing:.12em; }
-    .tc-inspire { margin-top:11px; background:linear-gradient(120deg,rgba(214,240,226,.92),rgba(232,247,238,.85));
-      border:1px solid rgba(190,226,205,.9); border-radius:18px; padding:11px 16px; position:relative; overflow:hidden;
-      box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(130,180,155,.12); }
-    .tc-inspire .tc-tag { font-size:11px; font-weight:700; letter-spacing:.22em; color:#5d9a7c; }
-    .tc-inspire p { margin:4px 0 0; font-size:13.5px; line-height:1.55; color:#5f7268; max-width:82%; }
-    .tc-inspire > svg { position:absolute; right:14px; bottom:8px; width:42px; height:42px; opacity:.55; color:#7fb99b; }
-    .tc-mainbtn { margin-top:12px; width:100%; padding:15px; border:none; border-radius:999px; color:#fff;
+    .tc-mainbtn { margin-top:14px; width:100%; padding:15px; border:none; border-radius:999px; color:#fff;
       font-size:16px; font-weight:700; letter-spacing:.24em; text-indent:.24em; cursor:pointer; font-family:inherit;
       background:linear-gradient(180deg,#fba7bb,#f78da7 55%,#f27d9c);
       box-shadow:0 14px 28px rgba(242,125,156,.38),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(205,85,120,.35); }
-    .tc-subbtns { display:flex; gap:10px; margin-top:10px; }
-    .tc-subbtns button { flex:1; padding:11px; border-radius:999px; font-size:13.5px; font-weight:600; letter-spacing:.14em;
-      background:rgba(255,255,255,.85); box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(185,135,100,.10);
-      cursor:pointer; font-family:inherit; }
-    .tc-subbtns .tc-write { border:1.5px solid #a8d8bf; color:#4d8a6c; }
-    .tc-subbtns .tc-collect { border:1.5px solid #f3d9c6; color:#7d5a48; }
     .tc-head { font-family:'Songti SC','STSong','STKaiti',serif; font-size:16px; letter-spacing:.14em; color:var(--tc-ink);
       display:flex; align-items:center; gap:12px; margin:26px 2px 16px; }
     .tc-head::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(242,157,180,.55), transparent); }
     .tc-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px 14px; }
     .tc-cell { display:flex; flex-direction:column; align-items:center; text-align:center;
-      background:rgba(255,255,255,.66); border:1px solid rgba(244,224,203,.9); border-radius:22px; padding:14px 10px 16px;
+      background:rgba(255,255,255,.66); border:1px solid rgba(244,224,203,.9); border-radius:22px; padding:12px 10px 16px;
       box-shadow:0 10px 24px rgba(185,135,100,.10),inset 0 1px 0 #fff;
       backdrop-filter:blur(10px) saturate(1.4); -webkit-backdrop-filter:blur(10px) saturate(1.4); }
-    .tc-cell-title { font-family:'Songti SC','STKaiti',serif; font-size:15px; letter-spacing:.05em; color:var(--tc-ink); margin-top:10px; }
+    .tc-cell-title { font-family:'Songti SC','STKaiti',serif; font-size:15px; letter-spacing:.05em; color:var(--tc-ink); margin-top:2px; }
     .tc-cell-meta { font-size:11.5px; color:var(--tc-dim); margin-top:4px; line-height:1.65; }
     .tc-days-pill { margin-top:8px; padding:3px 11px; border-radius:999px; font-size:11.5px; letter-spacing:.04em;
       color:#c2546e; border:1px solid rgba(242,157,180,.55); background:rgba(249,214,224,.45); }
@@ -848,41 +823,15 @@
     .tc-del { background:none; border:none; color:rgba(194,84,110,.85); font-size:12px; cursor:pointer; padding:4px 2px; font-family:inherit; }
     .tc-empty { text-align:center; font-family:'Songti SC','STKaiti',serif; font-size:14.5px; letter-spacing:.06em;
       color:var(--tc-dim); padding:24px 10px; line-height:1.9; }
-    /* 小胶囊本体：粉/薄荷双色半壳 + 金带（与 3D 罐同语言） */
-    .tc-orbit { position:relative; display:flex; align-items:center; justify-content:center; }
-    .tc-orbit-cell { width:128px; height:128px; }
-    .tc-ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
-    .tc-ring circle { fill:none; stroke-linecap:round; }
-    .tc-ring-bg { stroke:rgba(180,130,95,.16); }
-    .tc-ring-fg { stroke:#f29db4; }
-    .tc-due .tc-ring-fg { stroke:#f27d9c; filter:drop-shadow(0 0 6px rgba(242,125,156,.75)); }
-    .tc-float { position:relative; z-index:1; animation:tcFloat 5.2s ease-in-out infinite alternate; }
-    @keyframes tcFloat { from { transform:translateY(4px) rotate(-1.4deg); } to { transform:translateY(-6px) rotate(1.4deg); } }
-    .tc-cap { position:relative; border-radius:999px; overflow:hidden;
-      box-shadow:0 16px 28px rgba(165,118,90,.30), inset 0 0 0 1px rgba(255,255,255,.5), inset -10px 0 18px rgba(140,90,70,.18), inset 8px 0 14px rgba(255,255,255,.35); }
-    .tc-cap-cell { width:60px; height:100px; }
-    .tc-by-lumi { --tc-dark:#e58aa8; --tc-light:#fbd3e0; --tc-base:#f6b3c4; }
-    .tc-by-zephyr { --tc-dark:#7fbfa0; --tc-light:#d9f0e4; --tc-base:#a9d8bf; }
-    .tc-cap-glass { position:absolute; left:0; right:0; top:0; height:53%;
-      background:linear-gradient(100deg, #fff6e8 0%, #fdf0e0 55%, #f7ddc8 100%);
-      box-shadow:inset 0 -12px 18px rgba(232,196,160,.35), inset 0 8px 14px rgba(255,255,255,.7); }
-    .tc-letter-in { position:absolute; left:50%; top:46%; width:52%; height:58%; transform:translate(-50%,-50%) rotate(-8deg);
-      border-radius:4px; opacity:.92;
-      background:repeating-linear-gradient(180deg,#fffdf6 0 7px,#f0dfc8 7px 8px);
-      box-shadow:0 3px 10px rgba(165,118,90,.25); }
-    .tc-spark { position:absolute; border-radius:50%; background:#f4c95d; box-shadow:0 0 6px 2px rgba(244,201,93,.55); }
-    .tc-cap-shell { position:absolute; left:0; right:0; bottom:0; height:49%;
-      background:linear-gradient(90deg, var(--tc-dark) 0%, var(--tc-light) 26%, var(--tc-base) 52%, var(--tc-dark) 96%);
-      box-shadow:inset 0 8px 14px rgba(255,255,255,.4), inset 0 -14px 20px rgba(140,90,70,.22); }
-    .tc-cap-band { position:absolute; left:-2%; right:-2%; top:51%; height:8px; transform:translateY(-50%); z-index:2;
-      background:linear-gradient(180deg,#fbeecb 0%,#e8c47c 55%,#cfa14f 100%);
-      box-shadow:0 0 10px 2px rgba(232,196,124,.5), inset 0 1px 0 rgba(255,255,255,.8); }
-    .tc-cap-shine { position:absolute; left:13%; top:5%; width:17%; height:56%; border-radius:999px; z-index:3; pointer-events:none;
-      background:linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.12) 70%, transparent); filter:blur(1.5px); }
-    .tc-cap-open { overflow:visible; box-shadow:none; filter:saturate(.8); }
-    .tc-cap-open .tc-cap-glass { transform:translate(-12px,-14px) rotate(-17deg); border-radius:999px 999px 10px 10px; }
-    .tc-cap-open .tc-cap-shell { transform:translate(10px,12px) rotate(11deg); border-radius:10px 10px 999px 999px; }
-    .tc-cap-open .tc-cap-band { opacity:.35; box-shadow:none; }
+    /* 封存胶囊平面图：斜放双色小胶囊 SVG（与 3D 罐里同款），轻浮动+软影 */
+    .tc-cap-art { width:142px; height:103px; animation:tcFloat 5.2s ease-in-out infinite alternate; }
+    .tc-cap-art svg { display:block; width:100%; height:100%; overflow:visible; }
+    @keyframes tcFloat { from { transform:translateY(3px); } to { transform:translateY(-4px); } }
+    .tc-prog { width:72%; height:4px; border-radius:999px; margin-top:11px; overflow:hidden;
+      background:rgba(180,130,95,.15); }
+    .tc-prog i { display:block; height:100%; border-radius:999px;
+      background:linear-gradient(90deg,#f7b3c6,#f27d9c); }
+    .tc-prog.zephyr i { background:linear-gradient(90deg,#a9d8bf,#6fb894); }
     .tc-form { padding:16px; border-radius:22px; background:rgba(255,255,255,.78);
       border:1px solid rgba(244,224,203,.95); box-shadow:0 14px 30px rgba(185,135,100,.14), inset 0 1px 0 #fff;
       backdrop-filter:blur(12px) saturate(1.4); -webkit-backdrop-filter:blur(12px) saturate(1.4); }
@@ -906,7 +855,7 @@
     .tc-letter-card { display:flex; gap:16px; padding:18px 16px; margin-bottom:14px; border-radius:22px;
       background:linear-gradient(180deg,#fffdf9,#fdf3e7); color:#7d5c4b;
       border:1px solid #f0dbc6; box-shadow:0 14px 30px rgba(185,135,100,.16), inset 0 1px 0 #fff; }
-    .tc-letter-side { flex-shrink:0; width:64px; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; }
+    .tc-letter-side { flex-shrink:0; width:78px; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; }
     .tc-letter-main { flex:1; min-width:0; }
     .tc-letter-title { font-family:'Songti SC','STKaiti',serif; font-size:16.5px; letter-spacing:.05em; }
     .tc-letter-meta { font-size:11.5px; color:#b98d72; margin-top:4px; }
@@ -924,7 +873,7 @@
     .tc-panel h3 { margin:0 0 4px; font-size:16px; }
     .tc-panel label { display:block; font-size:12.5px; color:var(--tc-dim); margin:14px 0 7px; }
     .tc-panel input[type=range] { width:100%; accent-color:#f27d9c; }
-    @media (prefers-reduced-motion: reduce) { .tc-float { animation:none !important; } }
+    @media (prefers-reduced-motion: reduce) { .tc-cap-art { animation:none !important; } }
     /* Studio 预览全屏玩：同一个 iframe 只改尺寸、不重载，游戏进度不丢 */
     #studioPreviewWrap.studio-fs { position:fixed; inset:0; z-index:210; background:var(--bg); padding:10px; display:flex; flex-direction:column; margin:0; }
     #studioPreviewWrap.studio-fs #studioFrame { flex:1; height:auto; }
@@ -4069,14 +4018,6 @@
     </div>
   </div>
   <div class="settings-body tc-body">
-    <div class="tc-headblock">
-      <span class="tc-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.2L21 9l-4.8 4.3L17.6 20 12 16.6 6.4 20l1.4-6.7L3 9l6.4-.8z"/></svg>TIME CAPSULE · 时光胶囊</span>
-      <div class="tc-h1">奶油时光胶囊<span class="tc-heart">♡</span></div>
-      <div class="tc-subrow">
-        <span class="tc-sub">把此刻，装进未来打开的礼物 ♡</span>
-        <span class="tc-badge">已存入 <b id="tcBadgeCount">0</b> 颗 ♡</span>
-      </div>
-    </div>
     <div class="tc-stage" id="tcStage">
       <div class="tc-stage-fallback" id="tcStageFallback">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg>
@@ -4097,16 +4038,7 @@
       <div class="tc-stat"><div class="tc-v"><svg viewBox="0 0 24 24" fill="none" stroke="#5d9a7c" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke-linecap="round"/></svg><span id="tcStatDate">—</span></div><div class="tc-k">开启日期</div></div>
       <div class="tc-stat"><div class="tc-v"><svg viewBox="0 0 24 24" fill="#f4c95d"><path d="M12 2.5l2.8 6 6.4.7-4.7 4.4 1.3 6.3L12 16.8l-5.8 3.1 1.3-6.3L2.8 9.2l6.4-.7z"/></svg><span id="tcStatDays">—</span></div><div class="tc-k">倒计时</div></div>
     </div>
-    <div class="tc-inspire">
-      <div class="tc-tag">今 日 灵 感</div>
-      <p id="tcInspireText">把想说的话，折成纸飞机，寄给未来的自己。</p>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-6.5 18-4-7L3 10z"/></svg>
-    </div>
     <button type="button" class="tc-mainbtn" id="tcMainBtn" onclick="tcMainAction()">封一颗新胶囊</button>
-    <div class="tc-subbtns">
-      <button type="button" class="tc-write" onclick="tcScrollToForm()">写给未来</button>
-      <button type="button" class="tc-collect" onclick="tcScrollToOpened()">♡ 我的收藏</button>
-    </div>
     <div class="s-section" id="tcSealedSection">
       <div class="tc-head">封存中</div>
       <div id="capsuleSealed" class="tc-grid"></div>
@@ -15806,28 +15738,47 @@ function tcProgress(c){
   if(!(total > 0)) return Date.now() >= c.openTs ? 1 : 0;
   return Math.min(1, Math.max(0, (Date.now() - c.createdTs) / total));
 }
-function tcCapEl(c, size, idx){
-  const due = Date.now() >= c.openTs;
-  const orbit = document.createElement('div');
-  orbit.className = 'tc-orbit tc-orbit-' + size + (due ? ' tc-due' : '');
-  const C = 2 * Math.PI * 46;
-  const sw = size === 'hero' ? 2.1 : 2.7;
-  orbit.innerHTML = '<svg class="tc-ring" viewBox="0 0 100 100" aria-hidden="true">'
-    + '<circle class="tc-ring-bg" cx="50" cy="50" r="46" stroke-width="' + sw + '"></circle>'
-    + '<circle class="tc-ring-fg" cx="50" cy="50" r="46" stroke-width="' + sw + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - tcProgress(c))).toFixed(1) + '"></circle></svg>';
-  const float = document.createElement('div');
-  float.className = 'tc-float';
-  float.style.animationDelay = (-(idx % 5) * 1.15) + 's';
-  const cap = document.createElement('div');
-  cap.className = 'tc-cap tc-cap-' + size + ' ' + (c.by === 'zephyr' ? 'tc-by-zephyr' : 'tc-by-lumi');
-  cap.innerHTML = '<div class="tc-cap-glass"><div class="tc-letter-in"></div>'
-    + '<span class="tc-spark" style="left:24%;top:20%;width:4px;height:4px;"></span>'
-    + '<span class="tc-spark" style="right:22%;top:34%;width:3px;height:3px;"></span>'
-    + '<span class="tc-spark" style="left:32%;top:64%;width:3px;height:3px;"></span></div>'
-    + '<div class="tc-cap-shell"></div><div class="tc-cap-band"></div><div class="tc-cap-shine"></div>';
-  float.appendChild(cap);
-  orbit.appendChild(float);
-  return orbit;
+function tcCapSvg(c, uid, opened){
+  const z = c.by === 'zephyr';
+  const dark = z ? '#5da982' : '#ef87a4', mid = z ? '#a9d8bf' : '#f7b3c6', light = z ? '#dcf2e6' : '#fde0e9';
+  const spark = (x,y,r,fill)=>'<path transform="translate(' + x + ' ' + y + ')" d="M0 ' + (-r) + ' Q' + (r*.22) + ' ' + (-r*.22) + ' ' + r + ' 0 Q' + (r*.22) + ' ' + (r*.22) + ' 0 ' + r + ' Q' + (-r*.22) + ' ' + (r*.22) + ' ' + (-r) + ' 0 Q' + (-r*.22) + ' ' + (-r*.22) + ' 0 ' + (-r) + 'Z" fill="' + fill + '"/>';
+  const defs = '<defs><linearGradient id="tcg' + uid + '" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="' + light + '"/><stop offset=".45" stop-color="' + mid + '"/><stop offset="1" stop-color="' + dark + '"/></linearGradient>'
+    + '<linearGradient id="tcc' + uid + '" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#fbe9d2"/></linearGradient>'
+    + '<clipPath id="tck' + uid + '"><rect x="28" y="40" width="104" height="38" rx="19"/></clipPath></defs>';
+  if(opened){
+    return '<svg viewBox="0 0 120 96" aria-hidden="true">' + defs
+      + '<ellipse cx="60" cy="84" rx="36" ry="5.5" fill="rgba(165,118,90,.14)"/>'
+      + spark(16,20,6,'#f4c95d') + spark(106,26,5,mid)
+      + '<g transform="rotate(-16 36 50)"><path d="M50 36 H36 a14 14 0 0 0 0 28 h14 Z" fill="url(#tcg' + uid + ')" stroke="rgba(146,96,74,.22)"/>'
+      + '<rect x="27" y="40.5" width="17" height="5" rx="2.5" fill="rgba(255,255,255,.55)"/></g>'
+      + '<g transform="rotate(14 86 50)"><path d="M72 36 h12 a14 14 0 0 1 0 28 H72 Z" fill="url(#tcc' + uid + ')" stroke="rgba(146,96,74,.22)"/>'
+      + '<circle cx="86" cy="46" r="2" fill="' + mid + '"/><circle cx="92" cy="56" r="1.6" fill="#f4c95d"/></g>'
+      + '<g transform="rotate(-4 60 48)"><rect x="50" y="26" width="21" height="42" rx="4" fill="#fffdf6" stroke="#eed9bd"/>'
+      + '<path d="M55 36h11M55 43h11M55 50h8" stroke="#e3c39c" stroke-width="2" stroke-linecap="round"/>'
+      + '<path d="M60.5 64.5c-4.4-2.9-5.4-5.3-3.6-7 1.4-1.3 3-.4 3.6 1 .6-1.4 2.2-2.3 3.6-1 1.8 1.7.8 4.1-3.6 7Z" fill="' + dark + '"/></g></svg>';
+  }
+  return '<svg viewBox="0 0 160 116" aria-hidden="true">' + defs
+    + '<ellipse cx="80" cy="101" rx="45" ry="6.5" fill="rgba(165,118,90,.15)"/>'
+    + spark(26,28,7,'#f4c95d') + spark(136,36,5.5,mid) + '<circle cx="128" cy="82" r="2.6" fill="#f4c95d" opacity=".8"/><circle cx="30" cy="76" r="2.2" fill="' + mid + '"/>'
+    + '<g transform="rotate(-24 80 59)"><g clip-path="url(#tck' + uid + ')">'
+    + '<rect x="28" y="40" width="52" height="38" fill="url(#tcg' + uid + ')"/>'
+    + '<rect x="80" y="40" width="52" height="38" fill="url(#tcc' + uid + ')"/>'
+    + '<rect x="28" y="69" width="104" height="9" fill="rgba(150,90,70,.10)"/>'
+    + '<rect x="78.6" y="40" width="2.8" height="38" fill="#e3b96e"/>'
+    + '<rect x="39" y="46.5" width="34" height="6.5" rx="3.25" fill="rgba(255,255,255,.55)"/>'
+    + '<rect x="89" y="46.5" width="24" height="6.5" rx="3.25" fill="rgba(255,255,255,.75)"/>'
+    + '<circle cx="103" cy="63" r="2.3" fill="' + mid + '" opacity=".65"/><circle cx="117" cy="56" r="1.8" fill="#f4c95d"/>'
+    + '<path transform="translate(54 61)" d="M0 5.4C-7.2.5-8.8-3.5-5.8-6.4-3.3-8.7-.6-7 0-4.6.6-7 3.3-8.7 5.8-6.4 8.8-3.5 7.2.5 0 5.4Z" fill="rgba(255,255,255,.92)"/>'
+    + '</g><rect x="28" y="40" width="104" height="38" rx="19" fill="none" stroke="rgba(146,96,74,.22)" stroke-width="1.2"/></g></svg>';
+}
+function tcCapEl(c, idx){
+  const art = document.createElement('div');
+  art.className = 'tc-cap-art';
+  art.style.animationDelay = (-(idx % 5) * 1.15) + 's';
+  art.innerHTML = tcCapSvg(c, 's' + idx + '_' + String(c.id).replace(/[^a-zA-Z0-9]/g,''), false);
+  return art;
 }
 function tcOpenBtn(c){
   const ob = document.createElement('button');
@@ -15843,7 +15794,7 @@ function tcDelBtn(c){
   del.onclick = ()=>deleteCapsule(c.id);
   return del;
 }
-/* ══ 奶油时光胶囊 UI：统计/灵感/主按钮全走真数据；3D 罐子在下面独立一层 ══ */
+/* ══ 奶油时光胶囊 UI：统计/主按钮全走真数据；3D 罐子在下面独立一层 ══ */
 const TC_DEFAULT = { bg:'', dim:22 };
 let tcCustom = null, tcPopId = null;
 function tcLoadCustom(){ if(tcCustom) return tcCustom; try{ tcCustom = Object.assign({}, TC_DEFAULT, JSON.parse(localStorage.getItem('z_capsuleCustom')||'{}')); }catch(e){ tcCustom = Object.assign({}, TC_DEFAULT); } return tcCustom; }
@@ -15890,7 +15841,7 @@ function tcShowPop(c){
   const openBtn = document.getElementById('tcPopOpen');
   if(!c){
     tcPopId = null;
-    document.getElementById('tcPopDate').textContent = '奶 油 罐 子';
+    document.getElementById('tcPopDate').textContent = '';
     document.getElementById('tcPopTitle').textContent = '还没有封存的胶囊';
     document.getElementById('tcPopBody').textContent = '写一句话封进去，等未来的你们亲手打开。';
     openBtn.textContent = '写给未来';
@@ -15934,14 +15885,9 @@ function renderCapsules(){
   const due = !!(next && Date.now() >= next.openTs);
   const days = next ? Math.max(0, Math.ceil((next.openTs - Date.now()) / 86400000)) : 0;
   const set = (id,v)=>{ const el = document.getElementById(id); if(el) el.textContent = v; };
-  set('tcBadgeCount', sealed.length);
   set('tcStatCount', sealed.length);
   set('tcStatDate', next ? fmtWallDate(next.openTs).replace(/\//g, '.') : '—');
   set('tcStatDays', next ? (due ? '到时间啦' : days + ' 天') : '—');
-  set('tcInspireText', !next
-    ? '把想说的话，折成纸飞机，寄给未来的自己。'
-    : due ? '「' + (next.title || '无题胶囊') + '」到时间啦，点开罐子看看过去写了什么。'
-    : '「' + (next.title || '无题胶囊') + '」还有 ' + days + ' 天打开，先把此刻装好。');
   set('tcMainBtn', due ? '开启新胶囊' : '封一颗新胶囊');
   /* 封存中的小胶囊网格 */
   if(sealedSection) sealedSection.style.display = sealed.length ? '' : 'none';
@@ -15950,13 +15896,16 @@ function renderCapsules(){
     const cDays = Math.max(0, Math.ceil((c.openTs - Date.now()) / 86400000));
     const cell = document.createElement('div');
     cell.className = 'tc-cell';
-    cell.appendChild(tcCapEl(c, 'cell', i));
+    cell.appendChild(tcCapEl(c, i));
     const t = document.createElement('div');
     t.className = 'tc-cell-title';
     t.textContent = c.title || '（无题胶囊）';
     const meta = document.createElement('div');
     meta.className = 'tc-cell-meta';
     meta.textContent = (BY[c.by] || '') + ' · 约定 ' + fmtWallDate(c.openTs) + ' 打开' + (c.img ? ' · 有照片' : '');
+    const prog = document.createElement('div');
+    prog.className = 'tc-prog' + (c.by === 'zephyr' ? ' zephyr' : '');
+    prog.innerHTML = '<i style="width:' + Math.round(tcProgress(c) * 100) + '%"></i>';
     const pill = document.createElement('div');
     pill.className = 'tc-days-pill' + (cDue ? ' due' : '');
     pill.textContent = cDue ? '到时间啦' : '还有 ' + cDays + ' 天';
@@ -15966,6 +15915,7 @@ function renderCapsules(){
     actions.appendChild(tcDelBtn(c));
     cell.appendChild(t);
     cell.appendChild(meta);
+    cell.appendChild(prog);
     cell.appendChild(pill);
     cell.appendChild(actions);
     sealedBox.appendChild(cell);
@@ -15978,8 +15928,9 @@ function renderCapsules(){
     const side = document.createElement('div');
     side.className = 'tc-letter-side';
     const cap = document.createElement('div');
-    cap.className = 'tc-cap tc-cap-cell tc-cap-open ' + (c.by === 'zephyr' ? 'tc-by-zephyr' : 'tc-by-lumi');
-    cap.innerHTML = '<div class="tc-cap-glass"><div class="tc-letter-in"></div></div>'
+    cap.className = 'tc-cap-art';
+    cap.style.width = '78px'; cap.style.height = '62px'; cap.style.animation = 'none';
+    cap.innerHTML = tcCapSvg(c, 'o' + String(c.id).replace(/[^a-zA-Z0-9]/g,''), true);
       + '<div class="tc-cap-shell"></div><div class="tc-cap-band"></div>';
     side.appendChild(cap);
     const main = document.createElement('div');
