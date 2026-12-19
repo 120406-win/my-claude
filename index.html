@@ -1006,6 +1006,19 @@
     @media (prefers-reduced-motion: reduce) { .back-btn { animation:none; } }
     .settings-topbar-title { font-size:17px; font-weight:600; }
     .settings-body { flex:1; overflow-y:auto; padding:20px 16px; }
+    /* ══ 功能归类枢纽页签（2026-12-20）：只合入口外壳，页面与数据不动 ══ */
+    #hubBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 66px);z-index:76;display:none;gap:6px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.10);overflow-x:auto;scrollbar-width:none;}
+    #hubBar::-webkit-scrollbar{display:none}
+    #hubBar.show{display:flex}
+    .hub-tab{flex:1;white-space:nowrap;border:none;background:transparent;color:var(--text-dim);font-size:13px;padding:8px 10px;border-radius:11px;cursor:pointer;font-family:inherit;}
+    .hub-tab.on{background:var(--accent);color:#fff;font-weight:600;}
+    body.hub-on .settings-page.show .settings-body{padding-top:66px;}
+    body.hub-on #memoryBucketsPage .settings-body{padding-top:52px;}
+    #starlitWrap{position:relative;margin:0 -16px;height:calc(100dvh - env(safe-area-inset-top) - 118px);min-height:420px;background:#17122b;}
+    #starlitFrame{width:100%;height:100%;border:0;display:block;}
+    #starlitMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8d9c8;font-size:13.5px;padding:24px;text-align:center;line-height:1.8;}
+    .sys-shelf-search{width:100%;box-sizing:border-box;margin:14px 0 4px;padding:11px 14px;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13.5px;outline:none;font-family:inherit;}
+
 
     /* ══ 设置首页分组列表：图标芯片+标题+小字+状态/箭头，点进子页（借布局思路，代码自写）══ */
     .set-list { display:flex; flex-direction:column; gap:10px; margin-bottom:22px; }
@@ -1931,28 +1944,28 @@
     <div id="memoryNavGroup">
       <div class="nav-label nav-sublabel">PERSONAL SPACE</div>
       <div class="nav-grid">
-    <div class="nav-item" id="nav-memory" onclick="navTo('memory')">
+    <div class="nav-item" style="display:none" id="nav-memory" onclick="navTo('memory')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z"/></svg></span> Memory
     </div>
-    <div class="nav-item" id="nav-journal" onclick="navTo('journal')">
+    <div class="nav-item" style="display:none" id="nav-journal" onclick="navTo('journal')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span> Journal
     </div>
-    <div class="nav-item" id="nav-wishes" onclick="navTo('wishes')">
+    <div class="nav-item" style="display:none" id="nav-wishes" onclick="navTo('wishes')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></span> Wishes
     </div>
     <div class="nav-item" id="nav-letters" onclick="navTo('letters')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span> Letters <span id="lettersBadge" style="display:none;background:var(--accent);color:#fff;font-size:10px;border-radius:8px;padding:1px 6px;"></span>
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span> 纸品 <span id="lettersBadge" style="display:none;background:var(--accent);color:#fff;font-size:10px;border-radius:8px;padding:1px 6px;"></span>
     </div>
     <div class="nav-item" id="nav-calendar" onclick="navTo('calendar')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span> Calendar
     </div>
     <div class="nav-item" id="nav-gallery" onclick="navTo('gallery')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 3 3L17 11l3.5 3.5"/></svg></span> Gallery
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 3 3L17 11l3.5 3.5"/></svg></span> 图片
     </div>
       </div>
       <div class="nav-label nav-sublabel">DREAM &amp; IMAGINATION</div>
       <div class="nav-grid nav-grid-compact">
-    <div class="nav-item" id="nav-dreams" onclick="navTo('dreams')">
+    <div class="nav-item" style="display:none" id="nav-dreams" onclick="navTo('dreams')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span> Dreams
     </div>
     <div class="nav-item" id="nav-worldbook" onclick="navTo('worldbook')">
@@ -1962,7 +1975,7 @@
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.1"/><path d="M7.6 7.6a6.2 6.2 0 0 0 0 8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8"/><path d="M4.9 4.9a10.1 10.1 0 0 0 0 14.2M19.1 4.9a10.1 10.1 0 0 1 0 14.2"/></svg></span> 共振
     </div>
     <div class="nav-item" id="nav-memoryBuckets" onclick="navTo('memoryBuckets')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span> 他的记忆
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span> 记忆
     </div>
     <div class="nav-item" id="nav-pulse" onclick="navTo('pulse')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9c2.4-2.2 4.8-2.2 7.2 0s4.8 2.2 7.1 0 3.4-1.9 4.7-.9"/><path d="M2.5 14.5c2.4-2.2 4.8-2.2 7.2 0s4.8 2.2 7.1 0 3.4-1.9 4.7-.9"/><path d="M2.5 20c2.4-2.2 4.8-2.2 7.2 0s4.8 2.2 7.1 0 3.4-1.9 4.7-.9"/></svg></span> 脉
@@ -1973,16 +1986,16 @@
       </div>
       <div class="nav-label nav-sublabel">CREATE</div>
       <div class="nav-grid nav-grid-compact">
-    <div class="nav-item" id="nav-imagegen" onclick="navTo('imagegen')">
+    <div class="nav-item" style="display:none" id="nav-imagegen" onclick="navTo('imagegen')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5.5 3 3L17 11l3.5 3.5"/><path d="M18.3 2.8l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/></svg></span> 生图
     </div>
-    <div class="nav-item" id="nav-studio" onclick="navTo('studio')">
+    <div class="nav-item" style="display:none" id="nav-studio" onclick="navTo('studio')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5L3 12l5.5 5.5M15.5 6.5L21 12l-5.5 5.5"/></svg></span> Studio
     </div>
     <div class="nav-item" id="nav-works" onclick="navTo('works')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="1.5"/><path d="M12 10.5V20M4 15h16"/><path d="M12 10.5c-1.8 0-4-.4-4-2.2 0-1.2 1-2 2-1.8 1.4.3 2 2.4 2 4zm0 0c1.8 0 4-.4 4-2.2 0-1.2-1-2-2-1.8-1.4.3-2 2.4-2 4z"/></svg></span> 作品
     </div>
-    <div class="nav-item" id="nav-sticker" onclick="navTo('sticker')">
+    <div class="nav-item" style="display:none" id="nav-sticker" onclick="navTo('sticker')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span> 表情包
     </div>
       </div>
@@ -1994,50 +2007,52 @@
     <div class="nav-item" id="nav-music" onclick="navTo('music')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5L21 3v13.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="18.5" cy="16.5" r="2.5"/></svg></span> Music
     </div>
-    <div class="nav-item" id="nav-watchlist" onclick="navTo('watchlist')">
+    <div class="nav-item" style="display:none" id="nav-watchlist" onclick="navTo('watchlist')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10.3 9.3l4.7 2.7-4.7 2.7z"/></svg></span> Watchlist
     </div>
     <div class="nav-item" id="nav-reading" onclick="navTo('reading')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> Reading
     </div>
     <div class="nav-item" id="nav-cinema" onclick="navTo('cinema')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg></span> 观影室
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg></span> 观影
     </div>
     <div class="nav-item" id="nav-games" onclick="navTo('games')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5h12l-2.5 3.8L17 12H5"/></svg></span> 一起玩
     </div>
-    <div class="nav-item" id="nav-explore" onclick="navTo('explore')">
+    <div class="nav-item" style="display:none" id="nav-explore" onclick="navTo('explore')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.3A6.5 6.5 0 0 1 12 4.5a6.5 6.5 0 0 1 6.5 6.2C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg></span> Explore
     </div>
-    <div class="nav-item" id="nav-discover" onclick="navTo('discover')">
+    <div class="nav-item" style="display:none" id="nav-discover" onclick="navTo('discover')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2.1 4.9-4.9 2.1 2.1-4.9z"/></svg></span> Discoveries
     </div>
-    <div class="nav-item" id="nav-interests" onclick="navTo('interests')">
+    <div class="nav-item" style="display:none" id="nav-interests" onclick="navTo('interests')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2C6.8 16.6 3.8 13.4 3.8 9.9A4.7 4.7 0 0 1 12 6.9a4.7 4.7 0 0 1 8.2 3c0 3.5-3 6.7-8.2 10.3z"/></svg></span> Interests
     </div>
       </div>
       <div class="nav-label nav-sublabel">KEEPSAKES</div>
       <div class="nav-grid nav-grid-compact">
-    <div class="nav-item" id="nav-note" onclick="navTo('note')">
+    <div class="nav-item" style="display:none" id="nav-note" onclick="navTo('note')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h13.5v13L14 21.5H6z"/><path d="M19.5 16.5H14v5.5"/><path d="M9 8.5h7M9 12h5"/></svg></span> 便条
     </div>
     <div class="nav-item" id="nav-fav" onclick="navTo('fav')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 9.3 5.1c-1.8 4.4-9.3 9-9.3 9z"/></svg></span> 片刻
     </div>
-    <div class="nav-item" id="nav-wall" onclick="navTo('wall')">
+    <div class="nav-item" style="display:none" id="nav-wall" onclick="navTo('wall')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 16.4s-4-2.6-4-5.2A2.3 2.3 0 0 1 12 9.5a2.3 2.3 0 0 1 4 1.7c0 2.6-4 5.2-4 5.2z"/></svg></span> 回忆墙
     </div>
     <div class="nav-item" id="nav-capsule" onclick="navTo('capsule')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="9.5" rx="2.5"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="14.8" r="1.5"/></svg></span> 时间胶囊
     </div>
     <div class="nav-item" id="nav-collect" onclick="navTo('collect')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg></span> 共同收藏
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg></span> 收藏
     </div>
       </div>
     </div>
   </div>
   <div class="sidebar-foot"></div>
 </div>
+
+<div id="hubBar" role="tablist"></div>
 
 <!-- ══ SETTINGS PAGE ══ -->
 <div class="settings-page" id="settingsPage">
@@ -2933,12 +2948,10 @@
   </div>
   <div class="settings-body">
     <div class="s-section">
-      <div class="s-section-title">记忆仓</div>
-      <div class="s-card" style="padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openMemVault()">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex:none;"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span style="flex:1;font-size:14px;color:var(--text);">记忆仓 · <span id="memVaultCount">0</span> 条</span>
-        <span style="font-size:12.5px;color:var(--accent);">打开</span>
-      </div>
+      <div class="s-section-title">记忆书架</div>
+      <div id="sysHbScene" class="hb-scene" style="margin:0;border-radius:22px;"></div>
+      <input id="sysHbSearch" class="sys-shelf-search" type="text" placeholder="寻找一本书、一段回忆…" oninput="sysHbSearchText=this.value;renderSysMemShelf()">
+      <div id="sysMemShelf"></div>
     </div>
     <div class="s-section">
       <div class="s-section-title">自动记忆</div>
@@ -3607,9 +3620,7 @@
     <div class="settings-topbar-title hb-title">他的记忆</div>
   </div>
   <div class="settings-body hb-body">
-    <div id="hbScene" class="hb-scene"></div>
-    <input id="hbSearch" class="hb-search" type="text" placeholder="寻找一本书、一段回忆…" oninput="hbSearchText=this.value;renderHisMemShelf()">
-    <div id="memoryBucketsList"></div>
+    <div id="starlitWrap"><div id="starlitMsg">正在把他的记忆种成星河…</div><iframe id="starlitFrame" title="他的记忆 · 星河记忆树" style="display:none"></iframe></div>
   </div>
 </div>
 <div class="settings-page" id="pulsePage">
@@ -3647,19 +3658,6 @@
   <div id="artistSheetBody" style="flex:1;overflow-y:auto;padding:14px;"></div>
 </div>
 
-<div id="memVaultOverlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:205;flex-direction:column;">
-  <div class="settings-topbar">
-    <button class="back-btn" onclick="closeMemVault()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
-    <div class="settings-topbar-title">记忆仓</div>
-  </div>
-  <div class="mem-vault" id="memVault">
-    <div class="mem-vault-cloud" id="memVaultCloud"></div>
-    <div class="mem-vault-folder" id="memVaultFolder">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span>记忆仓</span>
-    </div>
-  </div>
-</div>
 <div id="placeFull" style="display:none;position:fixed;inset:0;background:#000;z-index:195;">
   <div id="placeFullView" style="position:absolute;inset:0;overflow:hidden;"></div>
   <button id="placeFullClose" onclick="exitPlaceFull()" aria-label="退出全屏" style="position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,28,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6387,6 +6385,7 @@ function navTo(page){
   document.getElementById('stickerPage').classList.toggle('show', page==='sticker');
   document.getElementById('readerPage').classList.toggle('show', page==='reader');
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  updateHubBar(page);
   document.getElementById('nav-'+page)?.classList.add('active');
   mfPageAnim(page);
   if(page==='settings'){ showSettingsHome(false); loadSettings(); renderLockSettings(); renderSchemes(); renderStorageInfo(); refreshSettingsSummaries(); }
@@ -6961,6 +6960,7 @@ function renderMemories(){
   const countEl = document.getElementById('memCount');
   if(countEl) countEl.textContent = list.length;
   refreshMemVault(list);
+  renderSysMemShelf();
   const wrap = document.getElementById('memList');
   if(!wrap) return;
   wrap.innerHTML = '';
@@ -10493,19 +10493,135 @@ function renderHisMemShelf(){
   }
   el.innerHTML = h;
 }
+
+// ══ 功能归类枢纽（2026-12-20）：六组只合入口，页签切原页面，数据键不变 ══
+const HUBS = [
+  { key:'memory', tabs:[['memoryBuckets','他的记忆'],['memory','Memory'],['wall','回忆墙']] },
+  { key:'works', tabs:[['works','作品'],['studio','Studio']] },
+  { key:'cinema', tabs:[['cinema','观影室'],['watchlist','Watchlist']] },
+  { key:'paper', tabs:[['letters','信'],['journal','日记'],['wishes','许愿'],['dreams','梦'],['note','便条']] },
+  { key:'collect', tabs:[['collect','收藏'],['discover','发现'],['interests','兴趣'],['explore','想去']] },
+  { key:'pics', tabs:[['gallery','相册'],['imagegen','生图'],['sticker','表情包']] }
+];
+function updateHubBar(page){
+  const bar = document.getElementById('hubBar');
+  if(!bar) return;
+  const hub = HUBS.find(x => x.tabs.some(t => t[0] === page));
+  document.body.classList.toggle('hub-on', !!hub);
+  if(!hub){ bar.classList.remove('show'); bar.innerHTML = ''; return; }
+  bar.innerHTML = hub.tabs.map(t =>
+    '<button type="button" class="hub-tab' + (t[0] === page ? ' on' : '') + '" onclick="navTo(\'' + t[0] + '\')">' + t[1] + '</button>').join('');
+  bar.classList.add('show');
+}
+// ══ 他的记忆 = 星河记忆树（原版瘦身静态页 starlit-tree.html，署名在树控台关于行）══
+// 只读：进页拉一次 /memory/view（打开即打点 feel 读取，是他定的规矩），映射成星写同源 payload 后懒加载 iframe；抽屉不在记忆桶里、永不进视图；剪枝等写操作在静态页内只存本地、不回写后端。
+let starlitLoadedSig = '';
 async function renderMemoryBuckets(){
-  const el = document.getElementById('memoryBucketsList');
-  if(!el) return;
-  const scene0 = document.getElementById('hbScene'); if(scene0) scene0.innerHTML = '';
-  el.innerHTML = '<div style="font-size:13px;color:var(--text-dim);padding:4px 2px;">正在翻他的记忆…</div>';
+  const frame = document.getElementById('starlitFrame');
+  const msg = document.getElementById('starlitMsg');
+  if(!frame) return;
   let v = null;
   try{ const out = await backendGet('/memory/view'); if(out && out.ok) v = out; }catch(e){}
   if(!v){
-    el.innerHTML = '<div style="font-size:13px;color:var(--text-dim);padding:4px 2px;">没连上后端，记忆暂时翻不开。</div>';
+    if(msg){ msg.style.display = 'flex'; msg.textContent = '没连上后端，星河暂时种不出来。开魔法后再进来看看。'; }
+    frame.style.display = 'none';
     return;
   }
   hbData = v;
-  renderHisMemShelf();
+  const buckets = Array.isArray(v.buckets) ? v.buckets : [];
+  const memories = buckets.map(b => ({
+    id: String(b.id || b.name || Math.random()),
+    name: b.name || '一段记忆',
+    content: String(b.content || ''),
+    preview: String(b.content || '').slice(0, 120),
+    created: b.created_at ? new Date(b.created_at).toISOString().slice(0, 10) : '',
+    domain: (Array.isArray(b.domain) && b.domain[0]) || '日常',
+    importance: b.importance != null ? b.importance : 5,
+    pinned: !!b.pinned,
+    stage: b.type === 'archived' ? 'archived' : (b.pinned ? 'fruit' : 'seed'),
+    tags: Array.isArray(b.tags) ? b.tags : [],
+    ring_angle: null, ring_tier: null, anim_pending: null
+  }));
+  // edges 一期按共同标签连（每颗最多连 3 颗），why 写标签
+  const edges = {}, why = {};
+  memories.forEach(m => {
+    const rel = memories.filter(o => o.id !== m.id && o.tags.some(t => m.tags.includes(t))).slice(0, 3);
+    if(rel.length){
+      edges[m.id] = rel.map(o => o.id);
+      const shared = [...new Set(rel.flatMap(o => o.tags.filter(t => m.tags.includes(t))))];
+      if(shared.length) why[m.id] = [{ title: '都带着 #' + shared.join(' #') }];
+    }
+  });
+  try{ localStorage.setItem('z_starlit_payload', JSON.stringify({ memories, edges: { edges, why } })); }catch(e){}
+  const sig = memories.length + ':' + memories.map(m => m.id).join(',');
+  if(msg) msg.style.display = 'none';
+  frame.style.display = 'block';
+  if(sig !== starlitLoadedSig || !frame.src){
+    starlitLoadedSig = sig;
+    frame.src = 'starlit-tree.html';
+  }
+}
+// ══ 系统记忆书架：原他的记忆夜窗书房书架 UI 换给 Memory，月份成书、点开翻页 ══
+let sysHbYear = null, sysHbOpenMonth = null, sysHbSearchText = '';
+function sysMemAsBucket(m){
+  return { id:m.id, name:(m.cat || '记忆') + ' · ' + String(m.text || '').slice(0, 18), content:m.text || '',
+    created_at:m.ts || null, pinned:!!m.pinned, type:'', domain:[m.cat || '记忆'], tags:[], _m:m };
+}
+function setSysHbYear(y){ sysHbYear = y; sysHbOpenMonth = null; renderSysMemShelf(); }
+function toggleSysHbMonth(key){
+  sysHbOpenMonth = sysHbOpenMonth === key ? null : key;
+  renderSysMemShelf();
+  if(sysHbOpenMonth){ const p = document.getElementById('sysHbPanel'); if(p && p.scrollIntoView) p.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function closeSysHbMonth(){ sysHbOpenMonth = null; renderSysMemShelf(); }
+function renderSysMemShelf(){
+  const el = document.getElementById('sysMemShelf');
+  const scene = document.getElementById('sysHbScene');
+  if(!el) return;
+  const buckets = loadMemories().map(sysMemAsBucket);
+  const q = sysHbSearchText.trim();
+  const matched = buckets.filter(b => !q || (b.name + b.content + b.domain.join(' ')).includes(q));
+  const years = hbYears(buckets);
+  if(!years.length) years.push(new Date().getFullYear());
+  if(!years.includes(sysHbYear)) sysHbYear = years[0];
+  const inYear = matched.filter(b => b.created_at && new Date(b.created_at).getFullYear() === sysHbYear);
+  const undated = sysHbYear === years[0] ? matched.filter(b => !b.created_at) : [];
+  const byMonth = {};
+  inYear.forEach(b => { const k = hbMonthKey(b); (byMonth[k] = byMonth[k] || []).push(b); });
+  const monthKeys = Object.keys(byMonth).sort((a,b) => parseInt(a.split('-')[1],10) - parseInt(b.split('-')[1],10));
+  const bookTotal = monthKeys.length + (undated.length ? 1 : 0);
+  if(scene) scene.innerHTML = '<div class="hb-scene-inner"><div class="hb-scene-main"><div><div class="hb-scene-count">' + buckets.length + '</div>'
+    + '<div class="hb-scene-sub">共 ' + buckets.length + ' 条记忆 · ' + bookTotal + ' 本书</div></div></div></div>';
+  // 复用原书架书封样式，仅换点击函数名
+  const bookHtml = (key, items, i) => { const keep = hbOpenMonth, keepY = hbYear;
+    hbOpenMonth = sysHbOpenMonth; hbYear = sysHbYear;
+    const out = hbBookHtml(key, items, i).replaceAll('toggleHbMonth(', 'toggleSysHbMonth(');
+    hbOpenMonth = keep; hbYear = keepY; return out; };
+  let html = '<div class="hb-years">' + years.map(y =>
+    '<button class="hb-year' + (y === sysHbYear ? ' on' : '') + '" onclick="setSysHbYear(' + y + ')">' + y + '</button>').join('') + '</div>';
+  if(!buckets.length) html += '<div class="hb-empty">书架还空着，写下第一条吧 ~</div>';
+  else if(!bookTotal) html += '<div class="hb-empty">' + (q ? '这一年没有找到这样的记忆' : '这一年书架还空着') + '</div>';
+  else {
+    html += '<div class="hb-grid">' + monthKeys.map((k,i) => bookHtml(k, byMonth[k], i+1)).join('')
+      + (undated.length ? bookHtml('undated', undated, monthKeys.length+1) : '') + '</div>';
+    if(q) html += '<div class="hb-hint">找到 ' + matched.length + ' 条，点一本书翻看</div>';
+  }
+  el.innerHTML = html;
+  if(sysHbOpenMonth){
+    const items = sysHbOpenMonth === 'undated' ? undated : (byMonth[sysHbOpenMonth] || []);
+    if(items.length){
+      const panel = document.createElement('div');
+      panel.className = 'hb-month-panel'; panel.id = 'sysHbPanel';
+      const undatedM = sysHbOpenMonth === 'undated';
+      const mo = undatedM ? 0 : parseInt(sysHbOpenMonth.split('-')[1], 10);
+      panel.innerHTML = '<div class="hb-month-head"><div class="hb-month-title">'
+        + (undatedM ? '无日期' : sysHbYear + ' 年 · ' + HB_MONTH_NAMES[mo-1]) + ' · ' + items.length + ' 条</div>'
+        + '<button class="hb-month-close" onclick="closeSysHbMonth()">合上这本书</button></div>';
+      items.slice().sort((a,b) => (b.created_at||0) - (a.created_at||0))
+        .forEach(b => panel.appendChild(memRowEl(b._m, true)));
+      el.appendChild(panel);
+    } else sysHbOpenMonth = null;
+  }
 }
 
 // ══ 世界书：糯糯写给他的设定与相处说明，注入系统提示（常驻 + 关键词触发）══
