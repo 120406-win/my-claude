@@ -874,6 +874,18 @@
     .tc-prog i { display:block; height:100%; border-radius:999px;
       background:linear-gradient(90deg,var(--tc-pink-soft),var(--tc-pink)); }
     .tc-prog.zephyr i { background:linear-gradient(90deg,var(--tc-mint-soft),var(--tc-mint)); }
+    /* 每颗胶囊单独调色：小色点排，点选即存进这颗胶囊数据 */
+    .tc-cap-colors { display:flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap; margin-top:11px; max-width:100%; }
+    .tc-cap-sw { position:relative; width:19px; height:19px; flex:none; border-radius:50%; padding:0; cursor:pointer;
+      border:2px solid rgba(255,255,255,.95); -webkit-tap-highlight-color:transparent;
+      box-shadow:inset 0 2px 3px rgba(255,255,255,.75),inset 0 -3px 5px rgba(90,50,60,.22),0 3px 7px rgba(150,100,80,.25);
+      transition:transform .18s cubic-bezier(.34,1.8,.5,1); }
+    .tc-cap-sw:active { transform:scale(.82); }
+    .tc-cap-sw.on { outline:2px solid var(--tc-ink); outline-offset:2px; transform:scale(1.12); }
+    .tc-cap-custom { background:conic-gradient(#f27d9c,#f2c94c,#7fb5a8,#8fb8d8,#a48fd0,#f27d9c); }
+    .tc-cap-custom input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .tc-cap-auto { background:none; border:none; padding:2px 1px; cursor:pointer; font-family:inherit;
+      font-size:11px; letter-spacing:.14em; color:var(--tc-dim); -webkit-tap-highlight-color:transparent; }
     .tc-form { padding:16px; border-radius:22px;
       background:linear-gradient(160deg,color-mix(in srgb, var(--tc-pink) 24%, rgba(255,255,255,.72)),color-mix(in srgb, var(--tc-mint) 16%, rgba(255,255,255,.62)) 58%,color-mix(in srgb, var(--tc-pink) 14%, rgba(255,255,255,.58)));
       border:1px solid color-mix(in srgb, var(--tc-pink) 42%, rgba(255,255,255,.65));
@@ -15835,7 +15847,8 @@ function tcProgress(c){
 }
 function tcCapSvg(c, uid, opened){
   const z = c.by === 'zephyr';
-  const base = (typeof tcLoadCustom === 'function' ? (z ? tcLoadCustom().mint : tcLoadCustom().pink) : '') || (z ? '#5d9a7c' : '#f27d9c');
+  const base = (/^#[0-9a-fA-F]{6}$/.test(String(c.color || '')) ? c.color : '')
+    || (typeof tcLoadCustom === 'function' ? (z ? tcLoadCustom().mint : tcLoadCustom().pink) : '') || (z ? '#5d9a7c' : '#f27d9c');
   const dark = tcShade(base,-0.08), mid = tcShade(base,0.42), light = tcShade(base,0.78);
   const spark = (x,y,r,fill)=>'<path transform="translate(' + x + ' ' + y + ')" d="M0 ' + (-r) + ' Q' + (r*.22) + ' ' + (-r*.22) + ' ' + r + ' 0 Q' + (r*.22) + ' ' + (r*.22) + ' 0 ' + r + ' Q' + (-r*.22) + ' ' + (r*.22) + ' ' + (-r) + ' 0 Q' + (-r*.22) + ' ' + (-r*.22) + ' 0 ' + (-r) + 'Z" fill="' + fill + '"/>';
   const defs = '<defs><linearGradient id="tcg' + uid + '" x1="0" y1="0" x2="0" y2="1">'
@@ -15889,6 +15902,49 @@ function tcDelBtn(c){
   del.textContent = '删除';
   del.onclick = ()=>deleteCapsule(c.id);
   return del;
+}
+/* 每颗封存胶囊单独调色：颜色存进这颗胶囊自己的 color 字段（随 z_capsules 备份），
+   没单独选过就跟随自定义主色/辅色；点「跟随」清掉单独色回到跟随 */
+const TC_CAP_COLORS = ['#f27d9c','#e58bb1','#8fb8d8','#a48fd0','#7fb5a8','#e0aa6e'];
+function tcSetCapColor(id, val){
+  const list = loadCapsules();
+  const c = list.find(x=>x.id===id);
+  if(!c) return;
+  if(val && /^#[0-9a-fA-F]{6}$/.test(val)) c.color = val.toLowerCase(); else delete c.color;
+  storeCapsules(list);
+  renderCapsules();
+}
+function tcCapColorRow(c){
+  const row = document.createElement('div');
+  row.className = 'tc-cap-colors';
+  const cur = /^#[0-9a-fA-F]{6}$/.test(String(c.color || '')) ? String(c.color).toLowerCase() : '';
+  TC_CAP_COLORS.forEach(col=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tc-cap-sw' + (col === cur ? ' on' : '');
+    b.style.background = col;
+    b.setAttribute('aria-label', '胶囊颜色 ' + col);
+    b.onclick = ()=>tcSetCapColor(c.id, col);
+    row.appendChild(b);
+  });
+  const lab = document.createElement('label');
+  lab.className = 'tc-cap-sw tc-cap-custom' + (cur && TC_CAP_COLORS.indexOf(cur) < 0 ? ' on' : '');
+  lab.setAttribute('aria-label', '自己调胶囊颜色');
+  const inp = document.createElement('input');
+  inp.type = 'color';
+  inp.value = cur || (c.by === 'zephyr' ? tcLoadCustom().mint : tcLoadCustom().pink) || '#f27d9c';
+  inp.onchange = ()=>tcSetCapColor(c.id, inp.value);
+  lab.appendChild(inp);
+  row.appendChild(lab);
+  if(cur){
+    const auto = document.createElement('button');
+    auto.type = 'button';
+    auto.className = 'tc-cap-auto';
+    auto.textContent = '跟随';
+    auto.onclick = ()=>tcSetCapColor(c.id, '');
+    row.appendChild(auto);
+  }
+  return row;
 }
 /* ══ 奶油时光胶囊 UI：统计/主按钮全走真数据；3D 罐子在下面独立一层 ══ */
 const TC_DEFAULT = { bg:'', dim:22, pink:'#f27d9c', mint:'#5d9a7c', ink:'#64402f' };
@@ -16024,6 +16080,12 @@ function renderCapsules(){
     const cDays = Math.max(0, Math.ceil((c.openTs - Date.now()) / 86400000));
     const cell = document.createElement('div');
     cell.className = 'tc-cell';
+    if(/^#[0-9a-fA-F]{6}$/.test(String(c.color || ''))){
+      cell.style.setProperty('--tc-pink', c.color);
+      cell.style.setProperty('--tc-mint', c.color);
+      cell.style.setProperty('--tc-pink-soft', tcShade(c.color, 0.55));
+      cell.style.setProperty('--tc-mint-soft', tcShade(c.color, 0.55));
+    }
     cell.appendChild(tcCapEl(c, i));
     const t = document.createElement('div');
     t.className = 'tc-cell-title';
@@ -16045,6 +16107,7 @@ function renderCapsules(){
     cell.appendChild(meta);
     cell.appendChild(prog);
     cell.appendChild(pill);
+    cell.appendChild(tcCapColorRow(c));
     cell.appendChild(actions);
     sealedBox.appendChild(cell);
   });
