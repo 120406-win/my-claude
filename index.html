@@ -5788,8 +5788,37 @@ const PAGE_BG_PAGES = [
   { key:'life', label:'生活能力' },
   { key:'backend', label:'后端与心跳' },
   { key:'data', label:'备份与数据' },
-  { key:'lock', label:'锁屏' }
+  { key:'lock', label:'锁屏' },
+  { key:'memory', label:'Memory' },
+  { key:'wall', label:'回忆墙' },
+  { key:'works', label:'作品' },
+  { key:'studio', label:'Studio' },
+  { key:'cinema', label:'观影室' },
+  { key:'watchlist', label:'Watchlist' },
+  { key:'letters', label:'信' },
+  { key:'journal', label:'日记' },
+  { key:'wishes', label:'许愿' },
+  { key:'dreams', label:'梦' },
+  { key:'note', label:'便条' },
+  { key:'collect', label:'收藏' },
+  { key:'discover', label:'发现' },
+  { key:'interests', label:'兴趣' },
+  { key:'explore', label:'想去' },
+  { key:'gallery', label:'相册' },
+  { key:'imagegen', label:'生图页' },
+  { key:'sticker', label:'表情包' },
+  { key:'calendar', label:'Calendar' },
+  { key:'worldbook', label:'世界书' },
+  { key:'rings', label:'共振' },
+  { key:'weather', label:'Weather' },
+  { key:'reading', label:'Reading' },
+  { key:'reader', label:'读书' },
+  { key:'games', label:'一起玩' },
+  { key:'lounge', label:'Lounge' },
+  { key:'fav', label:'片刻' }
 ];
+/* 功能页 id -> 背景 key（页内「自定义」与设置→页面背景同源；脉/他的记忆走场景切换、music/时间胶囊已有自己的自定义，不在此列） */
+const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav' };
 let pageBgTarget = 'home';
 function loadPageBgs(){
   try{ const o = JSON.parse(localStorage.getItem('z_pageBgs') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
@@ -5824,11 +5853,13 @@ function applyPageBg(){
     if(spImg){ splash.style.backgroundImage = bgCss(spImg); splash.classList.add('splash-bg-on'); }
     else { splash.style.backgroundImage = ''; splash.classList.remove('splash-bg-on'); }
   }
-  ['memoryPage','wallPage','worksPage','studioPage','cinemaPage','watchlistPage','lettersPage','journalPage','wishesPage','dreamsPage','notePage','collectPage','discoverPage','interestsPage','explorePage','galleryPage','imageGenPage','stickerPage'].forEach(function(id){
+  Object.keys(PAGE_BG_EL).forEach(function(id){
     const el = document.getElementById(id); if(!el) return;
-    if(bgs.home){ el.style.backgroundImage = bgCss(bgs.home); el.classList.add('page-bg-on'); }
+    const img = bgs[PAGE_BG_EL[id]] || bgs.home || '';
+    if(img){ el.style.backgroundImage = bgCss(img); el.classList.add('page-bg-on'); }
     else { el.style.backgroundImage = ''; el.classList.remove('page-bg-on'); }
   });
+  if(typeof syncPageBgPanel === 'function') syncPageBgPanel();
   const slider = document.getElementById('pageBgDimSlider'); if(slider) slider.value = pageBgDim();
   const val = document.getElementById('pageBgDimVal'); if(val) val.textContent = pageBgDim() + '%';
   try{ if(typeof refreshLiquidGlass === 'function') refreshLiquidGlass(); }catch(e){}
@@ -22652,5 +22683,154 @@ html.lg-on.chat-imessage .im-name,html.lg-on.chat-imessage .im-cam,html.lg-on.ch
 html.chat-imessage .composer-capsule .send-btn{background:radial-gradient(125% 150% at 50% -35%,rgba(255,255,255,.55),rgba(255,255,255,.10) 45%,rgba(255,255,255,0) 66%),linear-gradient(160deg,color-mix(in srgb,#fff 26%,var(--im-blue)),var(--im-blue) 56%,color-mix(in srgb,#000 16%,var(--im-blue)));color:var(--im-blue-text)}
 @media (prefers-reduced-motion:reduce){.composer-capsule .plus-btn,.composer-capsule .capsule-icon,.composer-capsule .send-btn{transition:none}}
 </style>
+
+<style>
+/* ══ 背景无缝 + 页内换背景 + 浮雕去白影（2026-12-20 她圈图）══
+   music 是整页一张背景、顶栏透明融进去；其余功能页照此：背景铺满含顶栏与底部，
+   不出现米色块接缝。浮雕只留同色系柔影，不再有白色高光描边。 */
+html,body{background:var(--bg)}
+.settings-page{padding-top:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.settings-page .settings-topbar{
+  height:calc(60px + env(safe-area-inset-top));box-sizing:border-box;
+  padding-top:env(safe-area-inset-top);
+  background:transparent!important;border-bottom:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.hub-on .settings-page.show .settings-topbar{background:transparent!important;border-bottom:none!important}
+.settings-page .settings-body{background:transparent;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* 他的记忆：星河场景整页铺满，标题/页签浮在画面上，不再上下米色条 */
+#memoryBucketsPage .settings-topbar{position:relative;z-index:3}
+#memoryBucketsPage .settings-body{padding:0!important;overflow:hidden}
+#memoryBucketsPage #starlitWrap{position:absolute;inset:0;margin:0;height:auto;min-height:0;background:transparent}
+body.hub-on #memoryBucketsPage #starlitWrap{height:auto}
+#memoryBucketsPage .hb-title{color:var(--small-text-color,var(--text))}
+/* 脉同样整页场景 */
+#pulsePage .settings-body{padding-bottom:env(safe-area-inset-bottom)}
+/* 页签选中态跟随主题色，不写死黑（她主题色是深色时也带玻璃渐变与柔光，不是死黑块） */
+.hub-tab.on{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 55%,var(--accent)),color-mix(in srgb,var(--accent) 82%,var(--surface)) 58%,color-mix(in srgb,var(--accent) 68%,var(--bg)));
+  color:var(--bg);border-color:color-mix(in srgb,var(--surface) 45%,transparent);
+  box-shadow:inset 0 1.5px 1px color-mix(in srgb,var(--surface) 55%,transparent),inset 0 -4px 8px color-mix(in srgb,var(--accent) 30%,transparent),0 5px 14px color-mix(in srgb,var(--accent) 34%,transparent);
+}
+/* 浮雕去白影：同色系柔和深度影，强弱仍由 --emboss（设置→字体→浮雕强弱）控制 */
+.sidebar-title,.settings-topbar-title{
+  text-shadow:calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*30%),transparent),transparent),
+              calc(var(--emboss)*2px) calc(var(--emboss)*2px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*18%),transparent),transparent),
+              calc(var(--emboss)*3px) calc(var(--emboss)*5px) calc(var(--emboss)*10px) color-mix(in srgb,var(--accent) calc(var(--emboss)*22%),transparent),transparent);
+}
+.sidebar-sub,.nav-label,.nav-item,.conv-item,.hub-tab,.hub-tab.on,.page-bg-custom-btn,.set-tab{
+  text-shadow:calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*22%),transparent),transparent),
+              calc(var(--emboss)*2px) calc(var(--emboss)*3px) calc(var(--emboss)*6px) color-mix(in srgb,var(--accent) calc(var(--emboss)*18%),transparent),transparent);
+}
+#sidebar.page-bg-on .sidebar-title,#sidebar.page-bg-on .sidebar-sub,#sidebar.page-bg-on .nav-label,
+#settingsPage.page-bg-on .s-section-title,#settingsPage.page-bg-on .set-item-title,
+#settingsPage.page-bg-on .set-item-sub,#settingsPage.page-bg-on .set-item-sum,
+#settingsPage.page-bg-on .set-chev,#settingsPage.page-bg-on .s-row-sub,#settingsPage.page-bg-on .slider-val{
+  text-shadow:calc(var(--emboss)*1px) calc(var(--emboss)*2px) calc(var(--emboss)*7px) color-mix(in srgb,var(--accent) calc(var(--emboss)*26%),transparent),transparent);
+}
+.back-btn .star-icon{filter:drop-shadow(calc(var(--emboss)*1px) calc(var(--emboss)*2px) calc(var(--emboss)*3px) color-mix(in srgb,var(--accent) calc(var(--emboss)*30%),transparent),transparent))}
+/* 页内「自定义」胶囊钮（同 music/时间胶囊）：颜色跟她的小字/图标色与主题色，文字浮雕 */
+.page-bg-custom-btn{
+  margin-left:auto;flex-shrink:0;height:38px;padding:0 17px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:13.5px;letter-spacing:.06em;
+  color:var(--small-text-color,var(--text-dim));
+  background:radial-gradient(125% 160% at 50% -40%,color-mix(in srgb,var(--surface) 72%,transparent),color-mix(in srgb,var(--surface) 22%,transparent) 48%,transparent 70%),
+             linear-gradient(180deg,color-mix(in srgb,var(--surface) 48%,transparent),color-mix(in srgb,var(--surface) 18%,transparent) 52%,color-mix(in srgb,var(--accent) 13%,transparent));
+  border:1px solid color-mix(in srgb,var(--surface) 55%,var(--border));
+  backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);
+  box-shadow:inset 0 1.5px 1px color-mix(in srgb,var(--surface) 75%,transparent),inset 0 -3px 6px color-mix(in srgb,var(--accent) 12%,transparent),0 5px 14px color-mix(in srgb,var(--accent) 18%,transparent);
+  transition:transform .22s cubic-bezier(.34,1.8,.5,1);-webkit-tap-highlight-color:transparent;
+}
+.page-bg-custom-btn:active{transform:translateY(2px) scale(.94,.9)}
+/* 页内换背景面板（同 music 自定义：上传/移除/遮罩，无解释文字） */
+#pageBgPanel{position:fixed;inset:0;z-index:240;display:none}
+#pageBgPanel.show{display:block}
+#pageBgPanel .pbp-scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 30%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pageBgPanel .pbp-card{
+  position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+  padding:18px;border-radius:24px;color:var(--text);
+  background:color-mix(in srgb,var(--surface) 78%,transparent);
+  border:1px solid color-mix(in srgb,var(--surface) 55%,var(--border));
+  backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:0 16px 40px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--surface) 70%,transparent);
+}
+#pageBgPanel h3{margin:0 0 14px;font-family:var(--display-font);font-size:18px;font-weight:500;letter-spacing:.04em;
+  text-shadow:calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*24%),transparent),transparent)}
+#pageBgPanel label{display:block;font-size:12.5px;color:var(--text-pale);margin:14px 0 8px}
+#pageBgPanel .pbp-row{display:flex;gap:8px}
+#pageBgPanel .pbp-btn{
+  flex:1;height:42px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13.5px;letter-spacing:.05em;
+  color:var(--small-text-color,var(--text-dim));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 55%,transparent),color-mix(in srgb,var(--accent) 12%,transparent));
+  border:1px solid color-mix(in srgb,var(--surface) 55%,var(--border));
+  box-shadow:inset 0 1.5px 1px color-mix(in srgb,var(--surface) 70%,transparent),inset 0 -3px 6px color-mix(in srgb,var(--accent) 12%,transparent),0 5px 14px color-mix(in srgb,var(--accent) 16%,transparent);
+  text-shadow:calc(var(--emboss)*1px) calc(var(--emboss)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss)*22%),transparent),transparent);
+  transition:transform .22s cubic-bezier(.34,1.8,.5,1);-webkit-tap-highlight-color:transparent;
+}
+#pageBgPanel .pbp-btn:active{transform:translateY(2px) scale(.94,.9)}
+#pageBgPanel .pbp-btn:disabled{opacity:.45}
+#pageBgPanel input[type=range]{width:100%;accent-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.page-bg-custom-btn,#pageBgPanel .pbp-btn{transition:none}}
+</style>
+<script>
+/* 页内换背景（2026-12-20 她点单：所有功能都像 music/时间胶囊一样打开在里面换）：
+   入口注入每个功能页顶栏，数据与设置→外观→页面背景同源 z_pageBgs，没设跟随设置首页/主题 */
+(function(){
+if(window.__qiPageBgInPage)return;window.__qiPageBgInPage=1;
+var curKey='home', curLabel='页面';
+function labelFor(key){ var m=(typeof PAGE_BG_PAGES!=='undefined')?PAGE_BG_PAGES.find(function(p){return p.key===key;}):null; return m?m.label:key; }
+function panel(){
+  var p=document.getElementById('pageBgPanel');
+  if(p)return p;
+  p=document.createElement('div');p.id='pageBgPanel';
+  p.innerHTML='<div class="pbp-scrim" onclick="closePageBgPanel()"></div>'
+    +'<div class="pbp-card"><h3 id="pbpTitle">自定义</h3>'
+    +'<div class="pbp-row"><button type="button" class="pbp-btn" id="pbpUpload" onclick="choosePageBg(window.__pbpKey)">上传背景</button>'
+    +'<button type="button" class="pbp-btn" id="pbpRemove" onclick="clearPageBg(window.__pbpKey)">移除</button></div>'
+    +'<label>背景遮罩</label><input type="range" id="pbpDim" min="0" max="70" step="2" oninput="setPageBgDim(this.value)">'
+    +'<div class="pbp-row" style="margin-top:16px"><button type="button" class="pbp-btn" onclick="closePageBgPanel()">好了</button></div></div>';
+  document.body.appendChild(p);
+  return p;
+}
+window.openPageBgPanel=function(key){
+  curKey=key;curLabel=labelFor(key);window.__pbpKey=key;
+  panel();syncPageBgPanel();
+  document.getElementById('pageBgPanel').classList.add('show');
+};
+window.closePageBgPanel=function(){ var p=document.getElementById('pageBgPanel'); if(p)p.classList.remove('show'); };
+window.syncPageBgPanel=function(){
+  var p=document.getElementById('pageBgPanel'); if(!p)return;
+  var bgs=(typeof loadPageBgs==='function')?loadPageBgs():{};
+  var t=document.getElementById('pbpTitle'); if(t)t.textContent=curLabel+' · 自定义';
+  var up=document.getElementById('pbpUpload'); if(up)up.textContent=bgs[curKey]?'更换背景':'上传背景';
+  var rm=document.getElementById('pbpRemove'); if(rm)rm.disabled=!bgs[curKey];
+  var dim=document.getElementById('pbpDim'); if(dim&&typeof pageBgDim==='function')dim.value=pageBgDim();
+};
+function inject(){
+  if(typeof PAGE_BG_EL==='undefined')return;
+  Object.keys(PAGE_BG_EL).forEach(function(id){
+    var page=document.getElementById(id); if(!page)return;
+    var bar=page.querySelector(':scope > .settings-topbar'); if(!bar||bar.querySelector('.page-bg-custom-btn'))return;
+    var b=document.createElement('button');b.type='button';b.className='page-bg-custom-btn';b.textContent='自定义';
+    b.setAttribute('aria-label','自定义背景');
+    (function(key){ b.addEventListener('click',function(){ openPageBgPanel(key); }); })(PAGE_BG_EL[id]);
+    bar.appendChild(b);
+  });
+  /* 设置页：自定义当前分组（没进分组就是设置首页），与页面背景列表同源 */
+  var sp=document.getElementById('settingsPage');
+  if(sp){ var sbar=sp.querySelector(':scope > .settings-topbar');
+    if(sbar&&!sbar.querySelector('.page-bg-custom-btn')){
+      var sb=document.createElement('button');sb.type='button';sb.className='page-bg-custom-btn';sb.textContent='自定义';
+      sb.setAttribute('aria-label','自定义背景');
+      sb.addEventListener('click',function(){
+        openPageBgPanel((typeof settingsGroupOpen!=='undefined'&&settingsGroupOpen)?settingsGroupOpen:'home');
+      });
+      sbar.appendChild(sb);
+    } }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
+setTimeout(inject,800);
+})();
+</script>
 </body>
 </html>
