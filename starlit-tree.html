@@ -4398,4 +4398,64 @@ void main(){
  requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(stage,30);});});
 })();
 </script>
+
+<style>
+/* 栖内改版（2026-12-20）：音乐+树控台右上角竖排细线图标钮，玻璃粉紫 */
+body .tree-music-btn,body .tree-side-toggle{position:fixed!important;right:14px!important;left:auto!important;width:44px;height:44px;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;background:rgba(255,250,253,.5)!important;border:1px solid rgba(241,194,229,.55)!important;color:#96597A!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 6px 18px rgba(150,89,122,.18),inset 0 1px 0 rgba(255,255,255,.7);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s,background .25s,color .25s}
+body .tree-music-btn{top:calc(env(safe-area-inset-top) + 12px)!important;z-index:21}
+body .tree-side-toggle{top:calc(env(safe-area-inset-top) + 64px)!important;z-index:21}
+body.side-open .tree-side-toggle{right:14px!important;top:calc(env(safe-area-inset-top) + 64px)!important}
+body .tree-music-btn:active,body .tree-side-toggle:active{transform:scale(.92)}
+body .tree-music-btn svg,body .tree-side-toggle svg{width:21px;height:21px;display:block}
+body .tree-music-btn.on{background:linear-gradient(135deg,rgba(241,207,237,.9),rgba(216,200,242,.9))!important;color:#6B578A!important;border-color:rgba(255,255,255,.7)!important}
+body .tree-music-btn .note-slash{display:none}
+body .tree-music-btn:not(.on) .note-slash{display:block}
+body .tree-music-btn:not(.on){color:#b08fa5!important}
+body .music-pop{left:auto!important;right:66px;top:calc(env(safe-area-inset-top) + 12px)!important}
+</style>
+<script>
+(function(){
+  var NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18.5V6l10-2v11.5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path class="note-slash" d="M4 4l16 16"/></svg>';
+  var SLIDERS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>';
+  function paint(){
+    var mb=document.getElementById('treeMusicBtn'), tb=document.getElementById('treeSideToggle');
+    if(mb && !mb.querySelector('svg')){ mb.innerHTML=NOTE; mb.setAttribute('aria-label','背景音乐开关'); }
+    if(tb && !tb.querySelector('svg')){ tb.innerHTML=SLIDERS; tb.setAttribute('aria-label','树控台'); }
+  }
+  paint();
+  new MutationObserver(paint).observe(document.body,{childList:true,subtree:true,characterData:true});
+  // iOS 音频解锁：playback 类别绕开静音开关压制 + 静音音轨保活 + 音量抬到听得见
+  var keepAlive=null;
+  function unlockAudio(){
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    try{
+      if(!keepAlive){
+        keepAlive=document.createElement('audio');
+        keepAlive.loop=true; keepAlive.setAttribute('playsinline','');
+        keepAlive.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+      }
+      keepAlive.play().catch(function(){});
+    }catch(e){}
+    try{
+      var amb=window.__ambient;
+      if(amb){ if(amb.params && amb.params.volume<0.8) amb.params.volume=0.85;
+        if(amb.context && amb.context.state!=='running') amb.context.resume(); }
+    }catch(e){}
+  }
+  // 音乐钮点按直接开关播放（原版只开弹窗、要点弹窗里的播放，且合成音稀疏偏轻，她以为开不了）
+  document.addEventListener('click',function(ev){
+    var mb=document.getElementById('treeMusicBtn');
+    if(!mb || !mb.contains(ev.target)) return;
+    ev.stopPropagation(); ev.preventDefault();
+    unlockAudio();
+    var t=document.getElementById('musicToggle');
+    if(t) t.click();
+    setTimeout(paint,60);
+  },true);
+  document.addEventListener('pointerdown',function(){ 
+    var amb=window.__ambient;
+    if(amb && amb.playing) unlockAudio();
+  },true);
+})();
+</script>
 </body></html>

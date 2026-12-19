@@ -1007,13 +1007,20 @@
     .settings-topbar-title { font-size:17px; font-weight:600; }
     .settings-body { flex:1; overflow-y:auto; padding:20px 16px; }
     /* ══ 功能归类枢纽页签（2026-12-20）：只合入口外壳，页面与数据不动 ══ */
-    #hubBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 66px);z-index:76;display:none;gap:6px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.10);overflow-x:auto;scrollbar-width:none;}
+    /* 枢纽页顶栏与页签合一行（2026-12-20 她嫌深蓝标题栏多余）：标题藏掉，返回星与玻璃页签同行，选中态软糯粉紫不用黑块 */
+    #hubBar{position:fixed;left:56px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:76;display:none;gap:4px;padding:5px;border-radius:16px;background:rgba(255,250,253,.55);border:1px solid rgba(241,194,229,.45);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 24px rgba(150,89,122,.14),inset 0 1px 0 rgba(255,255,255,.65);overflow-x:auto;scrollbar-width:none;}
     #hubBar::-webkit-scrollbar{display:none}
     #hubBar.show{display:flex}
-    .hub-tab{flex:1;white-space:nowrap;border:none;background:transparent;color:var(--text-dim);font-size:13px;padding:8px 10px;border-radius:11px;cursor:pointer;font-family:inherit;}
-    .hub-tab.on{background:var(--accent);color:#fff;font-weight:600;}
-    body.hub-on .settings-page.show .settings-body{padding-top:66px;}
-    body.hub-on #memoryBucketsPage .settings-body{padding-top:52px;}
+    .hub-tab{flex:1;white-space:nowrap;border:none;background:transparent;color:#8a6d84;font-size:13px;padding:8px 10px;border-radius:11px;cursor:pointer;font-family:inherit;transition:background .25s,color .25s;}
+    .hub-tab.on{background:linear-gradient(135deg,rgba(241,207,237,.95),rgba(216,200,242,.95));color:#6B578A;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px rgba(171,171,220,.35);}
+    body.hub-on .settings-page.show .settings-topbar{background:transparent;border-bottom:none;color:#8a6d84;}
+    body.hub-on .settings-page.show .settings-topbar-title{display:none;}
+    body.hub-on .settings-page.show .settings-body{padding-top:14px;}
+    body.hub-on #memoryBucketsPage .settings-body{padding-top:0;}
+    #memoryBucketsPage{background:linear-gradient(180deg,#e9dff2,#d9cdea);}
+    body.hub-on #memoryBucketsPage .settings-topbar{background:transparent;}
+    body.hub-on #memoryBucketsPage .back-btn{color:#96597A;}
+    #starlitWrap{height:100%;}
     #starlitWrap{position:relative;margin:0 -16px;height:calc(100dvh - env(safe-area-inset-top) - 118px);min-height:420px;background:#17122b;}
     #starlitFrame{width:100%;height:100%;border:0;display:block;}
     #starlitMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8d9c8;font-size:13.5px;padding:24px;text-align:center;line-height:1.8;}
