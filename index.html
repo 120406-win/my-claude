@@ -5035,33 +5035,65 @@ function lgInitGl(){
   try { gl = cv.getContext('webgl', { alpha:true, antialias:false, depth:false, stencil:false }); } catch(e){ gl = null; }
   if(!gl) return false;
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  /* 试点 glisse 思路（0kzh/glisse，MIT，Copyright (c) 2026 Kelvin Zhang；只借参数与原理、代码自写）：
+     折射只发生在边缘 bezel 带（短边 30%、最宽 36px），中心直通；色散 0.6（红比蓝多弯 12%）；
+     rim 光 1.22px 内衰减、左上光。Safari/iOS 不支持 backdrop-filter:url()，靠这块 WebGL
+     读背景图自绘（glisse 的 marked-backdrop 路数），Chromium 同走这条、不用 SVG 双重弯折。 */
   const fs = [
     'precision highp float;',
     'uniform vec2 res;uniform vec4 rect;uniform vec2 imgSize;uniform float dim;uniform float t;uniform sampler2D tex;',
+    'uniform float radius;uniform float dpr;uniform float pilot;',
     'vec3 bgAt(vec2 px){',
     '  float scale=max(res.x/imgSize.x,res.y/imgSize.y);',
     '  vec2 dw=imgSize*scale;vec2 off=(res-dw)*.5;',
     '  vec2 uv=(px-off)/dw;',
     '  return texture2D(tex,clamp(uv,0.001,0.999)).rgb*(1.-dim);',
     '}',
+    'vec3 frostAt(vec2 px,float r){',
+    '  vec3 c=bgAt(px)*.4;',
+    '  c+=bgAt(px+vec2(r,0.))*.15;c+=bgAt(px-vec2(r,0.))*.15;',
+    '  c+=bgAt(px+vec2(0.,r))*.15;c+=bgAt(px-vec2(0.,r))*.15;',
+    '  return c;',
+    '}',
     'void main(){',
     '  vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);',
     '  vec2 local=px-rect.xy;',
-    '  vec2 q=min(local,rect.zw-local);',
-    '  float dEdge=min(q.x,q.y);',
-    '  vec2 dir=local-rect.zw*.5;dir.x*=.12;',
-    '  dir=dir/max(length(dir),1.);',
-    '  float bend=exp(-dEdge/' + LG_TUNE.bendFall + '.);',
-    '  vec2 off=dir*bend*' + LG_TUNE.bendPx + '.;',
-    '  off+=vec2(sin(t*1.2+px.y*.05),cos(t*1.05+px.x*.04))*' + LG_TUNE.wobble + '*(.35+bend);',
-    '  vec3 col=bgAt(px-off);',
-    '  col=mix(col,vec3(1.),' + LG_TUNE.milk + ');',
-    '  float shine=smoothstep(2.6,0.,dEdge);',
-    '  float topEdge=step(q.y,q.x)*step(local.y,rect.w*.5);',
-    '  float botEdge=step(q.y,q.x)*(1.-step(local.y,rect.w*.5));',
-    '  col+=shine*(topEdge*' + LG_TUNE.shineTop + '+' + LG_TUNE.shineBase + ');',
-    '  col-=shine*botEdge*' + LG_TUNE.shineBot + ';',
-    '  gl_FragColor=vec4(col,1.);',
+    '  vec2 halfS=rect.zw*.5;',
+    '  vec2 pc=local-halfS;',
+    '  float rad=clamp(radius,0.,min(halfS.x,halfS.y));',
+    '  vec2 q=abs(pc)-halfS+rad;',
+    '  float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;',
+    '  float depth=-sd;',
+    '  float mask=smoothstep(-.75*dpr,.75*dpr,depth);',
+    '  if(mask<=0.001){ gl_FragColor=vec4(0.); return; }',
+    '  vec2 inner=clamp(pc,-halfS+rad,halfS-rad);',
+    '  vec2 delta=pc-inner;',
+    '  vec2 n;',
+    '  if(length(delta)>.001){ n=delta/length(delta); }',
+    '  else if(halfS.x-abs(pc.x)<halfS.y-abs(pc.y)){ n=vec2(sign(pc.x),0.); }',
+    '  else { n=vec2(0.,sign(pc.y)); }',
+    '  float band=min(.30*min(rect.z,rect.w),36.*dpr);',
+    '  float bt=clamp(depth/max(band,1.),0.,1.);',
+    '  float bendAmt=band*.62*pow(1.-bt,1.7);',
+    '  vec2 bend=n*bendAmt;',
+    '  bend+=vec2(sin(t*1.2+px.y*.05),cos(t*1.05+px.x*.04))*' + LG_TUNE.wobble + '*dpr*(.25+(1.-bt)*.75)*pilot;',
+    '  float fr=mix(2.2,1.1,pilot)*dpr;',
+    '  vec3 col;',
+    '  col.r=frostAt(px+bend*1.12,fr).r;',
+    '  col.g=frostAt(px+bend,fr).g;',
+    '  col.b=frostAt(px+bend*.88,fr).b;',
+    '  float lum=dot(col,vec3(.2126,.7152,.0722));',
+    '  col=mix(vec3(lum),col,mix(1.06,1.14,pilot));',
+    '  col=mix(col,vec3(1.),mix(' + LG_TUNE.milk + ',.035,pilot));',
+    '  float facing=abs(n.x+n.y);',
+    '  float rimW=1.22*dpr*sqrt(max(1.,facing));',
+    '  float rim=depth<rimW?pow(1.-max(depth,0.)/rimW,1.5)*pow(min(1.,facing),1.5):0.;',
+    '  col+=rim*mix(.10,.20,pilot);',
+    '  float topGlow=exp(-max(depth,0.)/(7.*dpr))*max(-n.y,0.);',
+    '  col+=topGlow*mix(.05,.045,pilot);',
+    '  float botShade=exp(-max(depth,0.)/(7.*dpr))*max(n.y,0.);',
+    '  col-=botShade*.035*pilot;',
+    '  gl_FragColor=vec4(col*mask,mask);',
     '}'
   ].join('\n');
   function sh(type, src){
@@ -5083,7 +5115,7 @@ function lgInitGl(){
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   lgU = {};
-  ['res','rect','imgSize','dim','t','tex'].forEach(n=>{ lgU[n] = gl.getUniformLocation(prog, n); });
+  ['res','rect','imgSize','dim','t','tex','radius','dpr','pilot'].forEach(n=>{ lgU[n] = gl.getUniformLocation(prog, n); });
   lgGl = gl; lgProg = prog;
   return true;
 }
@@ -5129,7 +5161,9 @@ function lgProcTexture(){
   const themeBg3 = lgCssVar('--bg3', [26, 26, 78]);
   const accent = lgCssVar('--accent', [82, 84, 212]);
   const accentS = lgCssVar('--accent-s', [200, 192, 232]);
-  const base = cfg.bgMode === 'color' ? lgParseColor(cfg.bgColor, themeBg) : themeBg;
+  const smsFlat = (typeof chatStyleSms === 'function' && chatStyleSms() && !lgSmsBg());
+  const base = smsFlat ? lgParseColor(getComputedStyle(document.documentElement).getPropertyValue('--im-bg'), [243,244,248])
+             : cfg.bgMode === 'color' ? lgParseColor(cfg.bgColor, themeBg) : themeBg;
   const base2 = cfg.bgMode === 'color' ? lgMixCss(base, accent, .18, 1) : null;
   const lum = (0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2]) / 255;
   const dark = lum < 0.5;
@@ -5139,6 +5173,7 @@ function lgProcTexture(){
   grad.addColorStop(1, cfg.bgMode === 'color' ? base2 : lgMixCss(themeBg2, base, .4, 1));
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
+  if(smsFlat){ ctx.fillStyle = lgMixCss(base, base, 0, .86); ctx.fillRect(0, 0, W, H); }
   const blobs = [
     [0.18, 0.06, 340, accent, dark ? .55 : .34],
     [0.86, 0.16, 300, accentS, dark ? .42 : .30],
@@ -5215,17 +5250,30 @@ function lgTick(now){
   gl.uniform1f(lgU.dim, lgSmsBg() ? ((typeof pageBgDim === 'function' ? pageBgDim() : 22) / 100) : (lgIsImage() ? (cfg.bgDim || 0) / 100 : 0));
   gl.uniform1f(lgU.t, now / 1000);
   gl.enable(gl.SCISSOR_TEST);
-  /* 短信样式下顶栏不整条涂折射（会盖住短信背景图、显得奶白发闷），
-     只画输入胶囊；备注/通话钮走 clear 玻璃 CSS，背景原样透进来 */
-  ((typeof chatStyleSms === 'function' && chatStyleSms()) ? ['.composer-capsule'] : ['.header', '.composer-capsule']).forEach(sel=>{
-    const el = document.querySelector('#app > ' + sel) || document.querySelector(sel);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform1f(lgU.dpr, dpr);
+  /* 试点（glisse 思路）：短信样式下备注框/电话/视频钮/输入框四件套走 WebGL 真折射，
+     顶栏不整条涂（会盖住短信背景）；现行样式保持顶栏+输入框。iOS 靠这条自绘兜底，
+     不依赖 backdrop-filter:url()；WebGL 不可用时 refreshLiquidGlass 摘 lg-on、退回 clear 玻璃 CSS。 */
+  const smsMode = (typeof chatStyleSms === 'function' && chatStyleSms());
+  (smsMode ? ['.im-name', '#imCallBtn', '#imCamBtn', '.composer-capsule'] : ['.header', '.composer-capsule']).forEach(sel=>{
+    const el = document.querySelector(sel);
     if(!el) return;
     const r = el.getBoundingClientRect();
     if(r.width <= 0 || r.height <= 0) return;
+    let rad = 0;
+    try {
+      const br = getComputedStyle(el).borderTopLeftRadius || '0px';
+      rad = br.indexOf('%') >= 0 ? Math.min(r.width, r.height) * parseFloat(br) / 100 : parseFloat(br) || 0;
+    } catch(e){}
+    gl.uniform1f(lgU.radius, rad * dpr);
+    gl.uniform1f(lgU.pilot, smsMode ? 1 : 0);
     gl.uniform4f(lgU.rect, r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr);
     gl.scissor(Math.floor(r.left * dpr), Math.floor((innerHeight - r.bottom) * dpr), Math.ceil(r.width * dpr), Math.ceil(r.height * dpr));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   });
+  gl.disable(gl.BLEND);
   gl.disable(gl.SCISSOR_TEST);
   requestAnimationFrame(lgTick);
 }
@@ -21191,6 +21239,11 @@ html.im-tail-integrated.chat-imessage .msg-row.gb-live .msg.im-tail::before,
 html.im-tail-integrated.chat-imessage .msg-row.gb-live .voice-bubble.im-tail::before{
  backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(175%) brightness(1.04) contrast(1.01)!important;
  -webkit-backdrop-filter:blur(calc(var(--im-glass-blur) * .55)) saturate(175%) brightness(1.04) contrast(1.01)!important}
+
+/* glisse 试点：WebGL 折射开着时四件套本体透明、只留柔边与投影，折射层在 canvas 里；
+   lg-on 被摘（关开关/WebGL 失败）自动退回上面的 clear 玻璃 CSS，iOS 兜底不断档 */
+html.lg-on.chat-imessage .im-name,html.lg-on.chat-imessage .im-cam,html.lg-on.chat-imessage .composer-capsule{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* Chromium 桌面真折射（JS 探活后加 .lg-svg；iOS 不加，保住上面的 clear 玻璃） */
 html.lg-svg .im-name,html.lg-svg .im-cam,html.lg-svg.chat-imessage .composer-capsule{
  backdrop-filter:url(#qiLiquidLens) blur(1.5px) saturate(175%) brightness(1.04)!important}
@@ -21203,6 +21256,8 @@ if(window.__qiLiquidSvg)return;window.__qiLiquidSvg=1;
 var ua=navigator.userAgent||'';
 var chromium=/(Chrome|Chromium|Edg)\//.test(ua)&&!/CriOS|EdgiOS|iPhone|iPad|iPod/.test(ua);
 if(!chromium)return;
+/* WebGL 自绘折射可用时不叠 SVG（会把 canvas 已弯的背景再弯一次）；SVG 只作无 WebGL 的 Chromium 兜底 */
+try{var _c=document.createElement('canvas');if(_c.getContext('webgl')||_c.getContext('experimental-webgl'))return;}catch(e){}
 try{
  var probe=document.createElement('div');
  probe.style.cssText='backdrop-filter:url(#probe)';
