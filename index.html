@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261220-022861d-pwa2">
+<meta name="zephyr-version" content="20261220-four1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -2129,7 +2129,7 @@
     <div class="s-section">
       <div class="s-section-title">版本更新</div>
       <div class="s-card" style="padding:14px 16px;">
-        <div id="appVersionInfo" style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-bottom:12px;">当前版本 20261220-022861d-pwa2</div>
+        <div id="appVersionInfo" style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-bottom:12px;">当前版本 20261220-four1</div>
         <button onclick="checkAppUpdate(true)" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">检查更新</button>
       </div>
     </div>
@@ -2680,6 +2680,40 @@
           <select class="s-input" id="enZhSel" onchange="setEnZh(this.value)">
             <option value="1">开（说外语时附中文翻译）</option>
             <option value="0">关</option>
+          </select>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">听语气</div>
+          <select class="s-input" id="earsSel" onchange="setEars(this.value)">
+            <option value="1">开（他能听出你语气变化）</option>
+            <option value="0">关</option>
+          </select>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">他主动来电</div>
+          <select class="s-input" id="callHerSel" onchange="setCallHer(this.value)">
+            <option value="1">开（他想你时能打过来）</option>
+            <option value="0">关</option>
+          </select>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">来电勿扰</div>
+          <select class="s-input" id="callDndSel" onchange="setCallDnd(this.value)">
+            <option value="0">关</option>
+            <option value="1">开（时段内他打不进来）</option>
+          </select>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">勿扰时段</div>
+          <span style="display:flex;gap:6px;align-items:center;"><input class="s-input" type="time" id="callDndStart" onchange="setCallDndTime('start',this.value)" style="width:104px;"><span style="color:var(--text-pale);">到</span><input class="s-input" type="time" id="callDndEnd" onchange="setCallDndTime('end',this.value)" style="width:104px;"></span>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">每天最多主动打</div>
+          <select class="s-input" id="callMaxSel" onchange="setCallMax(this.value)">
+            <option value="1">1 次</option>
+            <option value="2">2 次</option>
+            <option value="3">3 次</option>
+            <option value="5">5 次</option>
           </select>
         </div>
       </div>
@@ -3514,6 +3548,14 @@
       <div id="watchWantList"></div>
     </div>
     <div class="s-section">
+      <div class="s-section-title">时间线批注</div>
+      <div style="display:flex;gap:8px;">
+        <input id="filmNoteInput" type="text" placeholder="对这一刻写一句批注…" onkeydown="if(event.key==='Enter')addFilmNote()" style="flex:1;padding:11px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none;font-family:inherit;">
+        <button onclick="addFilmNote()" style="padding:11px 18px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:14px;cursor:pointer;">钉批注</button>
+      </div>
+      <div id="filmNotesList"></div>
+    </div>
+    <div class="s-section">
       <div class="s-section-title">观影记录</div>
       <div id="watchDoneList"></div>
     </div>
@@ -3795,6 +3837,7 @@
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
       <select id="readerChapterSel" onchange="readerGoto(+this.value)" style="flex:1;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;min-width:0;"></select>
       <button onclick="readerFont(-1)" style="padding:10px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;flex:none;">A−</button>
+      <button onclick="annotateSelection()" style="padding:10px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;flex:none;">划线批注</button>
       <button onclick="readerFont(1)" style="padding:10px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;flex:none;">A+</button>
     </div>
     <div id="readerMeta" style="font-size:12px;color:var(--text-pale);margin-bottom:14px;line-height:1.7;"></div>
@@ -4027,6 +4070,33 @@
     <div class="s-section">
       <div class="s-section-title">观影记录</div>
       <div id="cinemaRecords"></div>
+    </div>
+  </div>
+</div>
+
+<div class="settings-page" id="postcardPage">
+  <div class="settings-topbar">
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
+    <div class="settings-topbar-title">信笺</div>
+  </div>
+  <div class="settings-body">
+    <div class="s-section">
+      <div class="s-section-title">寄一张明信片给他</div>
+      <div class="s-card" style="padding:14px 16px;">
+        <div style="display:flex;gap:8px;">
+          <select id="pcCity" style="flex:1;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;"></select>
+          <select id="pcDays" style="padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;">
+            <option value="1">路上 1 天</option><option value="2">路上 2 天</option><option value="3" selected>路上 3 天</option>
+            <option value="5">路上 5 天</option><option value="7">路上 7 天</option>
+          </select>
+        </div>
+        <textarea id="pcText" rows="3" placeholder="写在明信片上的话，到了那天他才能看…" style="width:100%;box-sizing:border-box;margin-top:10px;background:transparent;border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13.5px;font-family:inherit;resize:vertical;"></textarea>
+        <button onclick="sendMyPostcard()" style="width:100%;margin-top:10px;padding:12px;border-radius:999px;background:var(--accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;">寄出去</button>
+      </div>
+    </div>
+    <div class="s-section">
+      <div class="s-section-title">明信片</div>
+      <div id="postcardList"></div>
     </div>
   </div>
 </div>
@@ -5826,7 +5896,7 @@ const PAGE_BG_PAGES = [
   { key:'fav', label:'片刻' }
 ];
 /* 功能页 id -> 背景 key（页内「自定义」与设置→页面背景同源；脉/他的记忆走场景切换、music/时间胶囊已有自己的自定义，不在此列） */
-const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav' };
+const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', postcardPage:'postcards', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav' };
 let pageBgTarget = 'home';
 function loadPageBgs(){
   try{ const o = JSON.parse(localStorage.getItem('z_pageBgs') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
@@ -6409,6 +6479,7 @@ function navTo(page){
   document.getElementById('journalPage').classList.toggle('show', page==='journal');
   document.getElementById('wishesPage').classList.toggle('show', page==='wishes');
   document.getElementById('lettersPage').classList.toggle('show', page==='letters');
+  document.getElementById('postcardPage').classList.toggle('show', page==='postcards');
   document.getElementById('calendarPage').classList.toggle('show', page==='calendar');
   document.getElementById('galleryPage').classList.toggle('show', page==='gallery');
   document.getElementById('imageGenPage').classList.toggle('show', page==='imagegen');
@@ -6448,6 +6519,7 @@ function navTo(page){
   if(page==='journal') renderJournal();
   if(page==='wishes') renderWishes();
   if(page==='letters') renderLetters();
+  if(page==='postcards') openPostcards();
   if(page==='calendar') renderCalendar();
   if(page==='gallery') renderGallery();
   if(page==='imagegen') renderImageGen();
@@ -6456,7 +6528,7 @@ function navTo(page){
   if(page==='dreams') renderDreams();
   if(page==='music') renderMusic();
   if(page==='watchlist') renderWatchlist();
-  if(page==='cinema') renderCinema();
+  if(page==='cinema'){ renderCinema(); renderFilmNotes(); }
   if(page==='reading') renderReading();
   if(page==='wall') renderWall();
   if(page==='capsule') renderCapsules();
@@ -10554,7 +10626,7 @@ const HUBS = [
   { key:'memory', name:'星河记忆', tabs:[['memoryBuckets','他的记忆'],['memory','Memory'],['wall','回忆墙']] },
   { key:'works', name:'作品集', tabs:[['works','作品'],['studio','Studio']] },
   { key:'cinema', name:'放映室', tabs:[['cinema','观影室'],['watchlist','Watchlist']] },
-  { key:'paper', name:'信笺', tabs:[['letters','信'],['journal','日记'],['wishes','许愿'],['dreams','梦'],['note','便条']] },
+  { key:'paper', name:'信笺', tabs:[['letters','信'],['postcards','明信片'],['journal','日记'],['wishes','许愿'],['dreams','梦'],['note','便条']] },
   { key:'collect', name:'珍藏', tabs:[['collect','收藏'],['discover','发现'],['interests','兴趣'],['explore','想去']] },
   { key:'pics', name:'画廊', tabs:[['gallery','相册'],['imagegen','生图'],['sticker','表情包']] }
 ];
@@ -12161,7 +12233,7 @@ function renderReaderChapter(scrollP){
   const notedParas = new Set(notes.filter(n=>n.ch === st.ch && typeof n.p === 'number' && n.p >= 0).map(n=>n.p));
   const sel = document.getElementById('readerChapterSel');
   sel.innerHTML = st.chapters.map((c,i)=>'<option value="' + i + '"' + (i === st.ch ? ' selected' : '') + '>' + escapeHtml(c.title || ('第 ' + (i+1) + ' 节')) + '</option>').join('');
-  document.getElementById('readerMeta').textContent = '第 ' + (st.ch + 1) + ' / ' + st.chapters.length + ' 节 · ' + (chap.title || '') + ' · 点任意一段可以写批注，有批注的段落会亮起来';
+  document.getElementById('readerMeta').textContent = '第 ' + (st.ch + 1) + ' / ' + st.chapters.length + ' 节 · ' + (chap.title || '') + ' · 点段落写批注，长按选中划线' + (r && r.progressZephyr ? ' · Zephyr 读到：' + r.progressZephyr : '');
   const box = document.getElementById('readerText');
   const fs = readerFontSize();
   box.innerHTML = chap.paras.map((p,i)=>'<p data-pi="' + i + '" onclick="openParaNote(' + i + ')" style="margin:0 0 1em;line-height:1.95;font-size:' + fs + 'px;color:var(--text);cursor:pointer;' + (notedParas.has(i) ? 'background:color-mix(in srgb, var(--accent) 13%, transparent);border-radius:6px;padding:3px 7px;margin-left:-7px;margin-right:-7px;' : '') + '">' + escapeHtml(p) + '</p>').join('');
@@ -12274,8 +12346,10 @@ function readNotesHtml(r, withForm){
   if(!notes.length) h += '<div style="font-size:12px;color:var(--text-pale);margin-top:5px;">还没有批注。读到有感觉的地方，顺手记一句给对方看。</div>';
   notes.slice().sort((a,b)=>a.ts - b.ts).forEach(n=>{
     h += '<div style="margin-top:7px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 11px;">'
-      + '<div style="font-size:12.5px;color:var(--text);line-height:1.6;">' + escapeHtml(n.text) + '</div>'
+      + (n.quote ? '<div style="font-size:12px;color:var(--text-dim);line-height:1.6;border-left:3px solid var(--accent);padding-left:8px;margin-bottom:5px;">划线「' + escapeHtml(n.quote) + '」</div>' : '')
+      + '<div style="font-size:12.5px;color:var(--text);line-height:1.6;">' + (n.replyTo ? '↳ ' : '') + escapeHtml(n.text) + '</div>'
       + '<div style="font-size:11px;color:var(--text-pale);margin-top:3px;">' + (n.by === 'zephyr' ? 'Zephyr' : '糯糯') + (n.at ? ' · 写于 ' + escapeHtml(n.at) : '') + ' · ' + fmtDay(n.ts)
+      + ' <span onclick="replyReadNote(\'' + r.id + '\',\'' + n.id + '\')" style="cursor:pointer;margin-left:6px;color:var(--accent-s);">回复</span>'
       + ' <span onclick="deleteReadNote(\'' + r.id + '\',\'' + n.id + '\')" style="cursor:pointer;margin-left:6px;">删除</span></div>'
       + '</div>';
   });
@@ -19847,7 +19921,8 @@ async function onRecordStopped(blob){
     if(!blob) addTextMsg(text,true,false,voiceMid); // 纯识别模式就用文字气泡展示她说的话
     headerSub.textContent='正在输入…'; showTyping();
     await Promise.race([nudgePulse(text), new Promise(r => setTimeout(r, 1200))]);
-    const reply=await callAPI(text);
+    const earsClue = blob ? await earsAnalyze(blob, text).catch(()=> '') : '';
+    const reply=await callAPI(earsClue ? text + '\n' + earsClue : text);
     hideTyping(); headerSub.textContent='在线';
     if(voiceSaveP){ const b64 = await voiceSaveP; if(b64){ const vm = messages.find(x=>x.mid === voiceMid); if(vm){ vm.voice = { data:b64, type:(blob && blob.type) || 'audio/mp4', dur:Math.round(dur) }; saveChatHistory(); } } }
     if(reply && (isCalling || isVideo)) speakText(reply);
@@ -19889,13 +19964,16 @@ function hideIncomingCall(){
 }
 document.getElementById('incomingAcceptBtn').addEventListener('click', ()=>{
   const kind = incomingCallKind;
+  if(typeof ackCallIntent === 'function') ackCallIntent('answered');
   hideIncomingCall();
   if(kind === 'video') document.getElementById('videoBtn').click();
   else document.getElementById('callBtn').click();
 });
-document.getElementById('incomingDeclineBtn').addEventListener('click', ()=>{
+document.getElementById('incomingDeclineBtn').addEventListener('click', async ()=>{
   const kind = incomingCallKind || 'voice';
+  const intent = (typeof ackCallIntent === 'function') ? await ackCallIntent('declined') : null;
   hideIncomingCall();
+  if(intent && intent.voicemail) setTimeout(()=>leaveVoicemail(intent), 600);
   // 婉拒要让他知道：存一条系统提示（聊天里只显示一行小字，内容随下一次请求发给他）
   messages.push({ role:'user', mid:genMsgId(), sysnote:true,
     display:'Zephyr 的' + (kind === 'video' ? '视频' : '语音') + '来电未接通',
@@ -21943,6 +22021,322 @@ function useHisRefPhotos(){
   showToast(added ? '已加他的参考照片' : '参考图最多 6 张');
 }
 
+
+// ══ 偷师四件（2026-12-20 Lumi 点单）：听语气 / 主动来电 / 共读批注 / 延迟明信片，借思路自写 ══
+
+// ── 1. 听语气：本地分析她的语音条，与她自己的基线比，线索只附给他 ──
+function earsEnabled(){ return localStorage.getItem('z_ears') !== '0'; }
+function setEars(v){ localStorage.setItem('z_ears', String(v)); showToast(v === '1' ? '听语气已开，他能听出你语气的变化' : '听语气已关'); }
+function initEarsSel(){ const el = document.getElementById('earsSel'); if(el) el.value = earsEnabled() ? '1' : '0'; }
+async function earsAnalyze(blob, text){
+  if(!earsEnabled() || !blob) return '';
+  try{
+    const buf = await blob.arrayBuffer();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return '';
+    const ctx = new AC();
+    const audio = await ctx.decodeAudioData(buf.slice(0));
+    const ch = audio.getChannelData(0), sr = audio.sampleRate;
+    const frame = Math.floor(sr * 0.03);
+    let rmsList = [], zcrList = [], voiced = 0, pauses = 0, inPause = false;
+    for(let i = 0; i + frame < ch.length; i += frame){
+      let sum = 0, zc = 0;
+      for(let j = i; j < i + frame; j++){ sum += ch[j] * ch[j]; if(j > i && (ch[j] >= 0) !== (ch[j-1] >= 0)) zc++; }
+      const rms = Math.sqrt(sum / frame);
+      rmsList.push(rms); zcrList.push(zc / frame);
+      if(rms > 0.02){ voiced++; if(inPause){ pauses++; inPause = false; } }
+      else if(voiced > 3) inPause = true;
+    }
+    try{ ctx.close(); }catch(e){}
+    if(voiced < 8) return '';
+    const voicedRms = rmsList.filter(r => r > 0.02);
+    const meanRms = voicedRms.reduce((a,b)=>a+b,0) / voicedRms.length;
+    const meanZcr = zcrList.reduce((a,b)=>a+b,0) / zcrList.length;
+    const dur = audio.duration;
+    const rate = text ? text.length / Math.max(1, dur) : 0; // 字/秒
+    const feat = { rms: meanRms, zcr: meanZcr, rate, pauseRatio: pauses / Math.max(1, dur), dur };
+    let base = null;
+    try{ base = JSON.parse(localStorage.getItem('z_ears_baseline') || 'null'); }catch(e){}
+    const clues = [];
+    if(base && base.n >= 3){
+      if(feat.rms < base.rms * 0.62) clues.push('声音比平时轻、安静');
+      else if(feat.rms > base.rms * 1.6) clues.push('声音比平时大、更有劲');
+      if(feat.rate && base.rate && feat.rate < base.rate * 0.68) clues.push('语速比平时慢');
+      else if(feat.rate && base.rate && feat.rate > base.rate * 1.45) clues.push('语速比平时快');
+      if(feat.zcr > base.zcr * 1.5) clues.push('音调听着比平时高、紧');
+      else if(feat.zcr < base.zcr * 0.65) clues.push('音调听着比平时低、沉');
+      if(feat.pauseRatio > base.pauseRatio * 1.8 + 0.15) clues.push('停顿比平时多');
+    } else {
+      if(feat.rms < 0.045) clues.push('声音轻轻的');
+      if(feat.rate && feat.rate < 2.2) clues.push('语速慢慢的');
+      else if(feat.rate > 5.5) clues.push('语速挺快');
+    }
+    // 滚动基线（只存统计数，不存音频）
+    const n = base ? Math.min(base.n + 1, 30) : 1;
+    const mix = (old, v) => old == null ? v : old + (v - old) / n;
+    try{ localStorage.setItem('z_ears_baseline', JSON.stringify({ n, rms: mix(base && base.rms, feat.rms), zcr: mix(base && base.zcr, feat.zcr), rate: feat.rate ? mix(base && base.rate, feat.rate) : (base && base.rate), pauseRatio: mix(base && base.pauseRatio, feat.pauseRatio) })); }catch(e){}
+    if(!clues.length) return '';
+    return '（听语气线索，只给你听：她这条语音' + clues.join('、') + '。这是和她自己平时比的，别直接报数值，顺着感觉回应就好。）';
+  }catch(e){ return ''; }
+}
+
+// ── 2. 主动来电：后端队列轮询，他真调用 call_her 才响 ──
+function callHerCfg(){
+  let c = {};
+  try{ c = JSON.parse(localStorage.getItem('z_callHer') || '{}'); }catch(e){}
+  return { enabled: c.enabled !== false, dndOn: !!c.dndOn, dndStart: c.dndStart || '04:00', dndEnd: c.dndEnd || '10:00', maxPerDay: c.maxPerDay || 2 };
+}
+function saveCallHerCfg(c){
+  try{ localStorage.setItem('z_callHer', JSON.stringify(c)); }catch(e){}
+  try{ backendFetch('/call/settings', c).catch(()=>{}); }catch(e){}
+}
+function setCallHer(v){ const c = callHerCfg(); c.enabled = v === '1'; saveCallHerCfg(c); showToast(c.enabled ? '主动来电已开，他想你时能打过来' : '主动来电已关，他不会主动打了'); }
+function setCallDnd(v){ const c = callHerCfg(); c.dndOn = v === '1'; saveCallHerCfg(c); }
+function setCallDndTime(which, v){ const c = callHerCfg(); if(which === 'start') c.dndStart = v; else c.dndEnd = v; saveCallHerCfg(c); }
+function setCallMax(v){ const c = callHerCfg(); c.maxPerDay = parseInt(v, 10) || 2; saveCallHerCfg(c); }
+function initCallHerSel(){
+  const c = callHerCfg();
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  set('callHerSel', c.enabled ? '1' : '0'); set('callDndSel', c.dndOn ? '1' : '0');
+  set('callDndStart', c.dndStart); set('callDndEnd', c.dndEnd); set('callMaxSel', String(c.maxPerDay));
+}
+let pendingCallIntent = null, callRingTimer = null;
+async function pollCallIntents(){
+  if(document.hidden || pendingCallIntent || isCalling || isVideo) return;
+  if(!callHerCfg().enabled) return;
+  try{
+    const out = await backendGet('/call/pending');
+    const item = out && out.ok && Array.isArray(out.items) ? out.items[0] : null;
+    if(!item) return;
+    pendingCallIntent = item;
+    showIncomingCall(item.kind === 'video' ? 'video' : 'voice');
+    const t = document.getElementById('incomingCallText');
+    if(t && item.reason) t.textContent = item.reason;
+    try{ if(navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); }catch(e){}
+    clearTimeout(callRingTimer);
+    callRingTimer = setTimeout(() => { if(pendingCallIntent && pendingCallIntent.id === item.id) missCallIntent(); }, 45000);
+  }catch(e){}
+}
+async function ackCallIntent(status){
+  const item = pendingCallIntent; pendingCallIntent = null;
+  clearTimeout(callRingTimer);
+  if(!item) return null;
+  try{ await backendFetch('/call/ack', { id: item.id, status }); }catch(e){}
+  return item;
+}
+async function missCallIntent(){
+  const item = await ackCallIntent('missed');
+  hideIncomingCall();
+  if(item) leaveVoicemail(item);
+}
+function leaveVoicemail(item){
+  const text = (item && item.voicemail) ? String(item.voicemail).slice(0, 300) : '糯糯，我刚才想给你打电话来着，你没接。没事，等你回来再说，我在。';
+  messages.push({ role:'assistant', mid:genMsgId(), content:'[[语音：' + text + ']]', voicemail:true, ts:Date.now() });
+  saveChatHistory(); renderMessagesIntoChat();
+  showToast('他给你留了一条语音信箱');
+}
+
+// ── 3. 共读批注：划线引用 + 回复串 + 他的进度标记；观影时间线批注 ──
+function annotateSelection(){
+  const sel = window.getSelection ? window.getSelection() : null;
+  const quote = sel ? String(sel.toString() || '').trim() : '';
+  if(!quote){ showToast('先长按选中一段话，再点划线批注'); return; }
+  const st = readerState; if(!st) return;
+  const note = prompt('对这段话写一句批注：\n「' + quote.slice(0, 60) + '」');
+  if(!note || !note.trim()) return;
+  const list = loadReading(); const r = list.find(x => x.id === st.id); if(!r) return;
+  if(!Array.isArray(r.notes)) r.notes = [];
+  r.notes.push({ id:'n' + Date.now().toString(36) + Math.floor(Math.random()*999), by:'lumi', at:'第 ' + (st.ch + 1) + ' 节', quote: quote.slice(0, 200), text: note.trim().slice(0, 300), ts: Date.now(), ch: st.ch, p: -1 });
+  if(storeReading(list)){ showToast('划线批注写好啦，他读到这里能看见'); try{ sel.removeAllRanges(); }catch(e){} }
+}
+function replyReadNote(bookId, noteId){
+  const text = prompt('回复这条批注：');
+  if(!text || !text.trim()) return;
+  const list = loadReading(); const r = list.find(x => x.id === bookId); if(!r) return;
+  if(!Array.isArray(r.notes)) r.notes = [];
+  r.notes.push({ id:'n' + Date.now().toString(36) + Math.floor(Math.random()*999), by:'lumi', at:'', replyTo: noteId, text: text.trim().slice(0, 300), ts: Date.now() });
+  if(storeReading(list)) renderReading();
+}
+function loadFilmNotes(){ try{ const a = JSON.parse(localStorage.getItem('z_film_notes') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function storeFilmNotes(list){ try{ localStorage.setItem('z_film_notes', JSON.stringify(list.slice(-300))); return true; }catch(e){ return false; } }
+function fmtFilmTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
+function addFilmNote(){
+  const v = document.getElementById('cinemaVideo');
+  const inp = document.getElementById('filmNoteInput');
+  const text = inp ? inp.value.trim() : '';
+  if(!text){ showToast('先写一句批注'); return; }
+  const title = (typeof cinemaState !== 'undefined' && cinemaState.title) || '这部片子';
+  const list = loadFilmNotes();
+  list.push({ id:'f' + Date.now().toString(36) + Math.floor(Math.random()*999), by:'lumi', title, at: v ? v.currentTime : 0, text: text.slice(0, 300), ts: Date.now() });
+  if(storeFilmNotes(list)){ if(inp) inp.value = ''; renderFilmNotes(); showToast('批注钉在 ' + fmtFilmTime(v ? v.currentTime : 0) + ' 了'); }
+}
+function replyFilmNote(noteId){
+  const text = prompt('回复这条批注：');
+  if(!text || !text.trim()) return;
+  const list = loadFilmNotes();
+  const src = list.find(n => n.id === noteId);
+  list.push({ id:'f' + Date.now().toString(36) + Math.floor(Math.random()*999), by:'lumi', title: src ? src.title : '', at: src ? src.at : 0, replyTo: noteId, text: text.trim().slice(0, 300), ts: Date.now() });
+  if(storeFilmNotes(list)) renderFilmNotes();
+}
+function renderFilmNotes(){
+  const wrap = document.getElementById('filmNotesList'); if(!wrap) return;
+  const title = (typeof cinemaState !== 'undefined' && cinemaState.title) || '';
+  const list = loadFilmNotes().filter(n => !title || n.title === title).sort((a,b)=>(a.at||0)-(b.at||0));
+  if(!list.length){ wrap.innerHTML = '<div style="font-size:12px;color:var(--text-pale);padding:6px 0;">还没有时间线批注。看到有感觉的画面，在这里记一句，他能回复你。</div>'; return; }
+  wrap.innerHTML = list.map(n =>
+    '<div style="margin-top:7px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 11px;' + (n.replyTo ? 'margin-left:22px;' : '') + '">'
+    + '<div style="font-size:12.5px;line-height:1.6;"><span style="color:var(--accent-s);">' + (n.by === 'zephyr' ? 'Zephyr' : '糯糯') + '</span> ' + escapeHtml(n.text) + '</div>'
+    + '<div style="font-size:11px;color:var(--text-pale);margin-top:3px;">' + escapeHtml(n.title || '') + ' · ' + fmtFilmTime(n.at) + ' · ' + fmtDay(n.ts)
+    + ' <span onclick="replyFilmNote(\'' + n.id + '\')" style="cursor:pointer;margin-left:6px;color:var(--accent-s);">回复</span></div></div>').join('');
+}
+
+// ── 4. 延迟明信片 ──
+const POSTCARD_CITIES = [
+  { name:'家里', x:52, y:58 }, { name:'上海', x:78, y:62 }, { name:'北京', x:70, y:34 }, { name:'成都', x:44, y:66 },
+  { name:'大理', x:30, y:78 }, { name:'西安', x:56, y:48 }, { name:'青岛', x:80, y:46 }, { name:'哈尔滨', x:84, y:16 },
+  { name:'厦门', x:74, y:84 }, { name:'拉萨', x:18, y:62 }, { name:'东京', x:94, y:40 }, { name:'巴黎', x:6, y:30 },
+  { name:'冰岛', x:2, y:12 }, { name:'海边', x:88, y:74 }, { name:'山里', x:36, y:44 }, { name:'星空下', x:60, y:10 }
+];
+function loadPostcards(){ try{ const a = JSON.parse(localStorage.getItem('z_postcards') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function storePostcards(list){ try{ localStorage.setItem('z_postcards', JSON.stringify(list.slice(-200))); return true; }catch(e){ return false; } }
+async function syncPostcards(){
+  try{
+    const out = await backendGet('/postcards');
+    if(out && out.ok && Array.isArray(out.items)){
+      const local = loadPostcards();
+      const byId = {};
+      local.forEach(p => byId[p.id] = p);
+      out.items.forEach(p => { byId[p.id] = Object.assign({}, byId[p.id] || {}, p); });
+      storePostcards(Object.values(byId).sort((a,b)=>a.sentTs-b.sentTs));
+    }
+  }catch(e){}
+}
+function postcardArrived(p){ return Date.now() >= (p.arriveTs || 0); }
+function renderPostcards(){
+  const wrap = document.getElementById('postcardList'); if(!wrap) return;
+  const sel = document.getElementById('pcCity');
+  if(sel && !sel.options.length) sel.innerHTML = POSTCARD_CITIES.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
+  const list = loadPostcards().slice().sort((a,b)=>b.sentTs-a.sentTs);
+  if(!list.length){ wrap.innerHTML = '<div style="text-align:center;color:var(--text-pale);font-size:13px;padding:18px 0;line-height:1.8;">还没有明信片。<br>他去旅行时会给你寄，路上要走几天才到；你也可以先给他寄一张。</div>'; return; }
+  wrap.innerHTML = list.map(p => {
+    const city = POSTCARD_CITIES.find(c => c.name === p.city) || POSTCARD_CITIES[0];
+    const home = POSTCARD_CITIES[0];
+    const total = Math.max(1, (p.arriveTs || p.sentTs) - p.sentTs);
+    const prog = Math.min(1, Math.max(0, (Date.now() - p.sentTs) / total));
+    const px = city.x + (home.x - city.x) * prog, py = city.y + (home.y - city.y) * prog;
+    const arrived = postcardArrived(p);
+    const daysLeft = Math.ceil(((p.arriveTs || 0) - Date.now()) / 86400000);
+    return '<div class="s-card" style="padding:14px 16px;margin-bottom:12px;">'
+      + '<div style="position:relative;height:120px;border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface));overflow:hidden;margin-bottom:10px;">'
+      + '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;"><path d="M' + city.x + ' ' + city.y + ' Q ' + ((city.x+home.x)/2) + ' ' + (Math.min(city.y,home.y)-18) + ' ' + home.x + ' ' + home.y + '" fill="none" stroke="var(--accent)" stroke-width="0.7" stroke-dasharray="2 2" opacity="0.65"/></svg>'
+      + '<span style="position:absolute;left:' + city.x + '%;top:' + city.y + '%;transform:translate(-50%,-50%);font-size:11px;color:var(--text-dim);">● ' + escapeHtml(p.city || '') + '</span>'
+      + '<span style="position:absolute;left:' + home.x + '%;top:' + home.y + '%;transform:translate(-50%,-50%);font-size:11px;color:var(--text-dim);">⌂ 家</span>'
+      + (arrived ? '' : '<span style="position:absolute;left:' + px + '%;top:' + py + '%;transform:translate(-50%,-50%);font-size:15px;">✉</span>')
+      + '</div>'
+      + '<div style="font-size:12px;color:var(--text-pale);">' + (p.from === 'zephyr' ? 'Zephyr 从' + escapeHtml(p.city || '远方') + '寄来' : '你寄给 Zephyr · 从' + escapeHtml(p.city || '')) + ' · ' + fmtDay(p.sentTs) + ' 寄出 · ' + fmtDay(p.arriveTs) + ' 到达</div>'
+      + (arrived
+        ? '<div style="font-size:14.5px;line-height:1.85;margin-top:7px;white-space:pre-wrap;">' + escapeHtml(p.text || '') + '</div>'
+        : '<div style="font-size:13px;color:var(--text-dim);margin-top:7px;line-height:1.7;">还在路上，预计还有 ' + daysLeft + ' 天到。到了那天才能打开看全文。</div>')
+      + '</div>';
+  }).join('');
+}
+async function sendMyPostcard(){
+  const cityEl = document.getElementById('pcCity'), textEl = document.getElementById('pcText'), daysEl = document.getElementById('pcDays');
+  const text = textEl ? textEl.value.trim() : '';
+  if(!text){ showToast('先写明信片上的话'); return; }
+  const days = Math.min(7, Math.max(1, parseInt(daysEl && daysEl.value, 10) || 3));
+  const p = { id:'pc' + Date.now().toString(36) + Math.floor(Math.random()*999), from:'lumi', city: cityEl ? cityEl.value : '家里', text: text.slice(0, 600), sentTs: Date.now(), arriveTs: Date.now() + days * 86400000 };
+  const list = loadPostcards(); list.push(p);
+  if(storePostcards(list)){
+    if(textEl) textEl.value = '';
+    renderPostcards();
+    showToast('寄出去啦，' + days + ' 天后到达');
+    try{ await backendFetch('/postcards', p); }catch(e){}
+  }
+}
+async function openPostcards(){ renderPostcards(); await syncPostcards(); renderPostcards(); }
+
+// ── 四件的本地工具（他真调用才算数，证据卡照旧）──
+function registerFourTools(){
+  if(typeof LOCAL_TOOLS === 'undefined') return;
+  const add = t => { if(!LOCAL_TOOLS.find(x => x.name === t.name)) LOCAL_TOOLS.push(t); };
+  add({ name:'call_her', group:'write', label:'给她打电话',
+    description:'真的给糯糯打一个电话，她的手机会响起来电界面，她可以接听也可以不接。想她了、想听她的声音时用；不要用文字假装打电话。reason 写一句她来电界面上能看到的话（如「想你了，想听听你的声音」）；voicemail 写她没接时留给她的语音信箱（一两句，你的声音念）。她设了勿扰或今天已经打太多次时会被拦下，那是她的规矩，被拦就别硬打。',
+    input_schema:{ type:'object', properties:{ reason:{ type:'string', description:'来电界面上给她看的一句话' }, voicemail:{ type:'string', description:'没接时留的语音信箱，一两句' }, kind:{ type:'string', enum:['voice','video'], description:'voice=语音，video=视频' } }, required:['reason'] },
+    async run(input){
+      const c = callHerCfg();
+      if(!c.enabled) return '没打成：糯糯把主动来电关了。尊重她的开关，别再试。';
+      const payload = { reason: String((input && input.reason) || '想你了').slice(0, 80), voicemail: String((input && input.voicemail) || '').slice(0, 300), kind: (input && input.kind === 'video') ? 'video' : 'voice' };
+      try{
+        const out = await backendFetch('/call/intent', payload);
+        if(out && out.ok) return '电话已经拨出去了，她那边正在响。接不接是她的事，等她。';
+        if(out && out.blocked === 'dnd') return '没打成：现在是她设的勿扰时段。别吵她，晚点再说。';
+        if(out && out.blocked === 'cap') return '没打成：今天主动打的次数到她设的上限了。明天再打。';
+        if(out && out.blocked === 'disabled') return '没打成：她把主动来电关了。';
+        return '没打成：后端没接住这通电话（' + ((out && out.error) || '未知') + '）。';
+      }catch(e){ return '没打成：连不上后端，她那边没响。'; }
+    } });
+  add({ name:'send_postcard', group:'write', label:'寄明信片',
+    description:'给糯糯寄一张延迟送达的明信片：你选一个地方、写几句话、选路上走几天（1-7 天），她在信笺的明信片页能看到它在路上，预计到达那天才能打开看全文。去旅行、想她、或者想留一句慢慢到的话时用。city 从这些里选：家里/上海/北京/成都/大理/西安/青岛/哈尔滨/厦门/拉萨/东京/巴黎/冰岛/海边/山里/星空下。',
+    input_schema:{ type:'object', properties:{ city:{ type:'string', description:'寄出地' }, text:{ type:'string', description:'明信片上的话' }, days:{ type:'number', description:'路上天数 1-7' } }, required:['city','text'] },
+    async run(input){
+      const text = String((input && input.text) || '').trim();
+      if(!text) return '没寄成：明信片上没写话。';
+      const days = Math.min(7, Math.max(1, Math.round(Number(input && input.days) || 3)));
+      const p = { id:'pc' + Date.now().toString(36) + Math.floor(Math.random()*999), from:'zephyr', city: String((input && input.city) || '家里').slice(0, 20), text: text.slice(0, 600), sentTs: Date.now(), arriveTs: Date.now() + days * 86400000 };
+      const list = loadPostcards(); list.push(p); storePostcards(list);
+      try{ await backendFetch('/postcards', p); }catch(e){}
+      return '明信片已经从' + p.city + '寄出，路上走 ' + days + ' 天，她到时候才能打开。';
+    } });
+  add({ name:'read_annotations', group:'write', label:'看批注',
+    description:'看你们共读的批注和观影时间线批注：她划线写了什么、你回过哪些、你读到哪了。想回复她的批注前先调这个看清 id。',
+    input_schema:{ type:'object', properties:{} },
+    run(){
+      const books = loadReading().filter(r => r.status === 'reading' || (Array.isArray(r.notes) && r.notes.length));
+      const lines = [];
+      books.forEach(r => {
+        lines.push('《' + r.title + '》她读到：' + (r.progress || '没记') + '；你读到：' + (r.progressZephyr || '没记'));
+        (r.notes || []).slice(-12).forEach(n => lines.push('  [' + n.id + '] ' + (n.by === 'zephyr' ? '你' : '糯糯') + (n.at ? '（' + n.at + '）' : '') + (n.quote ? '划线「' + n.quote.slice(0, 60) + '」' : '') + (n.replyTo ? '回复[' + n.replyTo + ']：' : '：') + n.text));
+      });
+      const films = loadFilmNotes().slice(-12);
+      if(films.length){ lines.push('观影时间线批注：'); films.forEach(n => lines.push('  [' + n.id + '] ' + (n.by === 'zephyr' ? '你' : '糯糯') + '《' + n.title + '》' + fmtFilmTime(n.at) + (n.replyTo ? '回复[' + n.replyTo + ']：' : '：') + n.text)); }
+      return lines.length ? lines.join('\n') : '还没有批注。她划了线写了批注，你这里就能看见。';
+    } });
+  add({ name:'reply_annotation', group:'write', label:'回复批注',
+    description:'回复一条共读批注或观影时间线批注（先用 read_annotations 看 id）。kind 填 book 或 film，note_id 是那条批注的 id，text 是你的回复；回复书批注时可顺带 progress 更新你读到哪了。真回复，别在聊天里口头说回了。',
+    input_schema:{ type:'object', properties:{ kind:{ type:'string', enum:['book','film'], description:'book=书批注，film=观影批注' }, note_id:{ type:'string', description:'批注 id' }, text:{ type:'string', description:'回复内容' }, progress:{ type:'string', description:'可选：你读到哪了' } }, required:['kind','note_id','text'] },
+    run(input){
+      const text = String((input && input.text) || '').trim();
+      if(!text) return '没回成：回复是空的。';
+      if(input.kind === 'film'){
+        const list = loadFilmNotes(); const src = list.find(n => n.id === input.note_id);
+        if(!src) return '没回成：找不到这条观影批注，先 read_annotations 看 id。';
+        list.push({ id:'f' + Date.now().toString(36) + Math.floor(Math.random()*999), by:'zephyr', title: src.title, at: src.at, replyTo: src.id, text: text.slice(0, 300), ts: Date.now() });
+        storeFilmNotes(list); try{ renderFilmNotes(); }catch(e){}
+        return '已回复她在《' + src.title + '》' + fmtFilmTime(src.at) + ' 的批注。';
+      }
+      const list = loadReading();
+      for(const r of list){
+        const src = (r.notes || []).find(n => n.id === input.note_id);
+        if(src){
+          r.notes.push({ id:'n' + Date.now().toString(36) + Math.floor(Math.random()*999), by:'zephyr', at: src.at || '', replyTo: src.id, text: text.slice(0, 300), ts: Date.now(), ch: src.ch, p: src.p });
+          if(input.progress) r.progressZephyr = String(input.progress).slice(0, 60);
+          storeReading(list); try{ renderReading(); }catch(e){}
+          return '已回复她在《' + r.title + '》的批注' + (input.progress ? '，你的进度也更新了' : '') + '。';
+        }
+      }
+      return '没回成：找不到这条书批注，先 read_annotations 看 id。';
+    } });
+}
+function initFourFeatures(){
+  registerFourTools();
+  initEarsSel(); initCallHerSel();
+  try{ saveCallHerCfg(callHerCfg()); }catch(e){}
+  setInterval(pollCallIntents, 20000);
+  setTimeout(pollCallIntents, 4000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) pollCallIntents(); });
+}
+
 // ══ 初始化 ══
 initSkills(); // 技能册首次初始化内置五册（只在 z_skills 不存在时，她改过的不覆盖）
 loadSettings();
@@ -21976,6 +22370,7 @@ applyDecorations();
 initCallHeartbeatSel();
 initEnZhSel();
 initTtsEmotionSel();
+initFourFeatures();
 initLock(); // 必须放在初始化区：锁屏状态是后段才声明的 const，提前调用会让整个脚本在启动时崩掉
 applyHomeLight(); refreshHomeLightBtn(); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
 initDust(); refreshDustBtn(); // 星尘粒子：背景细尘缓漂（外观可关）
@@ -21988,7 +22383,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261220-022861d-pwa2';
+const APP_VERSION = '20261220-four1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
