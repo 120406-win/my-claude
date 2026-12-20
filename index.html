@@ -2331,9 +2331,20 @@
             <div class="s-row-label">聊天样式</div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;padding:0 16px 14px;">
+        <div style="display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap;">
           <button id="chatStyleClassic" class="bg-mode-btn" onclick="setChatStyle('classic')">现行</button>
           <button id="chatStyleSms" class="bg-mode-btn" onclick="setChatStyle('sms')">短信</button>
+          <button id="chatStylePastel" class="bg-mode-btn" onclick="setChatStyle('pastel')">奶油粉彩</button>
+          <button id="chatStyleCold" class="bg-mode-btn" onclick="setChatStyle('cold')">清冷灰白</button>
+          <button id="chatStyleFrost" class="bg-mode-btn" onclick="setChatStyle('frost')">毛玻璃</button>
+        </div>
+        <div id="pastelColorRow" style="display:none;gap:10px;padding:0 16px 14px;align-items:center;">
+          <button class="pastel-dot" data-pastel="sea" onclick="setPastelColor('sea')" title="海盐青" style="background:#7fc8bc"></button>
+          <button class="pastel-dot" data-pastel="mist" onclick="setPastelColor('mist')" title="雾蓝" style="background:#93b4d8"></button>
+          <button class="pastel-dot" data-pastel="pink" onclick="setPastelColor('pink')" title="奶粉" style="background:#f2a9c4"></button>
+          <button class="pastel-dot" data-pastel="mint" onclick="setPastelColor('mint')" title="薄荷" style="background:#8fd6a8"></button>
+          <button class="pastel-dot" data-pastel="cocoa" onclick="setPastelColor('cocoa')" title="咖棕" style="background:#b08968"></button>
+          <span id="pastelColorName" style="font-size:12px;color:var(--text-pale)">海盐青</span>
         </div>
         <div style="display:flex;gap:16px;padding:0 16px 14px;flex-wrap:wrap;">
           <label style="display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--text-pale);cursor:pointer;">
@@ -4730,7 +4741,19 @@ function applyAppearance(){
   root.classList.toggle('tail-on', bubbleTail());
   root.classList.toggle('gb-on', glassBubblesOn());
   root.classList.toggle('chat-imessage', chatStyleSms());
-  ['chatStyleClassic','chatStyleSms'].forEach((id,i)=>{ const b=document.getElementById(id); if(b) b.style.borderColor = (i===1)===chatStyleSms() ? 'var(--accent)' : 'transparent'; });
+  const cs = chatStyle();
+  root.classList.toggle('chat-pastel', cs === 'pastel');
+  root.classList.toggle('chat-cold', cs === 'cold');
+  root.classList.toggle('chat-frost', cs === 'frost');
+  const pc = pastelPalette()[pastelColor()];
+  root.style.setProperty('--pastel-main', pc.main);
+  root.style.setProperty('--pastel-soft', pc.soft);
+  root.style.setProperty('--pastel-ink', pc.ink);
+  [['chatStyleClassic','classic'],['chatStyleSms','sms'],['chatStylePastel','pastel'],['chatStyleCold','cold'],['chatStyleFrost','frost']].forEach(([id,v])=>{ const b=document.getElementById(id); if(b) b.style.borderColor = v===cs ? 'var(--accent)' : 'transparent'; });
+  const pcr = document.getElementById('pastelColorRow');
+  if(pcr) pcr.style.display = cs === 'pastel' ? 'flex' : 'none';
+  document.querySelectorAll('.pastel-dot').forEach(d=>{ d.style.outline = d.dataset.pastel === pastelColor() ? '2px solid var(--accent)' : 'none'; d.style.outlineOffset = '2px'; });
+  const pcn = document.getElementById('pastelColorName'); if(pcn) pcn.textContent = pc.name;
   try{ syncImHeader(); }catch(e){}
   try{ applyPageBg(); }catch(e){}
   const gb = document.getElementById('glassBubbleBtn');
@@ -4804,9 +4827,13 @@ function toggleGlassBubbles(){
   applyAppearance();
 }
 // 聊天样式：现行 / 短信（iMessage 形态），微信不做
-function chatStyleSms(){ return localStorage.getItem('z_chatStyle') === 'sms'; }
+function chatStyle(){ const v = localStorage.getItem('z_chatStyle'); return ['sms','pastel','cold','frost'].includes(v) ? v : 'classic'; }
+function chatStyleSms(){ return chatStyle() === 'sms'; }
+function pastelPalette(){ return { sea:{name:'海盐青',main:'#7fc8bc',soft:'#dff3ef',ink:'#2f5d55'}, mist:{name:'雾蓝',main:'#93b4d8',soft:'#e3edf8',ink:'#38506e'}, pink:{name:'奶粉',main:'#f2a9c4',soft:'#fde8f0',ink:'#7a3d56'}, mint:{name:'薄荷',main:'#8fd6a8',soft:'#e4f6ea',ink:'#2f5d40'}, cocoa:{name:'咖棕',main:'#b08968',soft:'#f3e7da',ink:'#5d4230'} }; }
+function pastelColor(){ const v = localStorage.getItem('z_pastelColor'); return pastelPalette()[v] ? v : 'sea'; }
+function setPastelColor(v){ if(!pastelPalette()[v]) return; localStorage.setItem('z_pastelColor', v); applyAppearance(); }
 function setChatStyle(v){
-  localStorage.setItem('z_chatStyle', v === 'sms' ? 'sms' : 'classic');
+  localStorage.setItem('z_chatStyle', ['sms','pastel','cold','frost'].includes(v) ? v : 'classic');
   applyAppearance();
   try{ renderMessagesIntoChat(); }catch(e){}
   const inp = document.getElementById('msgInput');
@@ -17604,6 +17631,7 @@ const LOCAL_TOOLS = [
         '气泡透明度：' + op + '%',
         '气泡圆润度：' + (isNaN(rad) ? 18 : rad) + 'px',
         '气泡小尾巴：' + (bubbleTail() ? '开' : '关'),
+        '聊天样式：' + ({classic:'现行',sms:'短信',pastel:'奶油粉彩（'+pastelPalette()[pastelColor()].name+'）',cold:'清冷灰白',frost:'毛玻璃照片'}[chatStyle()]),
         '聊天背景：' + (cfg.bgMode === 'color' ? '纯色 ' + cfg.bgColor : cfg.bgMode === 'image' ? '自定义图片' : '跟随主题'),
         homeConfigSummary()
       ];
@@ -17627,6 +17655,8 @@ const LOCAL_TOOLS = [
       home_bg_color:{ type:'string', description:'首页背景纯色 #RRGGBB' },
       world_card_color:{ type:'string', description:'World 大卡颜色 #RRGGBB / theme 跟随主题 / default 默认深蓝' },
       chat_card_color:{ type:'string', description:'聊天大卡颜色 #RRGGBB / theme 跟随主题' },
+      chat_style:{ type:'string', enum:['classic','sms','pastel','cold','frost'], description:'聊天样式（classic 现行/sms 短信/pastel 奶油粉彩/cold 清冷灰白/frost 毛玻璃照片）' },
+      pastel_color:{ type:'string', enum:['sea','mist','pink','mint','cocoa'], description:'奶油粉彩主色（sea 海盐青/mist 雾蓝/pink 奶粉/mint 薄荷/cocoa 咖棕）' },
       home_cards:{ type:'array', description:'首页卡片编排：按顺序列卡片，字符串=id 显示，对象 {id,visible} 可隐藏；没提到的保持原样排后面', items:{ } }
     } },
     run(input){
@@ -17694,6 +17724,14 @@ const LOCAL_TOOLS = [
           else bad.push(label + '颜色要写 #RRGGBB，或 theme' + (kind === 'world' ? ' / default' : ''));
         }
       });
+      if(inp.pastel_color !== undefined){
+        if(pastelPalette()[inp.pastel_color]){ setPastelColor(inp.pastel_color); done.push('粉彩主色换成' + pastelPalette()[inp.pastel_color].name); }
+        else bad.push('粉彩主色可选 sea/mist/pink/mint/cocoa');
+      }
+      if(inp.chat_style !== undefined){
+        if(['classic','sms','pastel','cold','frost'].includes(inp.chat_style)){ setChatStyle(inp.chat_style); done.push('聊天样式换成' + ({classic:'现行',sms:'短信',pastel:'奶油粉彩',cold:'清冷灰白',frost:'毛玻璃照片'}[inp.chat_style])); }
+        else bad.push('聊天样式可选 classic/sms/pastel/cold/frost');
+      }
       if(inp.home_cards !== undefined){
         const raw = inp.home_cards;
         const items = Array.isArray(raw) ? raw
@@ -22383,7 +22421,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261220-form1';
+const APP_VERSION = '20261220-theme1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -23390,6 +23428,64 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:non
   background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.65),rgba(255,255,255,.15) 55%,transparent 78%),color-mix(in srgb,var(--accent) 42%,rgba(255,255,255,.35));
   box-shadow:inset 0 2px 6px rgba(255,255,255,.5),inset 0 -4px 8px color-mix(in srgb,var(--accent) 30%,rgba(0,0,0,.12)),0 3px 0 color-mix(in srgb,var(--accent) 34%,rgba(0,0,0,.18)),0 8px 16px rgba(0,0,0,.18)}
 @media (prefers-reduced-motion:reduce){select,input,textarea{transition:none!important}}
+</style>
+
+<style>
+/* ══ 定制V风三套聊天主题（借风格自写）：奶油粉彩五色 / 清冷灰白 / 毛玻璃照片 ══ */
+.pastel-dot{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.85);cursor:pointer;flex:none;box-shadow:inset 0 2px 5px rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.14)}
+/* —— 奶油粉彩 —— */
+html.chat-pastel{--pastel-main:#7fc8bc;--pastel-soft:#dff3ef;--pastel-ink:#2f5d55}
+html.chat-pastel #app{background:#fffaf0}
+html.chat-pastel .header{background:radial-gradient(circle at 8px 8px,rgba(255,255,255,.55) 2.2px,transparent 2.6px) 0 0/22px 22px,var(--pastel-main);border-bottom:none;box-shadow:0 4px 14px color-mix(in srgb,var(--pastel-main) 45%,transparent)}
+html.chat-pastel .header-title{background:rgba(255,255,255,.92);color:var(--pastel-ink);padding:5px 16px;border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--pastel-main) 65%,#fff);font-size:14.5px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+html.chat-pastel .header-title::before{content:"• × •  ";color:var(--pastel-main);font-size:11px;letter-spacing:2px}
+html.chat-pastel .header-sub{color:rgba(255,255,255,.92);padding-left:16px}
+html.chat-pastel .menu-btn,html.chat-pastel .hbtn{background:rgba(255,255,255,.85);color:var(--pastel-ink)}
+html.chat-pastel .chat-wrap{background:#fffaf0;padding:18px 14px}
+html.chat-pastel .msg-row{margin-bottom:16px;gap:9px}
+html.chat-pastel .msg-avatar{width:36px;height:36px;border-radius:12px;background:var(--pastel-soft);border:1.5px solid color-mix(in srgb,var(--pastel-main) 55%,#fff);color:var(--pastel-ink)}
+html.chat-pastel .msg,html.chat-pastel .voice-bubble{border-radius:20px!important;padding:10px 15px;box-shadow:0 3px 10px rgba(120,90,60,.07)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.chat-pastel .msg-row.ai .msg,html.chat-pastel .msg-row.ai .voice-bubble{background:#fffdf7!important;color:#5a4a3a!important;border:1.5px dashed color-mix(in srgb,var(--pastel-main) 60%,#e8dcc8)!important;border-top-left-radius:6px!important}
+html.chat-pastel .msg-row.user .msg,html.chat-pastel .msg-row.user .voice-bubble{background:var(--pastel-soft)!important;color:var(--pastel-ink)!important;border:1.5px solid color-mix(in srgb,var(--pastel-main) 45%,#fff)!important;border-top-right-radius:6px!important}
+html.chat-pastel .msg-time{color:#b8a88f;font-size:10px}
+html.chat-pastel .input-bar{background:radial-gradient(circle at 8px 8px,rgba(255,255,255,.5) 2.2px,transparent 2.6px) 0 0/22px 22px,var(--pastel-main)}
+html.chat-pastel .composer-capsule{background:#fffdf7!important;border:1.5px dashed color-mix(in srgb,var(--pastel-main) 55%,#fff)!important;box-shadow:0 4px 14px rgba(120,90,60,.14)!important}
+html.chat-pastel .input-text{color:#5a4a3a}
+html.chat-pastel .send-btn{background:var(--pastel-main)!important;color:#fff!important}
+/* —— 清冷灰白 —— */
+html.chat-cold #app{background:#f7f7f8}
+html.chat-cold .header{background:rgba(255,255,255,.82);border-bottom:1px solid #e6e6e9;box-shadow:none}
+html.chat-cold .header-title{font-weight:500;letter-spacing:.14em;font-size:14px;color:#2b2b2e}
+html.chat-cold .header-title::after{content:"  ·  zephyr";font-size:10px;letter-spacing:.22em;color:#a8a8ae;text-transform:uppercase}
+html.chat-cold .header-sub{letter-spacing:.18em;font-size:9.5px;color:#b4b4ba;text-transform:uppercase}
+html.chat-cold .menu-btn,html.chat-cold .hbtn{background:transparent;border:1px solid #e2e2e6;color:#6a6a70}
+html.chat-cold .chat-wrap{background:#f7f7f8;padding:22px 18px}
+html.chat-cold .msg-row{margin-bottom:18px;gap:10px}
+html.chat-cold .msg-avatar{width:32px;height:32px;border-radius:50%;background:#ececee;border:1px solid #e0e0e4;color:#8a8a90}
+html.chat-cold .msg,html.chat-cold .voice-bubble{border-radius:16px!important;padding:8px 13px;font-size:14px;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.chat-cold .msg-row.ai .msg,html.chat-cold .msg-row.ai .voice-bubble{background:#fff!important;color:#333338!important;border:1px solid #e6e6ea!important;border-top-left-radius:5px!important}
+html.chat-cold .msg-row.user .msg,html.chat-cold .msg-row.user .voice-bubble{background:#eceef2!important;color:#333338!important;border:1px solid #dde1e8!important;border-top-right-radius:5px!important}
+html.chat-cold .msg-time{color:#bcbcc2;letter-spacing:.08em;font-size:9.5px}
+html.chat-cold .input-bar{background:rgba(247,247,248,.9)}
+html.chat-cold .composer-capsule{background:#fff!important;border:1px solid #e4e4e8!important;box-shadow:0 2px 10px rgba(0,0,0,.04)!important}
+html.chat-cold .input-text{color:#333338}
+html.chat-cold .send-btn{background:#2b2b2e!important;color:#fff!important}
+/* —— 毛玻璃照片：她的聊天背景图打底（没图默认渐变），气泡顶底栏磨砂 —— */
+html.chat-frost #app{background:linear-gradient(160deg,#f6e3ec,#e3e8f6 55%,#d9ecf2)}
+html.chat-frost .header{background:rgba(255,255,255,.34)!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid rgba(255,255,255,.55);box-shadow:none}
+html.chat-frost .header-title{background:rgba(255,255,255,.5);padding:5px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.75);color:#4a4258;font-size:14.5px}
+html.chat-frost .header-sub{color:#7a7288;padding-left:16px}
+html.chat-frost .menu-btn,html.chat-frost .hbtn{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);color:#5a5268}
+html.chat-frost .chat-wrap{background:transparent;padding:20px 16px}
+html.chat-frost .msg-row{margin-bottom:16px}
+html.chat-frost .msg-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);color:#5a5268;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html.chat-frost .msg,html.chat-frost .voice-bubble{border-radius:22px!important;padding:10px 16px;backdrop-filter:blur(14px) saturate(1.5)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5)!important;box-shadow:0 6px 20px rgba(90,70,110,.12),inset 0 1px 1px rgba(255,255,255,.8)!important}
+html.chat-frost .msg-row.ai .msg,html.chat-frost .msg-row.ai .voice-bubble{background:rgba(255,255,255,.55)!important;color:#453f55!important;border:1px solid rgba(255,255,255,.75)!important;border-top-left-radius:7px!important}
+html.chat-frost .msg-row.user .msg,html.chat-frost .msg-row.user .voice-bubble{background:rgba(255,214,232,.55)!important;color:#6e3d55!important;border:1px solid rgba(255,255,255,.75)!important;border-top-right-radius:7px!important}
+html.chat-frost .msg-time{color:rgba(90,82,104,.75)}
+html.chat-frost .input-bar{background:transparent}
+html.chat-frost .composer-capsule{background:rgba(255,255,255,.42)!important;backdrop-filter:blur(18px) saturate(1.5)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 8px 24px rgba(90,70,110,.14),inset 0 1px 1px rgba(255,255,255,.85)!important}
+html.chat-frost .input-text{color:#453f55}
 </style>
 </body>
 </html>
