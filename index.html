@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261220-four1">
+<meta name="zephyr-version" content="20261220-form1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -2129,7 +2129,7 @@
     <div class="s-section">
       <div class="s-section-title">版本更新</div>
       <div class="s-card" style="padding:14px 16px;">
-        <div id="appVersionInfo" style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-bottom:12px;">当前版本 20261220-four1</div>
+        <div id="appVersionInfo" style="font-size:12px;color:var(--text-pale);line-height:1.7;margin-bottom:12px;">当前版本 20261220-form1</div>
         <button onclick="checkAppUpdate(true)" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">检查更新</button>
       </div>
     </div>
@@ -22383,7 +22383,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261220-four1';
+const APP_VERSION = '20261220-form1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -23297,7 +23297,7 @@ button:not(.back-btn):not(.send-btn):not(.plus-btn):not(.capsule-icon):not(.call
     inset 0 10px 18px rgba(255,255,255,.10),
     0 3px 0 color-mix(in srgb,var(--accent) 34%,rgba(0,0,0,.18)),
     0 10px 22px rgba(0,0,0,.16)!important;
-  backdrop-filter:blur(10px) saturate(1.45);-webkit-backdrop-filter:blur(10px) saturate(1.45);
+  
   text-shadow:calc(var(--emboss,1)*1px) calc(var(--emboss,1)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss,1)*24%),transparent),calc(var(--emboss,1)*2px) calc(var(--emboss,1)*3px) calc(var(--emboss,1)*6px) color-mix(in srgb,var(--accent) calc(var(--emboss,1)*18%),transparent);
   transform:translateY(-1px);
   transition:transform .22s cubic-bezier(.34,1.8,.5,1),box-shadow .22s ease,background-color .25s ease,color .25s ease;
@@ -23316,6 +23316,80 @@ button:disabled{transform:none!important;box-shadow:inset 0 2px 7px rgba(255,255
   transition:transform .22s cubic-bezier(.34,1.8,.5,1),box-shadow .22s ease}
 .hbtn:active,.ibtn:active,.menu-btn:active,.conv-menu-btn:active,.nav-add-btn:active,.qx:active{transform:translateY(2px) scale(.93,.90)}
 @media (prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+
+<style>
+/* ══ 全站表单控件果冻玻璃立体（2026-12-20 她点单）：下拉/输入/文本区与果冻按键同质感
+   select 做凸起果冻钮、input/textarea 做内凹果冻井；颜色跟随主题 --accent/--text，不写死。
+   聊天输入框本身不改（#msgInput）；开关/色板/文件/滑杆本体不套。 */
+select,
+input[type="text"],input[type="search"],input[type="number"],input[type="password"],
+input[type="email"],input[type="url"],input[type="tel"],input[type="date"],input[type="time"],
+input:not([type]){
+  -webkit-appearance:none;appearance:none;box-sizing:border-box;max-width:100%;
+  border-radius:16px!important;
+  border:1px solid color-mix(in srgb,var(--accent) 26%,rgba(255,255,255,.38))!important;
+  color:var(--text)!important;font-family:inherit;
+  backdrop-filter:blur(10px) saturate(1.45);-webkit-backdrop-filter:blur(10px) saturate(1.45);
+  transition:box-shadow .22s ease,border-color .22s ease,transform .22s cubic-bezier(.34,1.8,.5,1);
+  -webkit-tap-highlight-color:transparent}
+select{
+  padding:10px 36px 10px 15px!important;cursor:pointer;
+  background-color:color-mix(in srgb,var(--accent) 7%,transparent)!important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E"),
+    radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.52),rgba(255,255,255,.14) 46%,rgba(255,255,255,0) 72%),
+    linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,transparent),color-mix(in srgb,var(--accent) 13%,rgba(0,0,0,.04)))!important;
+  background-repeat:no-repeat,no-repeat,no-repeat!important;
+  background-position:right 13px center,center,center!important;
+  background-size:14px,cover,cover!important;
+  box-shadow:
+    inset 0 2px 7px rgba(255,255,255,.42),
+    inset 0 -6px 12px color-mix(in srgb,var(--accent) 20%,rgba(0,0,0,.10)),
+    0 3px 0 color-mix(in srgb,var(--accent) 34%,rgba(0,0,0,.18)),
+    0 10px 22px rgba(0,0,0,.16)!important}
+select:active{transform:translateY(2px) scale(.98,.95)}
+input[type="text"],input[type="search"],input[type="number"],input[type="password"],
+input[type="email"],input[type="url"],input[type="tel"],input[type="date"],input[type="time"],
+input:not([type]),textarea:not(#msgInput):not(.input-text){
+  padding:11px 15px!important;outline:none!important;
+  background-color:color-mix(in srgb,var(--accent) 5%,transparent)!important;
+  background-image:
+    radial-gradient(130% 90% at 50% -20%,rgba(255,255,255,.40),rgba(255,255,255,.10) 48%,rgba(255,255,255,0) 74%),
+    linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,rgba(0,0,0,.03)),color-mix(in srgb,var(--accent) 4%,transparent))!important;
+  box-shadow:
+    inset 0 4px 10px color-mix(in srgb,var(--accent) 16%,rgba(0,0,0,.12)),
+    inset 0 -3px 8px rgba(255,255,255,.34),
+    inset 0 1px 0 rgba(255,255,255,.30),
+    0 2px 0 rgba(255,255,255,.22),
+    0 8px 20px rgba(0,0,0,.13)!important}
+textarea:not(#msgInput):not(.input-text){
+  -webkit-appearance:none;appearance:none;box-sizing:border-box;max-width:100%;
+  border-radius:20px!important;
+  border:1px solid color-mix(in srgb,var(--accent) 26%,rgba(255,255,255,.38))!important;
+  color:var(--text)!important;font-family:inherit;line-height:1.65;
+  backdrop-filter:blur(10px) saturate(1.45);-webkit-backdrop-filter:blur(10px) saturate(1.45);
+  transition:box-shadow .22s ease,border-color .22s ease}
+select:focus,input[type="text"]:focus,input[type="search"]:focus,input[type="number"]:focus,
+input[type="password"]:focus,input[type="email"]:focus,input[type="url"]:focus,input[type="tel"]:focus,
+input[type="date"]:focus,input[type="time"]:focus,input:not([type]):focus,
+textarea:not(#msgInput):not(.input-text):focus{
+  border-color:color-mix(in srgb,var(--accent) 55%,rgba(255,255,255,.35))!important;
+  box-shadow:
+    inset 0 4px 10px color-mix(in srgb,var(--accent) 18%,rgba(0,0,0,.12)),
+    inset 0 -3px 8px rgba(255,255,255,.36),
+    0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent),
+    0 10px 24px rgba(0,0,0,.16)!important}
+input::placeholder,textarea::placeholder{
+  color:color-mix(in srgb,var(--text) 58%,transparent)!important;opacity:1}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 22%,rgba(0,0,0,.06)),color-mix(in srgb,var(--accent) 10%,transparent));
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.16),inset 0 -1px 3px rgba(255,255,255,.4),0 2px 6px rgba(0,0,0,.12);outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--accent) 30%,rgba(255,255,255,.4));
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.65),rgba(255,255,255,.15) 55%,transparent 78%),color-mix(in srgb,var(--accent) 42%,rgba(255,255,255,.35));
+  box-shadow:inset 0 2px 6px rgba(255,255,255,.5),inset 0 -4px 8px color-mix(in srgb,var(--accent) 30%,rgba(0,0,0,.12)),0 3px 0 color-mix(in srgb,var(--accent) 34%,rgba(0,0,0,.18)),0 8px 16px rgba(0,0,0,.18)}
+@media (prefers-reduced-motion:reduce){select,input,textarea{transition:none!important}}
 </style>
 </body>
 </html>
