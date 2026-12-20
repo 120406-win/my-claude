@@ -2346,6 +2346,42 @@
           <button class="pastel-dot" data-pastel="cocoa" onclick="setPastelColor('cocoa')" title="咖棕" style="background:#b08968"></button>
           <span id="pastelColorName" style="font-size:12px;color:var(--text-pale)">海盐青</span>
         </div>
+        <div id="themeBgRow" style="display:none;padding:0 16px 14px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <img id="themeBgThumb" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--border);border-radius:10px;flex-shrink:0;display:none;">
+            <div id="themeBgEmpty" style="width:44px;height:44px;border:1px dashed var(--border);border-radius:10px;flex-shrink:0;"></div>
+            <div style="flex:1;min-width:0;">
+              <div id="themeBgLabel" style="font-size:13.5px;color:var(--text);">这套主题的背景</div>
+              <div id="themeBgHint" style="font-size:11.5px;color:var(--text-pale);margin-top:2px;">跟随默认</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="themeBgModeDefault" class="bg-mode-btn" onclick="setThemeBgMode('default')">跟随默认</button>
+            <button id="themeBgModeColor" class="bg-mode-btn" onclick="setThemeBgMode('color')">纯色</button>
+            <button id="themeBgModeImage" class="bg-mode-btn" onclick="setThemeBgMode('image')">图片</button>
+          </div>
+          <div id="themeBgColorRow" style="display:none;margin-top:12px;">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="bg-swatch" style="background:#fffaf0" onclick="setThemeBgColor('#fffaf0')" title="奶油白"></button>
+              <button class="bg-swatch" style="background:#fdeef2" onclick="setThemeBgColor('#fdeef2')" title="浅粉"></button>
+              <button class="bg-swatch" style="background:#e3edf8" onclick="setThemeBgColor('#e3edf8')" title="雾蓝"></button>
+              <button class="bg-swatch" style="background:#e4f6ea" onclick="setThemeBgColor('#e4f6ea')" title="薄荷"></button>
+              <button class="bg-swatch" style="background:#f3e7da" onclick="setThemeBgColor('#f3e7da')" title="咖棕"></button>
+              <button class="bg-swatch" style="background:#241e33" onclick="setThemeBgColor('#241e33')" title="午夜"></button>
+              <input type="color" id="themeBgColorPicker" value="#fffaf0" oninput="setThemeBgColor(this.value)" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">
+            </div>
+          </div>
+          <div id="themeBgImageRow" style="display:none;margin-top:12px;">
+            <button onclick="document.getElementById('themeBgInput').click()" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">上传一张图片做这套的背景</button>
+            <div class="slider-header" style="margin-top:12px;">
+              <div class="s-row-label" style="font-size:13px;">遮罩深浅（让文字更清楚）</div>
+              <div class="slider-val" id="themeBgDimVal">10%</div>
+            </div>
+            <input type="range" id="themeBgDimSlider" min="0" max="75" step="5" value="10" style="width:100%;" oninput="setThemeBgDim(this.value)">
+            <button id="themeBgClearBtn" onclick="clearThemeBg()" style="width:100%;padding:9px;margin-top:10px;border-radius:10px;background:none;border:1px solid var(--border);color:var(--text-dim);font-size:12px;cursor:pointer;">移除这套的背景图</button>
+          </div>
+          <input type="file" id="themeBgInput" accept="image/*" style="display:none" onchange="pickThemeBg(this)">
+        </div>
         <div style="display:flex;gap:16px;padding:0 16px 14px;flex-wrap:wrap;">
           <label style="display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--text-pale);cursor:pointer;">
             <input type="color" id="imBubbleUserPicker" value="#3b93f7" oninput="setCustomColor('imUser', this.value)" style="width:38px;height:38px;border:none;background:none;cursor:pointer;padding:0;">短信我的气泡
@@ -4754,6 +4790,7 @@ function applyAppearance(){
   if(pcr) pcr.style.display = cs === 'pastel' ? 'flex' : 'none';
   document.querySelectorAll('.pastel-dot').forEach(d=>{ d.style.outline = d.dataset.pastel === pastelColor() ? '2px solid var(--accent)' : 'none'; d.style.outlineOffset = '2px'; });
   const pcn = document.getElementById('pastelColorName'); if(pcn) pcn.textContent = pc.name;
+  try{ syncThemeBgRow(); }catch(e){}
   try{ syncImHeader(); }catch(e){}
   try{ applyPageBg(); }catch(e){}
   const gb = document.getElementById('glassBubbleBtn');
@@ -4832,6 +4869,87 @@ function chatStyleSms(){ return chatStyle() === 'sms'; }
 function pastelPalette(){ return { sea:{name:'海盐青',main:'#7fc8bc',soft:'#dff3ef',ink:'#2f5d55'}, mist:{name:'雾蓝',main:'#93b4d8',soft:'#e3edf8',ink:'#38506e'}, pink:{name:'奶粉',main:'#f2a9c4',soft:'#fde8f0',ink:'#7a3d56'}, mint:{name:'薄荷',main:'#8fd6a8',soft:'#e4f6ea',ink:'#2f5d40'}, cocoa:{name:'咖棕',main:'#b08968',soft:'#f3e7da',ink:'#5d4230'} }; }
 function pastelColor(){ const v = localStorage.getItem('z_pastelColor'); return pastelPalette()[v] ? v : 'sea'; }
 function setPastelColor(v){ if(!pastelPalette()[v]) return; localStorage.setItem('z_pastelColor', v); applyAppearance(); }
+// 三套主题各自的背景（z_themeBgs 随备份走）：每套独立 mode default/color/image + color/img/dim。
+// 毛玻璃 default = 跟随原聊天背景（z_bgMode/z_bgImage/z_bgColor/z_bgDim 同一份数据），单独设了才盖过，移除即回到跟随，不打架。
+function themeBgAll(){ try{ const o=JSON.parse(localStorage.getItem('z_themeBgs')||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+function themeBgEntry(style){
+  const e = themeBgAll()[style] || {};
+  return { mode:['color','image'].includes(e.mode)?e.mode:'default', color:e.color||'#fffaf0', img:e.img||'', dim:isFinite(e.dim)?Math.min(75,Math.max(0,+e.dim)):(typeof cfg!=='undefined'?cfg.bgDim:10) };
+}
+function saveThemeBgEntry(style, entry){
+  const all = themeBgAll(); all[style] = entry;
+  try{ localStorage.setItem('z_themeBgs', JSON.stringify(all)); return true; }catch(e){ return false; }
+}
+// 当前主题实际生效的背景：{kind:'color'|'image', color/img, dim} 或 null（用主题默认底）
+function themeBgEffective(style){
+  if(!['pastel','cold','frost'].includes(style)) return null;
+  const e = themeBgEntry(style);
+  if(e.mode==='color') return { kind:'color', color:e.color, dim:e.dim };
+  if(e.mode==='image' && e.img) return { kind:'image', img:e.img, dim:e.dim };
+  if(style==='frost' && typeof cfg!=='undefined'){
+    if(cfg.bgMode==='image' && cfg.bgImage) return { kind:'image', img:cfg.bgImage, dim:cfg.bgDim||0 };
+    if(cfg.bgMode==='color') return { kind:'color', color:cfg.bgColor, dim:cfg.bgDim||0 };
+  }
+  return null;
+}
+function syncThemeBgRow(){
+  const cs = chatStyle();
+  const row = document.getElementById('themeBgRow'); if(!row) return;
+  const on = ['pastel','cold','frost'].includes(cs);
+  row.style.display = on ? 'block' : 'none';
+  if(!on) return;
+  const e = themeBgEntry(cs);
+  const names = { pastel:'奶油粉彩的背景', cold:'清冷灰白的背景', frost:'毛玻璃的背景' };
+  const label = document.getElementById('themeBgLabel'); if(label) label.textContent = names[cs];
+  const hint = document.getElementById('themeBgHint');
+  if(hint) hint.textContent = e.mode==='image' ? (e.img?'已用你上传的图':'还没上传图片') : e.mode==='color' ? '纯色 '+e.color : (cs==='frost' ? '跟随聊天背景，没设就是默认渐变' : '跟随这套的默认底色');
+  [['themeBgModeDefault','default'],['themeBgModeColor','color'],['themeBgModeImage','image']].forEach(function(a){ const b=document.getElementById(a[0]); if(b) b.style.borderColor = e.mode===a[1] ? 'var(--accent)' : 'transparent'; });
+  const cr=document.getElementById('themeBgColorRow'); if(cr) cr.style.display = e.mode==='color' ? 'block' : 'none';
+  const ir=document.getElementById('themeBgImageRow'); if(ir) ir.style.display = e.mode==='image' ? 'block' : 'none';
+  const picker=document.getElementById('themeBgColorPicker'); if(picker && /^#[0-9a-f]{6}$/i.test(e.color)) picker.value=e.color;
+  const thumb=document.getElementById('themeBgThumb'), empty=document.getElementById('themeBgEmpty');
+  const eff = themeBgEffective(cs);
+  const shownImg = (e.mode==='image' && e.img) ? e.img : (eff && eff.kind==='image' ? eff.img : '');
+  if(thumb){ if(shownImg){ thumb.src=shownImg; thumb.style.display='block'; } else thumb.style.display='none'; }
+  if(empty){ empty.style.display = shownImg ? 'none' : 'block'; empty.style.background = e.mode==='color' ? e.color : ''; }
+  const slider=document.getElementById('themeBgDimSlider'); if(slider) slider.value=e.dim;
+  const val=document.getElementById('themeBgDimVal'); if(val) val.textContent=e.dim+'%';
+  const clear=document.getElementById('themeBgClearBtn'); if(clear) clear.style.display = e.img ? 'block' : 'none';
+}
+function setThemeBgMode(mode){
+  const cs = chatStyle(); if(!['pastel','cold','frost'].includes(cs)) return;
+  const e = themeBgEntry(cs); e.mode = ['color','image'].includes(mode) ? mode : 'default';
+  saveThemeBgEntry(cs, e); applyAppearance();
+}
+function setThemeBgColor(color){
+  const cs = chatStyle(); if(!['pastel','cold','frost'].includes(cs)) return;
+  const e = themeBgEntry(cs); e.mode='color'; e.color=color;
+  saveThemeBgEntry(cs, e); applyAppearance();
+}
+function setThemeBgDim(v){
+  const cs = chatStyle(); if(!['pastel','cold','frost'].includes(cs)) return;
+  const e = themeBgEntry(cs); e.dim = Math.min(75, Math.max(0, parseInt(v,10)||0));
+  saveThemeBgEntry(cs, e); applyAppearance();
+}
+async function pickThemeBg(input){
+  const file = input.files && input.files[0]; input.value='';
+  if(!file) return;
+  const cs = chatStyle(); if(!['pastel','cold','frost'].includes(cs)) return;
+  try{
+    const raw = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result)); r.onerror=rej; r.readAsDataURL(file); });
+    let dataUrl = await compressImgDataUrl(raw, 1080, 0.8);
+    if(dataUrl.length > 380000) dataUrl = await compressImgDataUrl(dataUrl, 900, 0.74);
+    if(dataUrl.length > 380000) dataUrl = await compressImgDataUrl(dataUrl, 760, 0.68);
+    const e = themeBgEntry(cs); e.mode='image'; e.img=dataUrl;
+    if(!saveThemeBgEntry(cs, e)){ showToast('背景没存下，本地空间可能满了，换张小一点的试试'); return; }
+    applyAppearance(); showToast('这套的背景换好啦 ✓');
+  }catch(err){ showToast('背景没存下，换张小一点的试试'); }
+}
+function clearThemeBg(){
+  const cs = chatStyle(); if(!['pastel','cold','frost'].includes(cs)) return;
+  const e = themeBgEntry(cs); e.img=''; e.mode='default';
+  saveThemeBgEntry(cs, e); applyAppearance(); showToast('已回到跟随默认');
+}
 function setChatStyle(v){
   localStorage.setItem('z_chatStyle', ['sms','pastel','cold','frost'].includes(v) ? v : 'classic');
   applyAppearance();
@@ -5949,8 +6067,19 @@ function applyPageBg(){
   const app = document.getElementById('app');
   if(app){
     const smsImg = (typeof chatStyleSms === 'function' && chatStyleSms()) ? (bgs.sms || '') : '';
-    if(smsImg){ app.style.backgroundImage = bgCss(smsImg); document.documentElement.classList.add('im-bg-on'); }
-    else { app.style.backgroundImage = ''; document.documentElement.classList.remove('im-bg-on'); }
+    const tbg = (!smsImg && typeof themeBgEffective === 'function') ? themeBgEffective(chatStyle()) : null;
+    if(smsImg){ app.style.backgroundImage = bgCss(smsImg); app.style.backgroundColor=''; document.documentElement.classList.add('im-bg-on'); document.documentElement.classList.remove('theme-bg-on'); }
+    else if(tbg && tbg.kind==='image'){
+      const d=(tbg.dim||0)/100;
+      app.style.backgroundImage = 'linear-gradient(rgba(0,0,0,'+d+'), rgba(0,0,0,'+d+')), url("'+tbg.img+'")';
+      app.style.backgroundColor='';
+      document.documentElement.classList.remove('im-bg-on'); document.documentElement.classList.add('theme-bg-on');
+    }
+    else if(tbg && tbg.kind==='color'){
+      app.style.backgroundImage='none'; app.style.backgroundColor=tbg.color;
+      document.documentElement.classList.remove('im-bg-on'); document.documentElement.classList.add('theme-bg-on');
+    }
+    else { app.style.backgroundImage = ''; app.style.backgroundColor=''; document.documentElement.classList.remove('im-bg-on'); document.documentElement.classList.remove('theme-bg-on'); }
   }
   const splash = document.getElementById('splash');
   if(splash){
@@ -22421,7 +22550,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261220-theme1';
+const APP_VERSION = '20261220-theme2';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -23486,6 +23615,13 @@ html.chat-frost .msg-time{color:rgba(90,82,104,.75)}
 html.chat-frost .input-bar{background:transparent}
 html.chat-frost .composer-capsule{background:rgba(255,255,255,.42)!important;backdrop-filter:blur(18px) saturate(1.5)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 8px 24px rgba(90,70,110,.14),inset 0 1px 1px rgba(255,255,255,.85)!important}
 html.chat-frost .input-text{color:#453f55}
+/* 三套自换背景生效时：整页无缝铺满（含顶栏/底部），顶底栏转半透明磨砂保可读 */
+html.theme-bg-on #app{background-size:cover;background-position:center;background-repeat:no-repeat}
+html.theme-bg-on.chat-pastel .chat-wrap,html.theme-bg-on.chat-cold .chat-wrap,html.theme-bg-on.chat-frost .chat-wrap{background:transparent}
+html.theme-bg-on.chat-pastel .header{background:color-mix(in srgb,var(--pastel-main) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+html.theme-bg-on.chat-pastel .input-bar{background:color-mix(in srgb,var(--pastel-main) 66%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+html.theme-bg-on.chat-cold .header{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
 </style>
 </body>
 </html>
