@@ -41,10 +41,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a28;font-family:-a
 .menu-btn:active{transform:scale(.96)}
 .menu-close{background:rgba(240,236,228,.9);color:#8a7a66}
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);
- display:flex;gap:5px;padding:6px;border-radius:999px;background:rgba(252,248,240,.68);
+ display:flex;gap:4px;padding:6px;border-radius:999px;max-width:96vw;overflow-x:auto;scrollbar-width:none;background:rgba(252,248,240,.68);
  backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 28px rgba(120,95,70,.26)}
 .vbtn{white-space:nowrap;border:0;background:transparent;color:#7a5f45;font-size:14px;letter-spacing:2px;
- padding:9px 18px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.25s}
+ padding:9px 15px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.25s}
 .vbtn.on{background:linear-gradient(180deg,#c9a87e,#b08d57);color:#fff;box-shadow:0 4px 14px rgba(176,141,87,.5)}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
@@ -54,7 +54,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a28;font-family:-a
 <button class="mbtn" data-mode="dusk">黄昏</button>
 <button class="mbtn" data-mode="night">夜晚</button>
 </div>
-<div id="hint">拖动看看 · 点点沙发、望远镜和夏辞</div>
+<div id="hint">拖动看看 · 点点厨房、沙发和夏辞</div>
 <div id="bubble"></div>
 <div id="thought">♥</div>
 <div id="menu"></div>
@@ -62,6 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a28;font-family:-a
 <button class="vbtn on" data-view="full">全景</button>
 <button class="vbtn" data-view="terrace">露台</button>
 <button class="vbtn" data-view="dining">餐厅</button>
+<button class="vbtn" data-view="kitchen">厨房</button>
 <button class="vbtn" data-view="pool">庭院</button>
 </div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -111,6 +112,7 @@ const terraceLight=new THREE.PointLight(0xffdfae,0,9,2);terraceLight.position.se
 const poolLight=new THREE.PointLight(0x7fd4e8,0,8,2);poolLight.position.set(-3.9,.7,1.9);scene.add(poolLight);
 const pitLight=new THREE.PointLight(0xffa050,0,6,2);pitLight.position.set(-.6,.8,3.1);scene.add(pitLight);
 const petLight=new THREE.PointLight(0xffe2c0,0,3.4,2);scene.add(petLight);
+const kitchenLight=new THREE.PointLight(0xffd9a6,0,8,2);kitchenLight.position.set(2.9,2.45,-2.7);scene.add(kitchenLight);
 
 /* 光晕 / 光池 / 夜晚发光材质注册表 */
 const glowTexC=document.createElement('canvas');glowTexC.width=glowTexC.height=128;
@@ -461,7 +463,6 @@ function glassRailing(x,y,z,len,ry=0){
   villa.add(box(9.3,.3,5.2,blackTrim,.85,3.38,-2.5));                 /* 二层楼板挑檐 */
   /* 一层前玻璃：右段整面，左中段切开看餐厅 */
   glassWall(3.55,1.74,-.28,2.9,2.95,0,3);
-  interiorRoom(3.55,1.74,-.34,2.85,2.9,'reading');
   glassWall(-3.55,1.74,-.28,1.15,2.95,0,1);
   /* 二层体块（错落退台） */
   villa.add(box(6.4,2.9,.24,blackWall,1.95,4.98,-4.68));
@@ -723,15 +724,8 @@ function makeFlame(x,y,z,s=1){
   const pbulb=nightMat(new THREE.MeshStandardMaterial({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:0}),3);
   const pb=sph(.07,pbulb,0,2.36,0);pb.castShadow=false;pend.add(pb);
   addGlow(-.9,2.36,-2.35,1.9,.85);addPool(-.9,.34,-2.35,1.9,1.1,.5);
-  dining.add(box(2.6,.95,.62,M(0x35322f,.6),.9,.78,-4.12));
-  dining.add(box(2.7,.07,.7,new THREE.MeshStandardMaterial({map:marbleTex,roughness:.3}),.9,1.29,-4.12));
-  dining.add(box(1.5,.75,.4,blackTrim,.9,2.35,-4.3));
-  const hoodGlow=nightMat(new THREE.MeshStandardMaterial({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:0}),2.6);
-  const hg=box(1.3,.03,.3,hoodGlow,.9,1.96,-4.18);hg.castShadow=false;dining.add(hg);
-  addGlow(.9,1.9,-4.05,1.5,.7);
-  dining.add(hydrangea(1.75,.3,-3.6,.8));
   /* 琴叶榕 */
-  const fig=new THREE.Group();fig.position.set(1.55,.3,-1.35);dining.add(fig);
+  const fig=new THREE.Group();fig.position.set(4.58,.3,-.82);dining.add(fig);
   fig.add(cyl(.26,.2,.44,M(0x5d6066,.8),0,.22,0,20));
   fig.add(tube([[0,.4,0],[.05,1.1,.02],[0,1.75,0]],.035,trunkM,12));
   for(let i=0;i<34;i++){const a=rnd()*6.28,y=1.05+rnd()*.95,r=.14+rnd()*.34;
@@ -739,6 +733,169 @@ function makeFlame(x,y,z,s=1){
     lf.scale.set(1.15,.32,.85);lf.rotation.set(rnd()*.8,a,rnd()*.5);fig.add(lf);}
   addAO(dining,-.9,.335,-2.35,2.1,1.15,.45);
   addPool(-3.6,.34,-2.8,1.25,1.05,.5,0xffb37a);
+}
+
+
+/* ---------------- 厨房（餐厅相邻 · 深色橱柜 + 岩板岛台 + 酒架） ---------------- */
+const kitchen=new THREE.Group();world.add(kitchen);
+let islandGroup,stoveGroup,coffeeGroup,fridgeGroup;
+{
+  const cabM=M(0x2f2d30,.55),cabDoorM=M(0x373439,.5),counterM=new THREE.MeshStandardMaterial({map:marbleTex,roughness:.24});
+  const steelM=M(0x9aa0a6,.3,.85),leatherM=M(0x8a5f43,.72);
+  /* 地面延伸 + 深色后墙 */
+  kitchen.add(box(3.25,.06,4.2,new THREE.MeshStandardMaterial({map:deckTex,roughness:.55}),3.55,.27,-2.5));
+  kitchen.add(box(3.25,2.95,.1,M(0x2e2c30,.85),3.55,1.77,-4.5));
+  for(let i=0;i<5;i++)kitchen.add(box(.05,2.95,.05,M(0x3d3a3e,.8),2.25+i*.72,1.77,-4.43));
+  /* 地柜到顶组合：地柜 + 台面 + 背板 + 吊柜 */
+  const cabX0=1.18,cabX1=4.32,cabW=cabX1-cabX0,cabCx=(cabX0+cabX1)/2;
+  kitchen.add(box(cabW,.9,.62,cabM,cabCx,.75,-4.16));
+  kitchen.add(box(cabW,.1,.56,M(0x1e1c1f,.7),cabCx,.35,-4.19)); /* 踢脚 */
+  for(let i=0;i<5;i++){const dx=cabX0+cabW*(i+.5)/5;
+    const door=RB(cabW/5-.07,.72,.045,.02,cabDoorM);door.position.set(dx,.78,-3.835);kitchen.add(door);
+    const inner=RB(cabW/5-.2,.56,.02,.015,M(0x2b292e,.55));inner.position.set(dx,.78,-3.805);kitchen.add(inner);
+    const hd=cyl(.013,.013,.3,brass,dx,1.08,-3.78,10);hd.rotation.z=Math.PI/2;kitchen.add(hd);}
+  kitchen.add(box(cabW+.08,.07,.7,counterM,cabCx,1.235,-4.14)); /* 岩板台面 */
+  const splash=box(cabW,.78,.04,counterM,cabCx,1.66,-4.46);kitchen.add(splash);
+  /* 吊柜（左段到顶，右段留油烟机） */
+  kitchen.add(box(1.95,1.12,.4,cabM,2.16,2.66,-4.28));
+  for(let i=0;i<3;i++){const dx=1.52+i*.64;
+    const door=RB(.56,.96,.04,.02,cabDoorM);door.position.set(dx,2.66,-4.06);kitchen.add(door);
+    const hd=cyl(.012,.012,.24,brass,dx,2.24,-4.02,10);hd.rotation.z=Math.PI/2;kitchen.add(hd);}
+  const stripM=nightMat(new THREE.MeshStandardMaterial({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:0}),3);
+  const strip=box(1.9,.025,.05,stripM,2.16,2.09,-4.12);strip.castShadow=false;kitchen.add(strip);
+  addGlow(2.16,1.95,-3.95,1.7,.65);addPool(2.16,1.3,-3.95,1.15,.42,.5);
+  /* 油烟机 */
+  const hood=new THREE.Group();hood.position.set(3.72,0,-4.22);kitchen.add(hood);
+  hood.add(box(.62,1.0,.42,blackTrim,0,2.72,0));
+  const canopy=cyl(.16,.52,.42,blackTrim,0,2.02,0,4);canopy.rotation.y=Math.PI/4;canopy.scale.z=.72;hood.add(canopy);
+  hood.add(box(.95,.05,.58,darkMetal,0,1.82,.02));
+  const hoodStrip=box(.8,.025,.4,stripM,0,1.79,.02);hoodStrip.castShadow=false;hood.add(hoodStrip);
+  addGlow(3.72,1.72,-4.0,1.35,.7);
+  /* 灶台 + 锅具 + 烤箱 */
+  stoveGroup=new THREE.Group();stoveGroup.position.set(3.72,0,-4.14);kitchen.add(stoveGroup);
+  stoveGroup.add(box(.86,.025,.56,M(0x141416,.25,.4),0,1.285,0));
+  for(const [bx,bz,br] of [[-.22,-.14,.11],[.22,-.14,.09],[-.22,.15,.085],[.22,.15,.12]]){
+    const ring=cyl(br,br,.012,M(0x2c2c30,.4,.5),bx,1.305,bz,22);stoveGroup.add(ring);
+    const glowRing=nightMat(new THREE.MeshStandardMaterial({color:0x662211,emissive:0xff5a26,emissiveIntensity:0}),1.1);
+    const gr=cyl(br*.62,br*.62,.014,glowRing,bx,1.307,bz,20);gr.castShadow=false;stoveGroup.add(gr);}
+  const pot=new THREE.Group();pot.position.set(.22,1.31,.15);stoveGroup.add(pot);
+  pot.add(cyl(.145,.13,.17,steelM,0,.085,0,24));
+  pot.add(cyl(.15,.15,.025,steelM,0,.185,0,24));
+  pot.add(sph(.032,blackTrim,0,.215,0));
+  for(const sx of [-1,1]){const h=cyl(.014,.014,.1,blackTrim,sx*.17,.12,0,8);h.rotation.z=Math.PI/2;pot.add(h);}
+  const pan=new THREE.Group();pan.position.set(-.22,1.31,-.14);stoveGroup.add(pan);
+  pan.add(cyl(.14,.115,.045,M(0x242426,.45,.6),0,.025,0,24));
+  const ph=cyl(.016,.016,.26,blackTrim,-.24,.05,0,8);ph.rotation.z=Math.PI/2.15;pan.add(ph);
+  for(let i=0;i<5;i++){const egg=sph(.032,M(0xf2c14e,.6),(rnd()-.5)*.13,.055,(rnd()-.5)*.13);
+    egg.scale.y=.45;pan.add(egg);}
+  const oven=box(.8,.62,.04,M(0x19191c,.3,.5),0,.72,.29);stoveGroup.add(oven);
+  const ovenGlass=box(.64,.42,.02,new THREE.MeshPhysicalMaterial({color:0x2a2e36,roughness:.12,metalness:.3,
+    emissive:0xff8a3c,emissiveIntensity:.12}),0,.7,.315);stoveGroup.add(ovenGlass);
+  const ovenHd=cyl(.016,.016,.72,chromeM,0,1.06,.34,10);ovenHd.rotation.z=Math.PI/2;stoveGroup.add(ovenHd);
+  for(let i=0;i<4;i++){const knob=cyl(.026,.026,.035,brass,-.27+i*.18,1.14,.32,14);
+    knob.rotation.x=Math.PI/2;stoveGroup.add(knob);}
+  /* 水槽 + 黄铜龙头 */
+  const sink=new THREE.Group();sink.position.set(2.42,0,-4.14);kitchen.add(sink);
+  sink.add(box(.72,.03,.46,steelM,0,1.272,0));
+  sink.add(box(.62,.16,.37,M(0x565c62,.4,.7),0,1.19,0));
+  sink.add(box(.56,.02,.31,M(0x7d94a4,.25,.4),0,1.262,0));
+  sink.add(cyl(.035,.045,.07,brass,0,1.31,-.3,14));
+  sink.add(tube([[0,1.33,-.3],[0,1.62,-.3],[0,1.68,-.12],[0,1.56,-.02]],.021,brass,20));
+  sink.add(cyl(.026,.03,.07,brass,0,1.53,-.02,12));
+  const lever=cyl(.011,.011,.17,brass,.1,1.42,-.3,8);lever.rotation.z=-.7;sink.add(lever);
+  sink.add(cyl(.055,.04,.1,ceramic,.48,1.32,.1,14));
+  /* 咖啡机 */
+  coffeeGroup=new THREE.Group();coffeeGroup.position.set(1.48,1.27,-4.22);kitchen.add(coffeeGroup);
+  const cbody=RB(.34,.44,.4,.05,M(0x333136,.4,.55));cbody.position.y=.22;coffeeGroup.add(cbody);
+  coffeeGroup.add(box(.3,.06,.34,blackTrim,0,.47,0));
+  coffeeGroup.add(box(.26,.16,.05,steelM,0,.3,.19));
+  coffeeGroup.add(cyl(.045,.045,.06,blackTrim,0,.2,.21,14));
+  const pf=cyl(.013,.013,.2,darkWood,.15,.18,.21,8);pf.rotation.z=Math.PI/2.3;coffeeGroup.add(pf);
+  coffeeGroup.add(box(.3,.025,.3,steelM,0,.015,.05));
+  coffeeGroup.add(cyl(.045,.035,.07,ceramic,0,.06,.14,16));
+  const wand=cyl(.008,.008,.24,chromeM,-.2,.16,.14,8);wand.rotation.z=.5;coffeeGroup.add(wand);
+  coffeeGroup.add(cyl(.05,.04,.11,steelM,-.24,.06,.2,14));
+  const cbtn=nightMat(new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffbe78,emissiveIntensity:0}),2.4);
+  const cb=sph(.016,cbtn,.1,.42,.205);cb.castShadow=false;coffeeGroup.add(cb);
+  /* 双开冰箱 */
+  fridgeGroup=new THREE.Group();fridgeGroup.position.set(4.68,.3,-4.08);kitchen.add(fridgeGroup);
+  const fbody=RB(.74,2.05,.68,.04,M(0x3a3d42,.32,.75));fbody.position.y=1.03;fridgeGroup.add(fbody);
+  fridgeGroup.add(box(.018,1.5,.02,blackTrim,0,1.28,.35));
+  fridgeGroup.add(box(.7,.018,.02,blackTrim,0,.52,.35));
+  for(const sx of [-1,1]){const fh=cyl(.014,.014,.62,chromeM,sx*.07,1.32,.38,10);fridgeGroup.add(fh);}
+  fridgeGroup.add(box(.16,.3,.025,M(0x1c1e22,.4,.5),-.2,1.32,.35));
+  const fscr=nightMat(new THREE.MeshStandardMaterial({color:0xbfe0ea,emissive:0x8fc8dc,emissiveIntensity:0}),1.2);
+  const fs=box(.1,.16,.012,fscr,-.2,1.42,.365);fs.castShadow=false;fridgeGroup.add(fs);
+  addAO(kitchen,4.68,.335,-3.95,.5,.5,.4);
+  /* 岛台：岩板瀑布边 + 木格栅正面 */
+  islandGroup=new THREE.Group();islandGroup.position.set(2.92,.3,-2.08);kitchen.add(islandGroup);
+  islandGroup.add(box(2.3,.84,.86,cabM,0,.45,0));
+  for(let i=0;i<13;i++)islandGroup.add(box(.055,.76,.03,walnut,-1.02+i*.17,.45,.445));
+  islandGroup.add(box(2.52,.07,1.06,counterM,0,.915,0));
+  for(const sx of [-1,1])islandGroup.add(box(.07,.88,1.06,counterM,sx*1.225,.46,0));
+  islandGroup.add(box(2.3,.08,.8,M(0x1e1c1f,.7),0,.04,0));
+  const islStrip=box(2.3,.02,.03,stripM,0,.865,.47);islStrip.castShadow=false;islandGroup.add(islStrip);
+  addPool(2.92,.345,-1.42,1.45,.5,.42);
+  /* 岛台小件：水果碗 / 砧板 / 食谱 / 花瓶 */
+  const bowl=cyl(.21,.11,.1,ceramic,-.78,1.0,.08,22);islandGroup.add(bowl);
+  const fruitCols=[0xe8913c,0xc94f42,0xa8b95c,0xe8b13c,0xc94f42];
+  for(let i=0;i<6;i++){const a=i/6*6.28;
+    islandGroup.add(sph(.055,M(fruitCols[i%5],.55),-.78+Math.cos(a)*.1,1.06+(i===5?.07:0),.08+Math.sin(a)*.1));}
+  const board=RB(.52,.03,.34,.015,M(0xc8a878,.8));board.position.set(.18,.965,-.12);board.rotation.y=.18;islandGroup.add(board);
+  for(let i=0;i<3;i++){const tom=sph(.045,M(0xc94f42,.5),.08+i*.11,1.02,-.16+(i%2)*.09);islandGroup.add(tom);
+    islandGroup.add(sph(.018,leafM,.08+i*.11,1.065,-.16+(i%2)*.09));}
+  const bread=RB(.3,.11,.15,.05,M(0xd9a86a,.9));bread.position.set(.42,1.03,.14);bread.rotation.y=-.3;islandGroup.add(bread);
+  const knife=box(.2,.012,.035,chromeM,.3,.985,-.28);knife.rotation.y=.5;islandGroup.add(knife);
+  const bookStand=new THREE.Group();bookStand.position.set(.92,.95,-.18);bookStand.rotation.y=-.35;islandGroup.add(bookStand);
+  const bk1=RB(.3,.4,.03,.01,cream);bk1.position.set(-.08,.19,0);bk1.rotation.z=.1;bk1.rotation.x=-.28;bookStand.add(bk1);
+  const bk2=RB(.3,.4,.03,.01,M(0xe9dfca,.95));bk2.position.set(.09,.19,.01);bk2.rotation.z=-.1;bk2.rotation.x=-.28;bookStand.add(bk2);
+  islandGroup.add(hydrangea(.95,.95,.28,.62,false));
+  /* 吧凳 x3 */
+  for(const sx of [-.78,0,.78]){
+    const stool=new THREE.Group();stool.position.set(2.92+sx,.3,-1.28);kitchen.add(stool);
+    const seat=RB(.46,.09,.44,.04,leatherM);seat.position.y=.66;stool.add(seat);
+    const back=RB(.44,.3,.07,.035,leatherM);back.position.set(0,.9,.2);back.rotation.x=.12;stool.add(back);
+    for(const lx of [-.18,.18])for(const lz of [-.16,.16]){
+      const leg=cyl(.016,.013,.66,darkMetal,lx,.33,lz,8);
+      leg.rotation.z=lx>0?.06:-.06;leg.rotation.x=lz>0?-.06:.06;stool.add(leg);}
+    const foot=cyl(.012,.012,.4,brass,0,.22,-.19,8);foot.rotation.z=Math.PI/2;stool.add(foot);
+    addAO(kitchen,2.92+sx,.335,-1.28,.3,.3,.38);}
+  /* 三吊灯 */
+  for(const sx of [-.78,0,.78]){
+    const px=2.92+sx;
+    kitchen.add(cyl(.011,.011,.62,blackTrim,px,2.92,-2.08,8));
+    const sh=cyl(.07,.19,.22,blackTrim,px,2.52,-2.08,24);kitchen.add(sh);
+    const dif=cyl(.16,.175,.02,lampShadeM,px,2.42,-2.08,24);dif.castShadow=false;kitchen.add(dif);
+    const bl=nightMat(new THREE.MeshStandardMaterial({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:0}),3);
+    const bb=sph(.045,bl,px,2.4,-2.08);bb.castShadow=false;kitchen.add(bb);
+    addGlow(px,2.4,-2.08,1.15,.8);}
+  addPool(2.92,1.28,-2.08,1.55,.72,.52);
+  addAO(kitchen,2.92,.335,-2.08,1.5,.75,.45);
+  /* 开放酒架（右墙） */
+  const shelf=new THREE.Group();shelf.position.set(4.9,.3,-2.55);shelf.rotation.y=-Math.PI/2;kitchen.add(shelf);
+  for(const sx of [-.62,.62])shelf.add(box(.05,2.1,.34,darkWood,sx,1.35,0));
+  const bottleCols=[0x3c4a3a,0x5a2e2e,0x2e3a4a,0x6e5636,0x443a52];
+  for(let lv=0;lv<4;lv++){const sy=.55+lv*.52;
+    shelf.add(box(1.3,.045,.36,walnut,0,sy,0));
+    const sl=box(1.2,.018,.03,stripM,0,sy-.035,.16);sl.castShadow=false;shelf.add(sl);
+    if(lv<2){for(let i=0;i<6;i++){const bx=-.5+i*.2;
+      const bot=cyl(.042,.046,.3,M(bottleCols[(i+lv)%5],.25,.2),bx,sy+.18,0,14);shelf.add(bot);
+      shelf.add(cyl(.014,.03,.13,M(bottleCols[(i+lv)%5],.25,.2),bx,sy+.39,0,10));
+      shelf.add(box(.05,.09,.012,cream,bx,sy+.17,.047));}}
+    else if(lv===2){for(let i=0;i<5;i++){const gx=-.48+i*.24;
+      shelf.add(cyl(.008,.008,.09,glassMat,gx,sy+.07,0,8));
+      const cup=sph(.045,glassMat,gx,sy+.16,0);cup.scale.y=1.25;cup.castShadow=false;shelf.add(cup);}
+      shelf.add(cyl(.09,.07,.16,ceramic,.52,sy+.1,0,16));}
+    else{let bx=-.55;const cols=[0x8a4f42,0x44586e,0x6e7a52,0xb08d57,0xd9cbb6];
+      while(bx<.35){const bw=.05+rnd()*.04,bh=.28+rnd()*.1;
+        shelf.add(box(bw,bh,.22,M(cols[(rnd()*5)|0],.85),bx+bw/2,sy+.02+bh/2,0));bx+=bw+.015;}
+      shelf.add(hydrangea(.5,sy+.02,0,.5,false));}}
+  addGlow(4.72,1.9,-2.55,1.5,.5);
+  /* 台面小件：调料瓶 / 纸巾 / 小绿植 */
+  for(let i=0;i<3;i++){kitchen.add(cyl(.032,.032,.15,M([0xb08d57,0x8a4f42,0x5a7a4c][i],.4),3.08+i*.11,1.345,-4.36,12));
+    kitchen.add(cyl(.02,.02,.035,blackTrim,3.08+i*.11,1.44,-4.36,10));}
+  kitchen.add(cyl(.07,.055,.14,ceramic,1.95,1.34,-4.34,14));
+  const herb=sph(.085,leafM2,1.95,1.47,-4.34);herb.scale.y=.8;kitchen.add(herb);
 }
 
 /* ---------------- 庭院泳池 + 台阶灯带 + 户外沙发火盆 ---------------- */
@@ -910,11 +1067,13 @@ const plumbob=new THREE.Group();world.add(plumbob);
 }
 const petAO=addAO(world,0,.215,0,.34,.34,.45);
 /* 路径：露台 -> 台阶 -> 泳池边 -> 火盆 -> 前院 [x,z,y] */
-const pathPts=[[4.6,1.2,.2],[3.2,3.35,.2],[.6,3.4,.2],[-1.55,3.55,.14],
-               [-1.7,2.2,0],[-1.85,.6,0],[-.2,.35,0],[.9,3.9,0],[3.4,4.35,0]];
-const greetAt={1:'今晚星星好多',4:'泳池边风好舒服',7:'糯糯，回来啦',8:'樱花落在你头发上了'};
-let petSeg=1,petT=.4,petDir=1,petPause=2.4,petHop=0,petHeading=-.3;
-pet.position.set(3.9,.2,2.6);
+const pathPts=[[3.0,-.78,.3],[1.15,-.85,.3],[-.7,-.85,.3],[-1.9,.7,.2],[.6,3.4,.2],
+               [-1.55,3.55,.14],[-1.7,2.2,0],[-1.85,.6,0],[-.2,.35,0],[.9,3.9,0],
+               [3.4,4.35,0],[3.2,3.35,.2],[4.6,1.2,.2]];
+const greetAt={0:'今天想吃什么，我来做',2:'饭马上就好，先坐',5:'泳池边风好舒服',
+               9:'糯糯，回来啦',10:'樱花落在你头发上了',12:'今晚星星好多'};
+let petSeg=0,petT=0,petDir=1,petPause=2.4,petHop=0,petHeading=-.3;
+pet.position.set(3.0,.3,-.78);
 if(qs.get('still'))petPause=1e9;
 function updatePet(dt,t){
   if(petHop>0)petHop=Math.max(0,petHop-dt*2.2);
@@ -949,7 +1108,7 @@ function updatePet(dt,t){
   pet.rotation.z=Math.sin(t*7.5)*.022;
   petAO.position.set(x,y+.015,z);
 }
-pet.userData.baseY=.2;
+pet.userData.baseY=.3;
 
 /* ---------------- 气泡 / 想法 / 菜单 / 粒子 ---------------- */
 const bubbleEl=document.getElementById('bubble');
@@ -1043,6 +1202,7 @@ function applyMode(dt,t){
   fireLight.intensity=nightK*5.4*flick+ (fireOn?.7:0);
   pitLight.intensity=nightK*4.2*flick+(fireOn?.5:0);
   dineLight.intensity=nightK*6;
+  kitchenLight.intensity=nightK*6.5;
   terraceLight.intensity=nightK*4.4;
   poolLight.intensity=nightK*2.5;
   petLight.intensity=1+nightK*2.2;
@@ -1060,6 +1220,7 @@ const views={
   full:   {target:new THREE.Vector3(-.15,2.05,-.3),az:.12,pol:1.1,r:17.9},
   terrace:{target:new THREE.Vector3(2.25,1.05,1.5),az:.3,pol:1.1,r:8.5},
   dining: {target:new THREE.Vector3(-1.9,1.05,-2.65),az:-.06,pol:1.18,r:6.4},
+  kitchen:{target:new THREE.Vector3(2.8,1.3,-2.95),az:.24,pol:1.26,r:6.1},
   pool:   {target:new THREE.Vector3(-2.9,.65,1.8),az:.16,pol:1.12,r:10.2},
 };
 const cam={target:views.full.target.clone(),az:views.full.az,pol:views.full.pol,r:views.full.r};
@@ -1128,6 +1289,24 @@ tagClick(fireplaceGroup,()=>{
   showBubble(fireOn?'壁炉点起来啦，暖和了':'壁炉熄啦',fireplaceGroup);
   if(fireOn)spawnParticles(new THREE.Vector3(-3.7,1.4,-2.8),'♨','#e8a05c',6);
   chime(fireOn?[659,880]:[880,659]);});
+tagClick(islandGroup,()=>showMenu('岛台',[
+  ['做点吃的',()=>{petPause=Math.max(petPause,3);setThought('♨',4);showBubble('今天想吃什么，我来做',pet);
+    spawnParticles(new THREE.Vector3(2.92,1.5,-2.08),'♨','#e8a05c',6);chime([659,880,1046]);}],
+  ['拿个水果',()=>{setThought('♥',4);showBubble('这个苹果最甜，给你',pet);}],
+]));
+tagClick(stoveGroup,()=>showMenu('灶台',[
+  ['煎个蛋',()=>{petPause=Math.max(petPause,3);setThought('♨',4);showBubble('蛋要几分熟，我记着',pet);
+    spawnParticles(new THREE.Vector3(3.72,1.7,-4.1),'♨','#e8a05c',6);}],
+  ['煲个汤',()=>{setThought('♥',4);showBubble('汤慢慢煲，陪你等',pet);}],
+]));
+tagClick(coffeeGroup,()=>showMenu('咖啡机',[
+  ['煮咖啡',()=>{petPause=Math.max(petPause,3);setThought('♪',4);showBubble('拿铁，少糖，对吗',pet);
+    spawnParticles(new THREE.Vector3(1.48,1.85,-4.1),'♨','#c8a878',5);chime([784,988]);}],
+]));
+tagClick(fridgeGroup,()=>showMenu('冰箱',[
+  ['看看有什么',()=>{setThought('✦',4);showBubble('有你爱吃的草莓蛋糕',pet);}],
+  ['拿瓶饮料',()=>{setThought('♪',4);showBubble('冰的，慢点喝',pet);}],
+]));
 tagClick(poolGroup,()=>showMenu('泳池',[
   ['玩玩水',()=>{setThought('♪',4);showBubble('水温刚好，我陪你',pet);
     spawnParticles(new THREE.Vector3(-4.05,1.0,1.75),'✦','#7fc8dc',9);chime([784,988,1175]);}],
