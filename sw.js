@@ -4,10 +4,10 @@
 // - HTML/导航/version.txt 一律 no-store 网络优先，绝不吃 HTTP 缓存的旧页；
 // - 只缓存核心小文件 + index/starlit 兜底，大图/媒体不进缓存防爆配额；
 // - 版本化缓存名，激活清全部旧缓存，skipWaiting + clients.claim 立即接管。
-const VERSION = '20261221-emboss1';
+const VERSION = '20261222-villa1';
 const CACHE = 'zephyr-pwa-' + VERSION;
 const CORE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
-const HTML_PATHS = ['/', '/index.html', '/starlit-tree.html'];
+const HTML_PATHS = ['/', '/index.html', '/starlit-tree.html', '/world-villa.html'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -52,12 +52,12 @@ self.addEventListener('fetch', (e) => {
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            const key = url.pathname.endsWith('/starlit-tree.html') ? './starlit-tree.html' : './index.html';
+            const key = url.pathname.endsWith('/starlit-tree.html') ? './starlit-tree.html' : url.pathname.endsWith('/world-villa.html') ? './world-villa.html' : './index.html';
             caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(url.pathname.endsWith('/starlit-tree.html') ? './starlit-tree.html' : './index.html', { ignoreSearch: true })
+        .catch(() => caches.match(url.pathname.endsWith('/starlit-tree.html') ? './starlit-tree.html' : url.pathname.endsWith('/world-villa.html') ? './world-villa.html' : './index.html', { ignoreSearch: true })
           .then((hit) => hit || caches.match(req, { ignoreSearch: true })))
     );
     return;
