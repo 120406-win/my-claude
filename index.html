@@ -1768,6 +1768,45 @@
 .qm-person input{flex:1}
 @media (prefers-reduced-motion:reduce){.qm-coverwrap{transition:none}}
   </style>
+
+<style>
+/* ══ 小机播客：深夜电台纸感，自己的视觉语言；背景跟随主题 ══ */
+#podcastPage .pod-nav{display:flex;gap:8px;padding:10px 16px 4px;position:relative;z-index:1}
+#podcastPage .pod-navbtn{flex:1;padding:9px 0;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:13px;cursor:pointer}
+#podcastPage .pod-navbtn.on{background:var(--accent);color:#fff;border-color:transparent}
+#podcastPage[data-pod-tab="search"] [data-pod-pane]:not([data-pod-pane~="search"]),
+#podcastPage[data-pod-tab="subs"] [data-pod-pane]:not([data-pod-pane~="subs"]),
+#podcastPage[data-pod-tab="eps"] [data-pod-pane]:not([data-pod-pane~="eps"]),
+#podcastPage[data-pod-tab="play"] [data-pod-pane]:not([data-pod-pane~="play"]){display:none!important}
+#podcastPage .pod-search{display:flex;gap:8px;margin-bottom:14px}
+#podcastPage .pod-search input{flex:1;min-width:0;padding:12px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:14px;outline:none}
+#podcastPage .pod-searchbtn{padding:12px 20px;border-radius:999px;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+#podcastPage .pod-show{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;border-radius:20px;background:var(--surface);border:1px solid var(--border);cursor:pointer}
+#podcastPage .pod-art{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none;background:var(--accent)}
+#podcastPage .pod-art.big{width:72px;height:72px;border-radius:18px}
+#podcastPage .pod-artword{display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700}
+#podcastPage .pod-showmain{flex:1;min-width:0}
+#podcastPage .pod-showname{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#podcastPage .pod-showsub{font-size:12px;color:var(--text-pale);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#podcastPage .pod-chip{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:inherit;font-size:12px;cursor:pointer}
+#podcastPage .pod-ep{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:8px;border-radius:16px;background:var(--surface);border:1px solid var(--border);cursor:pointer}
+#podcastPage .pod-epmain{flex:1;min-width:0}
+#podcastPage .pod-eptitle{font-size:14px;color:var(--text);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#podcastPage .pod-playdot{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+#podcastPage .pod-empty{text-align:center;color:var(--text-pale);font-size:13px;padding:36px 0}
+#podcastPage .pod-epshead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+#podcastPage .pod-nowcard{padding:22px 18px;border-radius:26px;background:var(--surface);border:1px solid var(--border);text-align:center;margin-bottom:16px}
+#podcastPage .pod-nowart{width:150px;height:150px;border-radius:24px;object-fit:cover;margin:0 auto 16px;display:block;box-shadow:0 16px 36px rgba(0,0,0,.18)}
+#podcastPage .pod-nowtitle{font-size:16px;font-weight:700;color:var(--text);line-height:1.5}
+#podcastPage .pod-nowmeta{font-size:12px;color:var(--text-pale);margin-top:6px}
+#podcastPage .pod-prog{height:5px;border-radius:99px;background:var(--border);margin:20px 4px 8px;overflow:hidden}
+#podcastPage .pod-progfill{height:100%;width:0;background:var(--accent);border-radius:99px}
+#podcastPage .pod-times{display:flex;justify-content:space-between;font-size:11px;color:var(--text-pale);padding:0 4px}
+#podcastPage .pod-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
+#podcastPage .pod-ctl{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);font-size:12px;font-family:inherit;cursor:pointer}
+#podcastPage .pod-play{width:66px;height:66px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:20px;cursor:pointer}
+#podcastPage .pod-sect{font-size:14px;font-weight:700;color:var(--text);margin:18px 2px 10px}
+</style>
 </head>
 <body>
 
@@ -2028,6 +2067,9 @@
     </div>
     <div class="nav-item" style="display:none" id="nav-watchlist" onclick="navTo('watchlist')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10.3 9.3l4.7 2.7-4.7 2.7z"/></svg></span> Watchlist
+    </div>
+    <div class="nav-item" id="nav-podcast" onclick="navTo('podcast')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span> 播客
     </div>
     <div class="nav-item" id="nav-reading" onclick="navTo('reading')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> Reading
@@ -3543,6 +3585,53 @@
       <label>气泡色</label><div class="qm-swatches" id="qmBubbleSw"></div>
       <div style="display:flex;gap:8px;margin-top:18px;"><button type="button" class="qm-chip" style="flex:1;padding:11px" onclick="qmResetCustom()">恢复默认</button><button type="button" class="qm-searchbtn" style="flex:1" onclick="qmCloseCustom()">好了</button></div>
     </div>
+  </div>
+</div>
+
+
+<!-- ══ PODCAST PAGE ══ -->
+<div class="settings-page" id="podcastPage" data-pod-tab="search">
+  <div class="settings-topbar">
+    <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
+    <div class="settings-topbar-title">播客</div>
+  </div>
+  <div class="pod-nav">
+    <button type="button" class="pod-navbtn on" data-pod-nav="search" onclick="podSwitchTab('search')">搜节目</button>
+    <button type="button" class="pod-navbtn" data-pod-nav="subs" onclick="podSwitchTab('subs')">订阅</button>
+    <button type="button" class="pod-navbtn" data-pod-nav="eps" onclick="podSwitchTab('eps')">单集</button>
+    <button type="button" class="pod-navbtn" data-pod-nav="play" onclick="podSwitchTab('play')">播放</button>
+  </div>
+  <div class="settings-body">
+    <div data-pod-pane="search">
+      <div class="pod-search">
+        <input id="podQ" type="text" placeholder="搜节目：节目名或关键词" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPodcast();}">
+        <button type="button" class="pod-searchbtn" onclick="searchPodcast()">搜</button>
+      </div>
+      <div id="podResults"><div class="pod-empty">搜个节目，或者让他在聊天里给你选一集</div></div>
+    </div>
+    <div data-pod-pane="subs"><div id="podSubs"></div></div>
+    <div data-pod-pane="eps">
+      <div class="pod-epshead" id="podEpsHead"></div>
+      <div id="podEps"><div class="pod-empty">先选一个节目</div></div>
+    </div>
+    <div data-pod-pane="play">
+      <div class="pod-nowcard">
+        <img class="pod-nowart" id="podNowArt" alt="" style="display:none">
+        <div class="pod-nowtitle" id="podNowTitle">还没选一集</div>
+        <div class="pod-nowmeta" id="podNowMeta">搜个节目，或者请他选一集</div>
+        <div class="pod-prog"><div class="pod-progfill" id="podProgFill"></div></div>
+        <div class="pod-times"><span id="podCur">0:00</span><span id="podDur">0:00</span></div>
+        <div class="pod-controls">
+          <button type="button" class="pod-ctl" onclick="podSeek(-15)">-15s</button>
+          <button type="button" class="pod-play" onclick="podTogglePlay()" aria-label="播放暂停"><span id="podPlayIcon">▶</span></button>
+          <button type="button" class="pod-ctl" onclick="podSeek(30)">+30s</button>
+        </div>
+        <button type="button" class="pod-chip" id="podRateBtn" style="margin-top:16px" onclick="podRate()">倍速 1x</button>
+      </div>
+      <div class="pod-sect">听过的</div>
+      <div id="podHistory"></div>
+    </div>
+    <audio id="podAudio" preload="none"></audio>
   </div>
 </div>
 
@@ -6653,6 +6742,7 @@ function navTo(page){
   document.getElementById('studioPage').classList.toggle('show', page==='studio');
   document.getElementById('dreamsPage').classList.toggle('show', page==='dreams');
   document.getElementById('musicPage').classList.toggle('show', page==='music');
+  document.getElementById('podcastPage').classList.toggle('show', page==='podcast');
   document.getElementById('watchlistPage').classList.toggle('show', page==='watchlist');
   document.getElementById('cinemaPage').classList.toggle('show', page==='cinema');
   document.getElementById('readingPage').classList.toggle('show', page==='reading');
@@ -6693,6 +6783,7 @@ function navTo(page){
   if(page==='studio') renderStudioProjects();
   if(page==='dreams') renderDreams();
   if(page==='music') renderMusic();
+  if(page==='podcast') renderPodcast();
   if(page==='watchlist') renderWatchlist();
   if(page==='cinema'){ renderCinema(); renderFilmNotes(); }
   if(page==='reading') renderReading();
@@ -22538,6 +22629,170 @@ function initFourFeatures(){
   document.addEventListener('visibilitychange', () => { if(!document.hidden) pollCallIntents(); });
 }
 
+// ══ 小机播客：搜节目、读 RSS 选集、网页内播放；他也能选集放给她听 ══
+const podState = { tab:'search', shows:[], show:null, eps:[], now:null, playing:false };
+function loadPodcast(){ try{ const o = JSON.parse(localStorage.getItem('z_podcast') || '{}'); return { subs: Array.isArray(o.subs)?o.subs:[], history: Array.isArray(o.history)?o.history:[], now: o.now||null }; }catch(e){ return { subs:[], history:[], now:null }; } }
+function storePodcast(o){ try{ localStorage.setItem('z_podcast', JSON.stringify(o)); }catch(e){} }
+function podFmtDur(d){
+  if(!d) return '';
+  if(/^\d+$/.test(String(d))){ const s=+d; return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  return String(d);
+}
+function podFmtDate(d){ const t=Date.parse(d||''); if(isNaN(t)) return ''; const x=new Date(t); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function podSwitchTab(tab){
+  podState.tab = tab;
+  const page = document.getElementById('podcastPage'); if(page) page.dataset.podTab = tab;
+  document.querySelectorAll('[data-pod-nav]').forEach(b=>b.classList.toggle('on', b.dataset.podNav===tab));
+  if(tab==='subs') renderPodSubs();
+  if(tab==='play') renderPodNow();
+}
+function renderPodcast(){ renderPodSubs(); renderPodNow(); }
+async function searchPodcast(){
+  const q = (document.getElementById('podQ').value||'').trim(); if(!q) return;
+  const box = document.getElementById('podResults');
+  box.innerHTML = '<div class="pod-empty">正在找节目…</div>';
+  try{
+    const out = await backendFetch('/podcast/search', { keywords:q, limit:20 });
+    podState.shows = out.shows || [];
+    if(!podState.shows.length){ box.innerHTML = '<div class="pod-empty">没搜到，换个名字试试</div>'; return; }
+    box.innerHTML = podState.shows.map((s,i)=>
+      '<div class="pod-show" onclick="openPodShow('+i+')">'
+      + (s.artwork ? '<img class="pod-art" src="'+escapeHtml(s.artwork)+'" alt="" loading="lazy">' : '<div class="pod-art pod-artword">'+escapeHtml((s.name||'播').slice(0,1))+'</div>')
+      + '<div class="pod-showmain"><div class="pod-showname">'+escapeHtml(s.name)+'</div>'
+      + '<div class="pod-showsub">'+escapeHtml(s.author||'')+(s.genre?' · '+escapeHtml(s.genre):'')+(s.episodes?' · '+s.episodes+' 期':'')+'</div></div>'
+      + '<button type="button" class="pod-chip" onclick="event.stopPropagation();togglePodSub('+i+')">'+(loadPodcast().subs.some(x=>x.feedUrl===s.feedUrl)?'已订阅':'订阅')+'</button>'
+      + '</div>').join('');
+  }catch(e){ box.innerHTML = '<div class="pod-empty">搜不了：'+escapeHtml(e.message||'连不上后端')+'</div>'; }
+}
+function togglePodSub(i){
+  const s = podState.shows[i]; if(!s) return;
+  const o = loadPodcast();
+  const at = o.subs.findIndex(x=>x.feedUrl===s.feedUrl);
+  if(at>=0) o.subs.splice(at,1); else o.subs.unshift({ name:s.name, author:s.author, artwork:s.artwork, feedUrl:s.feedUrl });
+  storePodcast(o); searchPodcastRefreshSubs(); renderPodSubs();
+}
+function searchPodcastRefreshSubs(){
+  document.querySelectorAll('#podResults .pod-show').forEach((el,i)=>{
+    const s = podState.shows[i]; if(!s) return;
+    const b = el.querySelector('.pod-chip'); if(b) b.textContent = loadPodcast().subs.some(x=>x.feedUrl===s.feedUrl) ? '已订阅' : '订阅';
+  });
+}
+async function openPodShow(i, fromSub){
+  const s = fromSub ? loadPodcast().subs[i] : podState.shows[i]; if(!s) return;
+  podState.show = s;
+  podSwitchTab('eps');
+  const head = document.getElementById('podEpsHead');
+  head.innerHTML = (s.artwork?'<img class="pod-art big" src="'+escapeHtml(s.artwork)+'" alt="">':'')
+    + '<div><div class="pod-showname">'+escapeHtml(s.name)+'</div><div class="pod-showsub">'+escapeHtml(s.author||'')+'</div></div>';
+  const box = document.getElementById('podEps');
+  box.innerHTML = '<div class="pod-empty">正在读单集…</div>';
+  try{
+    const out = await backendFetch('/podcast/feed', { feedUrl:s.feedUrl, limit:40 });
+    podState.eps = out.episodes || [];
+    if(!podState.eps.length){ box.innerHTML = '<div class="pod-empty">这个节目暂时没有能播的单集</div>'; return; }
+    box.innerHTML = podState.eps.map((e,j)=>
+      '<div class="pod-ep" onclick="playPodEp('+j+')">'
+      + '<div class="pod-epmain"><div class="pod-eptitle">'+escapeHtml(e.title)+'</div>'
+      + '<div class="pod-showsub">'+[podFmtDate(e.date), podFmtDur(e.dur)].filter(Boolean).join(' · ')+'</div></div>'
+      + '<span class="pod-playdot">▶</span></div>').join('');
+  }catch(e){ box.innerHTML = '<div class="pod-empty">读不了：'+escapeHtml(e.message||'')+'</div>'; }
+}
+function playPodEp(j){
+  const e = podState.eps[j]; if(!e) return;
+  podPlay({ showName: podState.show ? podState.show.name : '', title:e.title, audio:e.audio, artwork:e.artwork || (podState.show&&podState.show.artwork) || '', by:'her' });
+}
+function podPlay(now){
+  podState.now = now;
+  const o = loadPodcast(); o.now = now;
+  o.history = [{ showName:now.showName, title:now.title, audio:now.audio, artwork:now.artwork, by:now.by||'her', ts:Date.now() }]
+    .concat(o.history.filter(h=>h.audio!==now.audio)).slice(0,30);
+  storePodcast(o);
+  const a = document.getElementById('podAudio');
+  a.src = now.audio; a.play().catch(()=>{ showToast('这一集播不了，换一集试试'); });
+  podSwitchTab('play'); renderPodNow();
+}
+function renderPodNow(){
+  const o = loadPodcast();
+  const now = podState.now || o.now;
+  const t = document.getElementById('podNowTitle'), m = document.getElementById('podNowMeta'), img = document.getElementById('podNowArt');
+  if(!t) return;
+  if(now){
+    t.textContent = now.title;
+    m.textContent = (now.showName||'') + (now.by==='zephyr' ? ' · 他选的' : '');
+    if(now.artwork){ img.src = now.artwork; img.style.display=''; } else img.style.display='none';
+  } else { t.textContent = '还没选一集'; m.textContent = '搜个节目，或者请他选一集'; img.style.display='none'; }
+  const hist = document.getElementById('podHistory');
+  hist.innerHTML = o.history.length ? o.history.map((h,i)=>
+    '<div class="pod-ep" onclick="playPodHist('+i+')"><div class="pod-epmain"><div class="pod-eptitle">'+escapeHtml(h.title)+'</div>'
+    + '<div class="pod-showsub">'+escapeHtml(h.showName||'')+(h.by==='zephyr'?' · 他选的':'')+'</div></div><span class="pod-playdot">▶</span></div>').join('')
+    : '<div class="pod-empty">听过的会出现在这里</div>';
+}
+function playPodHist(i){ const h = loadPodcast().history[i]; if(h) podPlay(h); }
+function renderPodSubs(){
+  const box = document.getElementById('podSubs'); if(!box) return;
+  const subs = loadPodcast().subs;
+  box.innerHTML = subs.length ? subs.map((s,i)=>
+    '<div class="pod-show" onclick="openPodShow('+i+',true)">'
+    + (s.artwork ? '<img class="pod-art" src="'+escapeHtml(s.artwork)+'" alt="" loading="lazy">' : '<div class="pod-art pod-artword">'+escapeHtml((s.name||'播').slice(0,1))+'</div>')
+    + '<div class="pod-showmain"><div class="pod-showname">'+escapeHtml(s.name)+'</div><div class="pod-showsub">'+escapeHtml(s.author||'')+'</div></div>'
+    + '<button type="button" class="pod-chip" onclick="event.stopPropagation();removePodSub('+i+')">取订</button></div>').join('')
+    : '<div class="pod-empty">还没有订阅，搜个节目订上吧</div>';
+}
+function removePodSub(i){ const o=loadPodcast(); o.subs.splice(i,1); storePodcast(o); renderPodSubs(); }
+function podTogglePlay(){
+  const a = document.getElementById('podAudio');
+  if(!a.src){ const o=loadPodcast(); if(o.now) podPlay(o.now); return; }
+  if(a.paused) a.play().catch(()=>{}); else a.pause();
+}
+function podSeek(sec){ const a=document.getElementById('podAudio'); if(a.src) a.currentTime = Math.max(0, a.currentTime + sec); }
+function podRate(){
+  const a=document.getElementById('podAudio');
+  const rates=[1,1.25,1.5,2,0.75]; const i=rates.indexOf(a.playbackRate);
+  a.playbackRate = rates[(i+1)%rates.length];
+  document.getElementById('podRateBtn').textContent = '倍速 '+a.playbackRate+'x';
+}
+function initPodcast(){
+  const a = document.getElementById('podAudio'); if(!a) return;
+  const icon = document.getElementById('podPlayIcon');
+  a.addEventListener('play', ()=>{ podState.playing=true; if(icon) icon.textContent='❚❚'; });
+  a.addEventListener('pause', ()=>{ podState.playing=false; if(icon) icon.textContent='▶'; });
+  a.addEventListener('timeupdate', ()=>{
+    const cur=document.getElementById('podCur'), dur=document.getElementById('podDur'), bar=document.getElementById('podProgFill');
+    const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+    if(cur) cur.textContent=fmt(a.currentTime);
+    if(dur) dur.textContent=fmt(a.duration);
+    if(bar && a.duration) bar.style.width=(a.currentTime/a.duration*100)+'%';
+  });
+  a.addEventListener('error', ()=>{ if(a.src) showToast('这一集播不了，换一集试试'); });
+  registerPodcastTools();
+}
+function registerPodcastTools(){
+  if(typeof LOCAL_TOOLS === 'undefined') return;
+  const add = t => { if(!LOCAL_TOOLS.find(x => x.name === t.name)) LOCAL_TOOLS.push(t); };
+  add({ name:'search_podcast', group:'write', label:'搜播客',
+    description:'搜播客节目。想给糯糯找个节目、或者她让你选播客时先用这个看有哪些节目。返回节目名和作者。',
+    input_schema:{ type:'object', properties:{ keywords:{ type:'string', description:'节目名或关键词' } }, required:['keywords'] },
+    async run(input){
+      try{
+        const out = await backendFetch('/podcast/search', { keywords:String((input&&input.keywords)||''), limit:10 });
+        const shows = out.shows || [];
+        if(!shows.length) return '没搜到这个节目，换个关键词再试。';
+        return shows.map((s,i)=>(i+1)+'. 《'+s.name+'》'+(s.author?'（'+s.author+'）':'')+(s.episodes?' '+s.episodes+'期':'')).join('\n');
+      }catch(e){ return '播客搜索没通：'+(e.message||'连不上后端'); }
+    } });
+  add({ name:'play_podcast', group:'write', label:'放播客',
+    description:'真的在栖的播客页放一集播客给糯糯听。show 填节目名；episode 可填单集标题关键词定位某一集，不填就从这个节目里随机抽一集你来选。想陪她听、哄她睡、给她推荐一集时用，别用文字假装放了。',
+    input_schema:{ type:'object', properties:{ show:{ type:'string', description:'节目名' }, episode:{ type:'string', description:'可选：单集标题关键词' } }, required:['show'] },
+    async run(input){
+      try{
+        const out = await backendFetch('/podcast/pick', { show:String((input&&input.show)||''), episode:String((input&&input.episode)||'') });
+        if(!out.ok || !out.episode) return '没放成：'+(out.error||'没找到能播的单集');
+        podPlay({ showName: out.show.name, title: out.episode.title, audio: out.episode.audio, artwork: out.episode.artwork || out.show.artwork || '', by:'zephyr' });
+        return '已经在播客页放起来了：《'+out.show.name+'》「'+out.episode.title+'」。她打开播客页就能听，告诉她你选了这集、为什么。';
+      }catch(e){ return '没放成：'+(e.message||'连不上后端'); }
+    } });
+}
+
 // ══ 初始化 ══
 initSkills(); // 技能册首次初始化内置五册（只在 z_skills 不存在时，她改过的不覆盖）
 loadSettings();
@@ -22572,6 +22827,7 @@ initCallHeartbeatSel();
 initEnZhSel();
 initTtsEmotionSel();
 initFourFeatures();
+initPodcast();
 initLock(); // 必须放在初始化区：锁屏状态是后段才声明的 const，提前调用会让整个脚本在启动时崩掉
 applyHomeLight(); refreshHomeLightBtn(); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
 initDust(); refreshDustBtn(); // 星尘粒子：背景细尘缓漂（外观可关）
@@ -22584,7 +22840,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261222-world1';
+const APP_VERSION = '20261223-podcast1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
