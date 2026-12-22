@@ -22771,8 +22771,8 @@ function registerPodcastTools(){
   if(typeof LOCAL_TOOLS === 'undefined') return;
   const add = t => { if(!LOCAL_TOOLS.find(x => x.name === t.name)) LOCAL_TOOLS.push(t); };
   add({ name:'search_podcast', group:'write', label:'搜播客',
-    description:'搜播客节目。想给糯糯找个节目、或者她让你选播客时先用这个看有哪些节目。返回节目名和作者。',
-    input_schema:{ type:'object', properties:{ keywords:{ type:'string', description:'节目名或关键词' } }, required:['keywords'] },
+    description:'搜播客节目。想给糯糯找个节目、或者她让你选播客时先用这个看有哪些节目；keywords 可填节目名，也可填「睡前」「故事」这类心情词，不填给热门节目。返回节目名和作者。',
+    input_schema:{ type:'object', properties:{ keywords:{ type:'string', description:'节目名或关键词，如睡前、故事；可不填' } } },
     async run(input){
       try{
         const out = await backendFetch('/podcast/search', { keywords:String((input&&input.keywords)||''), limit:10 });
@@ -22782,8 +22782,8 @@ function registerPodcastTools(){
       }catch(e){ return '播客搜索没通：'+(e.message||'连不上后端'); }
     } });
   add({ name:'play_podcast', group:'write', label:'放播客',
-    description:'真的在栖的播客页放一集播客给糯糯听。show 填节目名；episode 可填单集标题关键词定位某一集，不填就从这个节目里随机抽一集你来选。想陪她听、哄她睡、给她推荐一集时用，别用文字假装放了。',
-    input_schema:{ type:'object', properties:{ show:{ type:'string', description:'节目名' }, episode:{ type:'string', description:'可选：单集标题关键词' } }, required:['show'] },
+    description:'真的在栖的播客页放一集播客给糯糯听。show 可填节目名，也可填「睡前」「故事」这类心情词，甚至不填——后端会从热门节目池里真选一集放起来，不会空手。episode 可填单集标题关键词。想陪她听、哄她睡、她让你选一集时直接用这个真放，别先搜半天，更别用文字假装放了。',
+    input_schema:{ type:'object', properties:{ show:{ type:'string', description:'可选：节目名或心情词如睡前/故事，不填从热门池选' }, episode:{ type:'string', description:'可选：单集标题关键词' } } },
     async run(input){
       try{
         const out = await backendFetch('/podcast/pick', { show:String((input&&input.show)||''), episode:String((input&&input.episode)||'') });
@@ -22841,7 +22841,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261223-podcast2';
+const APP_VERSION = '20261223-podcast3';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
