@@ -1029,9 +1029,11 @@
     #starlitWrap{position:relative;margin:0 -16px;height:calc(100dvh - env(safe-area-inset-top) - 118px);min-height:420px;background:#17122b;}
     #starlitFrame{width:100%;height:100%;border:0;display:block;}
     #starlitMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8d9c8;font-size:13.5px;padding:24px;text-align:center;line-height:1.8;}
-    #worldVillaWrap{position:relative;margin:0 -16px 14px;height:calc(100dvh - env(safe-area-inset-top) - 230px);min-height:460px;background:#141a28;border-radius:20px;overflow:hidden;}
-    #worldVillaFrame{width:100%;height:100%;border:0;display:block;}
-    #worldVillaMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8d9c8;font-size:13.5px;padding:24px;text-align:center;line-height:1.8;}
+    #worldVillaWrap,#worldPlacesWrap{position:relative;margin:0 -16px 14px;height:calc(100dvh - env(safe-area-inset-top) - 230px);min-height:460px;background:#141a28;border-radius:20px;overflow:hidden;}
+    #worldVillaFrame,#worldPlacesFrame{width:100%;height:100%;border:0;display:block;}
+    #worldVillaMsg,#worldPlacesMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e8d9c8;font-size:13.5px;padding:24px;text-align:center;line-height:1.8;}
+    .world-view-switch{display:flex;gap:8px;margin-bottom:12px;}
+    #worldPage .world-view-switch .hub-tab.on{background-image:linear-gradient(150deg,color-mix(in srgb,#fff 26%,var(--accent)),var(--accent) 58%,color-mix(in srgb,#000 12%,var(--accent)))!important;color:var(--text);font-weight:600;}
     .world-place-chip{padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12.5px;cursor:pointer;font-family:inherit;}
     .world-place-chip.here{border-color:var(--accent);color:var(--accent);}
     .sys-shelf-search{width:100%;box-sizing:border-box;margin:14px 0 4px;padding:11px 14px;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13.5px;outline:none;font-family:inherit;}
@@ -4022,8 +4024,13 @@
       <div id="worldMeta" style="font-size:12.5px;color:var(--text-dim);"></div>
       <div id="worldZephyrAt" style="font-size:12.5px;color:var(--accent);flex-shrink:0;"></div>
     </div>
+    <div class="world-view-switch">
+      <button type="button" class="hub-tab" id="worldTabVilla" onclick="setWorldView('villa')">别墅</button>
+      <button type="button" class="hub-tab" id="worldTabPlaces" onclick="setWorldView('places')">小镇</button>
+    </div>
     <div id="worldVillaWrap"><div id="worldVillaMsg">正在打开别墅…第一次进要等一小会儿</div><iframe id="worldVillaFrame" title="Zephyr World · 黑色别墅" style="display:none"></iframe></div>
-    <div id="worldPlaceChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;"></div>
+    <div id="worldPlacesWrap" style="display:none"><div id="worldPlacesMsg">正在打开小镇…第一次进要等一小会儿</div><iframe id="worldPlacesFrame" title="Zephyr World · 小镇" style="display:none"></iframe></div>
+    <div id="worldPlaceChips" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:16px;"></div>
     <div class="s-section">
       <div class="s-section-title">一起扩建</div>
       <div class="s-card" style="padding:14px 16px;">
@@ -11457,27 +11464,41 @@ function renderWorld(){
   const wNow = loadWorld();
   const spNote = (wNow.serverPlace && wNow.serverPlace.until > Date.now() && wNow.serverPlace.note) ? '（' + wNow.serverPlace.note + '）' : '';
   setHomeText('worldZephyrAt', 'Zephyr 在' + worldPlaceById(zp).name + spNote);
-  loadWorldVilla();
+  setWorldView(localStorage.getItem('z_worldView') === 'places' ? 'places' : 'villa', true);
   const chips = document.getElementById('worldPlaceChips');
   if(chips){
-    chips.innerHTML = allWorldPlaces().map(p =>
+    const custom = (wNow.places || []);
+    chips.style.display = custom.length ? 'flex' : 'none';
+    chips.innerHTML = custom.map(p =>
       '<button type="button" class="world-place-chip' + (p.id === zp ? ' here' : '') + '" onclick="enterWorldPlace(\'' + p.id + '\')">' + (p.id === zp ? '夏 · ' : '') + escapeHtml(p.name) + '</button>'
     ).join('');
   }
 }
-let worldVillaStarted = false;
-function loadWorldVilla(){
-  const frame = document.getElementById('worldVillaFrame');
-  if(!frame || worldVillaStarted) return;
-  worldVillaStarted = true;
-  frame.onload = worldVillaLoaded;
-  frame.src = 'world-villa.html?embed=1';
+const worldFrameStarted = { villa:false, places:false };
+function setWorldView(view, restoring){
+  if(view !== 'places') view = 'villa';
+  if(!restoring){ try{ localStorage.setItem('z_worldView', view); }catch(e){} }
+  const villaWrap = document.getElementById('worldVillaWrap');
+  const placesWrap = document.getElementById('worldPlacesWrap');
+  const villaTab = document.getElementById('worldTabVilla');
+  const placesTab = document.getElementById('worldTabPlaces');
+  if(villaWrap) villaWrap.style.display = view === 'villa' ? '' : 'none';
+  if(placesWrap) placesWrap.style.display = view === 'places' ? '' : 'none';
+  if(villaTab) villaTab.classList.toggle('on', view === 'villa');
+  if(placesTab) placesTab.classList.toggle('on', view === 'places');
+  loadWorldFrame(view);
 }
-function worldVillaLoaded(){
-  const frame = document.getElementById('worldVillaFrame');
-  const msg = document.getElementById('worldVillaMsg');
-  if(frame) frame.style.display = 'block';
-  if(msg) msg.style.display = 'none';
+function loadWorldFrame(view){
+  if(worldFrameStarted[view]) return;
+  const frame = document.getElementById(view === 'places' ? 'worldPlacesFrame' : 'worldVillaFrame');
+  if(!frame) return;
+  worldFrameStarted[view] = true;
+  frame.onload = function(){
+    const msg = document.getElementById(view === 'places' ? 'worldPlacesMsg' : 'worldVillaMsg');
+    frame.style.display = 'block';
+    if(msg) msg.style.display = 'none';
+  };
+  frame.src = (view === 'places' ? 'world-places.html' : 'world-villa.html') + '?embed=1';
 }
 function enterWorldPlace(id){ currentWorldPlace = id; currentHomeRoom = null; navTo('place'); }
 function renderWorldPlace(){
@@ -22563,7 +22584,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261222-villa4';
+const APP_VERSION = '20261222-world1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
