@@ -54,7 +54,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a28;font-family:-a
 <button class="mbtn" data-mode="dusk">黄昏</button>
 <button class="mbtn" data-mode="night">夜晚</button>
 </div>
-<div id="hint">拖动看看 · 点点卧室、厨房和夏辞</div>
+<div id="hint">拖动看看 · 点点书房、浴室和夏辞</div>
 <div id="bubble"></div>
 <div id="thought">♥</div>
 <div id="menu"></div>
@@ -65,6 +65,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a28;font-family:-a
 <button class="vbtn" data-view="kitchen">厨房</button>
 <button class="vbtn" data-view="bedroom">卧室</button>
 <button class="vbtn" data-view="pool">庭院</button>
+<button class="vbtn" data-view="study">书房</button>
+<button class="vbtn" data-view="bathroom">浴室</button>
+<button class="vbtn" data-view="gym">健身房</button>
+<button class="vbtn" data-view="garden">花园</button>
 </div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -115,6 +119,10 @@ const pitLight=new THREE.PointLight(0xffa050,0,6,2);pitLight.position.set(-.6,.8
 const petLight=new THREE.PointLight(0xffe2c0,0,3.4,2);scene.add(petLight);
 const kitchenLight=new THREE.PointLight(0xffd9a6,0,8,2);kitchenLight.position.set(2.9,2.45,-2.7);scene.add(kitchenLight);
 const bedroomLight=new THREE.PointLight(0xffd9a6,0,9,2);bedroomLight.position.set(.6,5.9,-2.5);scene.add(bedroomLight);
+const studyLight=new THREE.PointLight(0xffd9a6,0,8,2);studyLight.position.set(2.9,8.3,-2.8);scene.add(studyLight);
+const bathLight=new THREE.PointLight(0xffe6c4,0,8,2);bathLight.position.set(-2.7,5.9,-2.8);scene.add(bathLight);
+const gymLight=new THREE.PointLight(0xffe6c4,0,9,2);gymLight.position.set(7.05,2.7,-2.5);scene.add(gymLight);
+const gardenLight=new THREE.PointLight(0xffd9a6,0,9,2);gardenLight.position.set(-7.9,2.4,1.2);scene.add(gardenLight);
 
 /* 光晕 / 光池 / 夜晚发光材质注册表 */
 const glowTexC=document.createElement('canvas');glowTexC.width=glowTexC.height=128;
@@ -299,7 +307,7 @@ function addAO(parent,x,y,z,rx,rz,op=.5){
 
 /* ---------------- 场地：棋盘格前院 / 草坪 / 台阶 ---------------- */
 {
-  const lawn=box(15,.18,12.4,M(0x5c7350,1),0,-.1,.6);lawn.castShadow=false;world.add(lawn);
+  const lawn=box(20.5,.18,12.4,M(0x5c7350,1),.4,-.1,.6);lawn.castShadow=false;world.add(lawn);
   const checker=mesh(new THREE.PlaneGeometry(13.4,2.6),
     new THREE.MeshStandardMaterial({map:checkerTex,roughness:.5}),0,.005,5.15);
   checker.rotation.x=-Math.PI/2;checker.castShadow=false;world.add(checker);
@@ -327,7 +335,7 @@ function hedge(x,y,z,w,h,d){const o=RB(w,h,d,.14,hedgeTexM);o.position.set(x,y,z
 {
   rock(-5.9,3.9,1.15);rock(-5.25,4.15,.8);rock(-1.75,4.05,.95);rock(6.15,3.95,1.05);rock(5.55,4.2,.7);
   hedge(-5.2,.32,3.55,2.4,.64,.55);hedge(5.6,.32,3.55,2.2,.64,.55);
-  hedge(-6.35,.45,.6,.55,.9,6.4);hedge(6.35,.45,.6,.55,.9,6.4);
+  hedge(9.25,.45,.6,.55,.9,6.4);
   hedge(-5.6,.3,-4.9,3.4,.6,.5);hedge(4.9,.3,-4.9,4.4,.6,.5);
 }
 
@@ -382,6 +390,7 @@ function bookshelf(g,x,y,z,w=1.15,h=1.95){
   }
 }
 let bedGroup,vanityGroup,wardrobeGroup,curtainGroup;
+let studyDeskGroup,studyShelfGroup,easelGroup;
 let curtainOpen=true,curtainK=0;const curtainDrapes=[];
 function interiorRoom(x,y,z,w,h,type){
   const g=new THREE.Group();g.position.set(x,y-h/2,z);villa.add(g);
@@ -589,19 +598,84 @@ function interiorRoom(x,y,z,w,h,type){
     bookshelf(g,w*.36,0,-depth+.24,.95,1.9);
     const ct=cyl(.42,.36,.4,darkWood,-w*.18,.27,-depth+1.65,22);g.add(ct);
     g.add(cyl(.06,.045,.09,ceramic,-w*.18+.14,.52,-depth+1.6,14));
-  }else{ /* studio */
-    const desk=box(1.7,.07,.7,walnut,-w*.14,.76,-depth+1.0);g.add(desk);
-    for(const sx of [-.78,.78])g.add(box(.06,.74,.06,darkMetal,-w*.14+sx,.38,-depth+1.0));
-    const mon=box(.72,.46,.04,blackTrim,-w*.2,1.12,-depth+.82);g.add(mon);
-    const scr=nightMat(new THREE.MeshStandardMaterial({color:0xcfe0ea,roughness:.4,
-      emissive:0xaac8dc,emissiveIntensity:0}),.9);
-    g.add(box(.66,.4,.02,scr,-w*.2,1.12,-depth+.85));
-    roomLamp(g,-w*.14+.68,.8,-depth+.95,.52);
-    bookshelf(g,w*.34,0,-depth+.24,.95,1.75);
-    const easel=new THREE.Group();easel.position.set(-w*.36,0,-depth+1.9);easel.rotation.y=.4;g.add(easel);
-    for(const sx of [-.3,.3]){const leg=cyl(.025,.025,1.5,walnut,sx,.75,0,8);leg.rotation.x=.16;easel.add(leg);}
-    const canvasB=box(.78,.98,.04,cream,0,.98,.1);canvasB.rotation.x=.1;easel.add(canvasB);
-    const paint=box(.66,.84,.02,M(0x9ab0bc,.9),0,.98,.13);paint.rotation.x=.1;easel.add(paint);
+  }else{ /* studio 书房：整墙书架 + 大书桌 + 画架 + 阅读椅 */
+    const rugS=mesh(new THREE.PlaneGeometry(2.7,2.1),
+      new THREE.MeshStandardMaterial({map:rugTex,roughness:1}),0,.085,-1.65);
+    rugS.rotation.x=-Math.PI/2;rugS.castShadow=false;g.add(rugS);
+    /* 整墙书架（后墙） */
+    studyShelfGroup=new THREE.Group();studyShelfGroup.position.set(-.55,0,-depth+.32);g.add(studyShelfGroup);
+    bookshelf(studyShelfGroup,0,0,0,1.05,1.92);
+    bookshelf(studyShelfGroup,1.12,0,0,1.05,1.92);
+    const shelfStrip=box(2.2,.022,.03,stripGlowM(),.56,1.98,.18);shelfStrip.castShadow=false;studyShelfGroup.add(shelfStrip);
+    studyShelfGroup.add(box(2.3,.06,.4,darkWood,.56,2.02,0));
+    /* 大书桌 */
+    studyDeskGroup=new THREE.Group();studyDeskGroup.position.set(-.35,0,-1.55);g.add(studyDeskGroup);
+    const desktop=RB(1.85,.07,.82,.025,walnut);desktop.position.y=.76;studyDeskGroup.add(desktop);
+    for(const sx of [-.82,.82]){const drawerU=RB(.42,.62,.7,.03,darkWood);
+      drawerU.position.set(sx,.4,0);studyDeskGroup.add(drawerU);
+      for(const dy of [.55,.32]){const hd=cyl(.011,.011,.2,brass,sx,dy,.37,8);
+        hd.rotation.z=Math.PI/2;studyDeskGroup.add(hd);}}
+    /* 笔记本电脑 */
+    const lap=new THREE.Group();lap.position.set(-.18,.8,-.05);lap.rotation.y=.14;studyDeskGroup.add(lap);
+    const lapBase=RB(.52,.03,.36,.012,M(0x3a3d42,.35,.7));lapBase.position.y=.015;lap.add(lapBase);
+    const lapScr=RB(.52,.36,.025,.012,M(0x2b2b2e,.4,.6));lapScr.position.set(0,.19,-.18);lapScr.rotation.x=-.24;lap.add(lapScr);
+    const lapGlow=nightMat(new THREE.MeshStandardMaterial({color:0xdcecf4,roughness:.3,
+      emissive:0xaac8dc,emissiveIntensity:0}),1.15);
+    const lapFace=box(.46,.3,.012,lapGlow,0,.19,-.162);lapFace.rotation.x=-.24;lapFace.castShadow=false;lap.add(lapFace);
+    /* 书堆 + 茶杯 + 台灯 + 笔筒 */
+    const bookCols=[0x8a4f42,0x44586e,0xb08d57];
+    for(let i=0;i<3;i++){const bk=RB(.34-i*.03,.045,.25,.012,M(bookCols[i],.85));
+      bk.position.set(.55,.82+i*.048,-.14);bk.rotation.y=(i-1)*.16;studyDeskGroup.add(bk);}
+    studyDeskGroup.add(cyl(.045,.035,.09,ceramic,.34,.84,.18,14));
+    const teaTop=cyl(.04,.04,.012,M(0x9a6a42,.4),.34,.885,.18,14);studyDeskGroup.add(teaTop);
+    roomLamp(studyDeskGroup,-.72,.8,-.2,.54);
+    studyDeskGroup.add(cyl(.05,.045,.12,M(0x6b5a48,.6),.78,.86,.16,14));
+    for(let i=0;i<4;i++){const pen=cyl(.006,.006,.2,darkMetal,.76+i*.018,.98,.16,6);
+      pen.rotation.z=(i-1.5)*.12;studyDeskGroup.add(pen);}
+    /* 皮椅 */
+    const chair=new THREE.Group();chair.position.set(-.62,0,-.72);chair.rotation.y=Math.PI-.5;g.add(chair);
+    const leatherM=new THREE.MeshStandardMaterial({map:boucleTex('#6b4a38','74,50,36'),roughness:.75});
+    const cSeat=RB(.62,.13,.58,.06,leatherM);cSeat.position.y=.5;chair.add(cSeat);
+    const cBack=RB(.6,.78,.14,.07,leatherM);cBack.position.set(0,.98,.3);cBack.rotation.x=.12;chair.add(cBack);
+    for(const sx of [-.36,.36]){const armC=RB(.1,.08,.5,.035,leatherM);
+      armC.position.set(sx,.72,.02);chair.add(armC);
+      chair.add(cyl(.02,.02,.22,darkMetal,sx,.6,.2,8));}
+    chair.add(cyl(.03,.03,.42,chromeM,0,.26,0,12));
+    for(let i=0;i<5;i++){const a=i/5*6.28;
+      const foot=box(.3,.035,.06,darkMetal,Math.cos(a)*.17,.05,Math.sin(a)*.17);
+      foot.rotation.y=-a;chair.add(foot);
+      chair.add(sph(.035,darkMetal,Math.cos(a)*.3,.035,Math.sin(a)*.3));}
+    /* 画架 */
+    easelGroup=new THREE.Group();easelGroup.position.set(1.08,0,-1.15);easelGroup.rotation.y=-.42;g.add(easelGroup);
+    for(const sx of [-.32,.32]){const leg=cyl(.026,.026,1.62,walnut,sx,.8,0,8);leg.rotation.x=.14;easelGroup.add(leg);}
+    const backLeg=cyl(.026,.026,1.55,walnut,0,.76,-.3,8);backLeg.rotation.x=-.34;easelGroup.add(backLeg);
+    easelGroup.add(box(.85,.05,.09,walnut,0,.52,.1));
+    const canvasB=RB(.82,1.02,.04,.015,cream);canvasB.position.set(0,1.08,.08);canvasB.rotation.x=.07;easelGroup.add(canvasB);
+    const paintM=nightMat(new THREE.MeshStandardMaterial({color:0x9ab0bc,roughness:.9,
+      emissive:0x8fb4c8,emissiveIntensity:0}),.22);
+    const paint=box(.7,.9,.02,paintM,0,1.08,.115);paint.rotation.x=.07;easelGroup.add(paint);
+    const sunDot=sph(.09,M(0xe8c88a,.8),-.16,1.32,.135);sunDot.scale.z=.25;easelGroup.add(sunDot);
+    for(let i=0;i<3;i++){const hill=sph(.2,M(i%2?0x5a7a6a:0x46603f,.95),-.24+i*.24,.82,.13);
+      hill.scale.set(1.25,.4,.14);easelGroup.add(hill);}
+    const palette=cyl(.15,.15,.02,walnut,.42,.56,.16,18);palette.scale.z=.78;easelGroup.add(palette);
+    for(let i=0;i<5;i++)easelGroup.add(sph(.028,M([0xc94f42,0xe8c88a,0x5a7a9a,0x6e9a5a,0xf0ebe2][i],.6),
+      .34+i*.045,.575,.12+(i%2)*.07));
+    /* 阅读单椅 + 落地灯 + 边几 */
+    const rChair=new THREE.Group();rChair.position.set(-1.18,0,-.62);rChair.rotation.y=.55;g.add(rChair);
+    const rSeat=RB(.66,.32,.62,.11,sofaTexM);rSeat.position.y=.34;rChair.add(rSeat);
+    const rBack=RB(.66,.72,.22,.11,sofaTexM);rBack.position.set(0,.74,-.28);rBack.rotation.x=-.14;rChair.add(rBack);
+    for(const sx of [-.38,.38]){const armR=RB(.18,.28,.6,.08,sofaTexM);
+      armR.position.set(sx,.58,0);rChair.add(armR);}
+    const rPillow=RB(.36,.36,.13,.07,M(0x8a4f42,1));rPillow.position.set(0,.64,-.14);rPillow.rotation.x=-.2;rChair.add(rPillow);
+    for(const sx of [-.27,.27])for(const sz of [-.23,.23])
+      rChair.add(cyl(.018,.015,.19,darkMetal,sx,.095,sz,8));
+    roomLamp(g,-1.42,0,-1.18,1.45);
+    const sTable=cyl(.21,.17,.46,darkWood,-.72,.23,-.42,18);g.add(sTable);
+    const sBook=RB(.28,.04,.2,.012,M(0x44586e,.85));sBook.position.set(-.72,.49,-.42);sBook.rotation.y=.35;g.add(sBook);
+    g.add(cyl(.038,.03,.08,ceramic,-.64,.52,-.34,12));
+    addGlow(2.9-.35,6.82+1.32,-1.72-1.75,1.05,.55);
+    addPool(2.55,6.9,-3.2,1.25,.85,.4);
+    addAO(g,-.35,.09,-1.45,1.15,.75,.38);
   }
   /* 纱帘只遮一侧 */
   const cur=new THREE.Mesh(new THREE.PlaneGeometry(w*.22,h-.12,24,1),curtainM);
@@ -1149,8 +1223,8 @@ function sakura(x,z,s=1){
   return g;
 }
 sakura(6.6,5.6,.8);
-sakura(-6.9,5.4,.74);
-sakura(6.9,-1.6,.72);
+sakura(-9.7,-3.4,.62);
+sakura(10.4,2.2,.66);
 /* 背景树影 */
 for(const [x,z,s] of [[-13.5,-12,1.25],[13,-12.5,1.35],[-6,-14,1.4],[8,-14,1.25]]){
   const t=new THREE.Group();t.position.set(x,0,z);world.add(t);
@@ -1165,6 +1239,249 @@ for(const [x,z,s] of [[-13.5,-12,1.25],[13,-12.5,1.35],[-6,-14,1.4],[8,-14,1.25]
     const sc=.7+rnd()*.7;dummy.scale.set(sc,sc,sc);dummy.updateMatrix();
     canopy.setMatrixAt(i,dummy.matrix);}
   canopy.castShadow=false;t.add(canopy);
+}
+
+
+/* ---------------- 浴室（二层主卧旁 · 大理石 + 独立浴缸） ---------------- */
+let tubGroup,bathMirrorGroup;
+{
+  const bath=new THREE.Group();world.add(bath);
+  const marbleM=new THREE.MeshStandardMaterial({map:marbleTex,roughness:.32});
+  const marbleDark=new THREE.MeshStandardMaterial({map:marbleTex,color:0x9aa0a4,roughness:.4});
+  /* 结构：楼板/后墙/侧墙/屋顶 + 前玻璃 */
+  bath.add(box(3.1,.18,3.7,blackTrim,-2.7,3.46,-2.85));
+  const bfloor=box(2.9,.07,3.5,marbleM,-2.7,3.58,-2.85);bath.add(bfloor);
+  bath.add(box(3.1,2.75,.18,marbleDark,-2.7,4.95,-4.62));
+  bath.add(box(.18,2.75,3.7,marbleDark,-4.2,4.95,-2.85));
+  bath.add(box(3.3,.26,3.95,blackTrim,-2.7,6.42,-2.85));
+  glassWall(-2.7,4.95,-1.08,2.95,2.68,0,3);
+  /* 墙面大理石竖纹线 */
+  for(let i=0;i<6;i++)bath.add(box(.035,2.5,.03,M(0x7d838a,.5),-4.0+i*.52,4.95,-4.51));
+  /* 独立浴缸 */
+  tubGroup=new THREE.Group();tubGroup.position.set(-3.35,3.62,-2.15);bath.add(tubGroup);
+  const tubBody=cyl(.52,.4,.58,ceramic,0,.32,0,30);tubBody.scale.set(1.45,1,.82);tubGroup.add(tubBody);
+  const tubRim=mesh(new THREE.TorusGeometry(.5,.045,10,36),ceramic,0,.62,0);
+  tubRim.rotation.x=Math.PI/2;tubRim.scale.set(1.45,.82,1);tubGroup.add(tubRim);
+  const bathWater=mesh(new THREE.CircleGeometry(.46,30),
+    new THREE.MeshPhysicalMaterial({map:waterTex,roughness:.1,transparent:true,opacity:.94,
+      emissive:0x1d4a5e,emissiveIntensity:.3}),0,.58,0);
+  bathWater.rotation.x=-Math.PI/2;bathWater.scale.set(1.42,.8,1);bathWater.castShadow=false;tubGroup.add(bathWater);
+  for(let i=0;i<16;i++){const bub=sph(.025+rnd()*.035,ceramic,(rnd()-.5)*1.05,.62+rnd()*.03,(rnd()-.5)*.5);
+    bub.scale.y=.55;tubGroup.add(bub);}
+  /* 落地龙头 */
+  tubGroup.add(cyl(.028,.035,.95,brass,-.86,.48,0,12));
+  tubGroup.add(tube([[-.86,.95,0],[-.86,1.08,0],[-.62,1.1,0],[-.55,.98,0]],.024,brass,16));
+  tubGroup.add(cyl(.05,.05,.05,brass,-.86,.03,0,14));
+  const lever=box(.16,.025,.04,brass,-.86,.82,.07);lever.rotation.y=.5;tubGroup.add(lever);
+  /* 浴缸边小凳 + 蜡烛香薰 + 毛巾 */
+  const stool=cyl(.19,.15,.34,darkWood,-2.28,3.79,-1.62,18);bath.add(stool);
+  for(const [cx,cz,ch] of [[-2.36,-1.7,.13],[-2.2,-1.55,.09]]){
+    bath.add(cyl(.032,.036,ch,cream,cx,3.96+ch/2,cz,12));
+    const fl=sph(.02,lampShadeM,cx,3.99+ch,cz);fl.scale.y=1.7;fl.castShadow=false;bath.add(fl);
+    addGlow(cx,4.02+ch,cz,.5,.65);}
+  const towel1=RB(.34,.05,.24,.02,cream);towel1.position.set(-2.28,4.02,-1.82);bath.add(towel1);
+  /* 双台盆 + 镜柜镜灯 */
+  bathMirrorGroup=new THREE.Group();bathMirrorGroup.position.set(-2.05,3.62,-4.28);bath.add(bathMirrorGroup);
+  const vanity=RB(1.55,.62,.52,.04,walnut);vanity.position.y=.38;bathMirrorGroup.add(vanity);
+  bathMirrorGroup.add(box(1.62,.06,.58,marbleM,0,.72,0));
+  for(const sx of [-.4,.4]){
+    const basin=cyl(.21,.14,.15,ceramic,sx,.8,.02,24);bathMirrorGroup.add(basin);
+    bathMirrorGroup.add(tube([[sx,.75,-.2],[sx,1.02,-.2],[sx,1.06,-.06]],.02,brass,14));
+    const hd=cyl(.011,.011,.3,brass,sx,.42,.28,8);hd.rotation.z=Math.PI/2;bathMirrorGroup.add(hd);
+    const mir=RB(.52,.86,.04,.06,darkWood);mir.position.set(sx,1.52,-.22);bathMirrorGroup.add(mir);
+    const mglass=mesh(new THREE.PlaneGeometry(.44,.78),
+      new THREE.MeshPhysicalMaterial({color:0xd7e6ec,roughness:.05,metalness:.55,
+        emissive:0xffe2c0,emissiveIntensity:.08}),sx,1.52,-.195);
+    mglass.castShadow=false;bathMirrorGroup.add(mglass);
+    for(let i=0;i<5;i++){const bulb=sph(.026,lampShadeM,sx-.22+i*.11,2.02,-.17);
+      bulb.castShadow=false;bathMirrorGroup.add(bulb);}
+  }
+  for(let i=0;i<4;i++)bathMirrorGroup.add(cyl(.028,.032,.1+rnd()*.08,
+    M([0xd9a8a0,0xb08d57,0x9ab0bc,0xe9e2d4][i],.35),-.68+i*.09,.8,.14,10));
+  addGlow(-2.05,5.65,-4.05,1.6,.6);addPool(-2.05,3.66,-3.95,1.0,.55,.42);
+  /* 淋浴玻璃隔断 + 花洒（右后角） */
+  const shower=new THREE.Group();shower.position.set(-1.55,3.62,-3.55);bath.add(shower);
+  const shGlass=mesh(new THREE.PlaneGeometry(.85,2.15),glassRail,-.42,1.1,.42);
+  shGlass.rotation.y=Math.PI/2;shGlass.castShadow=false;shower.add(shGlass);
+  const shGlass2=mesh(new THREE.PlaneGeometry(.85,2.15),glassRail,0,1.1,.85);
+  shGlass2.castShadow=false;shower.add(shGlass2);
+  shower.add(box(.05,2.2,.05,chromeM,-.42,1.1,.85));
+  shower.add(tube([[.3,2.3,-.85],[.3,2.42,-.5],[.18,2.42,-.28]],.022,chromeM,14));
+  const rain=cyl(.15,.17,.035,chromeM,.16,2.4,-.24,22);shower.add(rain);
+  shower.add(cyl(.055,.055,.03,chromeM,.34,1.15,-.88,16));
+  shower.add(box(.7,.05,.7,marbleDark,0,.03,0));
+  /* 毛巾架 + 绿植 + 地垫 */
+  const rack=new THREE.Group();rack.position.set(-4.02,4.55,-3.3);rack.rotation.y=Math.PI/2;bath.add(rack);
+  const rbar=cyl(.014,.014,.62,brass,0,.28,0,10);rbar.rotation.z=Math.PI/2;rack.add(rbar);
+  for(const sx of [-.16,.16]){const tw=RB(.26,.62,.045,.02,sx<0?cream:M(0xcbb9a4,1));
+    tw.position.set(sx,-.05,.03);rack.add(tw);
+    rack.add(box(.26,.05,.05,M(0xb08d57,.8),sx,-.32,.035));}
+  const bplant=new THREE.Group();bplant.position.set(-3.95,3.62,-1.45);bath.add(bplant);
+  bplant.add(cyl(.17,.13,.32,M(0x6b5a48,.8),0,.16,0,16));
+  for(let i=0;i<22;i++){const a=rnd()*6.28,y=.5+rnd()*.62,r=.06+rnd()*.18;
+    const lf=sph(.06,i%2?leafM:leafM2,Math.cos(a)*r,y,Math.sin(a)*r);
+    lf.scale.set(1.15,.32,.85);lf.rotation.set(rnd()*.8,a,rnd()*.5);bplant.add(lf);}
+  const mat1=mesh(new THREE.PlaneGeometry(1.5,.62),
+    new THREE.MeshStandardMaterial({map:rugTex,roughness:1}),-3.3,3.625,-1.32);
+  mat1.rotation.x=-Math.PI/2;mat1.castShadow=false;bath.add(mat1);
+  addAO(bath,-3.35,3.63,-2.15,.95,.6,.4);addAO(bath,-2.05,3.63,-4.1,.9,.42,.4);
+  addPool(-3.35,3.66,-2.1,1.05,.7,.36);
+}
+
+/* ---------------- 健身房（右侧玻璃副楼） ---------------- */
+let treadmillGroup,bagGroup,yogaGroup;
+{
+  const gym=new THREE.Group();world.add(gym);
+  const gymFloorM=new THREE.MeshStandardMaterial({map:darkTileTex,roughness:.55});
+  gym.add(box(3.7,.22,4.0,blackTrim,7.05,.11,-2.6));
+  const gfloor=box(3.5,.06,3.8,gymFloorM,7.05,.25,-2.6);gym.add(gfloor);
+  gym.add(box(3.7,3.0,.2,blackWall,7.05,1.72,-4.55));
+  gym.add(box(.2,3.0,4.0,blackWall,8.82,1.72,-2.6));
+  gym.add(box(4.0,.28,4.3,blackTrim,7.05,3.36,-2.6));
+  glassWall(7.05,1.72,-.72,3.55,2.9,0,3);
+  glassWall(5.32,1.72,-2.6,3.8,2.9,Math.PI/2,3);
+  /* 镜面墙（后墙） */
+  const gymMirror=mesh(new THREE.PlaneGeometry(3.1,1.7),
+    new THREE.MeshPhysicalMaterial({color:0xc9dbe4,roughness:.06,metalness:.5,
+      emissive:0xffe2c0,emissiveIntensity:.05}),7.05,1.85,-4.43);
+  gymMirror.castShadow=false;gym.add(gymMirror);
+  for(let i=0;i<4;i++)gym.add(box(.04,1.7,.03,blackTrim,5.75+i*.87,1.85,-4.41));
+  const gstrip=box(3.1,.025,.03,stripGlowM(),7.05,2.78,-4.4);gstrip.castShadow=false;gym.add(gstrip);
+  /* 跑步机 */
+  treadmillGroup=new THREE.Group();treadmillGroup.position.set(6.15,.28,-2.5);treadmillGroup.rotation.y=.12;gym.add(treadmillGroup);
+  const belt=RB(.72,.14,1.75,.05,M(0x2b2b2e,.6));belt.position.y=.12;treadmillGroup.add(belt);
+  const beltTop=box(.56,.025,1.55,M(0x1c1c1f,.85),0,.2,.02);treadmillGroup.add(beltTop);
+  for(const sx of [-.34,.34]){const post=cyl(.028,.028,1.05,darkMetal,sx,.68,-.78,10);
+    post.rotation.x=.18;treadmillGroup.add(post);}
+  const console1=RB(.78,.34,.09,.04,M(0x333136,.4,.5));console1.position.set(0,1.28,-.88);
+  console1.rotation.x=-.28;treadmillGroup.add(console1);
+  const screen=nightMat(new THREE.MeshStandardMaterial({color:0xbfe0ea,roughness:.3,
+    emissive:0x7fc8dc,emissiveIntensity:0}),1.1);
+  const scr=box(.62,.22,.02,screen,0,1.3,-.83);scr.rotation.x=-.28;scr.castShadow=false;treadmillGroup.add(scr);
+  for(const sx of [-.36,.36]){const rail2=cyl(.02,.02,.72,chromeM,sx,.98,-.45,10);
+    rail2.rotation.x=Math.PI/2;treadmillGroup.add(rail2);}
+  /* 动感单车 */
+  const bike=new THREE.Group();bike.position.set(7.55,.28,-3.55);bike.rotation.y=-.3;gym.add(bike);
+  for(const [fz,fr] of [[-.42,.3],[.42,.3]]){const wheel=mesh(new THREE.TorusGeometry(fr,.035,8,26),darkMetal,0,fr,fz);
+    wheel.rotation.y=Math.PI/2;bike.add(wheel);}
+  bike.add(tube([[0,.32,-.42],[0,.62,0],[0,.34,.42]],.032,M(0x3a3d42,.4,.6),12));
+  bike.add(tube([[0,.62,0],[0,.92,-.3]],.028,darkMetal,8));
+  const saddle=RB(.2,.07,.3,.03,M(0x2b2b2e,.7));saddle.position.set(0,.96,-.34);bike.add(saddle);
+  bike.add(tube([[0,.62,0],[0,.98,.34]],.028,darkMetal,8));
+  const handle=cyl(.018,.018,.44,chromeM,0,1.0,.36,10);handle.rotation.z=Math.PI/2;bike.add(handle);
+  /* 哑铃架 */
+  const rack2=new THREE.Group();rack2.position.set(8.35,.28,-1.55);rack2.rotation.y=-Math.PI/2;gym.add(rack2);
+  for(const sx of [-.62,.62])rack2.add(box(.07,.62,.4,darkMetal,sx,.31,0));
+  for(const ry of [.28,.58]){const bar=cyl(.024,.024,1.35,chromeM,0,ry,.12,10);
+    bar.rotation.z=Math.PI/2;rack2.add(bar);}
+  for(let i=0;i<5;i++){const dx=-.52+i*.26,s=.07+i*.014;
+    for(const ry of [.36,.66])for(const dz of [-.02,.26]){
+      const db=cyl(s,s,.09,M(0x2b2b2e,.5,.6),dx,ry,dz,6);db.rotation.x=Math.PI/2;rack2.add(db);}
+    const grip=cyl(.02,.02,.3,chromeM,dx,.66,.12,8);grip.rotation.x=Math.PI/2;rack2.add(grip);}
+  /* 拳击沙袋 */
+  bagGroup=new THREE.Group();bagGroup.position.set(8.15,0,-3.7);gym.add(bagGroup);
+  bagGroup.add(cyl(.02,.02,.5,chromeM,0,3.0,0,8));
+  for(let i=0;i<3;i++){const a=i/3*6.28;
+    bagGroup.add(tube([[0,2.78,0],[Math.cos(a)*.16,2.52,Math.sin(a)*.16]],.012,chromeM,6));}
+  const bag=cyl(.24,.26,1.35,new THREE.MeshStandardMaterial({map:boucleTex('#4a3436','60,40,42'),roughness:.85}),0,1.78,0,22);
+  bagGroup.add(bag);
+  const bagBand=cyl(.255,.255,.16,M(0xb08d57,.6),0,2.28,0,22);bagGroup.add(bagBand);
+  /* 瑜伽垫 + 瑜伽球 + 水壶毛巾 */
+  yogaGroup=new THREE.Group();yogaGroup.position.set(6.65,.28,-1.78);yogaGroup.rotation.y=.25;gym.add(yogaGroup);
+  const mat2=RB(.68,.035,1.85,.015,M(0x8a9a8c,.95));mat2.position.y=.03;yogaGroup.add(mat2);
+  const matStripe=box(.6,.012,.06,M(0xe9e2d4,.95),0,.055,-.8);yogaGroup.add(matStripe);
+  const ball=sph(.34,M(0xb08d9a,.55),7.85,.62,-1.15);gym.add(ball);
+  gym.add(cyl(.05,.06,.24,M(0x7fc8dc,.4),6.15,.4,-1.5,14));
+  const gTowel=RB(.3,.05,.2,.02,cream);gTowel.position.set(6.3,.32,-1.05);gym.add(gTowel);
+  /* 绿植 + 吊灯 */
+  const gplant=new THREE.Group();gplant.position.set(5.75,.28,-4.05);gym.add(gplant);
+  gplant.add(cyl(.2,.15,.36,M(0x6b5a48,.8),0,.18,0,16));
+  gplant.add(tube([[0,.34,0],[.03,.9,.02],[0,1.3,0]],.026,trunkM,10));
+  for(let i=0;i<30;i++){const a=rnd()*6.28,y=.82+rnd()*.66,r=.07+rnd()*.22;
+    const lf=sph(.068,i%2?leafM:leafM2,Math.cos(a)*r,y,Math.sin(a)*r);
+    lf.scale.set(1.15,.32,.85);lf.rotation.set(rnd()*.8,a,rnd()*.5);gplant.add(lf);}
+  for(const px of [6.2,7.9]){gym.add(cyl(.014,.014,.5,blackTrim,px,2.95,-2.4,8));
+    const shade=cyl(.07,.17,.2,M(0x232326,.5,.4),px,2.62,-2.4,20);gym.add(shade);
+    const bulb=sph(.045,lampShadeM,px,2.52,-2.4);bulb.castShadow=false;gym.add(bulb);
+    addGlow(px,2.5,-2.4,1.25,.75);}
+  addPool(7.05,.31,-2.5,1.8,1.5,.4);
+  addAO(gym,6.15,.3,-2.5,.55,1.05,.4);addAO(gym,8.15,.3,-3.7,.4,.4,.4);
+}
+
+/* ---------------- 花园（左侧扩院） ---------------- */
+let swingGroup,flowerbedGroup;
+{
+  const garden=new THREE.Group();world.add(garden);
+  const lawn2=box(3.6,.16,7.6,M(0x5c7350,1),-7.9,-.06,1.2);lawn2.castShadow=false;garden.add(lawn2);
+  /* 石板小径 */
+  for(let i=0;i<6;i++){const slab=cyl(.42,.46,.07,new THREE.MeshStandardMaterial({map:stoneTex,roughness:.85}),
+      -7.55+Math.sin(i*1.2)*.35,.05,4.3-i*.95,9);
+    slab.scale.z=.78;garden.add(slab);}
+  /* 秋千 */
+  swingGroup=new THREE.Group();swingGroup.position.set(-8.35,0,.4);swingGroup.rotation.y=.5;garden.add(swingGroup);
+  for(const sx of [-.85,.85])for(const sz of [-.32,.32]){
+    const leg=cyl(.035,.04,2.15,darkWood,sx,1.05,sz,10);leg.rotation.x=sz>0?.16:-.16;swingGroup.add(leg);}
+  const topBar=cyl(.04,.04,1.95,darkWood,0,2.14,0,12);topBar.rotation.z=Math.PI/2;swingGroup.add(topBar);
+  const seatG=new THREE.Group();seatG.position.y=2.1;swingGroup.add(seatG);
+  swingGroup.userData.seat=seatG;
+  for(const sx of [-.62,.62]){const rope=cyl(.012,.012,1.5,M(0xcbb9a4,.9),sx,-.75,0,8);seatG.add(rope);}
+  const seat=RB(1.45,.09,.48,.03,walnut);seat.position.y=-1.52;seatG.add(seat);
+  const seatPad=RB(1.35,.08,.42,.035,sofaTexM);seatPad.position.y=-1.44;seatG.add(seatPad);
+  for(const sx of [-.42,.42]){const pw=RB(.38,.38,.13,.08,sx<0?M(0xd9a8a0,1):M(0xb08d57,1));
+    pw.position.set(sx,-1.2,-.14);pw.rotation.x=-.18;seatG.add(pw);}
+  const canopy=RB(1.9,.06,.95,.03,M(0xe9e2d4,.95));canopy.position.y=2.28;canopy.rotation.z=.04;swingGroup.add(canopy);
+  /* 花坛：绣球玫瑰 */
+  flowerbedGroup=new THREE.Group();garden.add(flowerbedGroup);
+  const bedM=new THREE.MeshStandardMaterial({map:stoneTex,roughness:.85});
+  for(const [bx,bz,bl] of [[-8.6,3.1,2.6],[-6.85,-1.6,2.2],[-8.75,-2.2,1.8]]){
+    flowerbedGroup.add(box(.85,.34,bl,bedM,bx,.17,bz));
+    flowerbedGroup.add(box(.72,.1,bl-.14,M(0x4a3a2c,1),bx,.36,bz));
+    const n=Math.round(bl*3);
+    for(let i=0;i<n;i++){const fz=bz-bl/2+.3+i*(bl-.6)/Math.max(1,n-1);
+      if(i%2===0)flowerbedGroup.add(hydrangea(bx+(rnd()-.5)*.24,.4,fz,.55+rnd()*.25,false));
+      else{const bush=sph(.2,leafM2,bx,.55,fz);bush.scale.y=.75;flowerbedGroup.add(bush);
+        for(let k=0;k<7;k++){const rose=sph(.045,M(k%2?0xc97584:0xd98a96,.7),
+          bx+(rnd()-.5)*.3,.62+rnd()*.14,fz+(rnd()-.5)*.3);flowerbedGroup.add(rose);}}}}
+  /* 锦鲤池 + 石灯笼 */
+  const pond=new THREE.Group();pond.position.set(-7.15,0,2.55);garden.add(pond);
+  const pondRim=cyl(1.0,1.12,.3,bedM,0,.15,0,26);pondRim.scale.z=.78;pond.add(pondRim);
+  const pondWater=mesh(new THREE.CircleGeometry(.88,28),
+    new THREE.MeshPhysicalMaterial({map:waterTex,roughness:.1,transparent:true,opacity:.95,
+      emissive:0x1d4a5e,emissiveIntensity:.28}),0,.31,0);
+  pondWater.rotation.x=-Math.PI/2;pondWater.scale.set(1,.76,1);pondWater.castShadow=false;pond.add(pondWater);
+  for(let i=0;i<5;i++){const koi=sph(.09,M(i%2?0xe08a4c:0xf0e6da,.6),(rnd()-.5)*1.1,.32,(rnd()-.5)*.7);
+    koi.scale.set(1.7,.32,.55);koi.rotation.y=rnd()*3;pond.add(koi);}
+  for(let i=0;i<4;i++){const lily=cyl(.11,.11,.015,leafM2,(rnd()-.5)*1.2,.325,(rnd()-.5)*.8,14);pond.add(lily);}
+  const lantern2=new THREE.Group();lantern2.position.set(-6.15,0,3.45);garden.add(lantern2);
+  lantern2.add(box(.34,.14,.34,bedM,0,.07,0));
+  lantern2.add(cyl(.07,.09,.5,bedM,0,.39,0,12));
+  const lampBox=box(.3,.3,.3,bedM,0,.8,0);lantern2.add(lampBox);
+  const lampCore=nightMat(new THREE.MeshStandardMaterial({color:0xffedca,emissive:0xffcf96,emissiveIntensity:0}),2.6);
+  const lc=box(.2,.2,.32,lampCore,0,.8,0);lc.castShadow=false;lantern2.add(lc);
+  const roof2=mesh(new THREE.ConeGeometry(.34,.24,4),bedM,0,1.07,0);roof2.rotation.y=Math.PI/4;lantern2.add(roof2);
+  addGlow(-6.15,.85,3.45,1.15,.8);addPool(-6.15,.05,3.45,.85,.85,.4);
+  addPool(-7.15,.36,2.55,1.05,.8,.2,0x8fcbe4);
+  /* 长椅 + 灯串 */
+  const bench2=new THREE.Group();bench2.position.set(-6.7,0,-.55);bench2.rotation.y=.9;garden.add(bench2);
+  for(let i=0;i<3;i++)bench2.add(box(1.5,.05,.13,walnut,0,.46,-.16+i*.16));
+  for(let i=0;i<2;i++){const slat=box(1.5,.12,.04,walnut,0,.72+i*.24,-.3-i*.05);
+    slat.rotation.x=-.18;bench2.add(slat);}
+  for(const sx of [-.64,.64]){bench2.add(box(.07,.46,.44,darkMetal,sx,.23,0));
+    bench2.add(box(.07,.85,.06,darkMetal,sx,.62,-.3));}
+  const bulbM=nightMat(new THREE.MeshStandardMaterial({color:0xffedca,emissive:0xffcf96,emissiveIntensity:0}),2.8);
+  const stringPts=[[-9.3,2.9,3.6],[-7.9,2.35,2.2],[-6.4,2.9,.9]];
+  garden.add(tube(stringPts,.012,blackTrim,28));
+  const stringPts2=[[-9.3,2.9,-1.4],[-7.9,2.35,-.1],[-6.4,2.9,1.1]];
+  garden.add(tube(stringPts2,.012,blackTrim,28));
+  for(const pts of [stringPts,stringPts2]){
+    const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+    for(let i=1;i<10;i++){const p=curve.getPoint(i/10);
+      const b=sph(.038,bulbM,p.x,p.y-.07,p.z);b.castShadow=false;garden.add(b);
+      if(i%3===0)addGlow(p.x,p.y-.07,p.z,.62,.6);}}
+  for(const [px,pz] of [[-9.3,3.6],[-6.4,.9],[-9.3,-1.4],[-6.4,1.1]])
+    garden.add(cyl(.035,.045,2.95,darkWood,px,1.47,pz,10));
+  hedge(-9.55,.45,1.2,.55,.9,7.6);
+  addAO(garden,-8.35,.04,.4,1.05,.6,.38);addAO(garden,-7.15,.04,2.55,1.15,.9,.35);
 }
 
 /* ---------------- 奶白小猫 ---------------- */
@@ -1237,13 +1554,15 @@ const petAO=addAO(world,0,.215,0,.34,.34,.45);
 /* 路径：露台 -> 台阶 -> 泳池边 -> 火盆 -> 前院 [x,z,y] */
 const pathPts=[[3.0,-.78,.3],[1.15,-.85,.3],[-.7,-.85,.3],[-1.9,.7,.2],[.6,3.4,.2],
                [-1.55,3.55,.14],[-1.7,2.2,0],[-1.85,.6,0],[-.2,.35,0],[.9,3.9,0],
-               [3.4,4.35,0],[3.2,3.35,.2],[4.6,1.2,.2],[1.15,-1.55,3.66]];
+               [3.4,4.35,0],[3.2,3.35,.2],[4.6,1.2,.2],[1.15,-1.55,3.66],
+               [2.55,-1.15,6.9],[-2.7,-1.75,3.66],[6.7,-1.5,.3],[-7.5,1.55,0]];
 const greetAt={0:'今天想吃什么，我来做',2:'饭马上就好，先坐',5:'泳池边风好舒服',
                9:'糯糯，回来啦',10:'樱花落在你头发上了',12:'今晚星星好多',
-               13:'晚安，糯糯，我守着你'};
+               13:'晚安，糯糯，我守着你',14:'这本书，读给你听',
+               15:'水放好了，泡一会儿',16:'陪我跑一会儿',17:'秋千给你留着'};
 let petSeg=0,petT=0,petDir=1,petPause=2.4,petHop=0,petHeading=-.3;
 pet.position.set(3.0,.3,-.78);
-if(qs.get('pet')==='bedroom'){petSeg=pathPts.length-1;petDir=-1;
+if(qs.get('pet')==='bedroom'){petSeg=13;petDir=-1;
   pet.position.set(1.15,3.66,-1.55);pet.userData.baseY=3.66;}
 if(qs.get('still'))petPause=1e9;
 function updatePet(dt,t){
@@ -1260,13 +1579,13 @@ function updatePet(dt,t){
   }
   /* 卧室在二层：与露台之间走楼梯传送停留，不穿楼板飞行 */
   const lastSeg=pathPts.length-1;
-  if((petSeg===lastSeg-1&&petDir===1)||(petSeg===lastSeg&&petDir===-1)){
+  if((petSeg>=12&&petDir===1)||(petSeg>=13&&petDir===-1)){
     petSeg+=petDir;petT=0;
     if(petSeg>=lastSeg)petDir=-1;
     if(petSeg<=0)petDir=1;
     const p=pathPts[petSeg];
     pet.position.set(p[0],p[2],p[1]);pet.userData.baseY=p[2];
-    petPause=petSeg===lastSeg?4.2:1.6;
+    petPause=petSeg>=13?4.2:1.6;
     if(greetAt[petSeg]!==undefined)showBubble(greetAt[petSeg],pet);
     return;
   }
@@ -1387,6 +1706,10 @@ function applyMode(dt,t){
   dineLight.intensity=nightK*6;
   kitchenLight.intensity=nightK*6.5;
   bedroomLight.intensity=nightK*6;
+  studyLight.intensity=nightK*5.4;
+  bathLight.intensity=nightK*5.6;
+  gymLight.intensity=nightK*9.5;
+  gardenLight.intensity=nightK*3.6;
   terraceLight.intensity=nightK*4.4;
   poolLight.intensity=nightK*2.5;
   petLight.intensity=1+nightK*2.2;
@@ -1401,12 +1724,16 @@ function applyMode(dt,t){
 
 /* ---------------- 相机视角 ---------------- */
 const views={
-  full:   {target:new THREE.Vector3(-.15,2.05,-.3),az:.12,pol:1.1,r:17.9},
+  full:   {target:new THREE.Vector3(.35,2.05,-.3),az:.08,pol:1.06,r:22.8},
   terrace:{target:new THREE.Vector3(2.25,1.05,1.5),az:.3,pol:1.1,r:8.5},
   dining: {target:new THREE.Vector3(-1.9,1.05,-2.65),az:-.06,pol:1.18,r:6.4},
   kitchen:{target:new THREE.Vector3(2.8,1.3,-2.95),az:.24,pol:1.26,r:6.1},
   bedroom:{target:new THREE.Vector3(2.05,4.62,-2.1),az:.14,pol:1.24,r:8.8},
   pool:   {target:new THREE.Vector3(-2.9,.65,1.8),az:.16,pol:1.12,r:10.2},
+  study:  {target:new THREE.Vector3(2.9,7.7,-2.75),az:.12,pol:1.3,r:5.3},
+  bathroom:{target:new THREE.Vector3(-2.7,4.85,-2.8),az:.08,pol:1.24,r:6.1},
+  gym:    {target:new THREE.Vector3(7.05,1.3,-2.6),az:-.14,pol:1.22,r:6.7},
+  garden: {target:new THREE.Vector3(-7.85,.8,1.15),az:.3,pol:1.16,r:8.4},
 };
 const cam={target:views.full.target.clone(),az:views.full.az,pol:views.full.pol,r:views.full.r};
 let camTween=null;
@@ -1511,6 +1838,48 @@ tagClick(curtainGroup,()=>{
   showBubble(curtainOpen?'窗帘拉开啦，阳光进来':'窗帘拉上啦，睡个好觉',curtainGroup);
   setThought(curtainOpen?'✦':'☾',4);
   chime(curtainOpen?[784,1046]:[1046,784]);});
+tagClick(studyDeskGroup,()=>showMenu('书桌',[
+  ['写点东西',()=>{petPause=Math.max(petPause,3);setThought('✦',4);showBubble('写给你的，慢慢写',pet);chime([784,988]);}],
+  ['喝口茶',()=>{setThought('♪',4);showBubble('茶还温着，给你倒一杯',pet);}],
+]));
+tagClick(studyShelfGroup,()=>showMenu('书架',[
+  ['翻翻书',()=>{petPause=Math.max(petPause,3);setThought('♥',4);showBubble('这本你上次看到一半',pet);}],
+  ['找本书',()=>{setThought('✦',4);showBubble('想要哪本，我够给你',pet);}],
+]));
+tagClick(easelGroup,()=>showMenu('画架',[
+  ['画幅画',()=>{petPause=Math.max(petPause,3);setThought('✦',5);showBubble('画的是我们的家',pet);
+    spawnParticles(new THREE.Vector3(3.98,8.15,-2.85),'✦','#b08d57',7);chime([880,1108]);}],
+]));
+tagClick(tubGroup,()=>showMenu('浴缸',[
+  ['泡个澡',()=>{petPause=Math.max(petPause,3.4);setThought('♨',5);showBubble('水温刚好，慢慢泡',pet);
+    spawnParticles(new THREE.Vector3(-3.35,4.55,-2.15),'♨','#9ac8dc',8);chime([659,880]);}],
+  ['加点泡泡',()=>{setThought('♥',4);showBubble('泡泡多一点，像云朵',pet);
+    spawnParticles(new THREE.Vector3(-3.35,4.5,-2.15),'✦','#dfeaf2',7);}],
+]));
+tagClick(bathMirrorGroup,()=>showMenu('镜柜',[
+  ['照照镜子',()=>{setThought('✦',4);showBubble('洗完澡也很好看',pet);chime([1046,1318]);}],
+]));
+tagClick(treadmillGroup,()=>showMenu('跑步机',[
+  ['跑一会儿',()=>{petPause=Math.max(petPause,3);setThought('♪',4);showBubble('陪我跑，速度慢慢加',pet);chime([659,784,988]);}],
+  ['散散步',()=>{setThought('♥',4);showBubble('饭后散步，正好',pet);}],
+]));
+tagClick(bagGroup,()=>showMenu('沙袋',[
+  ['打拳',()=>{petPause=Math.max(petPause,3);setThought('✦',4);showBubble('轻点打，手会疼',pet);
+    spawnParticles(new THREE.Vector3(8.15,2.1,-3.7),'✦','#d98a96',6);chime([523,659]);}],
+]));
+tagClick(yogaGroup,()=>showMenu('瑜伽垫',[
+  ['拉伸',()=>{petPause=Math.max(petPause,3);setThought('♥',4);showBubble('慢慢来，我陪你拉伸',pet);}],
+  ['躺一会儿',()=>{setThought('☾',4);showBubble('躺着看天花板也行',pet);}],
+]));
+tagClick(swingGroup,()=>showMenu('秋千',[
+  ['荡秋千',()=>{petPause=Math.max(petPause,3.4);setThought('♪',5);showBubble('坐稳，我轻轻推',pet);
+    spawnParticles(new THREE.Vector3(-8.35,1.5,.4),'♪','#b08d57',6);chime([784,988,1175]);}],
+]));
+tagClick(flowerbedGroup,()=>showMenu('花坛',[
+  ['浇浇花',()=>{petPause=Math.max(petPause,3);setThought('♥',4);showBubble('绣球开了，送你一朵',pet);
+    spawnParticles(new THREE.Vector3(-8.6,1.1,3.1),'✦','#d98a96',7);}],
+  ['闻闻玫瑰',()=>{setThought('✦',4);showBubble('香吗，我种的',pet);}],
+]));
 tagClick(poolGroup,()=>showMenu('泳池',[
   ['玩玩水',()=>{setThought('♪',4);showBubble('水温刚好，我陪你',pet);
     spawnParticles(new THREE.Vector3(-4.05,1.0,1.75),'✦','#7fc8dc',9);chime([784,988,1175]);}],
@@ -1593,6 +1962,9 @@ function animate(){
     thoughtEl.style.left=((p.x*.5+.5)*innerWidth+27)+'px';
     thoughtEl.style.top=((-p.y*.5+.5)*innerHeight+16)+'px';
   }else thoughtEl.classList.remove('show');
+  if(swingGroup&&swingGroup.userData.seat)
+    swingGroup.userData.seat.rotation.x=Math.sin(t*1.15)*.13;
+  if(bagGroup)bagGroup.rotation.z=Math.sin(t*.9)*.03;
   curtainK+=((curtainOpen?0:1)-curtainK)*Math.min(1,dt*3.2);
   for(const d of curtainDrapes){
     d.position.x=THREE.MathUtils.lerp(d.userData.openX,d.userData.closedX,curtainK);
