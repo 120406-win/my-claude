@@ -4,7 +4,7 @@
 // - HTML/导航/version.txt 一律 no-store 网络优先，绝不吃 HTTP 缓存的旧页；
 // - 只缓存核心小文件 + index/starlit 兜底，大图/媒体不进缓存防爆配额；
 // - 版本化缓存名，激活清全部旧缓存，skipWaiting + clients.claim 立即接管。
-const VERSION = '20261223-podcast1';
+const VERSION = '20261223-podcast2';
 const CACHE = 'zephyr-pwa-' + VERSION;
 const CORE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 const HTML_PATHS = ['/', '/index.html', '/starlit-tree.html', '/world-villa.html', '/world-places.html'];

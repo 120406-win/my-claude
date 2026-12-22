@@ -6137,10 +6137,11 @@ const PAGE_BG_PAGES = [
   { key:'reader', label:'读书' },
   { key:'games', label:'一起玩' },
   { key:'lounge', label:'Lounge' },
-  { key:'fav', label:'片刻' }
+  { key:'fav', label:'片刻' },
+  { key:'podcast', label:'播客' }
 ];
 /* 功能页 id -> 背景 key（页内「自定义」与设置→页面背景同源；脉/他的记忆走场景切换、music/时间胶囊已有自己的自定义，不在此列） */
-const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', postcardPage:'postcards', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav' };
+const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', postcardPage:'postcards', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav', podcastPage:'podcast' };
 let pageBgTarget = 'home';
 function loadPageBgs(){
   try{ const o = JSON.parse(localStorage.getItem('z_pageBgs') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
@@ -22840,7 +22841,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261223-podcast1';
+const APP_VERSION = '20261223-podcast2';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
