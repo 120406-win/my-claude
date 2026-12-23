@@ -2072,7 +2072,7 @@
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span> 播客
     </div>
     <div class="nav-item" id="nav-reading" onclick="navTo('reading')">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> Reading
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> 书房
     </div>
     <div class="nav-item" id="nav-cinema" onclick="navTo('cinema')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg></span> 放映室
@@ -4250,7 +4250,7 @@
 <div class="settings-page" id="readingPage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
-    <div class="settings-topbar-title">Reading</div>
+    <div class="settings-topbar-title">书房</div>
   </div>
   <div class="settings-body">
     <div id="readPick"></div>
@@ -4264,12 +4264,11 @@
       <div style="font-size:11.5px;color:var(--text-pale);line-height:1.7;margin-top:7px;">书只存在你这台设备里（和本地歌曲一样），不会上传到任何地方；换设备需要重新导入。</div>
     </div>
     <div class="s-section">
-      <div class="s-section-title">在线书库 · 公版书</div>
+      <div class="s-section-title">书房 · 公版书</div>
       <div class="s-card" style="padding:14px 16px;">
-        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.7;">互联网档案馆的公共版权书，点一下就下载；版权期内的新书这里没有。</div>
         <div id="libShelf" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
-          <input id="libQuery" type="text" placeholder="搜书名或作者，如 红楼梦 / 鲁迅" style="flex:1;background:transparent;border:1px solid var(--border);border-radius:10px;outline:none;color:var(--text);font-size:13px;font-family:inherit;padding:10px 12px;">
+          <input id="libQuery" type="text" placeholder="搜书名或作者，如 红楼梦 / Pride" onkeydown="if(event.key==='Enter'){event.preventDefault();searchLibrary();}" style="flex:1;background:transparent;border:1px solid var(--border);border-radius:10px;outline:none;color:var(--text);font-size:13px;font-family:inherit;padding:10px 12px;">
           <button onclick="searchLibrary()" style="padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;border:none;font-size:13px;cursor:pointer;">搜书库</button>
         </div>
         <div id="libStatus" style="font-size:12px;color:var(--text-pale);margin-top:8px;"></div>
@@ -6133,7 +6132,7 @@ const PAGE_BG_PAGES = [
   { key:'worldbook', label:'世界书' },
   { key:'rings', label:'共振' },
   { key:'weather', label:'Weather' },
-  { key:'reading', label:'Reading' },
+  { key:'reading', label:'书房' },
   { key:'reader', label:'读书' },
   { key:'games', label:'一起玩' },
   { key:'lounge', label:'Lounge' },
@@ -12415,46 +12414,137 @@ async function libDownload(ident, title, author, btn){
     if(btn){ btn.textContent = oldText; btn.disabled = false; }
   }
 }
+function libFetchJson(url, ms){
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const t = ctl ? setTimeout(()=>ctl.abort(), ms || 15000) : null;
+  return fetch(url, ctl ? { signal: ctl.signal } : undefined).then(r=>{ if(t) clearTimeout(t); if(!r.ok) throw new Error('http'); return r.json(); }).catch(e=>{ if(t) clearTimeout(t); throw e; });
+}
+async function libSaveBook(title, author, cover, chapters, note){
+  const list = loadReading();
+  const entry = { id:'r' + Date.now().toString(36) + Math.floor(Math.random()*999), title:(title || '未命名').slice(0, 80), author:author || '', kind:'其他', by:'lumi', note:note || '从书房下载', cover:cover || '', status:'reading', ts:Date.now(), startedTs:Date.now(), local:true, fileKind:'txt', notes:[] };
+  list.unshift(entry);
+  await bookPut(entry.id, { chapters, kind:'txt', fileName: entry.title });
+  if(!storeReading(list)) throw new Error('store');
+  renderReading();
+  return entry;
+}
+function libParas(text){
+  return String(text || '').split(/\n{2,}/).map(x=>x.replace(/\s+\n/g,'\n').trim()).filter(x=>x.length > 1);
+}
+async function wikiDownload(title, btn){
+  if(libBusy) return;
+  if(loadReading().find(x=>x.title === title && x.local)){ showToast('《' + title + '》已经在书架上啦'); return; }
+  libBusy = true; const old = btn ? btn.textContent : ''; if(btn){ btn.textContent = '下载中…'; btn.disabled = true; }
+  try{
+    const api = 'https://zh.wikisource.org/w/api.php?format=json&origin=*';
+    let titles = [];
+    try{
+      const sub = await libFetchJson(api + '&action=query&list=allpages&apprefix=' + encodeURIComponent(title + '/') + '&aplimit=500&apnamespace=0', 20000);
+      titles = (((sub.query || {}).allpages) || []).map(x=>x.title).filter(t=>!/\/(目錄|目录|序|跋)$/.test(t));
+    }catch(e){}
+    if(!titles.length) titles = [title];
+    titles = titles.slice(0, 300);
+    const chapters = [];
+    for(let i = 0; i < titles.length; i += 20){
+      const batch = titles.slice(i, i + 20);
+      if(btn) btn.textContent = '下载中 ' + Math.min(i + 20, titles.length) + '/' + titles.length;
+      const d = await libFetchJson(api + '&action=query&prop=extracts&explaintext=1&exlimit=max&titles=' + encodeURIComponent(batch.join('|')), 30000);
+      const pages = Object.values(((d.query || {}).pages) || {});
+      batch.forEach(t=>{
+        const pg = pages.find(x=>x.title === t);
+        const paras = libParas(pg && pg.extract);
+        if(paras.length) chapters.push({ title: t.indexOf('/') > -1 ? t.slice(t.indexOf('/') + 1) : t, paras });
+      });
+    }
+    const chars = chapters.reduce((a,c)=>a + c.paras.reduce((x,p)=>x + p.length, 0), 0);
+    if(!chapters.length || chars < 500) throw new Error('empty');
+    const entry = await libSaveBook(title, '', '', chapters, '从维基文库下载');
+    showToast('《' + entry.title + '》下好啦，点开就能读');
+  }catch(e){ showToast('这本没下下来 qwq 换一本试试'); }
+  finally{ libBusy = false; if(btn){ btn.textContent = old; btn.disabled = false; } }
+}
+async function gutDownload(book, btn){
+  if(libBusy) return;
+  if(loadReading().find(x=>x.title === book.title && x.local)){ showToast('已经在书架上啦'); return; }
+  libBusy = true; const old = btn ? btn.textContent : ''; if(btn){ btn.textContent = '下载中…'; btn.disabled = true; }
+  try{
+    const fmts = book.formats || {};
+    const txtUrl = fmts['text/plain; charset=utf-8'] || fmts['text/plain; charset=us-ascii'] || fmts['text/plain'];
+    let chapters = null;
+    if(txtUrl){
+      try{
+        const r = await fetch(txtUrl.replace(/^http:/, 'https:'));
+        if(r.ok){ const t = await r.text(); if(t.length > 1000) chapters = parseTxtToChapters(t); }
+      }catch(e){ /* 古登堡全文没开 CORS，浏览器会拦，走档案馆镜像兜底 */ }
+    }
+    if(chapters && chapters.length){
+      const entry = await libSaveBook(book.title, book.author, book.cover, chapters, '从古登堡下载');
+      showToast('《' + entry.title + '》下好啦，点开就能读');
+      return;
+    }
+    const q = '(title:(' + book.title + ')) AND mediatype:texts';
+    const d = await libFetchJson('https://archive.org/advancedsearch.php?q=' + encodeURIComponent(q) + '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&rows=5&output=json', 20000);
+    const docs = (((d.response || {}).docs) || []).filter(x=>x.identifier && !/annas|fanqie|z-?library/i.test(x.identifier));
+    if(!docs.length) throw new Error('nomirror');
+    libBusy = false;
+    await libDownload(docs[0].identifier, book.title, book.author, btn);
+  }catch(e){ showToast('这本没下下来 qwq 换一本试试'); }
+  finally{ libBusy = false; if(btn){ btn.textContent = old; btn.disabled = false; } }
+}
+function libRow(box, cover, title, sub, onDl){
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);';
+  if(cover){
+    const img = document.createElement('img');
+    img.src = cover; img.alt = ''; img.loading = 'lazy';
+    img.style.cssText = 'width:38px;height:52px;object-fit:cover;border-radius:6px;flex:none;background:var(--bg);';
+    img.onerror = ()=>{ img.style.display = 'none'; };
+    row.appendChild(img);
+  }
+  const info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
+  const t = document.createElement('div');
+  t.style.cssText = 'font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+  t.textContent = title;
+  const a = document.createElement('div');
+  a.style.cssText = 'font-size:11.5px;color:var(--text-pale);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+  a.textContent = sub;
+  info.appendChild(t); info.appendChild(a);
+  const btn = document.createElement('button');
+  btn.style.cssText = 'padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap;';
+  btn.textContent = '下载这本';
+  btn.onclick = ()=>onDl(btn);
+  row.appendChild(info); row.appendChild(btn);
+  box.appendChild(row);
+}
 async function searchLibrary(){
   const input = document.getElementById('libQuery');
   const status = document.getElementById('libStatus');
   const box = document.getElementById('libResults');
   const q = (input.value || '').trim();
   if(!q){ status.textContent = '先告诉我想找哪本书 ~'; return; }
-  status.textContent = '正在书库里翻找…';
+  status.textContent = '正在书房里翻找…';
   box.innerHTML = '';
-  try{
-    const query = '(title:(' + q + ') OR creator:(' + q + ')) AND mediatype:texts';
-    const url = 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(query) + '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&rows=20&output=json';
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('search');
-    const data = await res.json();
-    const docs = ((data.response && data.response.docs) || []).filter(d=>d.identifier && !/annas|fanqie|z-?library/i.test(d.identifier));
-    libResults = docs;
-    if(!docs.length){ status.textContent = '书库里没找到这本 —— 它只收公共版权的书哦。'; return; }
-    status.textContent = '找到 ' + docs.length + ' 本，点「下载这本」就能读：';
-    docs.forEach((d, i)=>{
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);';
-      const info = document.createElement('div');
-      info.style.cssText = 'flex:1;min-width:0;';
-      const t = document.createElement('div');
-      t.style.cssText = 'font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-      t.textContent = d.title || d.identifier;
-      const a = document.createElement('div');
-      a.style.cssText = 'font-size:11.5px;color:var(--text-pale);margin-top:2px;';
-      a.textContent = (Array.isArray(d.creator) ? d.creator.join('、') : (d.creator || '')) || '佚名';
-      info.appendChild(t); info.appendChild(a);
-      const btn = document.createElement('button');
-      btn.style.cssText = 'padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap;';
-      btn.textContent = '下载这本';
-      btn.onclick = ()=>libDownload(d.identifier, d.title || '', Array.isArray(d.creator) ? d.creator[0] : (d.creator || ''), btn);
-      row.appendChild(info); row.appendChild(btn);
-      box.appendChild(row);
-    });
-  }catch(e){
-    status.textContent = '没连上书库 qwq 网不太顺，待会儿再试。';
+  const wikiP = libFetchJson('https://zh.wikisource.org/w/api.php?action=query&list=search&srnamespace=0&srlimit=12&format=json&origin=*&srsearch=' + encodeURIComponent(q), 18000)
+    .then(d=>((((d.query || {}).search) || []).map(x=>x.title).filter(t=>t.indexOf('/') === -1).slice(0, 8))).catch(()=>null);
+  const gutP = libFetchJson('https://gutendex.com/books?search=' + encodeURIComponent(q) + '&languages=zh,en', 18000)
+    .then(d=>((d.results || []).slice(0, 8).map(b=>({ title:b.title || '', author:((b.authors || [])[0] || {}).name || '', cover:(b.formats || {})['image/jpeg'] || '', formats:b.formats || {} })))).catch(()=>null);
+  const arcP = libFetchJson('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('(title:(' + q + ') OR creator:(' + q + ')) AND mediatype:texts') + '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&rows=12&output=json', 18000)
+    .then(d=>((((d.response || {}).docs) || []).filter(x=>x.identifier && !/annas|fanqie|z-?library/i.test(x.identifier)).slice(0, 8))).catch(()=>null);
+  const settled = await Promise.all([wikiP, gutP, arcP]);
+  const wiki = settled[0], gut = settled[1], arc = settled[2];
+  let count = 0;
+  (wiki || []).forEach(title=>{ count++; libRow(box, '', title, '维基文库', btn=>wikiDownload(title, btn)); });
+  (gut || []).forEach(b=>{ count++; libRow(box, b.cover, b.title, (b.author ? b.author + ' · ' : '') + '古登堡', btn=>gutDownload(b, btn)); });
+  (arc || []).forEach(d=>{
+    count++;
+    const creator = Array.isArray(d.creator) ? d.creator.join('、') : (d.creator || '');
+    libRow(box, 'https://archive.org/services/img/' + d.identifier, d.title || d.identifier, (creator ? creator + ' · ' : '') + '档案馆', btn=>libDownload(d.identifier, d.title || '', Array.isArray(d.creator) ? d.creator[0] : (d.creator || ''), btn));
+  });
+  if(!count){
+    status.textContent = (wiki === null && gut === null && arc === null) ? '没连上书房 qwq 网不太顺，待会儿再试。' : '书房里没找到这本 —— 这里只收公共版权的书哦。';
+    return;
   }
+  status.textContent = '找到 ' + count + ' 本，点「下载这本」就能读：';
 }
 // ══ 阅读器：按节读，进度自动记，点段落写批注 ══
 let readerState = null;
@@ -22841,7 +22931,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261223-podcast3';
+const APP_VERSION = '20261224-books1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
