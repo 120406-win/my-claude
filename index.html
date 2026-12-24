@@ -2053,7 +2053,7 @@
     <div class="nav-item" id="nav-works" onclick="navTo('works')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="1.5"/><path d="M12 10.5V20M4 15h16"/><path d="M12 10.5c-1.8 0-4-.4-4-2.2 0-1.2 1-2 2-1.8 1.4.3 2 2.4 2 4zm0 0c1.8 0 4-.4 4-2.2 0-1.2-1-2-2-1.8-1.4.3-2 2.4-2 4z"/></svg></span> 作品集
     </div>
-    <div class="nav-item" style="display:none" id="nav-sticker" onclick="navTo('sticker')">
+    <div class="nav-item" id="nav-sticker" onclick="navTo('sticker')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span> 表情包
     </div>
       </div>
@@ -21701,8 +21701,9 @@ function renderStickerPanel(){
   const p = document.getElementById('stickerPanel');
   if(!p) return;
   const list = loadStickers();
-  if(!list.length){ p.innerHTML = '<div style="grid-column:1/-1;font-size:12.5px;color:var(--text-pale);padding:8px 4px;">还没有表情包，去侧边栏「小日子 → 表情包」里加几张吧。</div>'; return; }
-  p.innerHTML = list.map(s=>'<button onclick="sendSticker(\'' + s.id + '\')" title="' + escapeHtml(s.name) + '" style="background:none;border:none;padding:4px;cursor:pointer;">'
+  const addBtn = '<button onclick="document.getElementById(\'stickerPanel\').style.display=\'none\';navTo(\'sticker\')" style="grid-column:1/-1;padding:10px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;font-family:inherit;">＋ 上传 / 管理表情包</button>';
+  if(!list.length){ p.innerHTML = addBtn + '<div style="grid-column:1/-1;font-size:12.5px;color:var(--text-pale);padding:8px 4px;text-align:center;">还没有表情包，点上面上传几张吧。</div>'; return; }
+  p.innerHTML = addBtn + list.map(s=>'<button onclick="sendSticker(\'' + s.id + '\')" title="' + escapeHtml(s.name) + '" style="background:none;border:none;padding:4px;cursor:pointer;">'
     + '<img src="' + s.img + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;">'
     + '<div style="font-size:10px;color:var(--text-dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(s.name) + '</div></button>').join('');
 }
@@ -22956,7 +22957,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261225-crashfix1';
+const APP_VERSION = '20261225-crashfix2';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
