@@ -3924,6 +3924,18 @@
       </div>
     </div>
     <div class="s-section">
+      <div class="s-section-title">批量导入</div>
+      <div class="s-card" style="padding:14px 16px;">
+        <textarea id="stickerImportText" rows="4" placeholder="粘贴图片链接，或整段表情包世界书（一行链接、一行说明也行）" style="width:100%;box-sizing:border-box;padding:11px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none;font-family:inherit;resize:vertical;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="stickerImportLinkBtn" onclick="importStickersFromText()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:14px;cursor:pointer;">链接导入</button>
+          <button id="stickerImportFileBtn" onclick="document.getElementById('stickerImportFile').click()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;">文件导入</button>
+        </div>
+        <input type="file" id="stickerImportFile" multiple accept=".docx,.zip,.json,.txt,.md,image/*" style="display:none" onchange="importStickersFromFiles(this)">
+        <div id="stickerImportStatus" style="font-size:12.5px;color:var(--text-pale);margin-top:10px;line-height:1.6;display:none;word-break:break-all;"></div>
+      </div>
+    </div>
+    <div class="s-section">
       <div class="s-section-title">我们的表情包 · <span id="stickerCount">0</span> 张</div>
       <div id="stickerGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
     </div>
@@ -7220,7 +7232,7 @@ function buildSystemPrompt(lastUserText){
   try{
     const stickerList = loadStickers();
     if(stickerList.length){
-      out += '\n\n【表情包】\n你们有一套表情包：' + stickerList.slice(0, 20).map(s=>'「' + s.name + '」' + (s.desc ? '（' + s.desc + '）' : '')).join('、') + '。聊天时如果你想发表情包，在回复的最后一行单独写一行：[[表情：名字]]，名字要和这里的一模一样，系统会把真的图发给 Lumi（你这边看到的只是名字和说明）。只在真的贴切、好笑或传情的时候用，不要每条都发，不要提起这个标记；一次最多发一个。';
+      out += '\n\n【表情包】\n你们有一套表情包：' + stickerList.slice(0, 60).map(s=>'「' + s.name + '」' + (s.desc ? '（' + s.desc.slice(0, 40) + '）' : '')).join('、') + '。聊天时如果你想发表情包，在回复的最后一行单独写一行：[[表情：名字]]，名字要和这里的一模一样，系统会把真的图发给 Lumi（你这边看到的只是名字和说明）。只在真的贴切、好笑或传情的时候用，不要每条都发，不要提起这个标记；一次最多发一个。';
     }
   }catch(e){}
   // Watchlist 也给 Zephyr：想看清单和观影记录，聊天时能提议一起看、聊看过的
@@ -21676,6 +21688,263 @@ function addSticker(){
 function deleteSticker(id){
   if(storeStickers(loadStickers().filter(s=>s.id !== id))) renderStickers();
 }
+// ══ 表情包批量导入：链接（粘贴世界书文本）/ 文件（docx·zip·json·txt·多图）══
+// 图床多半没 CORS 头：先浏览器直连，读不到再走自家后端 /img/fetch 代下（带后端令牌）。
+let stickerImportBusy = false;
+function stickerImportStatus(msg){
+  const el = document.getElementById('stickerImportStatus');
+  if(el){ el.style.display = msg ? '' : 'none'; el.textContent = msg || ''; }
+}
+function stickerNameFromDesc(desc, fallback){
+  const d = String(desc || '').trim();
+  const q = d.match(/[「“"']([^」”"']{1,16})[」”"']/);
+  if(q) return q[1].trim();
+  const clean = d.replace(/^(可表示|表示|可用于|用于|文字含义[:：]?|配文[:：]?)/, '').split(/[，。；、（(]/)[0].trim();
+  if(clean && clean.length <= 14) return clean;
+  if(clean) return clean.slice(0, 12);
+  return fallback;
+}
+// 从一段文本里抠「链接 + 紧跟的说明」：世界书常见排版是一行链接、下一行括号说明，
+// 也兼容 markdown 图片、链接和说明同行。返回 [{url, desc}]
+function parseStickerEntries(text){
+  const lines = String(text || '').split(/\r?\n/);
+  const entries = [];
+  const urlRe = /https?:\/\/[^\s<>"'）)\]]+/g;
+  for(let i = 0; i < lines.length; i++){
+    const line = lines[i].trim();
+    if(!line) continue;
+    const urls = line.match(urlRe);
+    if(!urls) continue;
+    urls.forEach((rawUrl, ui)=>{
+      const url = rawUrl.replace(/[.,;，。；]+$/, '');
+      let desc = '';
+      const md = line.match(/!\[([^\]]*)\]\((https?:\/\/[^)]+)\)/);
+      if(md && md[2] === rawUrl && md[1].trim()) desc = md[1].trim();
+      if(!desc){
+        const after = line.slice(line.indexOf(rawUrl) + rawUrl.length).trim().replace(/^[-—:：、\s]+/, '');
+        if(after && !/^https?:\/\//.test(after)) desc = after;
+      }
+      if(!desc && ui === urls.length - 1){
+        // 下一行若不是链接，就是这张的说明（世界书的括号行）
+        for(let j = i + 1; j < lines.length; j++){
+          const nxt = lines[j].trim();
+          if(!nxt) continue;
+          if(!/https?:\/\//.test(nxt)) desc = nxt;
+          break;
+        }
+      }
+      desc = desc.replace(/^[（(]/, '').replace(/[）)]$/, '').trim().slice(0, 120);
+      entries.push({ url, desc });
+    });
+  }
+  return entries;
+}
+function blobToDataUrl(blob){
+  return new Promise((res, rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(String(r.result));
+    r.onerror = ()=>rej(new Error('read'));
+    r.readAsDataURL(blob);
+  });
+}
+function compressStickerDataUrl(dataUrl){
+  return new Promise(res=>{
+    if(/^data:image\/gif/i.test(dataUrl) && dataUrl.length < 700 * 1024){ res(dataUrl); return; }
+    compressStickerImage(dataUrl, res);
+  });
+}
+async function fetchStickerBlob(url){
+  try{
+    const resp = await fetch(url, { mode:'cors', signal: AbortSignal.timeout(10000) });
+    if(resp.ok){
+      const blob = await resp.blob();
+      if(blob.size && (!blob.type || blob.type.startsWith('image/'))) return blob;
+    }
+  }catch(e){ /* CORS 墙或网络问题，落到后端代下 */ }
+  const base = (typeof backendBase === 'function') ? backendBase() : '';
+  const tok = (typeof backendTok === 'function') ? backendTok() : '';
+  if(!base || !tok) throw new Error('直连被图床拦了，后端令牌又没填');
+  const resp = await fetch(base + '/img/fetch', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + tok },
+    body: JSON.stringify({ url }),
+    signal: AbortSignal.timeout(20000)
+  });
+  if(!resp.ok){
+    let msg = 'HTTP ' + resp.status;
+    try{ const j = await resp.json(); if(j && j.error) msg = j.error; }catch(e){}
+    throw new Error(msg);
+  }
+  const blob = await resp.blob();
+  if(!blob.size) throw new Error('空图');
+  return blob;
+}
+// items: [{url?, dataUrl?, name?, desc?}]，并发 3 张，去重（同链接/同图/同名同说明），边下边存防中断丢进度
+async function runStickerImport(items, sourceLabel){
+  if(stickerImportBusy){ showToast('正在导入，等它跑完'); return; }
+  items = (items || []).filter(x=>x && (x.url || x.dataUrl)).slice(0, 200);
+  if(!items.length){ stickerImportStatus('没找到能导入的表情包链接或图片。'); return; }
+  stickerImportBusy = true;
+  const btns = ['stickerImportLinkBtn', 'stickerImportFileBtn'].map(id=>document.getElementById(id)).filter(Boolean);
+  btns.forEach(b=>{ b.disabled = true; b.style.opacity = '.55'; });
+  const list = loadStickers();
+  const seenSrc = new Set(list.map(s=>s.src).filter(Boolean));
+  const seenImg = new Set(list.map(s=>s.img));
+  const seenNameDesc = new Set(list.map(s=>s.name + '|' + (s.desc || '')));
+  const usedNames = new Set(list.map(s=>s.name));
+  let done = 0, added = 0, skipped = 0;
+  const failures = [];
+  const progress = ()=>stickerImportStatus('正在导入' + (sourceLabel ? '（' + sourceLabel + '）' : '') + ' ' + done + '/' + items.length + '，已加 ' + added + ' 张' + (skipped ? '，跳过重复 ' + skipped : '') + (failures.length ? '，失败 ' + failures.length : '') + '…');
+  progress();
+  let cursor = 0;
+  async function worker(){
+    while(cursor < items.length){
+      const item = items[cursor++];
+      try{
+        if(item.url && seenSrc.has(item.url)){ skipped++; }
+        else{
+          const dataUrl = item.dataUrl || await blobToDataUrl(await fetchStickerBlob(item.url));
+          const img = await compressStickerDataUrl(dataUrl);
+          const desc = String(item.desc || '').slice(0, 120);
+          let name = String(item.name || '').trim().slice(0, 30) || stickerNameFromDesc(desc, '表情' + (list.length + added + 1));
+          if(seenImg.has(img) || seenNameDesc.has(name + '|' + desc)){ skipped++; }
+          else{
+            if(usedNames.has(name)){
+              let n = 2;
+              while(usedNames.has(name + n)) n++;
+              name = (name + n).slice(0, 30);
+            }
+            usedNames.add(name); seenImg.add(img); seenNameDesc.add(name + '|' + desc);
+            if(item.url) seenSrc.add(item.url);
+            list.push({ id:'s' + Date.now().toString(36) + Math.floor(Math.random() * 99999), name, desc, img, ...(item.url ? { src:item.url } : {}) });
+            added++;
+            storeStickers(list);
+          }
+        }
+      }catch(e){
+        failures.push((item.name || item.url || '图片') + '：' + String((e && e.message) || e).slice(0, 60));
+      }
+      done++;
+      progress();
+    }
+  }
+  try{
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    storeStickers(list);
+    renderStickers();
+    let msg = '导入完成：新增 ' + added + ' 张' + (skipped ? '，跳过重复 ' + skipped + ' 张' : '') + '，现在共 ' + list.length + ' 张。';
+    if(failures.length) msg += ' 失败 ' + failures.length + ' 张（多半是图床链接已失效）：' + failures.slice(0, 3).join('；') + (failures.length > 3 ? '…' : '');
+    stickerImportStatus(msg);
+    showToast(added ? ('导入了 ' + added + ' 张表情包') : '没有新表情包导入');
+  } finally {
+    stickerImportBusy = false;
+    btns.forEach(b=>{ b.disabled = false; b.style.opacity = ''; });
+  }
+}
+function importStickersFromText(){
+  const ta = document.getElementById('stickerImportText');
+  const text = ta ? ta.value : '';
+  if(!text.trim()){ showToast('先粘贴链接或世界书文本'); return; }
+  const entries = parseStickerEntries(text);
+  if(!entries.length){ stickerImportStatus('这段文字里没找到图片链接。'); return; }
+  runStickerImport(entries, '链接');
+}
+function stickerEntriesFromJson(data){
+  const out = [];
+  const walk = (node, depth)=>{
+    if(!node || depth > 4 || out.length >= 200) return;
+    if(Array.isArray(node)){ node.forEach(x=>walk(x, depth + 1)); return; }
+    if(typeof node === 'object'){
+      const url = node.url || node.src || node.link || node.image || node.img_url || '';
+      const img = node.img || node.dataUrl || node.base64 || '';
+      if(typeof url === 'string' && /^https?:\/\//.test(url)){
+        out.push({ url, name: node.name || node.title || '', desc: node.desc || node.description || node.meaning || node.comment || '' });
+        return;
+      }
+      if(typeof img === 'string' && img.startsWith('data:image/')){
+        out.push({ dataUrl: img, name: node.name || node.title || '', desc: node.desc || node.description || '' });
+        return;
+      }
+      Object.values(node).forEach(x=>walk(x, depth + 1));
+    }
+  };
+  walk(data, 0);
+  return out;
+}
+const STICKER_IMG_EXT = /\.(png|jpe?g|gif|webp|bmp)$/i;
+function mimeFromExt(name){
+  const ext = (String(name).match(/\.(\w+)$/) || [])[1] || '';
+  return { png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', webp:'image/webp', bmp:'image/bmp' }[ext.toLowerCase()] || 'image/png';
+}
+async function stickerItemsFromZipBuffer(buf, depth){
+  if(!window.fflate) await loadScriptOnce('https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js');
+  const files = window.fflate.unzipSync(new Uint8Array(buf));
+  const names = Object.keys(files).filter(n=>!n.endsWith('/') && !/(^|\/)(__MACOSX|\.)/.test(n));
+  const dec = new TextDecoder();
+  const items = [];
+  // docx：正文段落里的链接+说明，外加内嵌图片
+  if(files['word/document.xml']){
+    const xml = dec.decode(files['word/document.xml']);
+    const paras = [];
+    const pRe = /<w:p[ >][\s\S]*?<\/w:p>/g;
+    let pm;
+    while((pm = pRe.exec(xml))){
+      const t = [...pm[0].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(x=>x[1]).join('');
+      if(t.trim()) paras.push(t.trim());
+    }
+    items.push(...parseStickerEntries(paras.join('\n')));
+    names.filter(n=>/^word\/media\//.test(n) && STICKER_IMG_EXT.test(n)).forEach((n, i)=>{
+      items.push({ dataUrl:'data:' + mimeFromExt(n) + ';base64,' + bytesToBase64(files[n]), name:'表情' + (i + 1) });
+    });
+    return items;
+  }
+  for(const n of names){
+    const base = n.split('/').pop();
+    if(STICKER_IMG_EXT.test(n)){
+      items.push({ dataUrl:'data:' + mimeFromExt(n) + ';base64,' + bytesToBase64(files[n]), name: base.replace(/\.\w+$/, '') });
+    } else if(/\.(txt|md)$/i.test(n)){
+      items.push(...parseStickerEntries(dec.decode(files[n])));
+    } else if(/\.json$/i.test(n)){
+      try{ items.push(...stickerEntriesFromJson(JSON.parse(dec.decode(files[n])))); }catch(e){}
+    } else if(/\.docx$/i.test(n) && !depth){
+      try{ items.push(...await stickerItemsFromZipBuffer(files[n].buffer.slice(files[n].byteOffset, files[n].byteOffset + files[n].byteLength), 1)); }catch(e){}
+    }
+    if(items.length >= 200) break;
+  }
+  return items;
+}
+function bytesToBase64(bytes){
+  let bin = '';
+  const CH = 0x8000;
+  for(let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+async function importStickersFromFiles(input){
+  const files = [...(input.files || [])];
+  input.value = '';
+  if(!files.length) return;
+  if(stickerImportBusy){ showToast('正在导入，等它跑完'); return; }
+  stickerImportStatus('正在读取文件…');
+  const items = [];
+  try{
+    for(const f of files){
+      if(f.type && f.type.startsWith('image/')){
+        items.push({ dataUrl: await blobToDataUrl(f), name: f.name.replace(/\.\w+$/, '') });
+      } else if(/\.(docx|zip)$/i.test(f.name)){
+        items.push(...await stickerItemsFromZipBuffer(await f.arrayBuffer(), 0));
+      } else if(/\.json$/i.test(f.name)){
+        items.push(...stickerEntriesFromJson(JSON.parse(await f.text())));
+      } else if(/\.(txt|md)$/i.test(f.name)){
+        items.push(...parseStickerEntries(await f.text()));
+      }
+    }
+  }catch(e){
+    stickerImportStatus('文件没读出来：' + String((e && e.message) || e).slice(0, 80) + '。换个文件再试试。');
+    return;
+  }
+  if(!items.length){ stickerImportStatus('这个文件里没找到表情包链接或图片。'); return; }
+  runStickerImport(items, files.length === 1 ? files[0].name : files.length + ' 个文件');
+}
 function renderStickers(){
   const grid = document.getElementById('stickerGrid');
   const cnt = document.getElementById('stickerCount');
@@ -22957,7 +23226,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261225-crashfix2';
+const APP_VERSION = '20261225-stickerimport1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
