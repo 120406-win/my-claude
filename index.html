@@ -3833,7 +3833,7 @@
   </div>
   <div class="settings-body ps-body">
     <div class="ps-scene" id="psScene">
-      <iframe class="ps-frame" id="psFrame" src="pulse-sea.html" title="脉 · 海岸" onload="psFeed()"></iframe>
+      <iframe class="ps-frame" id="psFrame" data-src="pulse-sea.html" title="脉 · 海岸" onload="window.psFeed&&psFeed()"></iframe>
       <div class="ps-foot">
         <div class="ps-nudge">
           <input id="psNudgeInput" type="text" placeholder="跟他说一句话，看海怎么动…" maxlength="120">
@@ -5487,8 +5487,9 @@ function lgSmsBg(){ try{ return (typeof chatStyleSms === 'function' && chatStyle
 function lgIsImage(){ return !!lgSmsBg() || (cfg.bgMode === 'image' && !!cfg.bgImage); }
 function lgTexKeyNow(){
   const sms = lgSmsBg();
-  if(sms) return 'sms:' + sms;
-  if(lgIsImage()) return 'img:' + cfg.bgImage;
+  const sig = v => v.length + ':' + v.slice(0, 48) + ':' + v.slice(-48); // 别把整张 dataURL 当 key 反复拷贝
+  if(sms) return 'sms:' + sig(sms);
+  if(lgIsImage()) return 'img:' + sig(cfg.bgImage);
   return 'proc:' + cfg.bgMode + ':' + cfg.theme + ':' + cfg.bgColor + ':' + (localStorage.getItem('z_accentCustom') || '');
 }
 function lgChatShown(){
@@ -5681,8 +5682,17 @@ function lgEnsureTexture(){
   const img = new Image();
   img.onload = ()=>{
     if(lgTexSrc !== key || !lgGl) return;
-    try { lgUploadTexture(img, img.naturalWidth || img.width || 1, img.naturalHeight || img.height || 1); }
-    catch(e){ lgFailed = true; }
+    try {
+      // 纹理先缩到最长边 1024：原图整张进 WebGL 在 iOS 上是几十 MB 显存，容易崩
+      const iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+      const sc = Math.min(1, 1024 / Math.max(iw, ih));
+      if(sc < 1){
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(iw * sc); cv.height = Math.round(ih * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        lgUploadTexture(cv, cv.width, cv.height);
+      } else lgUploadTexture(img, iw, ih);
+    } catch(e){ lgFailed = true; }
     refreshLiquidGlass();
   };
   img.onerror = ()=>{ if(lgTexSrc === key){ lgFailed = true; refreshLiquidGlass(); } };
@@ -6188,6 +6198,11 @@ function applyPageBg(){
   }
   Object.keys(PAGE_BG_EL).forEach(function(id){
     const el = document.getElementById(id); if(!el) return;
+    if(!el.classList.contains('show')){ // 隐藏页不挂背景图：三十来页同图全挂会让 iOS 反复解码爆内存，进页时 navTo 会再 apply
+      if(el.style.backgroundImage) el.style.backgroundImage = '';
+      el.classList.remove('page-bg-on');
+      return;
+    }
     const img = bgs[PAGE_BG_EL[id]] || bgs.home || '';
     if(img){ el.style.backgroundImage = bgCss(img); el.classList.add('page-bg-on'); }
     else { el.style.backgroundImage = ''; el.classList.remove('page-bg-on'); }
@@ -6206,7 +6221,7 @@ function renderPageBgList(){
     const shown = own || ((pg.key !== 'home' && pg.key !== 'sms' && pg.key !== 'splash') ? (bgs.home || '') : '');
     const state = own ? '已设置' : (shown ? '跟随设置首页' : '');
     return '<div class="page-bg-row">'
-      + (shown ? '<img class="page-bg-thumb" src="' + shown + '" alt="">' : '<div class="page-bg-empty"></div>')
+      + (shown ? '<img class="page-bg-thumb" loading="lazy" decoding="async" src="' + shown + '" alt="">' : '<div class="page-bg-empty"></div>')
       + '<div class="page-bg-name">' + pg.label + (state ? '<div class="page-bg-state">' + state + '</div>' : '') + '</div>'
       + '<button type="button" class="page-bg-btn" onclick="choosePageBg(\'' + pg.key + '\')">' + (own ? '更换' : '上传') + '</button>'
       + (own ? '<button type="button" class="page-bg-btn dim" onclick="clearPageBg(\'' + pg.key + '\')">移除</button>' : '')
@@ -6680,6 +6695,7 @@ function openSettingsGroup(key){
   document.querySelectorAll('.settings-subview').forEach(el=>el.classList.toggle('show', el === sub));
   document.getElementById('settingsTitle').textContent = sub.dataset.title || 'Settings';
   const body = document.getElementById('settingsBody'); if(body) body.scrollTop = 0;
+  if(key === 'appearance') renderPageBgList();
   if(key === 'skills') renderSkillsSettings();
   if(key === 'life') renderLifeCaps();
   applyPageBg();
@@ -6806,6 +6822,7 @@ function navTo(page){
   if(page==='games') renderGames();
   if(page==='sticker') renderStickers();
   if(page==='home') renderHome();
+  try{ applyPageBg(); }catch(e){} // 进页才挂该页背景（隐藏页不挂，省 iOS 解码内存）
   if(page === 'home') initDust(); // 星尘只在 Home 转：进 Home 时续跑，离开后 dustTick 自己停
 }
 
@@ -10419,6 +10436,8 @@ function psFeed(){
   }});
 }
 async function renderPulseSea(force){
+  const fr = document.getElementById('psFrame');
+  if(fr && !fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src || 'pulse-sea.html'); // 脉的海懒加载：开机不预载，免得和主界面抢内存把 iOS 顶崩
   try{
     const out = await backendGet('/pulse/line');
     const d = psParseLine(out && out.text);
@@ -15226,7 +15245,7 @@ function getAvatarEl(isUser){
   const src = isUser ? cfg.avatarUser : cfg.avatarZephyr;
   if(src && src.startsWith('data:')){
     const img = document.createElement('img');
-    img.src = src; img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;';
+    img.decoding='async'; img.src = src; img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;';
     av.appendChild(img);
   } else {
     av.textContent = src || (isUser ? '🐱' : '🌙');
@@ -15589,7 +15608,7 @@ function addRow(isUser, mid){
   (rowSink || chatWrap).appendChild(row); if(!rowSink){ mfMarkIn(row); gbObserveRows(); imRefresh(); chatWrap.scrollTop=chatWrap.scrollHeight; } return col;
 }
 function addTextMsg(text,isUser,skipSave,mid){ const col=addRow(isUser,mid); const b=document.createElement('div'); b.className='msg'; b.textContent=text; col.appendChild(b); if(!rowSink) chatWrap.scrollTop=chatWrap.scrollHeight; return b; }
-function imgWrapEl(src){ const wrap=document.createElement('div'); wrap.className='msg-img-wrap'; const img=document.createElement('img'); img.className='msg-img'; img.src=src; img.onclick=()=>{ if(window.__suppressImgClick && Date.now()-window.__suppressImgClick<900) return; document.getElementById('imgPreviewEl').src=src; document.getElementById('imgPreview').classList.add('show'); }; wrap.appendChild(img); return wrap; }
+function imgWrapEl(src){ const wrap=document.createElement('div'); wrap.className='msg-img-wrap'; const img=document.createElement('img'); img.className='msg-img'; img.loading='lazy'; img.decoding='async'; img.src=src; img.onclick=()=>{ if(window.__suppressImgClick && Date.now()-window.__suppressImgClick<900) return; document.getElementById('imgPreviewEl').src=src; document.getElementById('imgPreview').classList.add('show'); }; wrap.appendChild(img); return wrap; }
 function addImgMsg(src,isUser,skipSave,mid){ const col=addRow(isUser,mid); col.appendChild(imgWrapEl(src)); chatWrap.scrollTop=chatWrap.scrollHeight; }
 async function voiceBlobToB64(blob){ const buf = new Uint8Array(await blob.arrayBuffer()); return bytesToB64(buf); }
 function addVoiceMsg(blob,dur,isUser,mid){ addVoiceBubble(URL.createObjectURL(blob), dur, isUser, mid); }
@@ -15600,19 +15619,25 @@ function buildVoiceWrap(src, dur){
   [6,10,14,10,8,12,16,12,8,10,6].forEach((h,i)=>{ const bar=document.createElement('div'); bar.className='voice-bar'; bar.style.cssText=`height:${h}px;--s:${(0.3+i*0.05).toFixed(2)}s;animation-delay:${(i*0.06).toFixed(2)}s`; waves.appendChild(bar); });
   const durEl=document.createElement('span'); durEl.className='voice-dur'; durEl.textContent=`${Math.round(dur)}"`;
   wrap.appendChild(icon); wrap.appendChild(waves); wrap.appendChild(durEl);
-  let audioSrc = src;
-  // 长语音条的 data URI 能长到几百万字符，iOS 对超长 data URI 播放不稳：大的转成 Blob 地址再播
-  if(typeof src === 'string' && src.indexOf('data:') === 0 && src.length > 1000000){
-    try{
-      const comma = src.indexOf(',');
-      const mime = (src.slice(5, comma).split(';')[0] || 'audio/wav');
-      const bb = Uint8Array.from(atob(src.slice(comma + 1)), c=>c.charCodeAt(0));
-      audioSrc = URL.createObjectURL(new Blob([bb], { type: mime }));
-    }catch(e){}
-  }
-  const audio=new Audio(audioSrc); wrap._audio = audio; audio.onended=()=>wrap.classList.remove('playing');
-  audio.onloadedmetadata=()=>{ if(isFinite(audio.duration) && audio.duration > 0) durEl.textContent = Math.round(audio.duration) + '"'; };
-  wrap.addEventListener('click',()=>{ if(wrap.classList.contains('playing')){audio.pause();audio.currentTime=0;wrap.classList.remove('playing');}else{ const p=audio.play(); if(p && p.catch) p.catch(()=>{ wrap.classList.remove('playing'); showToast('这条语音放不出来 qwq'); }); wrap.classList.add('playing');} });
+  // 语音条懒建 Audio：开机把最近 60 条语音全建 Audio/解 base64 会顶崩 iOS，点哪条才建哪条
+  let audio = null;
+  const ensureAudio = ()=>{
+    if(audio) return audio;
+    let audioSrc = src;
+    if(typeof src === 'string' && src.indexOf('data:') === 0 && src.length > 1000000){
+      try{
+        const comma = src.indexOf(',');
+        const mime = (src.slice(5, comma).split(';')[0] || 'audio/wav');
+        const bb = Uint8Array.from(atob(src.slice(comma + 1)), c=>c.charCodeAt(0));
+        audioSrc = URL.createObjectURL(new Blob([bb], { type: mime }));
+      }catch(e){}
+    }
+    audio = new Audio(audioSrc); wrap._audio = audio;
+    audio.onended=()=>wrap.classList.remove('playing');
+    audio.onloadedmetadata=()=>{ if(isFinite(audio.duration) && audio.duration > 0) durEl.textContent = Math.round(audio.duration) + '"'; };
+    return audio;
+  };
+  wrap.addEventListener('click',()=>{ const a=ensureAudio(); if(wrap.classList.contains('playing')){a.pause();a.currentTime=0;wrap.classList.remove('playing');}else{ const p=a.play(); if(p && p.catch) p.catch(()=>{ wrap.classList.remove('playing'); showToast('这条语音放不出来 qwq'); }); wrap.classList.add('playing');} });
   return wrap;
 }
 function addVoiceBubble(src,dur,isUser,mid){
@@ -15665,7 +15690,7 @@ function makePhotoStack(srcs){
   const label = document.createElement('div'); label.className = 'im-stacklabel';
   label.innerHTML = '<span class="gridic"><i></i><i></i><i></i><i></i></span>' + srcs.length + ' photos';
   const stack = document.createElement('div'); stack.className = 'im-stack';
-  srcs.forEach(src=>{ const ph = document.createElement('div'); ph.className = 'ph'; const img = document.createElement('img'); img.src = src; ph.appendChild(img); stack.appendChild(ph); });
+  srcs.forEach(src=>{ const ph = document.createElement('div'); ph.className = 'ph'; const img = document.createElement('img'); img.loading='lazy'; img.decoding='async'; img.src = src; ph.appendChild(img); stack.appendChild(ph); });
   w.appendChild(label); w.appendChild(stack);
   w.addEventListener('click', e=>{
     if(window.__suppressImgClick && Date.now() - window.__suppressImgClick < 900) return;
@@ -22911,7 +22936,7 @@ syncCallAvatars();
 setupBgControls();
 applyBackground();
 setupHomeBgControls(); applyHomeCustom(); // 首页定制：背景/卡片编排/大卡颜色（她和辞都能改）
-renderPageBgList(); applyPageBg(); // 设置各页背景图：逐页上传，卡片玻璃透出
+applyPageBg(); // 设置各页背景图：列表进外观设置时才渲染（43 张缩略图开机全解码会顶崩 iOS）
 setupDecoControls();
 applyDecorations();
 initCallHeartbeatSel();
@@ -22931,7 +22956,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261224-qi12';
+const APP_VERSION = '20261225-crashfix1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -22946,8 +22971,8 @@ async function checkAppUpdate(manual){
     const remote = (await res.text()).trim();
     if(remote && remote !== APP_VERSION){
       const guard = 'z_reloaded_for_' + remote;
-      if(!sessionStorage.getItem(guard)){
-        sessionStorage.setItem(guard,'1');
+      if(!localStorage.getItem(guard)){
+        try{ localStorage.setItem(guard,'1'); }catch(e){}
         if(info) info.textContent = '发现新版 ' + remote + '，正在更新…';
         location.reload();
         return;
@@ -22965,8 +22990,12 @@ if ('serviceWorker' in navigator) {
     let _swReloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if(_swReloaded) return; _swReloaded = true;
-      if(sessionStorage.getItem('z_sw_reloaded')) return;
-      sessionStorage.setItem('z_sw_reloaded','1');
+      // 防重载死循环：崩溃后 sessionStorage 会重置，守卫放 localStorage 且 10 分钟内只刷一次
+      try{
+        const last = +localStorage.getItem('z_sw_reloaded_at') || 0;
+        if(Date.now() - last < 600000) return;
+        localStorage.setItem('z_sw_reloaded_at', String(Date.now()));
+      }catch(e){}
       location.reload();
     });
     navigator.serviceWorker.register('sw.js', { updateViaCache:'none' })
