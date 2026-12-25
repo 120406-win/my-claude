@@ -22609,6 +22609,17 @@ async function pushImgHistory(dataUrl, prompt){
   }
   renderImgHistory();
 }
+function deleteImgHistory(idx, item){
+  if(!confirm('删掉这张生成图？')) return;
+  const list = loadImgHistory();
+  let i = idx;
+  if(!list[i] || list[i].img !== item.img) i = list.findIndex(x=>x.img === item.img && x.ts === item.ts);
+  if(i < 0){ renderImgHistory(); return; }
+  list.splice(i, 1);
+  try{ localStorage.setItem('z_imgHistory', JSON.stringify(list)); }catch(e){}
+  renderImgHistory();
+  showToast('删掉啦');
+}
 function renderImgHistory(){
   const grid = document.getElementById('imgHistoryGrid');
   if(!grid) return;
@@ -22618,7 +22629,9 @@ function renderImgHistory(){
     grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-pale);font-size:13px;padding:18px 0;">还没生成过</div>';
     return;
   }
-  list.forEach(h=>{
+  list.forEach((h, idx)=>{
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;';
     const img = document.createElement('img');
     img.src = h.img;
     img.title = h.prompt || '';
@@ -22627,7 +22640,15 @@ function renderImgHistory(){
       document.getElementById('galleryViewerImg').src = h.img;
       document.getElementById('galleryViewer').style.display = 'flex';
     };
-    grid.appendChild(img);
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = '×';
+    del.setAttribute('aria-label', '删除这张生成图');
+    del.style.cssText = 'position:absolute;top:5px;right:5px;width:26px;height:26px;padding:0;border:none;border-radius:50%;background:rgba(0,0,0,0.55);color:#fff;font-size:17px;line-height:26px;cursor:pointer;';
+    del.onclick = (e)=>{ e.stopPropagation(); deleteImgHistory(idx, h); };
+    wrap.appendChild(img);
+    wrap.appendChild(del);
+    grid.appendChild(wrap);
   });
 }
 
@@ -23226,7 +23247,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261225-stickerimport1';
+const APP_VERSION = '20261225-imgdel1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
