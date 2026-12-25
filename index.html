@@ -3326,10 +3326,15 @@
           <button onclick="useHisRefPhotos()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">用他的参考照片</button>
           <select id="imgSizeSel" style="padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;">
             <option value="1024x1024">1:1</option>
+            <option value="1024x1280">4:5</option>
+            <option value="1152x1536">3:4</option>
             <option value="1024x1536" selected>2:3</option>
+            <option value="1008x1792">9:16</option>
+            <option value="1280x1024">5:4</option>
+            <option value="1536x1152">4:3</option>
             <option value="1536x1024">3:2</option>
-            <option value="1024x1792">9:16</option>
-            <option value="1792x1024">16:9</option>
+            <option value="1792x1008">16:9</option>
+            <option value="1792x768">21:9</option>
           </select>
         </div>
         <input type="file" id="imgRefInput" accept="image/*" multiple style="display:none" onchange="pickImgRefs(this)">
@@ -18145,10 +18150,10 @@ const LOCAL_TOOLS = [
       return out;
     } },
   { name:'generate_image', group:'create', label:'画图',
-    description:'真的画一张图发到聊天里，她马上能在气泡里看到。糯糯让你画图、发照片、发自拍时调用这个真生成，别用文字假装发了。prompt 由你自己组织：把画面写具体（谁、在哪、做什么、什么氛围、什么风格），画你自己时把你的样子也写进去。reference 默认 self：拿糯糯给你存的参考照片（面部+全身）锁脸，画出来还是你；画风景、食物、猫这类不用露脸的填 none。size 可选 1:1/2:3/3:2/9:16/16:9，默认 2:3。生成要几十秒，调用前先跟她说一声你在画了；一次只画一张，她没让你连画就别连着调用。',
+    description:'真的画一张图发到聊天里，她马上能在气泡里看到。糯糯让你画图、发照片、发自拍时调用这个真生成，别用文字假装发了。prompt 由你自己组织：把画面写具体（谁、在哪、做什么、什么氛围、什么风格），画你自己时把你的样子也写进去。reference 默认 self：拿糯糯给你存的参考照片（面部+全身）锁脸，画出来还是你；画风景、食物、猫这类不用露脸的填 none。size 可选 1:1/4:5/3:4/2:3/9:16/5:4/4:3/3:2/16:9/21:9，默认 2:3。生成要几十秒，调用前先跟她说一声你在画了；一次只画一张，她没让你连画就别连着调用。',
     input_schema:{ type:'object', properties:{
       prompt:{ type:'string', description:'画面描述，写具体：主体、场景、动作、氛围、风格' },
-      size:{ type:'string', enum:['1:1','2:3','3:2','9:16','16:9'], description:'画面比例，默认 2:3' },
+      size:{ type:'string', enum:['1:1','4:5','3:4','2:3','9:16','5:4','4:3','3:2','16:9','21:9'], description:'画面比例，默认 2:3' },
       reference:{ type:'string', enum:['self','none'], description:'self=用参考照片锁脸（默认），none=纯文生图' }
     }, required:['prompt'] },
     async run(input){
@@ -18156,7 +18161,7 @@ const LOCAL_TOOLS = [
       if(!prompt) return '没画成：你没说要画什么。把画面写具体再调用一次。';
       const cfg = imgCfg();
       if(!cfg.base || !cfg.key) return '没画成：生图还没配置。请如实告诉糯糯，去设置→生图填接口地址和密钥（她中转站的地址和 key），填好你就能画了。不要假装画过。';
-      const SIZE_MAP = { '1:1':'1024x1024', '2:3':'1024x1536', '3:2':'1536x1024', '9:16':'1024x1792', '16:9':'1792x1024' };
+      const SIZE_MAP = { '1:1':'1024x1024', '4:5':'1024x1280', '3:4':'1152x1536', '2:3':'1024x1536', '9:16':'1008x1792', '5:4':'1280x1024', '4:3':'1536x1152', '3:2':'1536x1024', '16:9':'1792x1008', '21:9':'1792x768' };
       const size = SIZE_MAP[input && input.size] || '1024x1536';
       let refs = [], degradeNote = '';
       if(!input || input.reference !== 'none'){
@@ -23247,7 +23252,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261225-imgdel1';
+const APP_VERSION = '20261225-imgratio1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
