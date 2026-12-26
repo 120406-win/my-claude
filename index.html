@@ -4611,6 +4611,13 @@ const SPLASH_BEATS = [
   { t: 'LUMI & ZEPHYR &middot; INFINITE LOVE', cls: 'beat-sign', html: true },
 ];
 let splashIdx = 0, splashBusy = false, splashGone = false;
+// 开屏进度存 sessionStorage：页面被系统/更新重载时接着原来的句子，不闪回第一句重播；
+// 已进过主页的本次会话重载直接跳过开屏（冷启动新会话仍正常放开屏）
+try{
+  if(sessionStorage.getItem('z_splash_done')==='1') splashGone = true;
+  const _si = parseInt(sessionStorage.getItem('z_splash_idx')||'0',10);
+  if(_si>0 && _si<SPLASH_BEATS.length) splashIdx = _si;
+}catch(e){}
 function showSplashBeat(){
   const line = document.getElementById('splashLine'), sub = document.getElementById('splashSub'), hint = document.getElementById('splashHint');
   if(!line) return;
@@ -4630,6 +4637,7 @@ function advanceSplash(){
   if(sub) sub.classList.add('out');
   setTimeout(() => {
     splashIdx++;
+    try{ sessionStorage.setItem('z_splash_idx', String(splashIdx)); }catch(e){}
     if(line) line.classList.remove('out');
     if(sub) sub.classList.remove('out');
     showSplashBeat();
@@ -4638,6 +4646,7 @@ function advanceSplash(){
 }
 function enterApp(){
   if(splashGone) return; splashGone = true;
+  try{ sessionStorage.setItem('z_splash_done','1'); sessionStorage.removeItem('z_splash_idx'); }catch(e){}
   const sp = document.getElementById('splash'); if(!sp) return;
   sp.classList.add('hide');
   const app = document.getElementById('app'); app.classList.add('show');
@@ -4787,8 +4796,13 @@ function initShards(){
   })(performance.now());
 }
 try{ applyPageBg(); }catch(e){} // 开屏底图先上（她上传的图），碎片照旧在上面漂
-showSplashBeat();
-try{ initShards(); }catch(e){}
+if(splashGone){
+  const _sp=document.getElementById('splash'); if(_sp) _sp.style.display='none';
+  const _app=document.getElementById('app'); if(_app) _app.classList.add('show');
+} else {
+  showSplashBeat();
+  try{ initShards(); }catch(e){}
+}
 document.getElementById('splash').addEventListener('click', e => {
   spawnSplashRipple(e.clientX, e.clientY);
   advanceSplash();
@@ -23262,7 +23276,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261226-imgfix1';
+const APP_VERSION = '20261226-splashfix1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -23276,13 +23290,9 @@ async function checkAppUpdate(manual){
     if(!res.ok) throw new Error('version fetch ' + res.status);
     const remote = (await res.text()).trim();
     if(remote && remote !== APP_VERSION){
-      const guard = 'z_reloaded_for_' + remote;
-      if(!localStorage.getItem(guard)){
-        try{ localStorage.setItem(guard,'1'); }catch(e){}
-        if(info) info.textContent = '发现新版 ' + remote + '，正在更新…';
-        location.reload();
-        return;
-      }
+      // 不再自动整页刷新：旧逻辑开机4秒查到新版就 reload，正点开屏会被打回第一句闪烁重播。
+      // HTML 本就是网络优先 no-store，下次完全关掉重开自然是新版；只有手动点检查才刷新。
+      if(manual){ if(info) info.textContent = '发现新版 ' + remote + '，正在更新…'; location.reload(); return; }
       if(info) info.textContent = '新版 ' + remote + ' 已发布，完全关掉再重开即可。';
     } else if(info){
       info.textContent = '当前版本 ' + APP_VERSION + '，已是最新。';
@@ -23293,17 +23303,8 @@ async function checkAppUpdate(manual){
 }
 if ('serviceWorker' in navigator) {
   try {
-    let _swReloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if(_swReloaded) return; _swReloaded = true;
-      // 防重载死循环：崩溃后 sessionStorage 会重置，守卫放 localStorage 且 10 分钟内只刷一次
-      try{
-        const last = +localStorage.getItem('z_sw_reloaded_at') || 0;
-        if(Date.now() - last < 600000) return;
-        localStorage.setItem('z_sw_reloaded_at', String(Date.now()));
-      }catch(e){}
-      location.reload();
-    });
+    // SW 接管不再整页刷新（旧逻辑会在开屏中途 reload 闪回第一句）；新 SW 下次打开自然生效
+    navigator.serviceWorker.addEventListener('controllerchange', () => {});
     navigator.serviceWorker.register('sw.js', { updateViaCache:'none' })
       .then((reg)=>{ try{ reg.update(); }catch(e){} })
       .catch(() => {});
