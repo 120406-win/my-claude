@@ -6840,7 +6840,7 @@ function navTo(page){
   if(page==='postcards') openPostcards();
   if(page==='calendar') renderCalendar();
   if(page==='gallery'){ renderGallery(); if(!mediaReady) mediaStorePrepare().then(()=>renderGallery()); }
-  if(page==='imagegen') renderImageGen();
+  if(page==='imagegen'){ renderImageGen(); if(!mediaReady) mediaStorePrepare().then(()=>renderImageGen()); }
   if(page==='weather') renderWeather();
   if(page==='studio') renderStudioProjects();
   if(page==='dreams') renderDreams();
@@ -14863,7 +14863,7 @@ function convStoreSave(json){
 // ══ 媒体存储层：相册、表情包、时间胶囊都带照片，最占地方，也搬进同一个大仓库 ══
 // 规则与对话一致：启动时 localStorage 里还有旧数据（旧版数据或刚导入恢复的备份），以它为准，
 // 搬进 IDB 后删本地副本；平时读内存快照、写穿到 IDB；IDB 不可用时回退 localStorage。
-const MEDIA_KEYS = ['z_gallery', 'z_stickers', 'z_capsules'];
+const MEDIA_KEYS = ['z_gallery', 'z_stickers', 'z_capsules', 'z_imgHistory'];
 let mediaSnapshot = {};
 let mediaPreparePromise = null, mediaReady = false;
 function mediaStorePrepare(){
@@ -18221,13 +18221,7 @@ const LOCAL_TOOLS = [
         if(!resp.ok) return '没画成：' + imgErrorText(resp.status, json, raw) + '。请如实告诉糯糯这次没画出来，可以换个说法再试一次，不要假装发了图。';
         let out = parseImgResponse(json);
         if(!out) return '没画成：站子回了但没给图。请如实告诉糯糯，可以再试一次。';
-        if(/^https?:\/\//.test(out)){
-          try{
-            const r2 = await fetch(out);
-            const blob = await r2.blob();
-            out = await new Promise(res=>{ const fr = new FileReader(); fr.onload = ()=>res(String(fr.result)); fr.onerror = ()=>res(out); fr.readAsDataURL(blob); });
-          }catch(e){ /* 跨域拿不到就保留链接展示 */ }
-        }
+        out = await resolveImgOutput(out, cfg);
         const stored = /^data:/.test(out) ? await compressImgDataUrl(out, 1080, 0.82) : out;
         pendingGenImages.push({ img: stored, prompt: prompt.slice(0, 200) });
         try{ pushImgHistory(stored, prompt); }catch(e){}
@@ -22464,12 +22458,94 @@ function buildImgRequest(cfg, prompt, size, refs){
     options: { method:'POST', headers, body: JSON.stringify({ model:cfg.model, prompt, size, n:1 }) } };
 }
 // 纯解析（桩测覆盖）：兼容 b64_json 与 url 两种返回
+function imgB64ToDataUrl(raw){
+  let b = String(raw||'').trim().replace(/^data:[^,]+,/,'').replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');
+  if(!b) return null;
+  while(b.length % 4) b += '=';
+  let mime = 'image/png';
+  if(b.startsWith('/9j/')) mime='image/jpeg';
+  else if(b.startsWith('UklGR')) mime='image/webp';
+  else if(b.startsWith('R0lG')) mime='image/gif';
+  else if(b.startsWith('Qk')) mime='image/bmp';
+  else if(b.startsWith('PHN2Zy')||b.startsWith('PD94bW')) mime='image/svg+xml';
+  else if(/^[A-Za-z0-9+/]{8}ZnR5cA/.test(b)) mime='image/avif'; // ftyp box (avif/heic)
+  return 'data:'+mime+';base64,'+b;
+}
 function parseImgResponse(json){
-  const d = json && Array.isArray(json.data) ? json.data[0] : null;
-  if(!d) return null;
-  if(d.b64_json){ const b=String(d.b64_json).replace(/^data:[^,]+,/,''); const mime=b.startsWith('/9j/')?'image/jpeg':b.startsWith('UklGR')?'image/webp':b.startsWith('R0lG')?'image/gif':'image/png'; return 'data:'+mime+';base64,'+b; }
-  if(d.url) return d.url;
+  const cands = [];
+  if(json && Array.isArray(json.data)) cands.push(...json.data);
+  if(json) cands.push(json);
+  for(const d of cands){
+    if(!d || typeof d !== 'object') continue;
+    const b64 = d.b64_json || d.base64 || d.image_base64 || (typeof d.image==='string' && d.image.length>200 ? d.image : '');
+    if(b64) return imgB64ToDataUrl(b64);
+    const u = d.url || d.image_url || d.imageUrl || '';
+    if(u) return String(u);
+  }
+  // 有些站子把图塞在聊天式返回里（markdown 图片或 data URL）
+  try{
+    const txt = JSON.stringify(json||{});
+    const md = txt.match(/!\[[^\]]*\]\((https?:[^)\s]+)\)/); if(md) return md[1];
+    const du = txt.match(/data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+/); if(du) return imgB64ToDataUrl(du[0]);
+  }catch(e){}
   return null;
+}
+// 把站子返回（链接或 data URL）变成能显示的图；链接依次试：直连→同站带密钥→自家后端代下→原链接直显。
+// 全部失败才报错，错误里带安全诊断（只报域名/状态/类型/大小，不带链接参数和密钥）。
+async function resolveImgOutput(out, cfg){
+  const diag = [];
+  const tryLoad = src => new Promise(res=>{ const i=new Image(); i.onload=()=>res(true); i.onerror=()=>res(false); i.src=src; });
+  if(/^data:/.test(out)){
+    if(await tryLoad(out)) return out;
+    // data URL 解不开：按字节重包成 blob URL 再试（mime 标错时这招管用）
+    try{
+      const blob = imgDataUrlToBlob(out);
+      diag.push('data图'+Math.round(blob.size/1024)+'KB/'+(blob.type||'?'));
+      const objUrl = URL.createObjectURL(blob);
+      if(await tryLoad(objUrl)) return await blobToDataUrl(blob);
+    }catch(e){ diag.push('data图解码失败'); }
+    throw new Error('图回来了但打不开（'+diag.join('，')+'），多半是站子给了坏图或怪格式，再试一次');
+  }
+  let url = String(out).trim();
+  try{ url = new URL(url, cfg && cfg.base ? cfg.base.replace(/\/+$/,'')+'/' : undefined).href; }catch(e){}
+  let host = ''; try{ host = new URL(url).host; }catch(e){}
+  const sniff = async blob=>{
+    const head = new Uint8Array(await blob.slice(0,16).arrayBuffer());
+    const hex = [...head].map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(hex.startsWith('ffd8')) return 'image/jpeg';
+    if(hex.startsWith('89504e47')) return 'image/png';
+    if(hex.startsWith('474946')) return 'image/gif';
+    if(hex.startsWith('52494646')) return 'image/webp';
+    if(hex.startsWith('424d')) return 'image/bmp';
+    if(hex.slice(8,16)==='66747970') return 'image/avif';
+    return '';
+  };
+  const acceptBlob = async (blob, label)=>{
+    if(!blob || !blob.size){ diag.push(label+':空'); return null; }
+    const mime = await sniff(blob).catch(()=> '');
+    if(!mime && blob.type && !/^image\//.test(blob.type)){ diag.push(label+':非图片('+(blob.type||'?')+'/'+Math.round(blob.size/1024)+'KB)'); return null; }
+    const fixed = mime && blob.type !== mime ? new Blob([blob], {type:mime}) : blob;
+    const du = await blobToDataUrl(fixed);
+    if(await tryLoad(du)) return du;
+    diag.push(label+':图损坏('+(mime||blob.type||'?')+'/'+Math.round(blob.size/1024)+'KB)');
+    return null;
+  };
+  const attempts = [['直连', {}]];
+  try{ if(cfg && cfg.key && host && new URL(cfg.base).host === host) attempts.push(['带密钥', {headers:{'Authorization':'Bearer '+cfg.key}}]); }catch(e){}
+  for(const [label, opts] of attempts){
+    try{
+      const r = await fetch(url, opts);
+      if(!r.ok){ diag.push(label+':HTTP'+r.status); continue; }
+      const got = await acceptBlob(await r.blob(), label);
+      if(got) return got;
+    }catch(e){ diag.push(label+':被拦(CORS/网络)'); }
+  }
+  try{
+    const got = await acceptBlob(await fetchStickerBlob(url), '后端代下');
+    if(got) return got;
+  }catch(e){ diag.push('后端代下:'+String(e&&e.message||e).slice(0,60)); }
+  if(await tryLoad(url)) return url; // 跨域拿不到字节但浏览器能直显，也算成功
+  throw new Error('图回来了但打不开（'+(host?host+'，':'')+diag.join('，')+'）。这多半是站子给的图链接打不开，换个比例或再试一次；还这样把这句截图发我');
 }
 // 纯报错人话化（桩测覆盖）
 function imgErrorText(status, json, rawText){
@@ -22595,16 +22671,7 @@ async function generateImage(){
     if(!resp.ok) throw new Error(imgErrorText(resp.status, json, raw));
     let out = parseImgResponse(json);
     if(!out) throw new Error('站子回了但没给图（' + raw.slice(0,120) + '）');
-    if(/^https?:\/\//.test(out)){
-      try{
-        const r2 = await fetch(out);
-        if(!r2.ok) throw new Error('图链接拿不到（HTTP '+r2.status+'）');
-        const blob = await r2.blob();
-        if(blob.type && !/^image\//.test(blob.type)) throw new Error('站子给的不是图片');
-        out = await new Promise(res=>{ const fr = new FileReader(); fr.onload = ()=>res(String(fr.result)); fr.onerror = ()=>res(out); fr.readAsDataURL(blob); });
-      }catch(e){ /* 跨域拿不到就保留链接展示 */ }
-    }
-    await new Promise((res,rej)=>{ const _p=new Image(); _p.onload=()=>res(); _p.onerror=()=>rej(new Error('图回来了但打不开，可能是站子给了坏图，再试一次')); _p.src=out; });
+    out = await resolveImgOutput(out, cfg);
     imgLastResult = { dataUrl: out, prompt };
     const _ri=document.getElementById('imgResultImg'); _ri.src = out; _ri.style.display='block';
     document.getElementById('imgResultPlaceholder').style.display='none';
@@ -22647,15 +22714,14 @@ async function useImgAsRef(){
   showToast('已加为参考图');
   document.getElementById('imageGenPage').scrollTop = 0;
 }
-function loadImgHistory(){ try{ const a = JSON.parse(localStorage.getItem('z_imgHistory')||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function loadImgHistory(){ try{ const raw = (typeof mediaGet==='function') ? mediaGet('z_imgHistory') : localStorage.getItem('z_imgHistory'); const a = JSON.parse(raw||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function saveImgHistory(list){ const json = JSON.stringify(list); if(typeof mediaSet==='function' && mediaSet('z_imgHistory', json, '最近生成保存失败')) return true; try{ localStorage.setItem('z_imgHistory', json); return true; }catch(e){ return false; } }
 async function pushImgHistory(dataUrl, prompt){
   if(!/^data:/.test(dataUrl)) return;
   const thumb = await compressImgDataUrl(dataUrl, 360, 0.72);
   const list = loadImgHistory();
   list.unshift({ id:'i'+Date.now().toString(36), img:thumb, prompt:prompt.slice(0,120), ts:Date.now() });
-  try{ localStorage.setItem('z_imgHistory', JSON.stringify(list.slice(0,30))); }catch(e){
-    try{ localStorage.setItem('z_imgHistory', JSON.stringify(list.slice(0,10))); }catch(e2){}
-  }
+  if(!saveImgHistory(list.slice(0,30))) saveImgHistory(list.slice(0,10));
   renderImgHistory();
 }
 function deleteImgHistory(idx, item){
@@ -22665,7 +22731,7 @@ function deleteImgHistory(idx, item){
   if(!list[i] || list[i].img !== item.img) i = list.findIndex(x=>x.img === item.img && x.ts === item.ts);
   if(i < 0){ renderImgHistory(); return; }
   list.splice(i, 1);
-  try{ localStorage.setItem('z_imgHistory', JSON.stringify(list)); }catch(e){}
+  saveImgHistory(list);
   renderImgHistory();
   showToast('删掉啦');
 }
@@ -23303,7 +23369,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261226-crashfix2';
+const APP_VERSION = '20261226-imgfix2';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
