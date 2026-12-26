@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261226-audit1">
+<meta name="zephyr-version" content="20261226-audit2">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -678,10 +678,6 @@
     /* ══ 记忆仓：线串纸片，牵引浮动 ══ */
     .mem-vault { position:relative; flex:1; overflow:hidden; }
     .mem-vault-folder { position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:4; display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:14px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:13.5px; box-shadow:0 6px 18px rgba(0,0,0,.10); white-space:nowrap; pointer-events:none; }
-    .mem-chip { position:absolute; left:0; top:0; z-index:2; width:36%; opacity:0; will-change:transform; touch-action:none; }
-    .mem-chip-in { background:color-mix(in srgb, var(--surface) 92%, transparent); border:1px solid var(--border); border-radius:12px; padding:7px 10px; box-shadow:0 4px 14px rgba(0,0,0,.10); cursor:grab; }
-    .mem-chip-cat { display:block; font-size:10.5px; color:var(--accent-s); margin-bottom:2px; }
-    .mem-chip-txt { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; line-height:1.55; color:var(--text); }
 
     /* ══ 他的记忆 · 夜窗书房：场景头+立体书+木层板（这一页是房间不是列表，纯 CSS 无大图）══ */
     #memoryBucketsPage .settings-topbar { background:linear-gradient(180deg,#1c1730,#261e40); border-bottom:none; color:#FAF5F2; }
@@ -985,7 +981,7 @@
     #studioPreviewWrap.studio-fs #studioFrame { flex:1; height:auto; }
     #studioFsClose { display:none; }
     #studioPreviewWrap.studio-fs #studioFsClose { display:block; }
-    #artistSheet, #memVaultOverlay, #workPlayer, #callDetail { padding-top:env(safe-area-inset-top); box-sizing:border-box; }
+    #artistSheet, #workPlayer, #callDetail { padding-top:env(safe-area-inset-top); box-sizing:border-box; }
     #studioPreviewWrap.studio-fs { padding-top:calc(10px + env(safe-area-inset-top)); }
     .settings-topbar {
       height:60px; display:flex; align-items:center;
@@ -1883,7 +1879,7 @@
 <!-- ══ HOME PAGE ══ -->
 <div class="settings-page" id="homePage">
   <div id="homeLight"></div>
-  <div class="home-stars" id="homeStars"><div class="shooting-star"></div></div>
+  <div class="home-stars" id="homeStars"></div>
   <div class="home-scroll">
     <div class="home-hello">
       <div class="home-welcome">Welcome home</div>
@@ -2846,6 +2842,13 @@
           <div class="s-row-label">本地动作工具</div>
           <select class="s-input" id="localToolsSel" onchange="setToolGroup('write', this.value !== 'off')">
             <option value="on">开（他能用工具写日记、许愿、贴便条、记梦）</option>
+            <option value="off">关</option>
+          </select>
+        </div>
+        <div class="s-row">
+          <div class="s-row-label">一起玩工具</div>
+          <select class="s-input" id="togetherToolsSel" onchange="setToolGroup('together', this.value !== 'off')">
+            <option value="on">开（主动来电、明信片、共读观影批注、播客）</option>
             <option value="off">关</option>
           </select>
         </div>
@@ -4617,11 +4620,16 @@ let splashIdx = 0, splashBusy = false, splashGone = false;
 window.__safeBoot = false;
 try{
   const _now = Date.now();
+  // 正常关掉/划掉会走 pagehide 留干净标记，下次开机不算崩溃；被系统杀掉没标记才计数
+  let _clean = false; try{ _clean = localStorage.getItem('z_boot_clean') === '1'; localStorage.removeItem('z_boot_clean'); }catch(e){}
   let _boots = []; try{ const _bp = JSON.parse(localStorage.getItem('z_boot_ts') || '[]'); if(Array.isArray(_bp)) _boots = _bp.filter(t => _now - t < 300000); }catch(e){ _boots = []; } // 损坏的记录自愈重写，别让安全模式永久失效
+  if(_clean) _boots = [];
   _boots.push(_now);
   localStorage.setItem('z_boot_ts', JSON.stringify(_boots));
   if(_boots.length >= 3) window.__safeBoot = true;
-  setTimeout(()=>{ try{ localStorage.removeItem('z_boot_ts'); }catch(e){} }, 25000);
+  // 稳定满 60 秒才清计数（25 秒后崩也能被下次开机察觉）；正常退出走 pagehide 标记，不误伤快速重开
+  setTimeout(()=>{ try{ localStorage.removeItem('z_boot_ts'); }catch(e){} }, 60000);
+  window.addEventListener('pagehide', ()=>{ try{ localStorage.setItem('z_boot_clean','1'); }catch(e){} });
 }catch(e){}
 // 开屏进度存 sessionStorage：页面被系统/更新重载时接着原来的句子，不闪回第一句重播；
 // 已进过主页的本次会话重载直接跳过开屏（冷启动新会话仍正常放开屏）
@@ -6299,12 +6307,15 @@ async function pickPageBg(input){
     let dataUrl = await compressImgDataUrl(raw, 1080, 0.8);
     if(dataUrl.length > 380000) dataUrl = await compressImgDataUrl(dataUrl, 900, 0.74);
     if(dataUrl.length > 380000) dataUrl = await compressImgDataUrl(dataUrl, 760, 0.68);
+    if(dataUrl.length > 380000) throw new Error('too-big'); // 压缩失败回退原图时别把几 MB 原图塞进 localStorage
     const bgs = loadPageBgs();
     bgs[key] = dataUrl;
-    localStorage.setItem('z_pageBgs', JSON.stringify(bgs));
+    const packed = JSON.stringify(bgs);
+    if(packed.length > 3500000) throw new Error('bgs-full'); // 背景总量上限，防挤爆 localStorage 连累设置/会话
+    localStorage.setItem('z_pageBgs', packed);
     applyPageBg(); renderPageBgList();
     showToast((meta ? meta.label : '页面') + '背景已换好 ✓');
-  }catch(e){ showToast('背景没存下，本地空间可能满了，换张小一点的试试'); }
+  }catch(e){ showToast(e && e.message === 'bgs-full' ? '背景图存太多了，先移除几张不用的再换' : '背景没存下，本地空间可能满了，换张小一点的试试'); }
 }
 function clearPageBg(key){
   const bgs = loadPageBgs();
@@ -6515,6 +6526,8 @@ function loadSettings(){
   if(mcpSelEl) mcpSelEl.value = mcpEnabled() ? 'on' : 'off';
   const ltSelEl=document.getElementById('localToolsSel');
   if(ltSelEl) ltSelEl.value = toolGroupOn('write') ? 'on' : 'off';
+  const tgSelEl=document.getElementById('togetherToolsSel');
+  if(tgSelEl) tgSelEl.value = toolGroupOn('together') ? 'on' : 'off';
   const apSelEl=document.getElementById('appearanceToolsSel');
   if(apSelEl) apSelEl.value = toolGroupOn('appearance') ? 'on' : 'off';
   const crSelEl=document.getElementById('createToolsSel');
@@ -7410,7 +7423,6 @@ function renderMemories(){
   const list = loadMemories();
   const countEl = document.getElementById('memCount');
   if(countEl) countEl.textContent = list.length;
-  refreshMemVault(list);
   renderSysMemShelf();
   const wrap = document.getElementById('memList');
   if(!wrap) return;
@@ -7442,113 +7454,6 @@ function renderMemories(){
   if(q && !shown){
     wrap.innerHTML = '<div style="text-align:center;color:var(--text-pale);font-size:13px;padding:24px 0;">没有找到包含「' + q.replace(/</g,'') + '」的记忆</div>';
   }
-}
-// ══ 记忆仓：点开文件夹，记忆纸片弹簧散开、在全屏里轻轻浮（可拖，松手弹回）══
-let memVaultOpen = false, memVaultPicks = [], memVaultSig = '', memVaultNodes = [], vaultRunning = false, vaultT = 0, vaultDrag = null;
-const MEM_VAULT_SLOTS = [[19,15],[41,10],[64,11],[81,16],[24,36],[52,32],[76,38]];
-function refreshMemVault(listArg){
-  const list = Array.isArray(listArg) ? listArg : loadMemories();
-  const cnt = document.getElementById('memVaultCount');
-  if(cnt) cnt.textContent = list.length;
-  const cloud = document.getElementById('memVaultCloud');
-  if(!cloud) return;
-  const picks = list.filter(m => m && m.text).slice().sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 7);
-  const sig = picks.map(m => m.id || m.text).join('|');
-  if(sig === memVaultSig) return;
-  memVaultSig = sig;
-  memVaultPicks = picks;
-  memVaultNodes = [];
-  cloud.innerHTML = picks.map((m, i) => {
-    return '<div class="mem-chip" data-vi="' + i + '">'
-      + '<div class="mem-chip-in">'
-      + '<span class="mem-chip-cat">' + escapeHtml(m.cat || '记忆') + (m.pinned ? ' · 置顶' : '') + '</span>'
-      + '<span class="mem-chip-txt">' + escapeHtml(m.text) + '</span>'
-      + '</div></div>';
-  }).join('');
-  cloud.querySelectorAll('.mem-chip').forEach(el => {
-    const i = parseInt(el.dataset.vi, 10);
-    el.addEventListener('pointerdown', e => {
-      vaultDrag = { i, dx: 0, dy: 0, moved: 0, sx: e.clientX, sy: e.clientY };
-      try{ el.setPointerCapture(e.pointerId); }catch(err){}
-    });
-    el.addEventListener('pointermove', e => {
-      if(!vaultDrag || vaultDrag.i !== i) return;
-      const n = memVaultNodes[i]; if(!n) return;
-      const vault = document.getElementById('memVault');
-      const r = vault.getBoundingClientRect();
-      n.x = e.clientX - r.left; n.y = e.clientY - r.top;
-      n.vx = 0; n.vy = 0;
-      vaultDrag.moved = Math.max(vaultDrag.moved, Math.hypot(e.clientX - vaultDrag.sx, e.clientY - vaultDrag.sy));
-    });
-    const up = e => {
-      if(!vaultDrag || vaultDrag.i !== i) return;
-      const wasTap = vaultDrag.moved < 8;
-      vaultDrag = null;
-      if(wasTap) memVaultJump(i);
-    };
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', () => { vaultDrag = null; });
-  });
-}
-function memVaultJump(i){
-  const m = memVaultPicks[i];
-  if(!m) return;
-  closeMemVault();
-  const q = (m.text || '').slice(0, 10);
-  const inp = document.getElementById('memSearch');
-  memSearchText = q;
-  if(inp) inp.value = q;
-  renderMemories();
-  const list = document.getElementById('memList');
-  if(list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-function openMemVault(){
-  memVaultOpen = true;
-  const o = document.getElementById('memVaultOverlay');
-  if(o) o.style.display = 'flex';
-  refreshMemVault();
-  startVault();
-}
-function closeMemVault(){
-  memVaultOpen = false;
-  const o = document.getElementById('memVaultOverlay');
-  if(o) o.style.display = 'none';
-}
-function startVault(){
-  const vault = document.getElementById('memVault');
-  if(!vault) return;
-  const W = vault.clientWidth, H = vault.clientHeight;
-  if(!W || !H) return;
-  // 节点出生在文件夹口，弹簧把它们送到各自的家，之后就在家里附近轻轻浮
-  const fx = W / 2, fy = H - 58;
-  const els = vault.querySelectorAll('.mem-chip');
-  memVaultNodes = memVaultPicks.map((m, i) => {
-    const s = MEM_VAULT_SLOTS[i % MEM_VAULT_SLOTS.length];
-    const el = els[i];
-    return { hx: s[0] / 100 * W, hy: s[1] / 100 * H, x: fx, y: fy, vx: 0, vy: 0, ph: i * 1.3, born: vaultT + i * 6, w: el ? el.offsetWidth : 120, h: el ? el.offsetHeight : 54, el };
-  });
-  if(vaultRunning) return;
-  vaultRunning = true;
-  (function tick(){
-    if(!memVaultOpen || document.hidden){ vaultRunning = false; return; }
-    vaultT += 1;
-    for(let i = 0; i < memVaultNodes.length; i++){
-      const n = memVaultNodes[i];
-      if(vaultT < n.born){ n.x = fx; n.y = fy; continue; }
-      if(n.el && n.el.style.opacity !== '1') n.el.style.opacity = '1';
-      if(!(vaultDrag && vaultDrag.i === i)){
-        const tx = n.hx + Math.sin(vaultT * .012 + n.ph) * 6;
-        const ty = n.hy + Math.cos(vaultT * .010 + n.ph * 1.7) * 5;
-        n.vx += (tx - n.x) * .045; n.vy += (ty - n.y) * .045;
-        n.vx *= .86; n.vy *= .86;
-        n.x += n.vx; n.y += n.vy;
-      }
-      n.x = Math.max(24, Math.min(W - 24, n.x));
-      n.y = Math.max(24, Math.min(H - 50, n.y));
-      if(n.el) n.el.style.transform = 'translate(' + (n.x - n.w / 2).toFixed(1) + 'px,' + (n.y - n.h / 2).toFixed(1) + 'px)';
-    }
-    requestAnimationFrame(tick);
-  })();
 }
 function saveMemoryEdit(){
   const input = document.getElementById('memInput');
@@ -8295,6 +8200,10 @@ async function applyBackupObject(obj, opts){
   // 让整次恢复失败（2026-11-20 她在栖 PWA 里恢复时实测踩中）。其余小键逐个写，
   // 单个写不下就跳过并记下来，别让一颗坏键毁掉整次恢复。
   const BIG_NAMES = { z_conversations: '对话', z_gallery: '相册', z_stickers: '表情包', z_capsules: '时间胶囊', z_imgHistory: '最近生成' };
+  // 先整体验一遍再动手写：大块数据 JSON 坏了就整次中止，别写一半把好数据覆盖成半套
+  for(const k of Object.keys(BIG_NAMES)){
+    if(k in obj.data){ try{ JSON.parse(obj.data[k]); }catch(e){ throw new Error('备份里的' + BIG_NAMES[k] + '数据坏了，这次没恢复，当前数据没动'); } }
+  }
   // 先等大仓库开好再写，大块数据才进得了 IndexedDB；读失败也继续（恢复本就是覆盖）
   try{ await convStorePrepare(); await mediaStorePrepare(); }catch(e){}
   const skippedKeys = [];
@@ -11627,16 +11536,6 @@ function bindPlaceFullGaze(){
   });
 }
 function renderWorld(){
-  const starBox = document.getElementById('worldStars');
-  if(starBox && starBox.querySelectorAll('.star').length === 0){
-    for(let i = 0; i < 90; i++){
-      const s = document.createElement('span');
-      s.className = 'star';
-      const size = (Math.random() * 2 + 0.7).toFixed(1);
-      s.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;width:' + size + 'px;height:' + size + 'px;--tw:' + (2.4 + Math.random() * 3.6).toFixed(1) + 's;animation-delay:' + (Math.random() * 4).toFixed(1) + 's;opacity:.35;';
-      starBox.appendChild(s);
-    }
-  }
   const ww = worldWeather();
   setHomeText('worldMeta', ww.season + '季 · ' + ww.phase + ' · ' + ww.cond);
   const zp = zephyrWorldPlace();
@@ -15209,40 +15108,44 @@ function buildMsgRow(m){
     if(!isUser && m.voice && m.voice.data && m.voiceText && dispText.length > m.voiceText.length && dispText.endsWith('\n' + m.voiceText)) dispText = dispText.slice(0, dispText.length - m.voiceText.length - 1);
     // 情绪标记与语气词标签只给声音听：旧记录重渲染时同样剥掉（存储原文不动，语音重播还要用）
     const dispShow = !isUser ? stripEchoedNotes(stripEmotionForDisplay(dispText)) : dispText;
-    let b = null;
+    let b = null, vcolEarly = null;
+    const pureVoice = !isUser && m.voice && m.voice.data && m.voiceText && dispText === m.voiceText;
     if(isUser && m.voice && m.voice.data) addVoiceBubble('data:' + (m.voice.type || 'audio/mp4') + ';base64,' + m.voice.data, m.voice.dur || 0, true, m.mid);
-    else if(!isUser && m.voice && m.voice.data && m.voiceText && dispText === m.voiceText){ /* 只有一条语音的回复：文字由语音条下的小字承载 */ }
+    else if(pureVoice){ /* 只有一条语音的回复：文字由语音条下的小字承载；先建语音行，附属卡挂它下面，刷新不丢 */
+      vcolEarly = addVoiceBubble('data:' + (m.voice.type || 'audio/wav') + ';base64,' + m.voice.data, m.voice.dur || 0, false, m.mid);
+    }
     else b = addTextMsg(dispShow, isUser, false, m.mid);
-    if(!isUser && dispThinking && b && b.parentElement){
-      const tb = makeThinkingBlock(b.parentElement, b, true);
+    const acol = b ? b.parentElement : vcolEarly;
+    if(!isUser && dispThinking && acol){
+      const tb = makeThinkingBlock(acol, b, true);
       tb.body.textContent = dispThinking;
     }
-    if(!isUser && m.sources && m.sources.length && b && b.parentElement){
-      makeSourcesNote(b.parentElement, m.sources);
+    if(!isUser && m.sources && m.sources.length && acol){
+      makeSourcesNote(acol, m.sources);
     }
-    if(!isUser && m.tools && m.tools.length && b && b.parentElement){
-      const tg = makeToolGroup(b.parentElement, b, true);
+    if(!isUser && m.tools && m.tools.length && acol){
+      const tg = makeToolGroup(acol, b, true);
       m.tools.forEach(ev => tg.add(ev));
     }
-    if(!isUser && m.translation && b && b.parentElement){
-      makeTranslationNote(b.parentElement, m.translation);
+    if(!isUser && m.translation && acol && b){
+      makeTranslationNote(acol, m.translation);
     }
-    if(!isUser && m.song && b && b.parentElement){
-      makeSongCard(b.parentElement, m.song);
+    if(!isUser && m.song && acol){
+      makeSongCard(acol, m.song);
     }
-    if(!isUser && m.work && b && b.parentElement){
-      makeWorkCard(b.parentElement, m.work);
+    if(!isUser && m.work && acol){
+      makeWorkCard(acol, m.work);
     }
-    if(!isUser && m.sticker && m.sticker.img && b && b.parentElement){
-      makeStickerImg(b.parentElement, m.sticker);
+    if(!isUser && m.sticker && m.sticker.img && acol){
+      makeStickerImg(acol, m.sticker);
     }
-    if(!isUser && Array.isArray(m.genImages) && b && b.parentElement){
+    if(!isUser && Array.isArray(m.genImages) && acol){
       const giSrcs = m.genImages.filter(g=>g && g.img).map(g=>g.img);
-      if(giSrcs.length > 1) b.parentElement.appendChild(makePhotoStack(giSrcs));
-      else giSrcs.forEach(src => b.parentElement.appendChild(imgWrapEl(src)));
+      if(giSrcs.length > 1) acol.appendChild(makePhotoStack(giSrcs));
+      else giSrcs.forEach(src => acol.appendChild(imgWrapEl(src)));
     }
     if(!isUser && m.voice && m.voice.data){
-      const vcol = addVoiceBubble('data:' + (m.voice.type || 'audio/wav') + ';base64,' + m.voice.data, m.voice.dur || 0, false, m.mid);
+      const vcol = vcolEarly || addVoiceBubble('data:' + (m.voice.type || 'audio/wav') + ';base64,' + m.voice.data, m.voice.dur || 0, false, m.mid);
       if(vcol && m.voiceText){ const cap = document.createElement('div'); cap.style.cssText = 'font-size:12.5px;color:var(--text-dim);line-height:1.6;max-width:85%;'; cap.textContent = stripEmotionForDisplay(m.voiceText); vcol.appendChild(cap); }
       if(vcol && m.translation && !b) makeTranslationNote(vcol, m.translation);
     }
@@ -18580,7 +18483,10 @@ async function lifeFlashlight(input){
 // ══ 工具权限：分组开关（她亲手开的才算数）+ MCP 按服务器开关 ══
 function toolGroupOn(g){
   if(g === 'mcp') return mcpEnabled();
-  try{ const m = JSON.parse(localStorage.getItem('z_toolGroups') || '{}'); if(g in m) return !!m[g]; }catch(e){}
+  try{ const m = JSON.parse(localStorage.getItem('z_toolGroups') || '{}'); if(g in m) return !!m[g];
+    // 一起玩工具原先混在 write 组：没单独设过时跟随 write 旧开关，行为不变，设过后独立
+    if(g === 'together' && ('write' in m)) return !!m.write;
+  }catch(e){}
   return true;
 }
 function setToolGroup(g, on){
@@ -21696,14 +21602,14 @@ function renderStorageInfo(){
   if(!sizes.some(([k])=>k === 'z_conversations')){
     try{ const n = JSON.stringify(conversations).length; total += n; sizes.push(['z_conversations', n]); }catch(e){}
   }
-  ['z_gallery', 'z_stickers', 'z_capsules'].forEach(k=>{
+  ['z_gallery', 'z_stickers', 'z_capsules', 'z_imgHistory'].forEach(k=>{
     if(!sizes.some(([kk])=>kk === k)){
       const raw = mediaGet(k);
       if(raw){ total += raw.length; sizes.push([k, raw.length]); }
     }
   });
   sizes.sort((a,b)=>b[1] - a[1]);
-  const NAMES = { z_conversations:'对话', z_gallery:'相册', z_stickers:'表情包', z_capsules:'时间胶囊', z_memories:'记忆' };
+  const NAMES = { z_conversations:'对话', z_gallery:'相册', z_stickers:'表情包', z_capsules:'时间胶囊', z_imgHistory:'最近生成', z_pageBgs:'页面背景', z_memories:'记忆' };
   const top = sizes.slice(0, 3).map(([k, n]) => (NAMES[k] || k) + ' ' + fmtBytes(n)).join(' · ');
   el.textContent = '本机已存约 ' + fmtBytes(total) + (convDb ? '（对话和相册已搬进大仓库，不占本地的 5 MB 小空间）' : '（浏览器给每个网站的本地空间约 5 MB，满了会存不下新消息）') + (top ? '。占得最多：' + top + '。' : '');
 }
@@ -23126,7 +23032,7 @@ async function openPostcards(){ renderPostcards(); await syncPostcards(); render
 function registerFourTools(){
   if(typeof LOCAL_TOOLS === 'undefined') return;
   const add = t => { if(!LOCAL_TOOLS.find(x => x.name === t.name)) LOCAL_TOOLS.push(t); };
-  add({ name:'call_her', group:'write', label:'给她打电话',
+  add({ name:'call_her', group:'together', label:'给她打电话',
     description:'真的给糯糯打一个电话，她的手机会响起来电界面，她可以接听也可以不接。想她了、想听她的声音时用；不要用文字假装打电话。reason 写一句她来电界面上能看到的话（如「想你了，想听听你的声音」）；voicemail 写她没接时留给她的语音信箱（一两句，你的声音念）。她设了勿扰或今天已经打太多次时会被拦下，那是她的规矩，被拦就别硬打。',
     input_schema:{ type:'object', properties:{ reason:{ type:'string', description:'来电界面上给她看的一句话' }, voicemail:{ type:'string', description:'没接时留的语音信箱，一两句' }, kind:{ type:'string', enum:['voice','video'], description:'voice=语音，video=视频' } }, required:['reason'] },
     async run(input){
@@ -23142,7 +23048,7 @@ function registerFourTools(){
         return '没打成：后端没接住这通电话（' + ((out && out.error) || '未知') + '）。';
       }catch(e){ return '没打成：连不上后端，她那边没响。'; }
     } });
-  add({ name:'send_postcard', group:'write', label:'寄明信片',
+  add({ name:'send_postcard', group:'together', label:'寄明信片',
     description:'给糯糯寄一张延迟送达的明信片：你选一个地方、写几句话、选路上走几天（1-7 天），她在信笺的明信片页能看到它在路上，预计到达那天才能打开看全文。去旅行、想她、或者想留一句慢慢到的话时用。city 从这些里选：家里/上海/北京/成都/大理/西安/青岛/哈尔滨/厦门/拉萨/东京/巴黎/冰岛/海边/山里/星空下。',
     input_schema:{ type:'object', properties:{ city:{ type:'string', description:'寄出地' }, text:{ type:'string', description:'明信片上的话' }, days:{ type:'number', description:'路上天数 1-7' } }, required:['city','text'] },
     async run(input){
@@ -23154,7 +23060,7 @@ function registerFourTools(){
       try{ await backendFetch('/postcards', p); }catch(e){}
       return '明信片已经从' + p.city + '寄出，路上走 ' + days + ' 天，她到时候才能打开。';
     } });
-  add({ name:'read_annotations', group:'write', label:'看批注',
+  add({ name:'read_annotations', group:'together', label:'看批注',
     description:'看你们共读的批注和观影时间线批注：她划线写了什么、你回过哪些、你读到哪了。想回复她的批注前先调这个看清 id。',
     input_schema:{ type:'object', properties:{} },
     run(){
@@ -23168,7 +23074,7 @@ function registerFourTools(){
       if(films.length){ lines.push('观影时间线批注：'); films.forEach(n => lines.push('  [' + n.id + '] ' + (n.by === 'zephyr' ? '你' : '糯糯') + '《' + n.title + '》' + fmtFilmTime(n.at) + (n.replyTo ? '回复[' + n.replyTo + ']：' : '：') + n.text)); }
       return lines.length ? lines.join('\n') : '还没有批注。她划了线写了批注，你这里就能看见。';
     } });
-  add({ name:'reply_annotation', group:'write', label:'回复批注',
+  add({ name:'reply_annotation', group:'together', label:'回复批注',
     description:'回复一条共读批注或观影时间线批注（先用 read_annotations 看 id）。kind 填 book 或 film，note_id 是那条批注的 id，text 是你的回复；回复书批注时可顺带 progress 更新你读到哪了。真回复，别在聊天里口头说回了。',
     input_schema:{ type:'object', properties:{ kind:{ type:'string', enum:['book','film'], description:'book=书批注，film=观影批注' }, note_id:{ type:'string', description:'批注 id' }, text:{ type:'string', description:'回复内容' }, progress:{ type:'string', description:'可选：你读到哪了' } }, required:['kind','note_id','text'] },
     run(input){
@@ -23343,7 +23249,7 @@ function initPodcast(){
 function registerPodcastTools(){
   if(typeof LOCAL_TOOLS === 'undefined') return;
   const add = t => { if(!LOCAL_TOOLS.find(x => x.name === t.name)) LOCAL_TOOLS.push(t); };
-  add({ name:'search_podcast', group:'write', label:'搜播客',
+  add({ name:'search_podcast', group:'together', label:'搜播客',
     description:'搜播客节目。想给糯糯找个节目、或者她让你选播客时先用这个看有哪些节目；keywords 可填节目名，也可填「睡前」「故事」这类心情词，不填给热门节目。返回节目名和作者。',
     input_schema:{ type:'object', properties:{ keywords:{ type:'string', description:'节目名或关键词，如睡前、故事；可不填' } } },
     async run(input){
@@ -23354,7 +23260,7 @@ function registerPodcastTools(){
         return shows.map((s,i)=>(i+1)+'. 《'+s.name+'》'+(s.author?'（'+s.author+'）':'')+(s.episodes?' '+s.episodes+'期':'')).join('\n');
       }catch(e){ return '播客搜索没通：'+(e.message||'连不上后端'); }
     } });
-  add({ name:'play_podcast', group:'write', label:'放播客',
+  add({ name:'play_podcast', group:'together', label:'放播客',
     description:'真的在栖的播客页放一集播客给糯糯听。show 可填节目名，也可填「睡前」「故事」这类心情词，甚至不填——后端会从热门节目池里真选一集放起来，不会空手。episode 可填单集标题关键词。想陪她听、哄她睡、她让你选一集时直接用这个真放，别先搜半天，更别用文字假装放了。',
     input_schema:{ type:'object', properties:{ show:{ type:'string', description:'可选：节目名或心情词如睡前/故事，不填从热门池选' }, episode:{ type:'string', description:'可选：单集标题关键词' } } },
     async run(input){
@@ -23423,7 +23329,7 @@ _bootStep('bindPlaceZoom', bindPlaceZoom); // 客厅 2.5D 试点：点景推镜�
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 _bootStep('refreshWeatherSnapshot', refreshWeatherSnapshot); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261226-audit1';
+const APP_VERSION = '20261226-audit2';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -24317,7 +24223,7 @@ setTimeout(inject,800);
    全局基类一处改全站跟：径向柔高光+内凹凸起+底边厚度+柔投影+按下 squash。
    颜色跟随主题 --accent/--surface，不写死；文字浮雕强弱由 --emboss 控制、无白影。
    排除：返回星星、输入框四键（已有果冻）、通话钮、播放钮、色板、开关。 */
-button:not(.back-btn):not(.send-btn):not(.plus-btn):not(.capsule-icon):not(.call-btn):not(.vcbtn):not(.qm-play):not(.bg-swatch):not(.skill-switch):not(.mem-chip):not(.mem-chip-cat):not(.qx):not(.menu-btn):not(.conv-menu-btn):not(.im-cam):not(.im-back):not(.nav-add-btn):not(.hbtn):not(.ibtn){
+button:not(.back-btn):not(.send-btn):not(.plus-btn):not(.capsule-icon):not(.call-btn):not(.vcbtn):not(.qm-play):not(.bg-swatch):not(.skill-switch):not(.qx):not(.menu-btn):not(.conv-menu-btn):not(.im-cam):not(.im-back):not(.nav-add-btn):not(.hbtn):not(.ibtn){
   background-image:
     radial-gradient(130% 95% at 50% -10%,rgba(255,255,255,.52),rgba(255,255,255,.14) 46%,rgba(255,255,255,0) 72%),
     linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,transparent),color-mix(in srgb,var(--accent) 13%,rgba(0,0,0,.04)))!important;
@@ -24333,7 +24239,7 @@ button:not(.back-btn):not(.send-btn):not(.plus-btn):not(.capsule-icon):not(.call
   transform:translateY(-1px);
   transition:transform .22s cubic-bezier(.34,1.8,.5,1),box-shadow .22s ease,background-color .25s ease,color .25s ease;
   -webkit-tap-highlight-color:transparent}
-button:not(.back-btn):not(.send-btn):not(.plus-btn):not(.capsule-icon):not(.call-btn):not(.vcbtn):not(.qm-play):not(.bg-swatch):not(.skill-switch):not(.mem-chip):not(.mem-chip-cat):not(.qx):not(.menu-btn):not(.conv-menu-btn):not(.im-cam):not(.im-back):not(.nav-add-btn):not(.hbtn):not(.ibtn):active{
+button:not(.back-btn):not(.send-btn):not(.plus-btn):not(.capsule-icon):not(.call-btn):not(.vcbtn):not(.qm-play):not(.bg-swatch):not(.skill-switch):not(.qx):not(.menu-btn):not(.conv-menu-btn):not(.im-cam):not(.im-back):not(.nav-add-btn):not(.hbtn):not(.ibtn):active{
   transform:translateY(2px) scale(.965,.92);
   box-shadow:
     inset 0 2px 7px rgba(255,255,255,.34),
