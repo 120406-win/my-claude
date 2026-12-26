@@ -4611,6 +4611,17 @@ const SPLASH_BEATS = [
   { t: 'LUMI & ZEPHYR &middot; INFINITE LOVE', cls: 'beat-sign', html: true },
 ];
 let splashIdx = 0, splashBusy = false, splashGone = false;
+// 崩溃守卫：记录开机时间，稳定运行 25 秒后清除；5 分钟内连开 3 次还没稳定过 = 上次多半崩了，
+// 本次进安全模式（停碎片/星尘/液态玻璃/桌宠等重活），先保证能进门，数据不动
+window.__safeBoot = false;
+try{
+  const _now = Date.now();
+  let _boots = JSON.parse(localStorage.getItem('z_boot_ts') || '[]').filter(t => _now - t < 300000);
+  _boots.push(_now);
+  localStorage.setItem('z_boot_ts', JSON.stringify(_boots));
+  if(_boots.length >= 3) window.__safeBoot = true;
+  setTimeout(()=>{ try{ localStorage.removeItem('z_boot_ts'); }catch(e){} }, 25000);
+}catch(e){}
 // 开屏进度存 sessionStorage：页面被系统/更新重载时接着原来的句子，不闪回第一句重播；
 // 已进过主页的本次会话重载直接跳过开屏（冷启动新会话仍正常放开屏）
 try{
@@ -4685,9 +4696,10 @@ function makeShardSprite(rgb, glow){
   return c;
 }
 function initShards(){
+  if(window.__safeBoot) return; // 安全模式停碎片画布
   const cv = document.getElementById('shardCanvas'); if(!cv) return;
   const W = innerWidth, H = innerHeight;
-  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  const dpr = Math.min(1.25, window.devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr;
   shardCtx = cv.getContext('2d'); if(!shardCtx) return;
   shardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4712,7 +4724,7 @@ function initShards(){
     { n: .09, len: [24, 38], a: 1, sp: 1.55 },
   ];
   shardParts = [];
-  const TOTAL = 700;
+  const TOTAL = 320; // 700 片全屏 canvas 是开机内存峰值之一，减半观感差别不大
   const CX = W * .5, CY = H * .42;
   RIBBONS.forEach((r, ri) => {
     LAYERS.forEach((L, li) => {
@@ -5246,6 +5258,7 @@ function petTap(head){
 }
 function initDeskPet(){
   refreshDeskPetBtn();
+  if(window.__safeBoot) return; // 安全模式停桌宠
   if(typeof splashGone!=='undefined' && !splashGone) return; // 开屏界面绝不出现桌宠
   if(!deskPetOn()){ if(petEl){ petEl.remove(); petEl=null; petLayers=[]; } if(petRAF) cancelAnimationFrame(petRAF); petRAF=0; return; }
   if(petEl) return;
@@ -5789,6 +5802,7 @@ function lgTick(now){
   requestAnimationFrame(lgTick);
 }
 function initLiquidGlass(){
+  if(lgReady) { refreshLiquidGlass(); return; }
   lgReady = true;
   refreshLiquidGlassBtn();
   refreshLiquidGlass();
@@ -6825,7 +6839,7 @@ function navTo(page){
   if(page==='letters') renderLetters();
   if(page==='postcards') openPostcards();
   if(page==='calendar') renderCalendar();
-  if(page==='gallery') renderGallery();
+  if(page==='gallery'){ renderGallery(); if(!mediaReady) mediaStorePrepare().then(()=>renderGallery()); }
   if(page==='imagegen') renderImageGen();
   if(page==='weather') renderWeather();
   if(page==='studio') renderStudioProjects();
@@ -6836,7 +6850,7 @@ function navTo(page){
   if(page==='cinema'){ renderCinema(); renderFilmNotes(); }
   if(page==='reading') renderReading();
   if(page==='wall') renderWall();
-  if(page==='capsule') renderCapsules();
+  if(page==='capsule'){ renderCapsules(); if(!mediaReady) mediaStorePrepare().then(()=>renderCapsules()); }
   if(page==='collect') renderCollections();
   if(page==='discover') renderDiscoveries();
   if(page==='interests') renderInterests();
@@ -6852,7 +6866,7 @@ function navTo(page){
   if(page==='pulse') renderPulseSea();
   if(page==='works') renderWorks();
   if(page==='games') renderGames();
-  if(page==='sticker') renderStickers();
+  if(page==='sticker'){ renderStickers(); if(!mediaReady) mediaStorePrepare().then(()=>renderStickers()); }
   if(page==='home') renderHome();
   try{ applyPageBg(); }catch(e){} // 进页才挂该页背景（隐藏页不挂，省 iOS 解码内存）
   if(page === 'home') initDust(); // 星尘只在 Home 转：进 Home 时续跑，离开后 dustTick 自己停
@@ -14851,8 +14865,11 @@ function convStoreSave(json){
 // 搬进 IDB 后删本地副本；平时读内存快照、写穿到 IDB；IDB 不可用时回退 localStorage。
 const MEDIA_KEYS = ['z_gallery', 'z_stickers', 'z_capsules'];
 let mediaSnapshot = {};
-async function mediaStorePrepare(){
-  if(!convDb) return;
+let mediaPreparePromise = null, mediaReady = false;
+function mediaStorePrepare(){
+  if(mediaPreparePromise) return mediaPreparePromise;
+  mediaPreparePromise = (async ()=>{
+  if(!convDb){ mediaReady = true; return; }
   for(const k of MEDIA_KEYS){
     const legacy = localStorage.getItem(k);
     if(legacy != null){
@@ -14863,6 +14880,9 @@ async function mediaStorePrepare(){
       mediaSnapshot[k] = await convIdbGet(k);
     }
   }
+  mediaReady = true;
+  })();
+  return mediaPreparePromise;
 }
 function mediaGet(key){
   if(convDb && mediaSnapshot[key] != null) return mediaSnapshot[key];
@@ -15058,7 +15078,7 @@ function clearChatHistory(){
 }
 
 // ══ 消息窗口化：长对话只把最近一段渲染进 DOM，往上滚再向前补，治 1000+ 条时的卡顿 ══
-const CHAT_WINDOW = 60;
+const CHAT_WINDOW = 36; // 开机少渲染：60 行带图/语音/头像解码叠开屏动画易顶崩 iOS，上滑自动补旧
 let chatFloor = 0; // 当前已渲染的第一条消息在 messages 里的下标
 let rowSink = null; // 建行收集器：非 null 时 addRow 等把行建进这个 fragment（批量渲染/向前补），null=直播追加进 chatWrap
 let chatPrepending = false;
@@ -23233,7 +23253,11 @@ function registerPodcastTools(){
 initSkills(); // 技能册首次初始化内置五册（只在 z_skills 不存在时，她改过的不覆盖）
 loadSettings();
 setInterval(companionPulseTick, 15000); // 主动陪伴的心跳：看电影/听歌时他想说话自己会说
-convStorePrepare().then(()=>mediaStorePrepare()).then(()=>loadChatHistory()).catch(()=>loadChatHistory()).then(()=>{ setTimeout(cloudBootSync, 1200); });
+convStorePrepare().then(()=>loadChatHistory()).catch(()=>loadChatHistory()).then(()=>{
+  // 媒体快照（相册/表情包/胶囊整包 JSON 进内存）和云同步都延后到空闲，别和开屏+聊天渲染抢内存峰值
+  const _later = ()=>{ mediaStorePrepare().catch(()=>{}); setTimeout(cloudBootSync, 800); };
+  if(window.requestIdleCallback) requestIdleCallback(_later, { timeout: 6000 }); else setTimeout(_later, 3500);
+});
 initActivityHooks();
 setTimeout(()=>{ cloudTouch(); }, 4000); // 打开 App 后悄悄报到、同步、收他留的话
 (function(){
@@ -23266,8 +23290,11 @@ initFourFeatures();
 initPodcast();
 initLock(); // 必须放在初始化区：锁屏状态是后段才声明的 const，提前调用会让整个脚本在启动时崩掉
 applyHomeLight(); refreshHomeLightBtn(); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
-initDust(); refreshDustBtn(); // 星尘粒子：背景细尘缓漂（外观可关）
-initLiquidGlass(); // 液态玻璃试点：顶栏/输入框折射（外观可关）
+refreshDustBtn();
+(function(){ // 星尘+液态玻璃延后空闲再起，安全模式本次不开（下次正常开机恢复）
+  const _fx = ()=>{ if(window.__safeBoot) return; try{ initDust(); }catch(e){} try{ initLiquidGlass(); }catch(e){} };
+  if(window.requestIdleCallback) requestIdleCallback(_fx, { timeout: 5000 }); else setTimeout(_fx, 3000);
+})();
 initDeskPet(); // 桌宠：辞在界面里溜达（外观可关）
 initImChat(); // Tapback/引用滑动(两种样式共用)/短信顶栏按钮
 initMotionFeel(); // 动效手感：发送飞行/落位/长按浮起/消散/键盘跟手（外观可关）
@@ -23276,7 +23303,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261226-splashfix1';
+const APP_VERSION = '20261226-crashfix2';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
