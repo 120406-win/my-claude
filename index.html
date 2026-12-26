@@ -3344,8 +3344,9 @@
     </div>
     <div class="s-section" id="imgResultSection" style="display:none;">
       <div class="s-card" style="padding:14px 16px;">
-        <img id="imgResultImg" style="width:100%;border-radius:10px;display:block;">
-        <div style="display:flex;gap:8px;margin-top:12px;">
+        <div id="imgResultPlaceholder" style="display:none;aspect-ratio:2/3;border-radius:10px;background:var(--surface);border:1px dashed var(--border);align-items:center;justify-content:center;color:var(--text-pale);font-size:13px;">正在画…</div>
+        <img id="imgResultImg" alt="" style="width:100%;border-radius:10px;display:none;">
+        <div id="imgResultActions" style="display:flex;gap:8px;margin-top:12px;">
           <button onclick="saveImgToGallery()" style="flex:1;padding:11px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;">存进相册</button>
           <button onclick="downloadImgResult()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">下载</button>
           <button onclick="useImgAsRef()" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">当参考图</button>
@@ -22432,7 +22433,7 @@ function buildImgRequest(cfg, prompt, size, refs){
 function parseImgResponse(json){
   const d = json && Array.isArray(json.data) ? json.data[0] : null;
   if(!d) return null;
-  if(d.b64_json) return 'data:image/png;base64,' + d.b64_json;
+  if(d.b64_json){ const b=String(d.b64_json).replace(/^data:[^,]+,/,''); const mime=b.startsWith('/9j/')?'image/jpeg':b.startsWith('UklGR')?'image/webp':b.startsWith('R0lG')?'image/gif':'image/png'; return 'data:'+mime+';base64,'+b; }
   if(d.url) return d.url;
   return null;
 }
@@ -22541,6 +22542,9 @@ async function generateImage(){
   const size = document.getElementById('imgSizeSel').value;
   const btn = document.getElementById('imgGenBtn');
   imgGenerating = true;
+  imgLastResult = null;
+  const _sec=document.getElementById('imgResultSection'), _img=document.getElementById('imgResultImg'), _ph=document.getElementById('imgResultPlaceholder'), _act=document.getElementById('imgResultActions');
+  if(_sec&&_img&&_ph){ _sec.style.display=''; _img.removeAttribute('src'); _img.style.display='none'; _ph.style.display='flex'; const _a=size.split('x'); if(_a.length===2) _ph.style.aspectRatio=_a[0]+'/'+_a[1]; if(_act) _act.style.display='none'; }
   btn.disabled = true; btn.style.opacity = '0.55';
   imgSetStatus(imgRefs.length ? '锁脸生成中，慢的话要一两分钟，别关页面…' : '生成中，慢的话要一两分钟，别关页面…', true);
   const t0 = Date.now();
@@ -22560,12 +22564,17 @@ async function generateImage(){
     if(/^https?:\/\//.test(out)){
       try{
         const r2 = await fetch(out);
+        if(!r2.ok) throw new Error('图链接拿不到（HTTP '+r2.status+'）');
         const blob = await r2.blob();
+        if(blob.type && !/^image\//.test(blob.type)) throw new Error('站子给的不是图片');
         out = await new Promise(res=>{ const fr = new FileReader(); fr.onload = ()=>res(String(fr.result)); fr.onerror = ()=>res(out); fr.readAsDataURL(blob); });
       }catch(e){ /* 跨域拿不到就保留链接展示 */ }
     }
+    await new Promise((res,rej)=>{ const _p=new Image(); _p.onload=()=>res(); _p.onerror=()=>rej(new Error('图回来了但打不开，可能是站子给了坏图，再试一次')); _p.src=out; });
     imgLastResult = { dataUrl: out, prompt };
-    document.getElementById('imgResultImg').src = out;
+    const _ri=document.getElementById('imgResultImg'); _ri.src = out; _ri.style.display='block';
+    document.getElementById('imgResultPlaceholder').style.display='none';
+    document.getElementById('imgResultActions').style.display='flex';
     document.getElementById('imgResultSection').style.display = '';
     imgSetStatus('', false);
     pushImgHistory(out, prompt);
@@ -22574,6 +22583,7 @@ async function generateImage(){
       : (e && /Failed to fetch|NetworkError|Load failed/i.test(e.message||'')) ? '连不上站子，检查接口地址和网络（地址要带 https://）'
       : (e && e.message) || '生成失败';
     imgSetStatus(m, true);
+    const _s2=document.getElementById('imgResultSection'); if(_s2) _s2.style.display='none';
   }finally{
     clearInterval(tick);
     imgGenerating = false;
@@ -23252,7 +23262,7 @@ bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261225-imgratio1';
+const APP_VERSION = '20261226-imgfix1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
