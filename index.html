@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261226-audit2">
+<meta name="zephyr-version" content="20261226-crashfix3">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -4626,9 +4626,9 @@ try{
   if(_clean) _boots = [];
   _boots.push(_now);
   localStorage.setItem('z_boot_ts', JSON.stringify(_boots));
-  if(_boots.length >= 3) window.__safeBoot = true;
+  if(_boots.length >= 2) window.__safeBoot = true; // crashfix3: 崩一次重开就进安全模式，别连崩三次才保命
   // 稳定满 60 秒才清计数（25 秒后崩也能被下次开机察觉）；正常退出走 pagehide 标记，不误伤快速重开
-  setTimeout(()=>{ try{ localStorage.removeItem('z_boot_ts'); }catch(e){} }, 60000);
+  setTimeout(()=>{ try{ localStorage.removeItem('z_boot_ts'); }catch(e){} }, 90000);
   window.addEventListener('pagehide', ()=>{ try{ localStorage.setItem('z_boot_clean','1'); }catch(e){} });
 }catch(e){}
 // 开屏进度存 sessionStorage：页面被系统/更新重载时接着原来的句子，不闪回第一句重播；
@@ -4708,7 +4708,7 @@ function initShards(){
   if(window.__safeBoot) return; // 安全模式停碎片画布
   const cv = document.getElementById('shardCanvas'); if(!cv) return;
   const W = innerWidth, H = innerHeight;
-  const dpr = Math.min(1.25, window.devicePixelRatio || 1);
+  const dpr = 1; // crashfix3: 全屏 canvas 不放大 dpr，省显存
   cv.width = W * dpr; cv.height = H * dpr;
   shardCtx = cv.getContext('2d'); if(!shardCtx) return;
   shardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4733,7 +4733,7 @@ function initShards(){
     { n: .09, len: [24, 38], a: 1, sp: 1.55 },
   ];
   shardParts = [];
-  const TOTAL = 320; // 700 片全屏 canvas 是开机内存峰值之一，减半观感差别不大
+  const TOTAL = 170; // crashfix3: 320 仍叠开机峰值，再减半保进门
   const CX = W * .5, CY = H * .42;
   RIBBONS.forEach((r, ri) => {
     LAYERS.forEach((L, li) => {
@@ -6219,14 +6219,16 @@ function applyPageBg(){
   const dim = pageBgDim() / 100;
   const bgCss = img => 'linear-gradient(rgba(0,0,0,' + dim + '), rgba(0,0,0,' + dim + ')), url("' + img + '")';
   const page = document.getElementById('settingsPage');
-  if(page){
+  if(page && !page.classList.contains('show')){ if(page.style.backgroundImage) page.style.backgroundImage=''; page.classList.remove('page-bg-on'); }
+  else if(page){
     const key = (typeof settingsGroupOpen !== 'undefined' && settingsGroupOpen) ? settingsGroupOpen : 'home';
     const img = bgs[key] || (key !== 'home' ? bgs.home : '');
     if(img){ page.style.backgroundImage = bgCss(img); page.classList.add('page-bg-on'); }
     else { page.style.backgroundImage = ''; page.classList.remove('page-bg-on'); }
   }
   const sidebar = document.getElementById('sidebar');
-  if(sidebar){
+  if(sidebar && !sidebar.classList.contains('show')){ if(sidebar.style.backgroundImage) sidebar.style.backgroundImage=''; sidebar.classList.remove('page-bg-on'); }
+  else if(sidebar){
     const sImg = bgs.sidebar || bgs.home || '';
     if(sImg){ sidebar.style.backgroundImage = bgCss(sImg); sidebar.classList.add('page-bg-on'); }
     else { sidebar.style.backgroundImage = ''; sidebar.classList.remove('page-bg-on'); }
@@ -8714,6 +8716,24 @@ async function testPushNotification(){
 
 // ══ 后端三件小事：报到（presence）、自动同步备份、收他的留言。节流 10 分钟，全程静默 ══
 let lastCloudTouchTs = 0;
+let _cloudAutoUpBusy = false, _cloudAutoUpTimer = 0;
+function scheduleCloudAutoBackup(){
+  // crashfix3: 整包备份（含相册/表情包/本地歌书转码、多份大字符串复制）是开机内存峰值主因，
+  // 绝不在开机头一分钟跑；延后 90 秒空闲、30 分钟内只自动传一次（跨重开节流），安全模式不传。
+  if(window.__safeBoot || _cloudAutoUpTimer) return;
+  _cloudAutoUpTimer = setTimeout(async ()=>{
+    _cloudAutoUpTimer = 0;
+    if(window.__safeBoot || _cloudAutoUpBusy || document.hidden) return;
+    try{ if(Date.now() - (parseInt(localStorage.getItem('z_cloudAutoUpTs')||'0',10)||0) < 30*60000) return; }catch(e){}
+    _cloudAutoUpBusy = true;
+    try{
+      const collected = await collectBackupData();
+      await backendFetch('/kv/set', { items:{ zephyr_backup: JSON.stringify({ app:collected.app, version:collected.version, exportedAt:collected.exportedAt, data:collected.data, files:collected.files }) } });
+      cloudMetaSet({ up: Date.now() });
+      try{ localStorage.setItem('z_cloudAutoUpTs', String(Date.now())); }catch(e){}
+    }catch(e){} finally{ _cloudAutoUpBusy = false; }
+  }, 90000);
+}
 async function cloudTouch(){
   const base = backendBase(), tok = backendTok();
   if(!base || !tok) return;
@@ -8722,11 +8742,7 @@ async function cloudTouch(){
   if(now - lastCloudTouchTs < 10 * 60000) return;
   lastCloudTouchTs = now;
   try{ await backendFetch('/presence/ping', {}); }catch(e){}
-  try{
-    const collected = await collectBackupData(); // 内部先等对话+媒体读完，读失败抛错、绝不上传空包
-    await backendFetch('/kv/set', { items:{ zephyr_backup: JSON.stringify({ app:collected.app, version:collected.version, exportedAt:collected.exportedAt, data:collected.data, files:collected.files }) } });
-    cloudMetaSet({ up: Date.now() });
-  }catch(e){ if(e && e.backupPrepare && !e.backupSticky) lastCloudTouchTs = 0; } // 数据没读完中止的，下次触发可重试，不吃 10 分钟节流
+  scheduleCloudAutoBackup(); // 只排队，不在开机/聊天刚结束的峰值上整包打包
   try{ await pickupInbox(); }catch(e){}
   try{ syncWeatherLoc(); }catch(e){}
   try{ await applyWorldState(); }catch(e){}
@@ -14680,7 +14696,7 @@ async function showPhotoToZephyr(id){
 // ══ Sidebar ══
 document.getElementById('menuBtn').addEventListener('click', openSidebar);
 document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
-function openSidebar(){ document.getElementById('sidebar').classList.add('show'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function openSidebar(){ document.getElementById('sidebar').classList.add('show'); document.getElementById('sidebarOverlay').classList.add('show'); try{ applyPageBg(); }catch(e){} } // 打开才挂侧边栏背景图
 function closeSidebar(){ document.getElementById('sidebar').classList.remove('show'); document.getElementById('sidebarOverlay').classList.remove('show'); }
 // Memory 分组折叠：点标题展开/收起，收起状态会被记住；默认收起，侧边栏只剩一行
 function toggleMemoryNav(force){
@@ -15031,7 +15047,7 @@ function clearChatHistory(){
 }
 
 // ══ 消息窗口化：长对话只把最近一段渲染进 DOM，往上滚再向前补，治 1000+ 条时的卡顿 ══
-const CHAT_WINDOW = 36; // 开机少渲染：60 行带图/语音/头像解码叠开屏动画易顶崩 iOS，上滑自动补旧
+const CHAT_WINDOW = 20; // 开机少渲染：60 行带图/语音/头像解码叠开屏动画易顶崩 iOS，上滑自动补旧
 let chatFloor = 0; // 当前已渲染的第一条消息在 messages 里的下标
 let rowSink = null; // 建行收集器：非 null 时 addRow 等把行建进这个 fragment（批量渲染/向前补），null=直播追加进 chatWrap
 let chatPrepending = false;
@@ -23281,11 +23297,11 @@ _bootStep('loadSettings', loadSettings);
 setInterval(companionPulseTick, 15000); // 主动陪伴的心跳：看电影/听歌时他想说话自己会说
 convStorePrepare().then(()=>loadChatHistory()).catch(()=>loadChatHistory()).then(()=>{
   // 媒体快照（相册/表情包/胶囊整包 JSON 进内存）和云同步都延后到空闲，别和开屏+聊天渲染抢内存峰值
-  const _later = ()=>{ mediaStorePrepare().catch(()=>{}); setTimeout(cloudBootSync, 800); };
-  if(window.requestIdleCallback) requestIdleCallback(_later, { timeout: 6000 }); else setTimeout(_later, 3500);
+  const _later = ()=>{ setTimeout(cloudBootSync, 800); }; // crashfix3: 媒体整包不开机预载，进相册/表情包或延后备份时才读
+  if(window.requestIdleCallback) requestIdleCallback(_later, { timeout: 8000 }); else setTimeout(_later, 5000);
 });
 _bootStep('initActivityHooks', initActivityHooks);
-setTimeout(()=>{ cloudTouch(); }, 4000); // 打开 App 后悄悄报到、同步、收他留的话
+setTimeout(()=>{ cloudTouch(); }, 12000); // crashfix3: 报到/收话延后，避开开屏+聊天渲染峰值（整包备份另延 90 秒）
 (function(){
   const v = document.getElementById('cinemaVideo');
   if(!v) return;
@@ -23319,7 +23335,7 @@ _bootStep('applyHomeLight', applyHomeLight); _bootStep('refreshHomeLightBtn', re
 _bootStep('refreshDustBtn', refreshDustBtn);
 (function(){ // 星尘+液态玻璃延后空闲再起，安全模式本次不开（下次正常开机恢复）
   const _fx = ()=>{ if(window.__safeBoot) return; try{ initDust(); }catch(e){} try{ initLiquidGlass(); }catch(e){} };
-  if(window.requestIdleCallback) requestIdleCallback(_fx, { timeout: 5000 }); else setTimeout(_fx, 3000);
+  setTimeout(()=>{ if(window.requestIdleCallback) requestIdleCallback(_fx, { timeout: 8000 }); else _fx(); }, 15000); // crashfix3: 特效避开开机峰值
 })();
 _bootStep('initDeskPet', initDeskPet); // 桌宠：辞在界面里溜达（外观可关）
 _bootStep('initImChat', initImChat); // Tapback/引用滑动(两种样式共用)/短信顶栏按钮
@@ -23329,7 +23345,7 @@ _bootStep('bindPlaceZoom', bindPlaceZoom); // 客厅 2.5D 试点：点景推镜�
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 _bootStep('refreshWeatherSnapshot', refreshWeatherSnapshot); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261226-audit2';
+const APP_VERSION = '20261226-crashfix3';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
