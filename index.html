@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261220-form1">
+<meta name="zephyr-version" content="20261226-audit1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -3375,6 +3375,7 @@
           <button onclick="searchCityWeather()" style="padding:10px 16px;border-radius:10px;background:var(--accent);border:none;color:#fff;font-size:13px;cursor:pointer;">查询</button>
           <button onclick="useMyLocation()" style="padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">我的位置</button>
         </div>
+        <div id="realWeatherBox" style="margin-top:14px;font-size:13.5px;color:var(--text-dim);line-height:1.6;">查一下你那边的天气，这里会显示温度和未来几天。</div>
       </div>
     </div>
     <div class="s-section">
@@ -4616,7 +4617,7 @@ let splashIdx = 0, splashBusy = false, splashGone = false;
 window.__safeBoot = false;
 try{
   const _now = Date.now();
-  let _boots = JSON.parse(localStorage.getItem('z_boot_ts') || '[]').filter(t => _now - t < 300000);
+  let _boots = []; try{ const _bp = JSON.parse(localStorage.getItem('z_boot_ts') || '[]'); if(Array.isArray(_bp)) _boots = _bp.filter(t => _now - t < 300000); }catch(e){ _boots = []; } // 损坏的记录自愈重写，别让安全模式永久失效
   _boots.push(_now);
   localStorage.setItem('z_boot_ts', JSON.stringify(_boots));
   if(_boots.length >= 3) window.__safeBoot = true;
@@ -4875,8 +4876,8 @@ function applyTheme(t){
   });
   buildParticles(t);
 }
-applyTheme(cfg.theme);
-applyAppearance();
+try{ applyTheme(cfg.theme); }catch(e){}
+try{ applyAppearance(); }catch(e){}
 
 function setTheme(t){
   cfg.theme=t; localStorage.setItem('z_theme',t); applyTheme(t); refreshLiquidGlass();
@@ -6173,6 +6174,7 @@ const PAGE_BG_PAGES = [
   { key:'cinema', label:'观影室' },
   { key:'watchlist', label:'Watchlist' },
   { key:'letters', label:'信' },
+  { key:'postcards', label:'明信片' },
   { key:'journal', label:'日记' },
   { key:'wishes', label:'许愿' },
   { key:'dreams', label:'梦' },
@@ -6193,10 +6195,12 @@ const PAGE_BG_PAGES = [
   { key:'games', label:'一起玩' },
   { key:'lounge', label:'Lounge' },
   { key:'fav', label:'片刻' },
-  { key:'podcast', label:'播客' }
+  { key:'podcast', label:'播客' },
+  { key:'world', label:'World' },
+  { key:'place', label:'World 地点' }
 ];
 /* 功能页 id -> 背景 key（页内「自定义」与设置→页面背景同源；脉/他的记忆走场景切换、music/时间胶囊已有自己的自定义，不在此列） */
-const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', postcardPage:'postcards', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav', podcastPage:'podcast' };
+const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', postcardPage:'postcards', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav', podcastPage:'podcast', worldPage:'world', worldPlacePage:'place' };
 let pageBgTarget = 'home';
 function loadPageBgs(){
   try{ const o = JSON.parse(localStorage.getItem('z_pageBgs') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
@@ -6839,8 +6843,8 @@ function navTo(page){
   if(page==='letters') renderLetters();
   if(page==='postcards') openPostcards();
   if(page==='calendar') renderCalendar();
-  if(page==='gallery'){ renderGallery(); if(!mediaReady) mediaStorePrepare().then(()=>renderGallery()); }
-  if(page==='imagegen'){ renderImageGen(); if(!mediaReady) mediaStorePrepare().then(()=>renderImageGen()); }
+  if(page==='gallery'){ renderGallery(); if(!mediaReady) mediaStorePrepare().then(()=>renderGallery()).catch(()=>{}); }
+  if(page==='imagegen'){ renderImageGen(); if(!mediaReady) mediaStorePrepare().then(()=>renderImageGen()).catch(()=>{}); }
   if(page==='weather') renderWeather();
   if(page==='studio') renderStudioProjects();
   if(page==='dreams') renderDreams();
@@ -6850,7 +6854,7 @@ function navTo(page){
   if(page==='cinema'){ renderCinema(); renderFilmNotes(); }
   if(page==='reading') renderReading();
   if(page==='wall') renderWall();
-  if(page==='capsule'){ renderCapsules(); if(!mediaReady) mediaStorePrepare().then(()=>renderCapsules()); }
+  if(page==='capsule'){ renderCapsules(); if(!mediaReady) mediaStorePrepare().then(()=>renderCapsules()).catch(()=>{}); }
   if(page==='collect') renderCollections();
   if(page==='discover') renderDiscoveries();
   if(page==='interests') renderInterests();
@@ -6866,7 +6870,7 @@ function navTo(page){
   if(page==='pulse') renderPulseSea();
   if(page==='works') renderWorks();
   if(page==='games') renderGames();
-  if(page==='sticker'){ renderStickers(); if(!mediaReady) mediaStorePrepare().then(()=>renderStickers()); }
+  if(page==='sticker'){ renderStickers(); if(!mediaReady) mediaStorePrepare().then(()=>renderStickers()).catch(()=>{}); }
   if(page==='home') renderHome();
   try{ applyPageBg(); }catch(e){} // 进页才挂该页背景（隐藏页不挂，省 iOS 解码内存）
   if(page === 'home') initDust(); // 星尘只在 Home 转：进 Home 时续跑，离开后 dustTick 自己停
@@ -8224,18 +8228,30 @@ async function letterByZephyr(){
 updateLettersBadge();
 
 // ══ 数据备份：所有数据属于用户，可导出、可迁移、可恢复 ══
+// 备份黑名单（收集与恢复共用这一份，别两边各写各的漏掉）：密钥与锁屏状态永不进备份、也不从备份恢复
+const BACKUP_DENY_KEYS = new Set(['z_apiKey', 'z_searchKey', 'z_bochaKey', 'z_backendToken', 'z_imgKey', 'z_ttsKey', 'z_lock']);
 async function collectBackupData(){
+  // 先等对话与媒体大仓库都真读完再打包：没读完时相册/表情包在内存里是空的，
+  // 这时打包上传会拿空数据覆盖云端的好备份。读失败就抛错中止，绝不带空包走。
+  try{ await convStorePrepare(); await mediaStorePrepare(); }
+  catch(e){ const err = new Error('本机数据还没读完整，已中止备份（云端旧备份不受影响），刷新后再试'); err.backupPrepare = true; throw err; }
+  if(convLoadFailed || mediaLoadFailed){ const err = new Error('本机数据这次没读完整，已中止备份（云端旧备份不受影响），刷新后再试'); err.backupPrepare = true; err.backupSticky = true; throw err; }
   const data = {};
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
-    if(k && k.startsWith('z_') && k !== 'z_apiKey' && k !== 'z_searchKey' && k !== 'z_bochaKey' && k !== 'z_backendToken' && k !== 'z_imgKey' && k !== 'z_imgHistory') data[k] = localStorage.getItem(k);
+    if(k && k.startsWith('z_') && !BACKUP_DENY_KEYS.has(k)) data[k] = localStorage.getItem(k);
   }
-  // 对话存在 IndexedDB 大仓库里，localStorage 里没有，单独带上，备份才完整
-  try{ data['z_conversations'] = JSON.stringify(conversations); }catch(e){}
-  // 相册、表情包、时间胶囊也在大仓库里，同样单独带上
-  try{ data['z_gallery'] = JSON.stringify(loadGallery()); }catch(e){}
-  try{ data['z_stickers'] = JSON.stringify(loadStickers()); }catch(e){}
-  try{ data['z_capsules'] = JSON.stringify(loadCapsules()); }catch(e){}
+  // 对话存在 IndexedDB 大仓库里，localStorage 里没有，单独带上，备份才完整；
+  // 聊天还没加载完时以大仓库快照为准，别把空的 conversations 打进包
+  data['z_conversations'] = convLoaded ? JSON.stringify(conversations) : (convSnapshot != null ? convSnapshot : JSON.stringify(conversations));
+  // 相册、表情包、时间胶囊、最近生成也在大仓库里，同样单独带上；原样带快照字符串，
+  // 快照坏了就抛错中止，别用 loadXxx 的兜底空数组悄悄覆盖云端
+  for(const k of ['z_gallery', 'z_stickers', 'z_capsules', 'z_imgHistory']){
+    const raw = mediaGet(k);
+    if(raw == null){ data[k] = '[]'; continue; }
+    if(!Array.isArray(JSON.parse(raw))) throw new Error(k + ' 数据异常，已中止备份');
+    data[k] = raw;
+  }
   // 本地书籍与本地歌曲的文件本体在各自的 IndexedDB 里，也一起带上，换设备恢复才不是空壳
   const files = { books:{}, music:{} };
   let skippedFiles = 0;
@@ -8256,7 +8272,9 @@ async function collectBackupData(){
   return { app:'zephyr', version:2, exportedAt:new Date().toISOString(), data, files, skippedFiles };
 }
 async function exportData(){
-  const collected = await collectBackupData();
+  let collected;
+  try{ collected = await collectBackupData(); }
+  catch(e){ showToast('备份没导出：' + e.message); return; }
   const payload = JSON.stringify({ app:collected.app, version:collected.version, exportedAt:collected.exportedAt, data:collected.data, files:collected.files }, null, 2);
   const blob = new Blob([payload], { type:'application/json' });
   const a = document.createElement('a');
@@ -8276,10 +8294,12 @@ async function applyBackupObject(obj, opts){
   // localStorage 总共只有约 5MB，光对话就 3MB，全塞进去必然报「The quota has been exceeded」
   // 让整次恢复失败（2026-11-20 她在栖 PWA 里恢复时实测踩中）。其余小键逐个写，
   // 单个写不下就跳过并记下来，别让一颗坏键毁掉整次恢复。
-  const BIG_NAMES = { z_conversations: '对话', z_gallery: '相册', z_stickers: '表情包', z_capsules: '时间胶囊' };
+  const BIG_NAMES = { z_conversations: '对话', z_gallery: '相册', z_stickers: '表情包', z_capsules: '时间胶囊', z_imgHistory: '最近生成' };
+  // 先等大仓库开好再写，大块数据才进得了 IndexedDB；读失败也继续（恢复本就是覆盖）
+  try{ await convStorePrepare(); await mediaStorePrepare(); }catch(e){}
   const skippedKeys = [];
   for(const k of Object.keys(obj.data)){
-    if(!k.startsWith('z_') || k === 'z_apiKey' || k === 'z_searchKey' || k === 'z_bochaKey' || k === 'z_backendToken' || k === 'z_imgKey' || k === 'z_imgHistory') continue;
+    if(!k.startsWith('z_') || BACKUP_DENY_KEYS.has(k)) continue;
     const v = obj.data[k];
     if(typeof v !== 'string') continue;
     if(k === 'z_conversations' || MEDIA_KEYS.includes(k)){
@@ -8376,6 +8396,7 @@ function stripBackupMedia(data){
       }catch(e){}
     }
     if('z_stickers' in out) out.z_stickers = typeof out.z_stickers === 'string' ? '[]' : [];
+    if('z_imgHistory' in out) out.z_imgHistory = typeof out.z_imgHistory === 'string' ? '[]' : [];
     let convs = out.z_conversations;
     const wasStr = typeof convs === 'string';
     if(wasStr) convs = JSON.parse(convs || '[]');
@@ -8793,10 +8814,10 @@ async function cloudTouch(){
   lastCloudTouchTs = now;
   try{ await backendFetch('/presence/ping', {}); }catch(e){}
   try{
-    const collected = await collectBackupData();
+    const collected = await collectBackupData(); // 内部先等对话+媒体读完，读失败抛错、绝不上传空包
     await backendFetch('/kv/set', { items:{ zephyr_backup: JSON.stringify({ app:collected.app, version:collected.version, exportedAt:collected.exportedAt, data:collected.data, files:collected.files }) } });
     cloudMetaSet({ up: Date.now() });
-  }catch(e){}
+  }catch(e){ if(e && e.backupPrepare && !e.backupSticky) lastCloudTouchTs = 0; } // 数据没读完中止的，下次触发可重试，不吃 10 分钟节流
   try{ await pickupInbox(); }catch(e){}
   try{ syncWeatherLoc(); }catch(e){}
   try{ await applyWorldState(); }catch(e){}
@@ -9179,6 +9200,7 @@ function renderGallery(){
     card.className = 's-card';
     card.style.cssText = 'overflow:hidden;';
     const img = document.createElement('img');
+    img.loading = 'lazy'; img.decoding = 'async';
     img.src = p.img;
     img.style.cssText = 'width:100%;height:130px;object-fit:cover;display:block;cursor:pointer;';
     img.onclick = ()=>{
@@ -9319,6 +9341,7 @@ async function loadRealWeather(lat, lon, name){
       for(let i = 1; i < 4; i++) fc.push({ d: fcDays[i - 1], t: wmoText(daily.weather_code[i]), lo: Math.round(daily.temperature_2m_min[i]), hi: Math.round(daily.temperature_2m_max[i]) });
       localStorage.setItem('z_weatherNow', JSON.stringify({ name: name, cond: wmoText(cur.weather_code), temp: Math.round(cur.temperature_2m), feels: Math.round(cur.apparent_temperature), hum: cur.relative_humidity_2m, wind: Math.round(cur.wind_speed_10m), lo: Math.round(daily.temperature_2m_min[0]), hi: Math.round(daily.temperature_2m_max[0]), fc: fc, ts: Date.now() }));
     }catch(e){}
+    if(!box) return; // 天气快照已存，展示盒不在也不抛错
     box.innerHTML = '';
     const head = document.createElement('div');
     head.style.cssText = 'display:flex;align-items:baseline;gap:10px;';
@@ -14809,50 +14832,70 @@ function genConvId(){ return 'conv_' + Date.now() + '_' + Math.random().toString
 // 平时读写都走 IDB；IDB 不可用时全程回退 localStorage，老行为不变。备份导出会把对话单独带上，不受影响。
 let convDb = null;
 let convSnapshot = null;
+let convPreparePromise = null, convLoaded = false, convLoadFailed = false, convDbOpenFailed = false;
 function convDbOpen(){
-  return new Promise(res=>{
-    if(!('indexedDB' in window)) return res(null);
+  return new Promise((res, rej)=>{
+    if(!('indexedDB' in window)) return res(null); // 无 IDB：回退 localStorage，那是完整数据源
     let rq;
-    try{ rq = indexedDB.open('zephyr-store', 1); }catch(e){ return res(null); }
+    try{ rq = indexedDB.open('zephyr-store', 1); }catch(e){ return rej(e); }
     rq.onupgradeneeded = ()=>{ try{ rq.result.createObjectStore('kv'); }catch(e){} };
     rq.onsuccess = ()=>res(rq.result);
-    rq.onerror = ()=>res(null);
+    rq.onerror = ()=>rej(rq.error || new Error('idb-open')); // 打开失败≠没数据：里面可能有旧数据，不能当空的
+    rq.onblocked = ()=>rej(new Error('idb-blocked'));
   });
 }
 function convIdbGet(key){
-  return new Promise(res=>{
+  return new Promise((res, rej)=>{
     if(!convDb) return res(null);
     try{
-      const rq = convDb.transaction('kv', 'readonly').objectStore('kv').get(key);
+      const tx = convDb.transaction('kv', 'readonly');
+      const rq = tx.objectStore('kv').get(key);
       rq.onsuccess = ()=>res(rq.result != null ? rq.result : null);
-      rq.onerror = ()=>res(null);
-    }catch(e){ res(null); }
+      rq.onerror = ()=>rej(rq.error || new Error('idb-get')); // 读失败要报出来，不能伪装成「没数据」
+      tx.onerror = ()=>rej(tx.error || new Error('idb-get'));
+      tx.onabort = ()=>rej(tx.error || new Error('idb-get-abort'));
+    }catch(e){ rej(e); }
   });
 }
 function convIdbPut(key, val){
   return new Promise(res=>{
     if(!convDb) return res(false);
     try{
-      const rq = convDb.transaction('kv', 'readwrite').objectStore('kv').put(val, key);
-      rq.onsuccess = ()=>res(true);
-      rq.onerror = ()=>res(false);
+      const tx = convDb.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      // 只认事务提交完成：request 成功不等于落盘，提交前崩了数据就没了
+      tx.oncomplete = ()=>res(true);
+      tx.onerror = ()=>res(false);
+      tx.onabort = ()=>res(false);
     }catch(e){ res(false); }
   });
 }
-async function convStorePrepare(){
-  convDb = await convDbOpen();
-  if(!convDb) return;
-  const legacy = localStorage.getItem('z_conversations');
-  if(legacy){
-    await convIdbPut('z_conversations', legacy);
-    convSnapshot = legacy;
-    try{ localStorage.removeItem('z_conversations'); }catch(e){}
-  } else {
-    convSnapshot = await convIdbGet('z_conversations');
-  }
+function convStorePrepare(){
+  if(convPreparePromise) return convPreparePromise;
+  convPreparePromise = (async ()=>{
+    const legacy = localStorage.getItem('z_conversations');
+    try{ convDb = await convDbOpen(); }
+    catch(e){
+      convDbOpenFailed = true;
+      if(legacy){ convSnapshot = legacy; return true; } // 本地副本还在，以它为准，聊天照常
+      convLoadFailed = true; throw e;
+    }
+    if(!convDb){ convSnapshot = legacy || null; return true; }
+    if(legacy){
+      convSnapshot = legacy;
+      const ok = await convIdbPut('z_conversations', legacy);
+      if(ok){ try{ localStorage.removeItem('z_conversations'); }catch(e){} } // 事务真提交了才删本地副本
+      // 写失败保留 localStorage 副本、下次启动重试迁移；数据已在快照里，不算读失败
+      return true;
+    }
+    try{ convSnapshot = await convIdbGet('z_conversations'); }
+    catch(e){ convLoadFailed = true; throw e; }
+    return true;
+  })().catch(e=>{ convPreparePromise = null; throw e; }); // 失败不缓存，下次可重试
+  return convPreparePromise;
 }
 function convStoreSave(json){
-  if(convDb){
+  if(convDb && !convLoadFailed){ // 这次没读出旧对话时绝不往大仓库写，免得拿空对话覆盖原文；先落 localStorage
     convSnapshot = json;
     convIdbPut('z_conversations', json).then(ok=>{ if(!ok) showToast('对话保存失败，请导出备份'); });
   } else {
@@ -14865,23 +14908,28 @@ function convStoreSave(json){
 // 搬进 IDB 后删本地副本；平时读内存快照、写穿到 IDB；IDB 不可用时回退 localStorage。
 const MEDIA_KEYS = ['z_gallery', 'z_stickers', 'z_capsules', 'z_imgHistory'];
 let mediaSnapshot = {};
-let mediaPreparePromise = null, mediaReady = false;
+let mediaPreparePromise = null, mediaReady = false, mediaLoadFailed = false;
 function mediaStorePrepare(){
   if(mediaPreparePromise) return mediaPreparePromise;
   mediaPreparePromise = (async ()=>{
-  if(!convDb){ mediaReady = true; return; }
-  for(const k of MEDIA_KEYS){
-    const legacy = localStorage.getItem(k);
-    if(legacy != null){
-      await convIdbPut(k, legacy);
-      mediaSnapshot[k] = legacy;
-      try{ localStorage.removeItem(k); }catch(e){}
-    } else {
-      mediaSnapshot[k] = await convIdbGet(k);
+    await convStorePrepare(); // 先等大仓库开好：早调用时 convDb 还没开，不能当「没数据」永久跳过加载
+    if(!convDb){
+      if(convDbOpenFailed) throw new Error('idb-open'); // 仓库打不开、媒体可能只在里面，不能当空的
+      mediaReady = true; return true; // 无 IDB，回退 localStorage
     }
-  }
-  mediaReady = true;
-  })();
+    for(const k of MEDIA_KEYS){
+      const legacy = localStorage.getItem(k);
+      if(legacy && mediaSnapshot[k] == null){
+        mediaSnapshot[k] = legacy;
+        const ok = await convIdbPut(k, legacy);
+        if(ok){ try{ localStorage.removeItem(k); }catch(e){} } // 事务真提交了才删本地副本，失败留着下次重试
+      } else if(mediaSnapshot[k] == null){
+        mediaSnapshot[k] = await convIdbGet(k);
+      }
+    }
+    mediaReady = true;
+    return true;
+  })().catch(e=>{ mediaPreparePromise = null; mediaReady = false; mediaLoadFailed = true; throw e; }); // 失败不缓存，下次可重试
   return mediaPreparePromise;
 }
 function mediaGet(key){
@@ -14889,11 +14937,12 @@ function mediaGet(key){
   try{ return localStorage.getItem(key); }catch(e){ return null; }
 }
 function mediaSet(key, json, failMsg){
-  if(convDb){
+  if(convDb && !mediaLoadFailed){ // 这次没读全媒体时绝不往大仓库写，免得拿残缺列表覆盖原文；先落 localStorage
     mediaSnapshot[key] = json;
     convIdbPut(key, json).then(ok=>{ if(!ok) showToast('保存失败，请导出备份'); });
     return true;
   }
+  mediaSnapshot[key] = json;
   try{ localStorage.setItem(key, json); return true; }
   catch(e){ showToast(failMsg); return false; }
 }
@@ -14932,6 +14981,7 @@ function loadConversations(){
     conversations = [{ id: genConvId(), title: '日常聊天', messages: [] }];
     activeConvId = conversations[0].id;
   }
+  convLoaded = true;
 }
 
 function getActiveConv(){ return conversations.find(c=>c.id===activeConvId) || conversations[0]; }
@@ -14982,6 +15032,10 @@ function deleteConversation(id, event){
 
 function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+// 拼进内联事件属性单引号字符串里的值：先转义 JS 字符串、再转义 HTML 属性（只做后者的话实体会被浏览器解回引号，照样能跳出来）
+function escJsAttr(v){
+  return escapeHtml(String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n'));
 }
 
 let renamingConvId = null;
@@ -16847,7 +16901,6 @@ function renderCapsules(){
     cap.className = 'tc-cap-art';
     cap.style.width = '78px'; cap.style.height = '62px'; cap.style.animation = 'none';
     cap.innerHTML = tcCapSvg(c, 'o' + String(c.id).replace(/[^a-zA-Z0-9]/g,''), true);
-      + '<div class="tc-cap-shell"></div><div class="tc-cap-band"></div>';
     side.appendChild(cap);
     const main = document.createElement('div');
     main.className = 'tc-letter-main';
@@ -21987,10 +22040,10 @@ function renderStickers(){
   if(!grid) return;
   if(!list.length){ grid.innerHTML = '<div style="grid-column:1/-1;font-size:13px;color:var(--text-pale);padding:6px 2px;">还没有表情包，加几张你们常用的吧。</div>'; return; }
   grid.innerHTML = list.map(s=>'<div class="s-card" style="padding:10px;text-align:center;">'
-    + '<img src="' + s.img + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;">'
+    + '<img loading="lazy" decoding="async" src="' + escapeHtml(s.img || '') + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;">'
     + '<div style="font-size:13px;color:var(--text);margin-top:7px;">' + escapeHtml(s.name) + '</div>'
     + (s.desc ? '<div style="font-size:11px;color:var(--text-pale);margin-top:2px;line-height:1.5;">' + escapeHtml(s.desc) + '</div>' : '')
-    + '<button onclick="deleteSticker(\'' + s.id + '\')" style="margin-top:7px;background:none;border:none;color:var(--text-pale);font-size:12px;cursor:pointer;">删除</button>'
+    + '<button onclick="deleteSticker(\'' + escJsAttr(s.id) + '\')" style="margin-top:7px;background:none;border:none;color:var(--text-pale);font-size:12px;cursor:pointer;">删除</button>'
     + '</div>').join('');
 }
 function toggleStickerPanel(){
@@ -22006,8 +22059,8 @@ function renderStickerPanel(){
   const list = loadStickers();
   const addBtn = '<button onclick="document.getElementById(\'stickerPanel\').style.display=\'none\';navTo(\'sticker\')" style="grid-column:1/-1;padding:10px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;font-family:inherit;">＋ 上传 / 管理表情包</button>';
   if(!list.length){ p.innerHTML = addBtn + '<div style="grid-column:1/-1;font-size:12.5px;color:var(--text-pale);padding:8px 4px;text-align:center;">还没有表情包，点上面上传几张吧。</div>'; return; }
-  p.innerHTML = addBtn + list.map(s=>'<button onclick="sendSticker(\'' + s.id + '\')" title="' + escapeHtml(s.name) + '" style="background:none;border:none;padding:4px;cursor:pointer;">'
-    + '<img src="' + s.img + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;">'
+  p.innerHTML = addBtn + list.map(s=>'<button onclick="sendSticker(\'' + escJsAttr(s.id) + '\')" title="' + escapeHtml(s.name) + '" style="background:none;border:none;padding:4px;cursor:pointer;">'
+    + '<img loading="lazy" decoding="async" src="' + escapeHtml(s.img || '') + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;">'
     + '<div style="font-size:10px;color:var(--text-dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(s.name) + '</div></button>').join('');
 }
 async function sendSticker(id){
@@ -22973,7 +23026,6 @@ function replyReadNote(bookId, noteId){
 }
 function loadFilmNotes(){ try{ const a = JSON.parse(localStorage.getItem('z_film_notes') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function storeFilmNotes(list){ try{ localStorage.setItem('z_film_notes', JSON.stringify(list.slice(-300))); return true; }catch(e){ return false; } }
-function fmtFilmTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
 function addFilmNote(){
   const v = document.getElementById('cinemaVideo');
   const inp = document.getElementById('filmNoteInput');
@@ -23316,15 +23368,17 @@ function registerPodcastTools(){
 }
 
 // ══ 初始化 ══
-initSkills(); // 技能册首次初始化内置五册（只在 z_skills 不存在时，她改过的不覆盖）
-loadSettings();
+// 每步隔离：任一步抛错只丢那一步，不连累后面的锁屏/SW 注册（函数声明提升，内联 handler 不受影响）
+const _bootStep = (label, fn) => { try{ fn(); }catch(e){ try{ console.warn('[boot]', label, e); }catch(_){} } };
+_bootStep('initSkills', initSkills); // 技能册首次初始化内置五册（只在 z_skills 不存在时，她改过的不覆盖）
+_bootStep('loadSettings', loadSettings);
 setInterval(companionPulseTick, 15000); // 主动陪伴的心跳：看电影/听歌时他想说话自己会说
 convStorePrepare().then(()=>loadChatHistory()).catch(()=>loadChatHistory()).then(()=>{
   // 媒体快照（相册/表情包/胶囊整包 JSON 进内存）和云同步都延后到空闲，别和开屏+聊天渲染抢内存峰值
   const _later = ()=>{ mediaStorePrepare().catch(()=>{}); setTimeout(cloudBootSync, 800); };
   if(window.requestIdleCallback) requestIdleCallback(_later, { timeout: 6000 }); else setTimeout(_later, 3500);
 });
-initActivityHooks();
+_bootStep('initActivityHooks', initActivityHooks);
 setTimeout(()=>{ cloudTouch(); }, 4000); // 打开 App 后悄悄报到、同步、收他留的话
 (function(){
   const v = document.getElementById('cinemaVideo');
@@ -23338,38 +23392,38 @@ setTimeout(()=>{ cloudTouch(); }, 4000); // 打开 App 后悄悄报到、同步�
   });
 })();
 // 头像上传：这两个函数之前只定义、从未调用，所以点上传一直没反应，必须在初始化时注册
-setupAvatarUpload('avatarZephyrInput', 'avatarZephyrPreview', 'avatarZephyr', 'z_avatarZephyr');
-setupAvatarUpload('avatarUserInput', 'avatarUserPreview', 'avatarUser', 'z_avatarUser');
-loadAvatarPreviews();
-syncCallAvatars();
+_bootStep('avatarZephyr', ()=>setupAvatarUpload('avatarZephyrInput', 'avatarZephyrPreview', 'avatarZephyr', 'z_avatarZephyr'));
+_bootStep('avatarUser', ()=>setupAvatarUpload('avatarUserInput', 'avatarUserPreview', 'avatarUser', 'z_avatarUser'));
+_bootStep('loadAvatarPreviews', loadAvatarPreviews);
+_bootStep('syncCallAvatars', syncCallAvatars);
 // 聊天背景：注册控件并应用已保存的背景（模式/颜色/图片都和主题独立）
-setupBgControls();
-applyBackground();
-setupHomeBgControls(); applyHomeCustom(); // 首页定制：背景/卡片编排/大卡颜色（她和辞都能改）
-applyPageBg(); // 设置各页背景图：列表进外观设置时才渲染（43 张缩略图开机全解码会顶崩 iOS）
-setupDecoControls();
-applyDecorations();
-initCallHeartbeatSel();
-initEnZhSel();
-initTtsEmotionSel();
-initFourFeatures();
-initPodcast();
-initLock(); // 必须放在初始化区：锁屏状态是后段才声明的 const，提前调用会让整个脚本在启动时崩掉
-applyHomeLight(); refreshHomeLightBtn(); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
-refreshDustBtn();
+_bootStep('setupBgControls', setupBgControls);
+_bootStep('applyBackground', applyBackground);
+_bootStep('setupHomeBgControls', setupHomeBgControls); _bootStep('applyHomeCustom', applyHomeCustom); // 首页定制：背景/卡片编排/大卡颜色（她和辞都能改）
+_bootStep('applyPageBg', applyPageBg); // 设置各页背景图：列表进外观设置时才渲染（43 张缩略图开机全解码会顶崩 iOS）
+_bootStep('setupDecoControls', setupDecoControls);
+_bootStep('applyDecorations', applyDecorations);
+_bootStep('initCallHeartbeatSel', initCallHeartbeatSel);
+_bootStep('initEnZhSel', initEnZhSel);
+_bootStep('initTtsEmotionSel', initTtsEmotionSel);
+_bootStep('initFourFeatures', initFourFeatures);
+_bootStep('initPodcast', initPodcast);
+_bootStep('initLock', initLock); // 必须放在初始化区：锁屏状态是后段才声明的 const，提前调用会让整个脚本在启动时崩掉
+_bootStep('applyHomeLight', applyHomeLight); _bootStep('refreshHomeLightBtn', refreshHomeLightBtn); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
+_bootStep('refreshDustBtn', refreshDustBtn);
 (function(){ // 星尘+液态玻璃延后空闲再起，安全模式本次不开（下次正常开机恢复）
   const _fx = ()=>{ if(window.__safeBoot) return; try{ initDust(); }catch(e){} try{ initLiquidGlass(); }catch(e){} };
   if(window.requestIdleCallback) requestIdleCallback(_fx, { timeout: 5000 }); else setTimeout(_fx, 3000);
 })();
-initDeskPet(); // 桌宠：辞在界面里溜达（外观可关）
-initImChat(); // Tapback/引用滑动(两种样式共用)/短信顶栏按钮
-initMotionFeel(); // 动效手感：发送飞行/落位/长按浮起/消散/键盘跟手（外观可关）
-chatWrap.addEventListener('scroll', onChatScroll, { passive:true }); // 消息窗口化：滚到接近顶部时向前补旧消息
-bindPlaceZoom(); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定只对家·客厅生效）
+_bootStep('initDeskPet', initDeskPet); // 桌宠：辞在界面里溜达（外观可关）
+_bootStep('initImChat', initImChat); // Tapback/引用滑动(两种样式共用)/短信顶栏按钮
+_bootStep('initMotionFeel', initMotionFeel); // 动效手感：发送飞行/落位/长按浮起/消散/键盘跟手（外观可关）
+_bootStep('chatScroll', ()=>chatWrap.addEventListener('scroll', onChatScroll, { passive:true })); // 消息窗口化：滚到接近顶部时向前补旧消息
+_bootStep('bindPlaceZoom', bindPlaceZoom); // 客厅 2.5D 试点：点景推镜手势绑定（内部判定只对家·客厅生效）
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
-refreshWeatherSnapshot(); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
+_bootStep('refreshWeatherSnapshot', refreshWeatherSnapshot); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261226-imgfix2';
+const APP_VERSION = '20261226-audit1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
