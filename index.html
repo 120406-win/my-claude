@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261226-noshard1">
+<meta name="zephyr-version" content="20261228-paper1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -1802,6 +1802,448 @@
 #podcastPage .pod-play{width:66px;height:66px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:20px;cursor:pointer}
 #podcastPage .pod-sect{font-size:14px;font-weight:700;color:var(--text);margin:18px 2px 10px}
 </style>
+<style>
+/* 纸信（2026-12-28 Lumi 点头装入）：信封日记纸质版 + 明信片路程版，GPT-6.3 演示视觉作用域化移植，接真数据 */
+.plp{
+  --desk-light: #EDE8DF;
+  --desk-shade: #DCD3C4;
+  --cotton: #F8F4EC;
+  --antique-brass: #B08D57;
+  --ink: #2B2620;
+  --warm-taupe: #8A7D6B;
+  --burgundy: #6E2B35;
+  --dusty-rose: #C4A29A;
+  --sage-taupe: #A79B8A;
+  --serif: Georgia, 'Times New Roman', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, serif;
+  --ease: cubic-bezier(.22,.74,.23,1);
+  --spring: cubic-bezier(.21,.89,.31,1.06);
+  --rule: rgba(176,141,87,.58);
+  --impression: 0 -.45px .35px #66503635, 0 .8px .35px #fffdf5cf;
+  --stock-wash: radial-gradient(ellipse at 14% 7%,#fffdf880,transparent 58%),radial-gradient(ellipse at 87% 96%,#b3956612,transparent 64%);
+  --cotton-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.39 .53' numOctaves='3' stitchTiles='stitch' seed='17'/%3E%3CfeColorMatrix values='1 1 1 0 -.62 1 1 1 0 -.62 1 1 1 0 -.62 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23grain)' d='M0 0h256v256H0z'/%3E%3C/svg%3E");
+    --cotton-fibers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='fiber' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.115 .72' numOctaves='3' stitchTiles='stitch' seed='6' result='threads'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.037' numOctaves='3' stitchTiles='stitch' seed='43' result='drift'/%3E%3CfeDisplacementMap in='threads' in2='drift' scale='21' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeColorMatrix values='1.3 1.3 1.3 0 -1.14 1.3 1.3 1.3 0 -1.14 1.3 1.3 1.3 0 -1.14 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23fiber)' d='M0 0h320v320H0z'/%3E%3C/svg%3E");
+}
+.plp button,.plp textarea{ font:inherit; color:inherit }
+.plp button{ display:block; appearance:none; padding:0; border:0; background:none; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+.plp button:disabled{ cursor:default }
+.plp button:focus-visible,.plp .ruled:focus-visible{ outline:2px solid var(--antique-brass); outline-offset:5px }
+.plp svg{ display:block; overflow:visible; pointer-events:none }
+.plp .defs{ position:absolute; width:0; height:0; overflow:hidden }
+.plp [hidden]{ display:none!important }
+.plp h1,.plp h2,.plp h3{ margin:0; font-weight:400; text-shadow:var(--impression) }
+.plp time,.plp .count{ font-variant-numeric:lining-nums tabular-nums }
+.plp .desk{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse at 51% 42%,transparent 45%,#7c694e0b 76%,#735d4017 100%),
+    radial-gradient(ellipse at 18% 3%,#fbf8f0a6,transparent 54%),
+    linear-gradient(121deg,var(--desk-light) 28%,#ebe5db 62%,var(--desk-shade));
+}
+.plp .desk::before{
+  content:''; position:absolute; inset:0; mix-blend-mode:multiply; opacity:.085;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='460'%3E%3Cfilter id='cloud' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.024 .031' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.8 .8 .8 0 -.38 .8 .8 .8 0 -.38 .8 .8 .8 0 -.38 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath filter='url(%23cloud)' d='M0 0h460v460H0z'/%3E%3C/svg%3E");
+}
+.plp .paper{ isolation:isolate }
+.plp .paper::after{
+  content:''; position:absolute; inset:0; border-radius:inherit; z-index:4; pointer-events:none;
+  background-image:var(--strands,none),var(--cotton-fibers),var(--cotton-grain);
+  background-size:var(--pulp,224px) auto,var(--fiber,296px) auto,var(--grain,200px) auto;
+  background-position:var(--origin,0 0); background-blend-mode:normal,soft-light,normal;
+  opacity:var(--tooth,.155); mix-blend-mode:multiply;
+}
+.plp .desk{ --grain:245px; --fiber:386px; --pulp:270px; --tooth:.126 }
+.plp .app{
+  width:min(100%,480px); margin-inline:auto; min-height:min(100svh,1030px);
+  padding:max(clamp(24px,5svh,56px),calc(env(safe-area-inset-top) + 14px)) 0 max(clamp(26px,5.6svh,62px),calc(env(safe-area-inset-bottom) + 18px));
+  padding-inline:max(7.6%,env(safe-area-inset-left)) max(7.6%,env(safe-area-inset-right));
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(36px,1.08fr) auto minmax(30px,.95fr) auto minmax(42px,1fr) auto;
+}
+.plp header,.plp .row{ display:flex; align-items:center }
+.plp header{ justify-content:space-between; padding-bottom:15px; border-bottom:1px solid var(--rule); transition:opacity .4s }
+.plp h1,.plp h2{ display:flex; align-items:center; height:1.3em; letter-spacing:.18em; line-height:1.3; white-space:nowrap }
+.plp .type{ display:inline-flex; align-items:center; position:relative; height:1em; color:inherit; flex-shrink:0 }
+.plp .type > span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.plp .type svg{ height:1em; fill:currentColor; stroke:currentColor; stroke-linejoin:round; stroke-width:.6; filter:drop-shadow(0 -.45px .3px #66503630) drop-shadow(0 .8px .3px #fffdf5cc) }
+.plp .hint .type svg{ stroke-width:1.5 }
+.plp button .type svg{ stroke-width:1.05 }
+.plp h1{ font-size:clamp(21px,5.9vw,25px) }
+.plp .today{ color:var(--warm-taupe); font-size:clamp(14px,3.85vw,17px); letter-spacing:.12em; text-shadow:var(--impression) }
+.plp .hero{ grid-row:3; display:flex; flex-direction:column; align-items:center; position:relative; z-index:2 }
+.plp .env{
+  position:relative; width:98.5%; aspect-ratio:400/252; border-radius:2px; perspective:1100px;
+  transform:rotate(-.75deg); transition:transform .65s var(--ease); --grain:186px; --fiber:310px; --tooth:.165;
+}
+.plp .env::before{
+  content:''; position:absolute; inset:2% .45% 0; border-radius:4px 3px 4px 5px;
+  background:#87745d; box-shadow:0 1.5px 2px 1px #624e3554,.6px 4px 5px #6e584039,1px 8px 12px -3px #69553d36;
+}
+.plp .env:active{ transform:rotate(-.5deg) scale(.994) }
+.plp .back,.plp .pocket,.plp .topfold,.plp .stamp,.plp .wax,.plp .lip,.plp .lining,.plp .insert{ position:absolute; pointer-events:none }
+.plp .back{
+  inset:0; border-radius:inherit; background:linear-gradient(174deg,#d5c9b7,#eee7da 32%,#dbd0bf);
+  box-shadow:0 0 0 .65px #99866d99,inset 0 1px 1px #79695138;
+}
+.plp .lining{ inset:3% 2%; background:repeating-linear-gradient(45deg,#8a7d6b10 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#8a7d6b10 0 1px,transparent 1px 6px),#e5ded2; border:1px solid var(--cotton); outline:1px solid #b08d5752; outline-offset:3px }
+.plp .pocket,.plp .lip{ inset:0; width:100%; height:100% }
+.plp .pocket{ z-index:3; filter:drop-shadow(0 .7px .45px #725c414a) }
+.plp .topfold{ inset:0; z-index:5; transform-origin:50% 0; transform-style:preserve-3d; transform:rotateX(0); transition:transform .79s cubic-bezier(.5,.02,.27,1) .28s,z-index 0s .665s }
+.plp .lip,.plp .stamp{ -webkit-backface-visibility:hidden; backface-visibility:hidden }
+.plp .lip{ filter:drop-shadow(.3px 1px .85px #614b3036) drop-shadow(.4px 3px 3px #71593e24) }
+.plp .lip.inner{ transform:rotateY(180deg); filter:none }
+.plp .flap-fiber{ position:absolute; inset:0; clip-path:polygon(0 0,100% 0,100% 1.5%,54.5% 57%,52.5% 59%,50% 59.7%,47.5% 59%,45.5% 57%,0 1.5%); mix-blend-mode:multiply; --origin:61px 83px; --grain:203px; --fiber:263px; --tooth:.18 }
+.plp .stamp{ width:36%; top:5.8%; right:3.7%; transform:rotate(2deg) translateZ(1px); text-shadow:var(--impression) }
+.plp .postage{ filter:drop-shadow(.4px .9px .7px #65533b54) }
+.plp .postmark{ mix-blend-mode:multiply; opacity:.76 }
+.plp .wax{
+  z-index:7; left:39%; top:36%; width:22%; aspect-ratio:1; transform:rotate(-8deg);
+  filter:drop-shadow(.4px 1px .7px #59432973) drop-shadow(1px 3px 2.4px #64482e52);
+  transition:opacity .22s .99s,transform .42s var(--spring) .98s;
+}
+.plp .wax svg{ position:absolute; inset:0; width:100%; height:100%; transition:transform .3s ease .95s }
+.plp .half-a{ clip-path:polygon(-5% -5%,52% -5%,48% 34%,56% 46%,47% 66%,51% 105%,-5% 105%) }
+.plp .half-b{ clip-path:polygon(51% -5%,105% -5%,105% 105%,50% 105%,46% 66%,55% 46%,47% 34%) }
+.plp .insert{
+  z-index:2; inset:5% 6% 4%; border-radius:2px; --grain:178px; --fiber:240px; --origin:34px 14px;
+  background:repeating-linear-gradient(to bottom,transparent 0 24px,#b08d5738 24px 25px),var(--stock-wash),var(--cotton);
+  box-shadow:0 1px 6px #584e4033; transform:translateY(0); opacity:0; transition:transform .52s var(--ease),opacity .12s .48s;
+}
+.plp .env.open{ transform:translateY(11%) }
+.plp .env.open .wax{ opacity:0; transform:scale(1.1); transition:opacity .17s .14s,transform .28s }
+.plp .env.open .half-a{ transform:translate(-7px,2px) rotate(-7deg); transition-delay:0s }
+.plp .env.open .half-b{ transform:translate(7px,-3px) rotate(5deg); transition-delay:0s }
+.plp .env.open .topfold{ transform:rotateX(178deg); z-index:1; transition:transform .73s cubic-bezier(.47,.02,.17,.98) .17s,z-index 0s .48s }
+.plp .env.open .insert{ opacity:1; transform:translateY(-77%); transition:transform .63s var(--ease) .67s,opacity .08s .57s }
+.plp .app:has(.env.open) header,.plp .env.open + .hint{ opacity:0 }
+.plp .hint{ display:flex; align-items:center; justify-content:center; gap:14px; min-height:44px; margin-top:clamp(16px,2.5svh,27px); color:var(--warm-taupe); font-size:14px; letter-spacing:.22em; transition:opacity .3s }
+.plp .hint::before,.plp .hint::after,.plp .rule{ content:''; height:1px; background:var(--rule) }
+.plp .hint::before,.plp .hint::after{ width:31px }
+.plp .diary{ grid-row:5; min-width:0 }
+.plp .row{ gap:14px }
+.plp h2{ font-size:clamp(20px,5.45vw,23px) }
+.plp .rule{ flex:1 }
+.plp .count{ font-size:15px; color:var(--warm-taupe); letter-spacing:.1em; text-shadow:var(--impression) }
+.plp .pager{ display:flex; margin:-9px -10px -9px -9px }
+.plp .pager button{ width:35px; height:44px; display:grid; place-items:center; color:var(--warm-taupe) }
+.plp .pager svg{ width:14px }
+.plp .pager button:disabled{ opacity:.3 }
+.plp .notes{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:4.5%; margin-top:clamp(26px,3.65svh,34px) }
+.plp .notes .note{
+  position:relative; width:100%; min-width:0; aspect-ratio:.705; --tilt:-1deg;
+  transform:rotate(var(--tilt)); transition:transform .36s var(--spring);
+  filter:drop-shadow(.3px 1px .7px #63503a47) drop-shadow(.5px 3px 2.6px #715a3f2e) drop-shadow(1px 6px 6px #735f4917);
+}
+.plp .notes .note:nth-child(2){ --tilt:0deg; --origin:37px 19px }
+.plp .notes .note:nth-child(3){ --tilt:1deg; --origin:95px 76px }
+.plp .notes .note:active,.plp .notes .note.raised{ transform:translateY(-4px) rotate(0deg); z-index:2 }
+.plp .note-content{
+  position:absolute; inset:0; overflow:hidden; display:block; padding-top:21%; text-align:center;
+  background:var(--stock-wash),var(--stock,var(--cotton)); box-shadow:inset 0 0 1px #96826b9c,inset 0 1px #fffdf9;
+  --grain:163px; --fiber:237px; --pulp:185px; --tooth:.17;
+  clip-path:polygon(0 .4%,8% 0,14% .32%,24% 0,49% .22%,72% 0,83% .34%,99.7% .1%,100% 8%,99.6% 19%,100% 24%,99.75% 45%,100% 63%,99.5% 82%,100% 93%,99.6% 99.7%,95% 99.55%,89% 100%,81% 99.7%,72% 100%,65% 99.6%,58% 99.9%,51% 99.55%,45% 100%,36% 99.68%,31% 100%,16% 99.7%,7% 100%,0 99.6%,.4% 88%,0 80%,.25% 62%,0 51%,.4% 35%,0 23%,.27% 13%);
+}
+.plp .note-date{ display:inline-block; font-size:clamp(15px,4.4vw,20px); line-height:1.15; color:#4f4538; letter-spacing:.065em; text-shadow:var(--impression) }
+.plp .note-date::after{ content:''; display:block; width:22px; height:1px; margin:8px auto 0; background:var(--rule) }
+.plp .art,.plp .page-art{ mix-blend-mode:multiply; filter:url(#pl-printed); opacity:.92 }
+.plp .art{ position:absolute; inset:auto 0 0; width:100%; height:61%; overflow:hidden }
+.plp .note-mini{ position:absolute; bottom:8%; width:56%; height:auto; left:22%; filter:drop-shadow(1px 2px 1px #584e4030) }
+.plp .snippet{ display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:clamp(11px,3.1vw,14px); line-height:1.6; padding:7% 9% 0; color:var(--warm-taupe) }
+.plp .clip{ width:15%; position:absolute; right:7%; top:-5%; transform:rotate(10deg); filter:drop-shadow(.7px 1px .7px #58442d61); z-index:3 }
+.plp .tape{
+  position:absolute; top:-5%; left:25%; width:50%; height:13%; z-index:3; --grain:139px; --fiber:202px; --tooth:.36;
+  background:repeating-linear-gradient(88deg,#faf5eac2 0 .35px,transparent .45px 2.3px),#d0b9929c;
+  transform:rotate(-6deg); opacity:.78; box-shadow:inset 0 .75px #fffdf580,inset 0 -.6px #a58e6947;
+  clip-path:polygon(1% 0,99% 0,97% 13%,100% 21%,98% 39%,100% 50%,98% 63%,100% 78%,98% 89%,100% 100%,0 100%,2% 87%,0 72%,2% 57%,0 42%,3% 27%,0 17%);
+}
+.plp .note:nth-child(3) .tape{ transform:rotate(6deg); background-color:#bcb39c94 }
+.plp button.write,.plp .seal-it{
+  display:flex; align-items:center; justify-content:center; gap:10px; position:relative; letter-spacing:.19em;
+  border:1px solid var(--antique-brass); border-radius:99px; background:var(--stock-wash),var(--cotton);
+  box-shadow:0 1px 1.5px #684d2f26,0 4px 7px -1px #68543919,inset 0 1px #fffdf8;
+  transition:transform .24s var(--ease),box-shadow .24s; --tooth:.085;
+}
+.plp button.write{ grid-row:7; justify-self:center; width:158px; min-height:50px; font-size:17px }
+.plp button.write > svg,.plp .seal-it > svg{ width:20px; height:20px; color:#9e7b47 }
+.plp button.write:active,.plp .seal-it:active{ transform:scale(.97); box-shadow:0 1px 2px #584e4021 }
+.plp .layer{ position:fixed; inset:0; z-index:15; display:flex; justify-content:center; align-items:center; padding:22px; pointer-events:none; visibility:hidden; perspective:1300px; transition:visibility 0s .55s }
+.plp .layer.show{ visibility:visible; pointer-events:auto; transition:none }
+.plp .shade{ position:absolute; inset:0; background:#51453659; backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); opacity:0; transition:opacity .43s }
+.plp .show .shade{ opacity:1 }
+.plp .sheet{
+  width:min(100%,410px); max-height:calc(100dvh - 44px); min-height:min(460px,75dvh); position:relative;
+  border-radius:2px 1px 3px 2px; --grain:179px; --fiber:279px; --pulp:211px; --tooth:.145;
+  background:var(--stock-wash),var(--sheet,var(--cotton));
+  box-shadow:0 14px 32px #57452f38,1px 4px 7px #50412d30,inset 0 0 2px #c8bdaa;
+  display:flex; flex-direction:column; padding:30px 26px 25px; opacity:0;
+  transform:translate(var(--dx,0px),var(--dy,80px)) rotate(var(--angle,-1deg)) scale(var(--scale,.68));
+  transition:transform .46s var(--ease),opacity .3s;
+}
+.plp .show .sheet{ opacity:1; transform:translate(0,0) rotate(0deg) scale(1); transition:transform .61s var(--spring),opacity .25s }
+.plp .layer.letter .sheet{ transform-origin:50% 36%; transform:translateY(-5%) rotateX(72deg) scale(.81,.5) }
+.plp .layer.letter.show .sheet{ transform:translateY(0) rotateX(0) scale(1); transition:transform .7s var(--spring),opacity .26s }
+.plp .layer.letter .sheet::before{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,transparent 46%,#8a7d6b0d 49.6%,#8a7d6b21 50%,#fdfbf696 50.2%,transparent 52%) }
+.plp .close{ position:absolute; right:11px; top:12px; border-radius:50%; color:var(--warm-taupe); width:40px; height:40px; display:grid; place-items:center; z-index:2 }
+.plp .close svg{ width:21px; height:21px }
+.plp .sheet-date{ font-size:14px; color:var(--warm-taupe); letter-spacing:.08em; margin:4px 26px 22px 0 }
+.plp .sheet h3{ font-size:24px; letter-spacing:.1em; margin-bottom:16px }
+.plp .ruled{ background:repeating-linear-gradient(to bottom,transparent 0 30px,#b08d573b 30px 31px); font:16px/31px var(--serif); width:100%; min-height:0; position:relative; flex:1; overflow:auto; overscroll-behavior:contain; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); scrollbar-width:thin }
+.plp .reading,.plp .writing{ min-height:0; display:flex; flex-direction:column; flex:1 }
+.plp .page-art{ width:115px; height:80px; margin:12px auto 0; flex:none }
+.plp .writing{ gap:18px }
+.plp textarea.ruled{ border:0; resize:none; outline:none; padding:0; border-radius:0; caret-color:var(--ink); background-attachment:local; display:block; min-height:60px }
+.plp .seal-it{ padding:11px 25px; font-size:16px; align-self:flex-end; min-height:44px; flex:none }
+.plp .seal-it:disabled{ opacity:.48; box-shadow:none }
+.plp .show.folding .sheet{ transition:transform .48s var(--ease),opacity .28s .18s; transform:rotateX(73deg) scale(.53,.54) translateY(25%); opacity:0 }
+.plp .folding .shade{ opacity:0 }
+.plp .new-note{ animation:arrive .62s var(--spring) both }
+@keyframes arrive{ from { opacity:0; transform:translateY(-54px) scale(1.08) } to { opacity:1; transform:rotate(var(--tilt)) } }
+@media (hover:hover){.plp .env:not(.open):hover{ transform:translateY(-1px) rotate(-.6deg) }
+.plp .notes .note:hover{ transform:translateY(-3px) rotate(0) }
+.plp button.write:hover,.plp .seal-it:not(:disabled):hover{ transform:translateY(-1px); box-shadow:0 3px 7px #584e402b }
+.plp .close:hover{ background:#8a7d6b12 }}
+@media (min-width:480px){.plp .app{ padding-inline:37px }}
+@media (max-height:760px){.plp .app{ padding-top:max(23px,calc(env(safe-area-inset-top) + 10px)); padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px)) }
+.plp .hint{ margin-top:13px }
+.plp .notes{ margin-top:24px }
+.plp button.write{ min-height:47px }
+.plp .env.open{ transform:translateY(19%) }}
+@media (max-width:345px){.plp .sheet{ padding-inline:20px }
+.plp .note-date::after{ margin-top:5px }
+.plp .clip{ right:4% }}
+@media (max-height:540px){.plp .sheet{ padding:16px 22px }
+.plp .sheet-date{ margin-bottom:7px }
+.plp .sheet h3{ font-size:21px; margin-bottom:8px }
+.plp .page-art{ display:none }
+.plp .layer{ padding:12px }
+.plp .sheet .close{ top:4px }
+.plp .writing{ gap:9px }}
+@media (prefers-reduced-motion:reduce){.plp *::before,.plp *::after{ animation-duration:.01ms!important; transition-duration:.01ms!important; transition-delay:0s!important; scroll-behavior:auto!important }}
+.pcp{
+  --ink:#3e372f; --quiet:#766b5d; --gold:#997b4f; --rule:#bba684; --wine:#813b37;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun","PMingLiU",serif;
+  --pen:"Kaiti SC","STKaiti","KaiTi","FangSong","STFangsong","Noto Serif CJK SC",cursive;
+  --grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 208 208' width='208' height='208' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence baseFrequency='.77' type='fractalNoise' numOctaves='3' stitchTiles='stitch' seed='12'/%3E%3CfeColorMatrix values='2.6 0 0 0 -.73 2.6 0 0 0 -.75 2.6 0 0 0 -.78 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='208' height='208' filter='url(%23g)'/%3E%3C/svg%3E");
+  --pulp:url("data:image/svg+xml,%3Csvg width='310' height='310' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.047 .31' numOctaves='4' stitchTiles='stitch' seed='6'/%3E%3CfeColorMatrix values='1.8 0 0 0 -.31 1.8 0 0 0 -.33 1.8 0 0 0 -.38 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='310' height='310' filter='url(%23p)'/%3E%3C/svg%3E");
+  --fibers:none;
+}
+.pcp .stock::after{content:"";inset:0;position:absolute;pointer-events:none;background-image:var(--fibers),var(--grain),var(--pulp);background-size:280px,177px,280px;mix-blend-mode:multiply;opacity:.135;z-index:8;border-radius:inherit}
+.pcp .stock{isolation:isolate;background-color:#fffaf0}
+.pcp button,.pcp input,.pcp textarea{margin:0;font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
+.pcp button{display:block;cursor:pointer;border:0;background:none;padding:0;min-height:44px;touch-action:manipulation}
+.pcp button:focus-visible,.pcp input:focus-visible,.pcp textarea:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.pcp button:disabled{cursor:default}
+.pcp svg{display:block;pointer-events:none}
+.pcp .defs{position:absolute;width:0;height:0;overflow:hidden}
+.pcp [hidden]{display:none!important}
+.pcp .page{width:min(calc(100% - 48px),412px);margin:auto;min-height:100vh;min-height:100svh;padding-top:calc(max(25px,env(safe-area-inset-top)) + 2px);padding-bottom:max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.pcp header,.pcp .meta,.pcp .row-title,.pcp .sheet-heading,.pcp .field-caption{display:flex;align-items:center;justify-content:space-between}
+.pcp header{position:relative;align-items:baseline;padding:0 0 14px;border-bottom:1px solid #af9873ad}
+.pcp .heading{display:flex;align-items:center;gap:10px}
+.pcp h1,.pcp h2,.pcp p{margin:0;font-weight:400}
+.pcp h1{font-size:29px;letter-spacing:.12em;line-height:1.27;color:#342e28;text-shadow:0 1px #fff8}
+.pcp .heading svg{width:39px;height:24px;color:#957650;transform:rotate(-7deg)}
+.pcp header time{font-size:13px;color:#746451;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:lining-nums}
+.pcp .showcase{margin-top:24px;min-width:0}
+.pcp .hero{position:relative;display:block;width:100%;aspect-ratio:3/2;perspective:1200px;transform:rotate(-.85deg);border-radius:1px;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.pcp .hero::before{content:"";position:absolute;left:1%;right:1%;top:12%;bottom:0;box-shadow:1px 10px 17px #54422c3d,0 3px 4px #5543314d;transform:rotate(.45deg);background:#9a8a72}
+.pcp .turner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .82s cubic-bezier(.21,.63,.25,1);border-radius:1px}
+.pcp .hero.flipped .turner{transform:rotateY(180deg)}
+.pcp .front,.pcp .back{position:absolute;inset:0;display:block;border-radius:1px;background:linear-gradient(112deg,#fffdf3,#fbf5e5 82%,#f8efda);box-shadow:0 0 0 .5px #a3916a45,0 1px 0 #d2c5a9,0 2px 2px #67503245,inset 0 0 2px #fff;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pcp .front{transform:rotateY(0deg)}
+.pcp .art{width:95.4%;height:93.1%;position:absolute;top:3.45%;left:2.3%;display:block;overflow:hidden;box-shadow:inset 0 0 0 1px #5a443e44;background:#84919b}
+.pcp .art>svg{width:100%;height:100%}
+.pcp .art::before,.pcp .art::after{content:"";inset:0;position:absolute;pointer-events:none;z-index:1}
+.pcp .art::before{background:var(--grain) repeat;opacity:.23;mix-blend-mode:soft-light;background-size:122px}
+.pcp .art::after{background:var(--fibers);background-size:240px;opacity:.25;box-shadow:inset 0 0 8px #624b3940}
+.pcp .sleeve{display:flex;align-items:center;justify-content:center;gap:3.6%;position:absolute;z-index:4;left:-.5%;width:101%;bottom:11.2%;height:17.3%;background:linear-gradient(90deg,#dfd1af,#fcf6e5 2%,#f7eed9 36%,#fcf7e7 74%,#f5ecd6 98%,#d7c7a8);box-shadow:0 2px 4px #251b184f,0 -1px 2px #30261b24,inset 0 1px #fff9,inset 0 -1px #dfd2b9;transform:rotate(.35deg);transform-origin:0 50%}
+.pcp .sleeve::before{content:"";position:absolute;inset:8% 0;border-block:1px solid #b7a07485;box-shadow:inset 0 1px #fff7,0 1px #fff7}
+.pcp .sleeve-text{font-size:13px;font-size:3.85cqw;letter-spacing:.22em;text-indent:.22em;color:#733c34;line-height:1;font-weight:500;white-space:nowrap;position:relative}
+.pcp .wax{width:15.6%;aspect-ratio:1;position:relative;flex:none;filter:drop-shadow(1px 2px 1px #38171760);transform:rotate(-12deg)}
+.pcp .arrival-mark{position:absolute;display:block;right:5.7%;top:8.2%;width:32%;color:#762f2d;transform:rotate(-12deg);opacity:.93;z-index:3;mix-blend-mode:multiply}
+.pcp .front>.arrival-mark{color:#692c29;mix-blend-mode:normal;filter:drop-shadow(0 0 .6px #f3e3c9)}
+.pcp .front>.arrival-mark .mark-base{fill:#f6e6c7;fill-opacity:.84}
+.pcp .lifting{animation:lift .9s cubic-bezier(.56,0,.27,.98) both}
+.pcp .landing{animation:press .52s .57s cubic-bezier(.23,.88,.33,1) both}
+@keyframes lift{0%{transform:rotate(.35deg)}25%{transform:translateY(-10%) rotate(-2deg);box-shadow:0 8px 12px #21150961}100%{transform:translate(8%,-178%) rotate(5deg);opacity:0}}
+@keyframes press{0%{opacity:0;transform:rotate(-18deg) scale(1.8)}55%{opacity:.98;transform:rotate(-12deg) scale(.94)}80%{transform:rotate(-12deg) scale(1.03)}100%{opacity:.93;transform:rotate(-12deg) scale(1)}}
+.pcp .back{transform:rotateY(180deg);display:grid;grid-template-columns:59% 41%;padding:5% 4.7%;text-align:left;cursor:pointer;background:linear-gradient(116deg,#fffdf4,#fcf5e5 70%,#f5ecd8)}
+.pcp .correspondence,.pcp .address{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.pcp .correspondence{margin:0;padding:2% 9% 0 0;border-right:1px solid #b9a68491}
+.pcp .note{font:16px/1.72 var(--pen);font-size:4.65cqw;white-space:pre-wrap;overflow-wrap:anywhere;color:#383d44;letter-spacing:.035em;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#beaa85 transparent;user-select:text;-webkit-user-select:text;overscroll-behavior:contain;transform:rotate(-.6deg)}
+.pcp .signature{text-align:right;color:#48423e;font:15px/1.5 var(--pen);font-size:4.45cqw;margin-top:4%}
+.pcp .signature small{display:block;font:11px/1.5 var(--serif);font-size:3.2cqw;color:#786955;letter-spacing:.06em}
+.pcp .address{padding:0 1% 1% 12%;justify-content:flex-end}
+.pcp .postage{position:absolute;right:1%;top:0;width:42%;aspect-ratio:.83;padding:4%;background:#f8f1d9;border:2px dotted #bcab85;outline:1px solid #e2d6bb;box-shadow:0 1px 1px #84725440;transform:rotate(3deg)}
+.pcp .postage svg{width:100%;height:100%;filter:sepia(.28) saturate(.8)}
+.pcp .address .arrival-mark{width:91%;right:17%;top:11%;transform:rotate(-16deg);opacity:.82}
+.pcp .recipient{font:16px/1.45 var(--pen);font-size:4.65cqw;padding:0 0 4%;border-bottom:1px solid #b19b7499;overflow-wrap:anywhere;letter-spacing:.06em}
+.pcp .recipient small{font:11px var(--serif);font-size:3cqw;color:#7f6851}
+.pcp .address-line{height:13%;border-bottom:1px solid #b19b7499}
+.pcp .zip{display:flex;gap:3%;margin-top:14%}
+.pcp .zip i{width:10.5%;aspect-ratio:.88;border:1px solid #985a4a8a}
+.pcp .meta{margin-top:17px;color:#615345;min-height:23px;font-size:13px;letter-spacing:.055em;gap:10px}
+.pcp .people{display:flex;align-items:center;gap:10px;color:#453931;min-width:0;font-size:15px;letter-spacing:.1em}
+.pcp .people span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcp .people span:first-child{flex-shrink:0}
+.pcp .people svg{width:28px;height:12px;color:var(--gold);flex:none}
+.pcp .meta time{white-space:nowrap;color:var(--quiet);font-size:12px;letter-spacing:.075em}
+.pcp .route{display:block;width:100%;margin:10px 0 0;position:relative;text-align:center}
+.pcp .rail{position:absolute;top:21px;left:10%;width:80%;height:1px;background:repeating-linear-gradient(to right,#ab8f5d 0 3px,transparent 3px 6px)}
+.pcp .rail-fill{display:block;position:absolute;inset:0 auto 0 0;width:var(--progress);background:#997142;height:1.5px}
+.pcp .traveler{position:absolute;top:50%;left:var(--progress);height:18px;width:23px;transform:translate(-50%,-51%) rotate(-6deg);color:#8d673c;transition:opacity .22s;filter:drop-shadow(0 1px 0 #fff9)}
+.pcp .waypoints{display:flex;justify-content:space-between;position:relative}
+.pcp .waypoint{width:20%;display:flex;flex-direction:column;align-items:center;gap:3px;color:#746958;position:relative}
+.pcp .dot-holder{height:42px;width:100%;display:grid;place-items:center;position:relative}
+.pcp .dot{border:1px solid #ad9164;background:#f7f1e6;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 3px #eee9df}
+.pcp .waypoint.current .dot{height:9px;width:9px;background:#8b453a;border:1px solid #813b37;box-shadow:0 0 0 3px #f4eee2,0 0 0 4px #ae8060,0 0 0 7px #997b4f12}
+.pcp .waypoint.current .step-name{color:var(--wine);font-weight:600}
+.pcp .waypoint.done .dot{display:none}
+.pcp .waypoint.done .step-name{color:#77463c}
+.pcp .step-name{font-size:13px;letter-spacing:.1em;line-height:20px;white-space:nowrap;text-indent:.1em}
+.pcp .date-stamp{position:absolute;width:41px;height:41px;transform:rotate(-13deg);color:#8c3e36;opacity:.9;animation:ink .4s ease-out both}
+.pcp .waypoint:nth-child(2) .date-stamp{transform:rotate(9deg)}
+.pcp .waypoint:nth-child(3) .date-stamp{transform:rotate(-6deg)}
+@keyframes ink{from{opacity:0;scale:1.25}to{opacity:.9;scale:1}}
+.pcp .place{font-size:11px;color:#81715e;letter-spacing:.035em;white-space:nowrap;max-height:0;opacity:0;overflow:hidden;transition:max-height .32s,opacity .3s}
+.pcp .expanded .place{max-height:23px;opacity:1}
+.pcp .journey-hint,.pcp .flip-hint{display:flex;align-items:center;justify-content:center;min-height:44px;gap:8px;color:#745e45;letter-spacing:.1em;font-size:13px}
+.pcp .journey-hint svg,.pcp .flip-hint svg{color:#977447;width:16px;height:17px}
+.pcp .journey-hint .chevron{width:11px;height:8px;margin-left:1px;transition:transform .28s}
+.pcp .expanded .chevron{transform:rotate(180deg)}
+.pcp .more{display:block;overflow:hidden;max-height:0;opacity:0;transition:max-height .32s ease,opacity .35s;font-size:12px;letter-spacing:.06em;color:#796957;line-height:23px}
+.pcp .expanded .more{max-height:48px;opacity:1}
+.pcp .flip-hint{margin:7px auto 0;width:100%;letter-spacing:.16em;font-size:14px}
+.pcp .flip-hint svg{width:21px;height:20px}
+.pcp .archive{margin-top:10px}
+.pcp .collection+.collection{margin-top:20px}
+.pcp .row-title{justify-content:flex-start;gap:10px;margin-bottom:11px;line-height:24px}
+.pcp .row-title::after{content:"";height:1px;background:linear-gradient(90deg,#af9670aa,#bca88880);flex:1;margin-left:2px}
+.pcp .row-title h2{font-size:17px;letter-spacing:.14em;font-weight:500}
+.pcp .count{font:italic 14px/1.2 Georgia,"Times New Roman",serif;color:#917450;letter-spacing:.05em}
+.pcp .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 17px;align-items:start;padding:2px 3px;min-height:49px}
+.pcp .thumb{position:relative;aspect-ratio:3/2;width:100%;container-type:inline-size;transition:transform .25s;isolation:isolate}
+.pcp .thumb .front{box-shadow:0 1px 1px #4a352a45,1px 3px 5px #493e2c36,0 0 0 .5px #b6a58b57}
+.pcp .thumb[aria-pressed=true]::before,.pcp .art-choice[aria-pressed=true]::before{content:"";position:absolute;inset:-4px;border:1px solid #a1824e;border-radius:2px;box-shadow:inset 0 0 0 1px #fff8}
+.pcp .thumb .sleeve{height:15.5%;bottom:13%;box-shadow:0 1px 1px #1c110f59}
+.pcp .thumb .wax{width:15.75%;filter:drop-shadow(.4px .6px .5px #45191a66)}
+.pcp .thumb .sleeve::before{border-width:.5px}
+.pcp .empty{grid-column:1/-1;font-size:13px;line-height:48px;color:#817360;letter-spacing:.09em}
+.pcp footer{margin-top:auto;padding-top:30px;display:flex;justify-content:center}
+.pcp .write,.pcp .submit{height:49px;display:flex;justify-content:center;align-items:center;gap:11px;position:relative;width:158px;border-radius:40px;background:linear-gradient(#fffdf4,#faf2e2);border:1px solid #ae8d59;color:#54412d;font-size:16px;letter-spacing:.16em;box-shadow:inset 0 0 0 3px #fffaf1, inset 0 0 0 4px #b6a17d4a,0 2px 2px #6e4b2417,0 5px 12px #64461911;transition:transform .2s,box-shadow .2s}
+.pcp .write svg,.pcp .submit svg{width:23px;height:23px;color:#876438}
+.pcp button:active:not(:disabled).write,.pcp button:active:not(:disabled).submit,.pcp .thumb:active{transform:translateY(1px) scale(.98)}
+.pcp dialog{width:min(100%,470px);margin:auto auto 0;border:0;padding:0;max-width:100%;max-height:96vh;max-height:96dvh;background:transparent;color:var(--ink);overscroll-behavior:contain;box-shadow:0 -8px 55px #2f231e2c;border-radius:14px 14px 0 0}
+.pcp dialog::backdrop{background:#2f29235e;backdrop-filter:blur(3px)}
+.pcp form{position:relative;padding:21px 25px max(28px,env(safe-area-inset-bottom));background:linear-gradient(108deg,#fffdf4,#f9f2e5);border-top:1px solid #fffef9}
+.pcp dialog[open]{animation:open-sheet .36s cubic-bezier(.2,.85,.35,1)}
+@keyframes open-sheet{from{transform:translateY(54px);opacity:.3}to{transform:translateY(0);opacity:1}}
+.pcp .sheet-heading{padding-bottom:11px;border-bottom:1px solid #bca88896;margin-bottom:17px}
+.pcp .sheet-heading h2{font-size:23px;letter-spacing:.16em}
+.pcp .close{min-width:44px;margin-right:-10px;display:grid;place-items:center;color:#755e45}
+.pcp .close svg{width:23px;height:23px}
+.pcp .art-options{display:flex;gap:16px;margin:0 3px 17px}
+.pcp .art-choice{position:relative;width:25%;aspect-ratio:1.5}
+.pcp .field-caption,.pcp .to-field,.pcp legend{font-size:14px;letter-spacing:.1em;color:#554333}
+.pcp .to-field{display:flex;align-items:center;gap:18px;margin:0 0 18px;border-bottom:1px solid #a7906c80}
+.pcp .to-field input{min-height:44px;min-width:0;flex:1;border:none;background:none;font-size:16px;outline-offset:0}
+.pcp input::placeholder,.pcp textarea::placeholder{color:#a09381;opacity:1}
+.pcp .field-caption small{font-size:12px;color:#8c7961;letter-spacing:.06em}
+.pcp textarea{display:block;width:100%;border:none;font:17px/32px var(--pen);height:129px;resize:none;margin:6px 0 20px;padding:0 1px;background:repeating-linear-gradient(transparent 0 31px,#ae987459 31px 32px);border-radius:0;letter-spacing:.04em}
+.pcp fieldset{margin:0;padding:0;border:0;min-width:0}
+.pcp legend{padding:0;margin-bottom:9px}
+.pcp .durations{display:grid;grid-template-columns:1.65fr repeat(3,1fr);gap:7px}
+.pcp .durations label{position:relative;cursor:pointer;text-align:center;min-height:44px;display:grid;align-items:center}
+.pcp .durations input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pcp .durations span{display:block;border:1px solid #b49a736e;border-radius:30px;font-size:14px;padding:7px 0;white-space:nowrap;color:#68553f}
+.pcp .durations input:checked+span{background:#87473710;border-color:#955447;color:#803e37;box-shadow:inset 0 0 0 2px #fff8}
+.pcp .durations input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.pcp .submit{margin:21px auto 0;background:linear-gradient(#914d43,#75352f);color:#fff8e9;border-color:#73352b;box-shadow:inset 0 0 0 3px #873f37,inset 0 0 0 4px #ecc59d80,0 3px 7px #37210d26}
+.pcp .submit svg{color:#f8e5c8;width:22px}
+.pcp .send-layer{position:fixed;inset:0;z-index:40;background:#40322440;pointer-events:auto;animation:clear-bg 1.25s forwards}
+.pcp .mail-flight{position:absolute;aspect-ratio:1.5;container-type:inline-size;transform-origin:0 0;filter:drop-shadow(2px 12px 13px #392c2244)}
+.pcp .mail-flight .wax{animation:press .5s .1s both}
+@keyframes clear-bg{0%,37%{background:#3c302448}100%{background:#3c302400}}
+.pcp .sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+@media(min-width:600px){.pcp .page{padding-top:clamp(30px,5vh,60px);padding-bottom:clamp(28px,5vh,60px)}
+.pcp dialog{margin:auto;border-radius:10px}
+.pcp .thumbs{gap:20px}}
+@media(min-width:430px) and (max-height:860px){.pcp .page{max-width:366px;padding-block:22px}
+.pcp .showcase{margin-top:21px}
+.pcp footer{padding-top:24px}}
+@media(max-height:790px){.pcp .page{padding-top:max(17px,env(safe-area-inset-top));padding-bottom:max(17px,env(safe-area-inset-bottom))}
+.pcp header{padding-bottom:10px}
+.pcp .showcase{margin-top:20px}
+.pcp .meta{margin-top:13px}
+.pcp .route{margin-top:6px}
+.pcp .archive{margin-top:4px}
+.pcp .collection+.collection{margin-top:16px}
+.pcp footer{padding-top:23px}}
+@media(max-width:360px){.pcp .page{width:calc(100% - 38px)}
+.pcp h1{font-size:26px}
+.pcp .heading{gap:6px}
+.pcp .heading svg{width:30px}
+.pcp header time{font-size:12px}
+.pcp .thumbs{gap:14px}
+.pcp .people{font-size:14px;gap:6px}
+.pcp .meta time{font-size:11px}
+.pcp .durations{gap:4px}
+.pcp .durations span{font-size:13px}
+.pcp form{padding-inline:19px}}
+@media(prefers-reduced-motion:reduce){.pcp *::before,.pcp *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+.pcp .lifting{display:none}}
+
+.plp{position:relative;font-family:Georgia,'Songti SC',STSong,'Noto Serif CJK SC',SimSun,serif;color:#2B2620}
+.plp .desk{position:absolute;inset:0;z-index:0}
+.plp .app{position:relative;z-index:1;padding:6px 22px 40px;max-width:520px;margin:0 auto}
+.plp .layer{position:fixed;inset:0;z-index:120}
+.plp button:active{transform:none}
+.plp .env:active{transform:none}
+.plp .pl-compose{display:none;margin-top:26px}
+.plp .pl-compose.open{display:block}
+.plp .pl-list{margin-top:8px}
+.plp .pl-group{font-size:13px;letter-spacing:.24em;color:#8A7D6B;margin:26px 2px 12px}
+.plp .pl-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 18px;margin-bottom:12px;border-radius:4px;cursor:pointer}
+.plp .pl-row .pl-t{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plp .pl-row .pl-d{font-size:12px;color:#8A7D6B;flex:none}
+.plp .pl-dot{width:8px;height:8px;border-radius:50%;background:#6E2B35;flex:none}
+.plp .pl-empty{text-align:center;color:#8A7D6B;font-size:14px;padding:34px 0;line-height:1.9}
+.plp .pl-actions{display:flex;gap:10px;margin-top:18px}
+.plp .pl-actions button{flex:1;padding:12px;border:1px solid rgba(176,141,87,.6);border-radius:999px;font-size:14px;cursor:pointer;background:rgba(248,244,236,.7)}
+.plp .notes{flex-wrap:wrap}
+.plp .note{margin-bottom:18px}
+.pcp{position:relative;font-family:Georgia,'Songti SC',STSong,'Noto Serif CJK SC',SimSun,serif;color:#2B2620}
+.pcp .page{position:relative;z-index:1;padding:6px 22px 40px;max-width:520px;margin:0 auto;width:auto}
+.pcp button:active{transform:none}
+.pcp .pc-compose{display:none;margin-top:26px}
+.pcp .pc-compose.open{display:block}
+.pcp .pc-empty{text-align:center;color:#8A7D6B;font-size:14px;padding:30px 0;line-height:1.9}
+.settings-page.page-bg-on .plp .desk{opacity:.5}
+.settings-page.page-bg-on .pcp .page{background:transparent}
+#lettersPage .settings-body,#journalPage .settings-body,#postcardPage .settings-body{padding-left:0;padding-right:0}
+.plp .sheet .reading .ruled{white-space:pre-wrap}
+.pcp .back-note{white-space:pre-wrap}
+
+.plp .app{display:block}
+.plp .hero{margin-top:34px}
+.plp .diary{margin-top:40px}
+.plp button.write{margin:34px auto 6px}
+.plp button,.pcp button{box-shadow:none;background-image:none;text-shadow:none}
+#lettersPage .plp .pl-row{background:linear-gradient(160deg,#fdf9f1,#f6efe2);border:1px solid rgba(176,141,87,.35);color:#2B2620}
+.plp .hint{background:none;border:none;color:#8A7D6B}
+.plp .note{background:none;border:none}
+.pcp{background:radial-gradient(ellipse at 50% 30%,#F3EDE2,#E9E1D2 70%,#DFD4C0);min-height:100%}
+.pcp .route{background:none;border:none;color:#2B2620}
+.pcp .thumb{background:none;border:none;padding:0}
+.pcp .hero{background:none;border:none;padding:0}
+.pcp .flip-hint{background:none;border:none;color:#8A7D6B}
+.settings-page.page-bg-on .pcp{background:transparent}
+
+.plp button,.pcp button{box-shadow:none!important}
+.plp .hint,.plp .note,.pcp .route,.pcp .thumb,.pcp .hero,.pcp .flip-hint{background:transparent!important}
+.plp .pl-actions button{background:rgba(248,244,236,.85)!important;color:#2B2620}
+.plp .close{background:rgba(248,244,236,.85)!important}
+body:has(.plp .layer.show) #hubBar{display:none!important}
+
+</style>
 </head>
 <body>
 
@@ -3188,8 +3630,245 @@
     <div class="settings-topbar-title">Journal</div>
   </div>
   <div class="settings-body">
-    <button id="journalWriteBtn" onclick="writeJournal()" style="width:100%;padding:13px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:14px;cursor:pointer;margin-bottom:6px;">请 Zephyr 写一篇</button>
-    <div id="journalList"></div>
+    <div class="plp" id="plJournal">
+      <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<defs>
+  <path id="jl-person" d="M25 4L36 8L32 10Q22 38 4 55L2 53Q17 32 25 4ZM19 32L29 35L26 38V94L19 97Z"/>
+  <g id="jl-xin">
+    <use href="#jl-person"/>
+    <path d="M56 4Q72 10 68 18Q64 23 61 17Q60 10 55 6ZM33 22H83L89 15L98 23L96 25H35ZM40 36H78L83 30L92 37L90 39H42ZM40 50H78L83 44L92 51L90 53H42ZM42 61L50 65H79L83 60L92 66L88 69V93L81 96V90H49V94L42 97ZM49 68V87H81V68Z" fill-rule="evenodd"/>
+  </g>
+  <g id="jl-jian">
+    <use href="#jl-person"/>
+    <path d="M46 10L57 14L53 16Q46 36 33 48L31 46Q42 29 46 10ZM44 29H81L87 21L96 30L94 32H44ZM31 55H83L89 47L98 56L96 58H32ZM61 4L72 6L68 9V94L61 97Z"/>
+  </g>
+  <path id="jl-ri" fill-rule="evenodd" d="M18 6L27 10H72L77 4L87 11L82 15V92L74 95V87H26V93L18 96ZM26 13V84H74V13ZM26 46H60L66 39L74 47L72 49H26Z"/>
+  <path id="jl-ji" d="M13 6Q37 15 30 23Q26 27 23 20Q20 13 12 8ZM3 37H20L25 31L34 38L29 41V75L43 62L45 64L26 89L24 94L17 85L22 80V40H5ZM40 12H78L83 7L92 14L87 17V50L80 53V47H51V80Q51 85 57 85H82Q87 85 88 79L91 66H94V78Q94 84 98 85Q98 92 85 92H55Q44 92 44 82V40L53 44H80V15H42Z"/>
+  <path id="jl-qing" d="M3 21H35L40 15L48 22L46 24H4ZM21 4L32 7L28 10L12 50H36L41 44L48 51L46 53H12L8 57L3 49L7 47ZM26 34L36 36L32 39V94L26 97ZM2 72L47 61L48 63L8 79L6 82ZM49 12H80L85 7L94 14L89 17Q75 41 44 53L43 51Q69 35 80 15H50ZM69 31Q96 39 96 49Q94 55 88 50Q81 40 68 33ZM50 56H80L85 50L93 57L91 59H52ZM66 58H73V89H66ZM41 88H84L90 81L98 89L96 91H43Z"/>
+  <g id="jl-chu">
+    <path d="M19 4L29 7L25 10Q17 27 3 37L2 35Q14 19 19 4ZM20 15H34L38 11L46 18L41 19L30 33H27L34 18H19Z"/>
+    <path d="M10 29L17 32H39L43 28L50 34L46 37V87Q46 94 36 96Q35 91 28 89V87L38 88Q40 88 40 85V35H16V61Q16 85 3 97L1 95Q10 80 10 59ZM14 49H42V52H14ZM14 65H42V68H14ZM25 34H30V66H25Z"/>
+    <path d="M54 24L61 28H85L89 24L96 29L92 32V60L86 63V58H60V64L54 66ZM60 31V55H86V31Z" fill-rule="evenodd"/>
+    <path d="M69 5L79 7L75 10V84L69 85ZM49 85L90 79L91 82L55 93L53 96ZM83 69Q99 83 97 92Q94 100 90 92Q89 82 81 70Z"/>
+  </g>
+  <path id="jl-chai" d="M17 4L28 6L24 9V86Q24 94 13 96Q13 91 4 89V86L15 87Q17 87 17 84ZM3 28H28L33 21L41 29L39 31H4ZM2 58L39 44L40 46L9 65L7 69ZM43 18L52 22V49Q52 81 29 96L27 94Q44 75 43 48ZM81 5L91 13L86 13Q71 19 49 23L48 21Q69 13 81 5ZM47 41H84L90 34L98 42L96 44H47ZM69 43H76V94L69 97ZM57 53Q84 60 92 70Q96 78 89 78Q87 78 83 73Q74 63 56 55Z"/>
+  <path id="jl-xie" d="M12 6L15 6L16 12H85L90 7L99 15L93 17L80 28L78 27L85 15H16Q16 24 10 28Q3 32 2 26Q1 23 5 21Q12 15 12 6ZM30 21L41 24L37 26L31 51H75L79 46L88 53L83 56Q80 84 74 90Q70 96 57 96Q57 91 43 88V85L60 87Q67 88 69 83Q73 75 76 54H30L26 58L19 52L24 48ZM32 33H68L74 26L83 34L81 36H32ZM4 69H52L58 62L67 70L65 72H6Z"/>
+  <path id="jl-yi" d="M4 48H79L86 39L97 49L95 52H6Z"/>
+  <path id="jl-feng" d="M24 4L35 6L31 9V42H24ZM7 22H38L43 16L51 23L49 25H9ZM3 41H42L47 35L55 42L53 44H5ZM24 48L35 50L31 53V80L24 82ZM6 61H38L43 55L51 62L49 64H8ZM2 84L55 74L56 76L9 92L7 95ZM51 29H86L91 22L98 30L96 32H52ZM75 5L86 7L82 10V86Q82 95 70 96Q70 91 56 88V86L72 87Q75 87 75 84ZM54 43Q73 56 67 64Q62 68 60 60Q59 51 52 44Z"/>
+  <path id="jl-hao" d="M22 4L33 7L29 10L16 57Q38 65 44 77Q46 85 40 83Q38 82 35 78Q26 65 8 59Q16 34 22 4ZM2 33L48 27V30L7 40L5 43ZM36 24L46 27L42 30Q39 79 4 96L2 94Q32 74 36 24ZM45 13H82L87 8L97 16L91 18L71 38L68 37L82 16H47ZM64 34L75 36L71 40V86Q71 94 59 96Q59 91 46 88V86L61 87Q64 87 64 84ZM42 52H84L90 45L98 53L96 55H44Z"/>
+  <g id="jl-mailType"><use href="#jl-xin"/><use href="#jl-jian" x="118"/></g>
+  <g id="jl-diaryType"><use href="#jl-ri"/><use href="#jl-ji" x="118"/></g>
+  <g id="jl-hintType"><use href="#jl-qing"/><use href="#jl-chu" x="122"/><use href="#jl-chai" x="244"/><use href="#jl-xin" x="366"/></g>
+  <g id="jl-writeType"><use href="#jl-xie"/><use href="#jl-yi" x="119"/><use href="#jl-feng" x="238"/></g>
+  <g id="jl-sealType"><use href="#jl-feng"/><use href="#jl-hao" x="119"/></g>
+  <filter id="jl-deckle" x="-3%" y="-4%" width="106%" height="108%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".26 .53" numOctaves="3" seed="7" result="tooth"/>
+    <feDisplacementMap in="SourceGraphic" in2="tooth" scale="1.65" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="jl-crease" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.35"/></filter>
+  <filter id="jl-printed" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".56 .78" numOctaves="3" seed="6" result="tooth"/>
+    <feDisplacementMap in="SourceGraphic" in2="tooth" scale="1.45" xChannelSelector="R" yChannelSelector="G" result="bleed"/>
+    <feColorMatrix in="tooth" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .85 .65 .4 0 -.1" result="absorption"/>
+    <feComposite in="bleed" in2="absorption" operator="in"/>
+  </filter>
+  <filter id="jl-dryInk" x="-10%" y="-15%" width="120%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".35 .64" numOctaves="3" seed="37" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.1" xChannelSelector="G" yChannelSelector="B" result="print"/>
+    <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 1.3 .7 0 -.95" result="gaps"/>
+    <feComposite in="print" in2="gaps" operator="in" result="ink"/>
+    <feDropShadow in="ink" dx="0" dy=".8" stdDeviation=".24" flood-color="#fffef9" flood-opacity=".95"/>
+  </filter>
+  <linearGradient id="jl-flap" x1=".25" y1="0" x2=".48" y2="1">
+    <stop stop-color="#fffdf6"/><stop offset=".42" stop-color="#fdf9f1"/><stop offset=".93" stop-color="#f8f3e9"/><stop offset="1" stop-color="#f3ebdc"/>
+  </linearGradient>
+  <linearGradient id="jl-leftFold" x1="0" y1=".53" x2="1" y2=".6">
+    <stop stop-color="#eae2d4"/><stop offset=".018" stop-color="#f7f1e7"/><stop offset=".36" stop-color="#f5eee3"/><stop offset=".9" stop-color="#e8dfce"/>
+  </linearGradient>
+  <linearGradient id="jl-rightFold" x1="1" y1=".5" x2="0" y2=".32">
+    <stop stop-color="#e0d6c5"/><stop offset=".02" stop-color="#f1ebdf"/><stop offset=".4" stop-color="#efe8db"/><stop offset="1" stop-color="#dfd4c2"/>
+  </linearGradient>
+  <linearGradient id="jl-frontFold" x1=".37" y1="0" x2=".48" y2="1">
+    <stop stop-color="#e6dccb"/><stop offset=".28" stop-color="#f5efe3"/><stop offset=".76" stop-color="#fbf7ee"/><stop offset=".98" stop-color="#f9f4e9"/><stop offset="1" stop-color="#ede5d8"/>
+  </linearGradient>
+  <path id="jl-upperLip" d="M0 3Q0 0 4 0H396Q400 0 400 3L218 144Q201 156 183 144Z"/>
+  <path id="jl-lowerLip" d="M1 249L172 124Q200 103 228 124L399 249"/>
+  <path id="jl-perforations" d="M0 0H56V70H0Z"/>
+  <mask id="jl-perforated" maskUnits="userSpaceOnUse" x="-2" y="-2" width="60" height="74">
+    <use href="#jl-perforations" fill="white"/>
+    <use href="#jl-perforations" stroke="black" stroke-width="3.25" stroke-linecap="round" stroke-dasharray=".03 4.6367" fill="none"/>
+  </mask>
+  <radialGradient id="jl-waxOuter" cx=".32" cy=".18" r=".83">
+    <stop stop-color="#a45c61"/><stop offset=".28" stop-color="#843842"/><stop offset=".56" stop-color="var(--burgundy)"/><stop offset=".85" stop-color="#5d1f2c"/><stop offset="1" stop-color="#431923"/>
+  </radialGradient>
+  <radialGradient id="jl-waxFace" cx=".6" cy=".68" r=".7">
+    <stop stop-color="#833843"/><stop offset=".67" stop-color="var(--burgundy)"/><stop offset=".93" stop-color="#5e222e"/><stop offset="1" stop-color="#461923"/>
+  </radialGradient>
+  <linearGradient id="jl-relief" x1=".18" y1="0" x2=".8" y2="1">
+    <stop stop-color="#cf9690"/><stop offset=".28" stop-color="#aa6266"/><stop offset=".72" stop-color="#843944"/><stop offset="1" stop-color="#a9575b"/>
+  </linearGradient>
+  <linearGradient id="jl-rim" x1=".1" y1="0" x2=".79" y2="1">
+    <stop stop-color="#e9b6a4"/><stop offset=".2" stop-color="#ae686b"/><stop offset=".48" stop-color="#7c333f"/><stop offset=".83" stop-color="#501c28"/><stop offset="1" stop-color="#8f414d"/>
+  </linearGradient>
+  <linearGradient id="jl-brass" x1="0" y1="0" x2="1" y2=".18">
+    <stop stop-color="#7d6749"/><stop offset=".22" stop-color="#ceb989"/><stop offset=".35" stop-color="#8f7046"/><stop offset=".56" stop-color="#e5d7b2"/><stop offset=".86" stop-color="#a58552"/><stop offset="1" stop-color="#756246"/>
+  </linearGradient>
+  <filter id="jl-melt" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation=".9"/></filter>
+  <filter id="jl-waxGrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="3" seed="37" result="wax"/>
+    <feColorMatrix in="wax" values=".8 .8 .8 0 -.68 .8 .8 .8 0 -.68 .8 .8 .8 0 -.68 0 0 0 0 .13"/>
+    <feComposite operator="in" in2="SourceGraphic"/>
+  </filter>
+  <linearGradient id="jl-petal" x1=".4" y1="0" x2=".55" y2="1"><stop stop-color="#d7bfb5"/><stop offset=".47" stop-color="var(--dusty-rose)"/><stop offset="1" stop-color="#a1817b"/></linearGradient>
+  <path id="jl-waxShape" d="M46 3C56 2 58 5 66 5C76 6 77 11 81 15C86 21 93 20 94 30C94 37 99 43 97 51C96 58 99 62 94 69C89 75 88 82 81 84C76 86 72 94 63 94C54 94 52 99 43 97C37 96 31 93 24 92C17 90 17 84 12 81C6 77 8 69 5 63C1 56 4 50 3 44C2 38 6 34 7 30C9 22 15 23 19 16C24 9 29 12 35 7C38 4 41 4 46 3Z"/>
+  <g id="jl-roseMark" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 76Q55 66 49 52M50 67Q44 56 31 57Q36 70 50 67ZM51 63Q56 51 70 53Q65 66 51 63ZM50 67L37 60M52 63L64 56M48 72Q54 67 60 70"/>
+    <path d="M49 54C37 53 33 45 32 37C42 37 51 44 55 50C59 43 60 36 71 34C70 45 62 55 49 54ZM37 37C34 33 38 28 43 30C46 25 52 24 55 28C62 26 68 30 66 35M44 40C38 32 47 28 55 32C61 35 57 41 50 44M57 39C59 34 63 32 66 32M47 39C43 33 52 32 54 36C55 40 50 40 49 37M37 42Q40 47 46 48M62 45L66 40M44 51L50 53"/>
+  </g>
+  <symbol id="jl-seal" viewBox="0 0 100 100">
+    <use href="#jl-waxShape" fill="#411824" transform="translate(.4 1.55)"/>
+    <use href="#jl-waxShape" fill="url(#jl-waxOuter)" stroke="#55212b" stroke-width=".8"/>
+    <g fill="none" stroke-linecap="round">
+      <use href="#jl-waxShape" stroke="url(#jl-rim)" stroke-width="3.3" transform="translate(2.7 2.7) scale(.946)" filter="url(#jl-melt)"/>
+      <path d="M10 64C10 72 15 76 19 80M35 90Q45 96 58 91M69 89Q85 82 89 69M92 55Q97 39 89 31M77 16Q71 10 64 10" stroke="#42111e" stroke-width="3.4" filter="url(#jl-melt)" opacity=".57"/>
+      <path d="M8 48Q5 41 10 34C11 27 18 25 20 21M24 17C28 12 34 14 38 9Q44 5 53 7M57 8Q62 9 65 9M69 10Q75 10 78 17M84 23Q90 24 90 29M12 69Q12 73 15 76" stroke="#e0a296" stroke-width="2.4" opacity=".65" filter="url(#jl-melt)"/>
+      <path d="M9 43Q8 39 11 35M15 26L19 23M23 18Q27 13 32 14M39 9Q43 6 49 7M55 7L59 8" stroke="#f6c6ae" stroke-width="1.25" opacity=".66"/>
+      <circle cx="49" cy="49" r="39" stroke="#511925" stroke-width="3.2" filter="url(#jl-melt)" opacity=".82"/>
+      <circle cx="50" cy="50" r="38.5" stroke="url(#jl-rim)" stroke-width="3.4"/>
+      <circle cx="50" cy="50" r="35.7" stroke="#471923" stroke-width="2.1"/>
+      <circle cx="50" cy="50" r="35" fill="url(#jl-waxFace)" stroke="url(#jl-relief)" stroke-width="1.6"/>
+      <circle cx="50" cy="50.8" r="31.3" stroke="#4c1723" stroke-width="1.35"/>
+      <circle cx="50" cy="49.8" r="31.3" stroke="url(#jl-relief)" stroke-width="1.25"/>
+      <path d="M17 33Q27 13 49 12M61 84Q76 79 82 66" stroke="#e9ad9c" stroke-width="1.2" opacity=".64"/>
+    </g>
+    <use href="#jl-roseMark" stroke="#421320" stroke-width="3.9" transform="translate(.85 1.9)" filter="url(#jl-melt)"/>
+    <use href="#jl-roseMark" stroke="#461322" stroke-width="3.1" transform="translate(.55 1.3)"/>
+    <use href="#jl-roseMark" stroke="url(#jl-relief)" stroke-width="2.55"/>
+    <use href="#jl-roseMark" stroke="#f3bbab" stroke-opacity=".56" stroke-width=".87" transform="translate(-.48 -.8)"/>
+    <use href="#jl-waxShape" filter="url(#jl-waxGrain)" style="mix-blend-mode:soft-light"/>
+  </symbol>
+  <g id="jl-onePetal"><path d="M0 2Q-12-8-13-20C-14-27-10-35-6-33L-3-31Q-1-36 2-33L5-31Q12-34 12-25Q14-12 0 2Z" fill="url(#jl-petal)" stroke="#a88980" stroke-opacity=".44" stroke-width=".5"/><path d="M0 0Q-3-17-8-28M0 0Q3-18 1-31M1-2Q8-16 9-26M-1-2L-11-21" fill="none" stroke="#866861" stroke-width=".65" stroke-opacity=".38"/><path d="M-5-29Q-4-24-2-20M6-28L4-21" stroke="#efe3d9" stroke-width="1.2" opacity=".5"/></g>
+  <g id="jl-cosmos"><use href="#jl-onePetal"/><use href="#jl-onePetal" transform="rotate(44) scale(.92 1.04)"/><use href="#jl-onePetal" transform="rotate(92) scale(.96 .95)"/><use href="#jl-onePetal" transform="rotate(136)"/><use href="#jl-onePetal" transform="rotate(181) scale(1 .92)"/><use href="#jl-onePetal" transform="rotate(226) scale(1.07 .97)"/><use href="#jl-onePetal" transform="rotate(270) scale(1 1.05)"/><use href="#jl-onePetal" transform="rotate(314) scale(1.1 .96)"/><circle r="9" fill="#6c6053"/><circle r="7" fill="#92806b" stroke="#c2ac87" stroke-width="3.5" stroke-dasharray="2 1.2"/><circle r="4.3" fill="#746250" stroke="var(--antique-brass)" stroke-width="3" stroke-dasharray="1.5 1.3"/><path d="M-4-1L-1-4M1 0L3-2M-1 3L-2 2" stroke="#d8c8ad" stroke-linecap="round" stroke-width="1.5"/></g>
+  <symbol id="jl-clip" viewBox="0 0 20 43">
+    <path id="jl-wire" d="M6 9V7C6 1 17 1 17 7V32C17 43 3 43 3 32V13C3 5 13 5 13 13V30C13 35 7 35 7 30V11" stroke="#7b684c" stroke-width="2.25" fill="none" stroke-linecap="round"/>
+    <path d="M6 9V7C6 1 17 1 17 7V32C17 43 3 43 3 32V13C3 5 13 5 13 13V30C13 35 7 35 7 30V11" stroke="url(#jl-brass)" stroke-width="1.75" fill="none" stroke-linecap="round"/>
+    <path d="M6 6Q8 1 13 3M2.7 15V29M12.45 14V25M16.65 8V22" stroke="#fff6da" stroke-width=".6" opacity=".83" fill="none"/>
+  </symbol>
+  <symbol id="jl-quill" viewBox="0 0 26 26"><g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35" fill="none"><path d="M3 24L18 8M6 20C5 11 11 3 23 2L21 9L16 11L20 11C17 17 12 19 6 20ZM4 24H21"/></g></symbol>
+  <g id="jl-blade">
+    <path d="M0 0C-9-8-6-19-3-25L0-33C1-25 9-17 5-8Q4-3 0 0Z" fill="currentColor" stroke="#746e5d" stroke-width=".45"/>
+    <path d="M0 0C-4-13 1-23 0-32Q1-23 4-19C0-17 3-10 0 0" fill="#d2cbb5" opacity=".56"/>
+    <path d="M0 2Q-1-19 0-30M0-6L-4-12M0-9L4-15M0-14L-4-21M0-18L2-22M0-4L3-8" fill="none" stroke="#665f51" stroke-width=".5" opacity=".78"/>
+  </g>
+  <symbol id="jl-flowerArt" viewBox="0 0 110 96">
+    <g stroke="#756e5a" fill="none" stroke-linecap="round">
+      <path d="M54 100Q52 76 42 33M51 79Q51 50 77 41" stroke-width="1.5"/>
+      <path d="M52 85L32 67M50 72L42 55M53 89Q62 72 79 68M57 61L68 56M44 73Q38 65 37 57" stroke-width="1"/>
+      <path d="M53 92L47 62M53 77Q54 56 71 46" stroke="#bdb699" stroke-width=".7"/>
+    </g>
+    <g color="#979680">
+      <use href="#jl-blade" transform="translate(36 71) rotate(-60) scale(.52 .74)"/>
+      <use href="#jl-blade" transform="translate(41 74) rotate(-26) scale(.61 .73)"/>
+      <use href="#jl-blade" transform="translate(47 80) rotate(-84) scale(.49 .74)"/>
+      <use href="#jl-blade" transform="translate(65 75) rotate(64) scale(.62 .78)"/>
+      <use href="#jl-blade" transform="translate(61 78) rotate(20) scale(.6 .68)"/>
+      <use href="#jl-blade" transform="translate(68 56) rotate(77) scale(.39 .48)"/>
+      <use href="#jl-blade" transform="translate(55 85) rotate(81) scale(.45 .64)"/>
+    </g>
+    <use href="#jl-cosmos" transform="translate(42 34) rotate(-16) scale(.71 .64)"/>
+    <use href="#jl-cosmos" transform="translate(77 40) rotate(32) scale(.37 .32)"/>
+    <path d="M52 71Q54 36 68 19" stroke="#77735f" stroke-width=".8" fill="none"/>
+    <path d="M66 23Q63 15 72 13Q74 21 66 23" fill="url(#jl-petal)" stroke="#a08177" stroke-width=".65"/>
+    <path d="M65 24L64 17L67 21L71 20Z" fill="#8c8771"/>
+  </symbol>
+  <g id="jl-pine" fill="#67685b">
+    <path d="M0 0L-.6-19L-1-1M0-26L-2-20L-1-20L-3.3-16L-1.8-16.7L-4.2-12.2L-2-13L-5-8L-3-9L-6-4L-3-5L-5-2L0-4.6L5-2L3.2-5L6.1-4L2.8-9.4L4.4-8L2-13.1L4.3-12L1.4-17L3.3-16L1-21L2-20Z"/>
+  </g>
+  <linearGradient id="jl-ridge" x2="0" y2="1"><stop stop-color="#a09a8d"/><stop offset="1" stop-color="#efe9df" stop-opacity=".25"/></linearGradient>
+  <linearGradient id="jl-wash" x2="0" y2="1"><stop stop-color="#f4efe6" stop-opacity="0"/><stop offset="1" stop-color="#f4efe6"/></linearGradient>
+  <symbol id="jl-skyArt" viewBox="0 0 110 96">
+    <circle cx="69" cy="35" r="16.5" fill="#c4a29a"/>
+    <path d="M0 40L9 38L19 42L24 41L31 39L37 41L48 36L52 34L62 38L67 37L79 43L84 42L87 43L99 36L110 33V74H0Z" fill="#d5cdbf"/>
+    <path d="M0 48L12 44L19 46L23 45L35 42L47 46L51 46L62 52L77 44L81 45L94 39L98 40L110 36V61H0Z" fill="url(#jl-ridge)" opacity=".85"/>
+    <path d="M0 46L8 47L11 46L20 50L30 49L46 55L52 54L63 58L79 53L82 51L88 52L99 47L110 48V71H0Z" fill="url(#jl-ridge)"/>
+    <path d="M0 58L23 56L59 67L74 68L98 79L0 88Z" fill="#a8a595"/>
+    <path d="M0 54L14 57L31 55L47 57L55 61L69 57L80 58L106 48L110 43V74H0Z" fill="url(#jl-wash)"/>
+    <path d="M110 52L99 53L88 59L80 60L66 67L47 69L29 73L18 79H110Z" fill="#a39f8e"/>
+    <path d="M0 68Q18 70 27 75T58 78L70 85L95 86L110 90V100H0Z" fill="#898978"/>
+    <g fill="none" stroke="#faf5ea" opacity=".84" stroke-linecap="round">
+      <path d="M6 59L44 59M61 53H94M48 56H75M34 64H78M45 65H58M25 72H72M64 75H96M68 77H99M81 80H89M61 82H84" stroke-width=".8"/>
+      <path d="M1 62L60 62.5M36 70H67M40 75H80M57 79H110" stroke-width="1.4"/>
+    </g>
+    <path d="M0 82L18 84L39 89L59 91L82 86L91 83L110 74V97H0Z" fill="#737466"/>
+    <g opacity=".92">
+      <use href="#jl-pine" transform="translate(1 87) scale(.78 1.43)"/><use href="#jl-pine" transform="translate(7 87) scale(.58 .92)"/>
+      <use href="#jl-pine" transform="translate(13 90) scale(1 1.3)"/><use href="#jl-pine" transform="translate(19 90) scale(.87 1.09)"/>
+      <use href="#jl-pine" transform="translate(25 92) scale(.67 .88)"/><use href="#jl-pine" transform="translate(29 92) scale(.5 .7)"/>
+      <use href="#jl-pine" transform="translate(35 95) scale(.8 1.12)"/><use href="#jl-pine" transform="translate(41 95) scale(.7 .8)"/>
+      <use href="#jl-pine" transform="translate(48 96) scale(.58 .74)"/><use href="#jl-pine" transform="translate(55 97) scale(.56 .68)"/>
+      <use href="#jl-pine" transform="translate(60 97) scale(.52 .55)"/><use href="#jl-pine" transform="translate(69 94) scale(.41 .55)"/>
+      <use href="#jl-pine" transform="translate(73 92) scale(.37 .52)"/><use href="#jl-pine" transform="translate(77 91) scale(.54 .74)"/>
+      <use href="#jl-pine" transform="translate(83 90) scale(.42 .59)"/><use href="#jl-pine" transform="translate(88 88) scale(.58 .9)"/>
+      <use href="#jl-pine" transform="translate(93 87) scale(.64 .75)"/><use href="#jl-pine" transform="translate(101 85) scale(.74 1.19)"/>
+      <use href="#jl-pine" transform="translate(108 86) scale(.82 1.45)"/>
+    </g>
+    <path d="M21 19q5-1 8 3q1-5 7-6M34 28q3-1 5 2q1-4 6-5M12 29q3-1 5 2q1-3 4-4" fill="none" stroke="#675c4f" stroke-linecap="round" stroke-width="1.1"/>
+  </symbol>
+  <symbol id="jl-sprigArt" viewBox="0 0 110 96">
+    <g stroke="#776c56" fill="none" stroke-linecap="round">
+      <path d="M32 100C40 71 67 48 76 25" stroke-width="1.65"/>
+      <path d="M44 75Q38 57 31 44M50 65Q65 57 82 59M60 52Q54 40 55 29M67 41L80 35M36 89Q51 74 69 73M38 84Q37 72 28 65" stroke-width="1.05"/>
+      <path d="M41 68Q43 56 41 46M47 70L55 52M64 60L75 49M58 77L63 68M67 42L67 29M77 36L85 28" stroke-width=".8"/>
+    </g>
+    <g color="#8e927f">
+      <use href="#jl-blade" transform="translate(42 71) rotate(-49) scale(.84 .98)"/>
+      <use href="#jl-blade" transform="translate(40 63) rotate(-14) scale(.81 1.02)"/>
+      <use href="#jl-blade" transform="translate(36 82) rotate(-54) scale(.93 .92)"/>
+      <use href="#jl-blade" transform="translate(50 67) rotate(87) scale(.87 1.06)"/>
+      <use href="#jl-blade" transform="translate(59 51) rotate(-22) scale(.83 .91)"/>
+      <use href="#jl-blade" transform="translate(68 42) rotate(78) scale(.73 .91)"/>
+      <use href="#jl-blade" transform="translate(72 34) rotate(34) scale(.84 1.03)"/>
+    </g>
+    <g color="#acae98">
+      <use href="#jl-blade" transform="translate(40 87) rotate(84) scale(.78 .97)"/>
+      <use href="#jl-blade" transform="translate(59 60) rotate(64) scale(.7 .85)"/>
+      <use href="#jl-blade" transform="translate(61 49) rotate(-6) scale(.61 .83)"/>
+      <use href="#jl-blade" transform="translate(68 35) rotate(-12) scale(.74 .83)"/>
+      <use href="#jl-blade" transform="translate(48 68) rotate(-5) scale(.5 .67)"/>
+    </g>
+    <g fill="url(#jl-petal)" stroke="#96786b" stroke-width=".5">
+      <ellipse cx="29" cy="41" rx="3.4" ry="4.8" transform="rotate(-36 29 41)"/><ellipse cx="24" cy="46" rx="3" ry="4" transform="rotate(-58 24 46)"/>
+      <ellipse cx="85" cy="58" rx="4.5" ry="3.4"/><ellipse cx="89" cy="53" rx="3.5" ry="2.6"/><ellipse cx="86" cy="65" rx="3.6" ry="2.9"/>
+      <ellipse cx="85" cy="26" rx="2.9" ry="3.6" transform="rotate(36 85 26)"/>
+    </g>
+    <path d="M29 46L34 50L32 43M77 59L82 57L82 60M82 30L82 27L85 29" fill="#746d56"/>
+  </symbol>
+  <symbol id="jl-mini" viewBox="0 0 80 54"><rect x="1" y="2" width="78" height="50" rx="2" fill="#e5dfd5" stroke="#b9ae9e"/><path d="M1 51L40 21L79 51" fill="#f2ede4" stroke="#c9bfb1"/><path d="M1 3L37 31Q40 34 43 31L79 3" fill="var(--cotton)" stroke="#beb3a3"/><use href="#jl-seal" x="31" y="21" width="18" height="18"/></symbol>
+</defs>
+</svg>
+      <div class="desk paper" aria-hidden="true"></div>
+      <main class="app">
+        <header><h1>日记</h1><time class="today" id="jlToday"></time></header>
+        <section class="diary" aria-label="日记">
+          <div class="row"><h2>他的日记</h2><span class="rule"></span><span class="count" id="jlCount"></span></div>
+          <div class="notes" id="journalList"></div>
+        </section>
+        <button class="write paper" id="journalWriteBtn" type="button" onclick="writeJournal()"><span>请 Zephyr 写一篇</span></button>
+      </main>
+      <div class="layer" id="jlLayer" aria-hidden="true">
+  <div class="shade" id="jlShade"></div>
+  <section class="sheet paper" id="jlSheet" role="dialog" aria-modal="true" aria-labelledby="pageTitle">
+    <button class="close" type="button" id="jlClose" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <time class="sheet-date" id="jlPageDate"></time>
+    <h3 id="jlPageTitle"></h3>
+    <div class="reading" id="jlReading">
+      <div class="ruled" id="jlEntry" tabindex="0"></div>
+      <svg class="page-art" id="jlPageArt" viewBox="0 0 110 96" aria-hidden="true"><use id="jlArtUse" href="#pl-flowerArt"/></svg>
+    </div>
+    
+  </section>
+</div>
+    </div>
   </div>
 </div>
 
@@ -3226,7 +3905,285 @@
     <div class="settings-topbar-title">Letters</div>
   </div>
   <div class="settings-body">
-    <div class="s-section">
+    <div class="plp" id="plLetters">
+      <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<defs>
+  <path id="pl-person" d="M25 4L36 8L32 10Q22 38 4 55L2 53Q17 32 25 4ZM19 32L29 35L26 38V94L19 97Z"/>
+  <g id="pl-xin">
+    <use href="#pl-person"/>
+    <path d="M56 4Q72 10 68 18Q64 23 61 17Q60 10 55 6ZM33 22H83L89 15L98 23L96 25H35ZM40 36H78L83 30L92 37L90 39H42ZM40 50H78L83 44L92 51L90 53H42ZM42 61L50 65H79L83 60L92 66L88 69V93L81 96V90H49V94L42 97ZM49 68V87H81V68Z" fill-rule="evenodd"/>
+  </g>
+  <g id="pl-jian">
+    <use href="#pl-person"/>
+    <path d="M46 10L57 14L53 16Q46 36 33 48L31 46Q42 29 46 10ZM44 29H81L87 21L96 30L94 32H44ZM31 55H83L89 47L98 56L96 58H32ZM61 4L72 6L68 9V94L61 97Z"/>
+  </g>
+  <path id="pl-ri" fill-rule="evenodd" d="M18 6L27 10H72L77 4L87 11L82 15V92L74 95V87H26V93L18 96ZM26 13V84H74V13ZM26 46H60L66 39L74 47L72 49H26Z"/>
+  <path id="pl-ji" d="M13 6Q37 15 30 23Q26 27 23 20Q20 13 12 8ZM3 37H20L25 31L34 38L29 41V75L43 62L45 64L26 89L24 94L17 85L22 80V40H5ZM40 12H78L83 7L92 14L87 17V50L80 53V47H51V80Q51 85 57 85H82Q87 85 88 79L91 66H94V78Q94 84 98 85Q98 92 85 92H55Q44 92 44 82V40L53 44H80V15H42Z"/>
+  <path id="pl-qing" d="M3 21H35L40 15L48 22L46 24H4ZM21 4L32 7L28 10L12 50H36L41 44L48 51L46 53H12L8 57L3 49L7 47ZM26 34L36 36L32 39V94L26 97ZM2 72L47 61L48 63L8 79L6 82ZM49 12H80L85 7L94 14L89 17Q75 41 44 53L43 51Q69 35 80 15H50ZM69 31Q96 39 96 49Q94 55 88 50Q81 40 68 33ZM50 56H80L85 50L93 57L91 59H52ZM66 58H73V89H66ZM41 88H84L90 81L98 89L96 91H43Z"/>
+  <g id="pl-chu">
+    <path d="M19 4L29 7L25 10Q17 27 3 37L2 35Q14 19 19 4ZM20 15H34L38 11L46 18L41 19L30 33H27L34 18H19Z"/>
+    <path d="M10 29L17 32H39L43 28L50 34L46 37V87Q46 94 36 96Q35 91 28 89V87L38 88Q40 88 40 85V35H16V61Q16 85 3 97L1 95Q10 80 10 59ZM14 49H42V52H14ZM14 65H42V68H14ZM25 34H30V66H25Z"/>
+    <path d="M54 24L61 28H85L89 24L96 29L92 32V60L86 63V58H60V64L54 66ZM60 31V55H86V31Z" fill-rule="evenodd"/>
+    <path d="M69 5L79 7L75 10V84L69 85ZM49 85L90 79L91 82L55 93L53 96ZM83 69Q99 83 97 92Q94 100 90 92Q89 82 81 70Z"/>
+  </g>
+  <path id="pl-chai" d="M17 4L28 6L24 9V86Q24 94 13 96Q13 91 4 89V86L15 87Q17 87 17 84ZM3 28H28L33 21L41 29L39 31H4ZM2 58L39 44L40 46L9 65L7 69ZM43 18L52 22V49Q52 81 29 96L27 94Q44 75 43 48ZM81 5L91 13L86 13Q71 19 49 23L48 21Q69 13 81 5ZM47 41H84L90 34L98 42L96 44H47ZM69 43H76V94L69 97ZM57 53Q84 60 92 70Q96 78 89 78Q87 78 83 73Q74 63 56 55Z"/>
+  <path id="pl-xie" d="M12 6L15 6L16 12H85L90 7L99 15L93 17L80 28L78 27L85 15H16Q16 24 10 28Q3 32 2 26Q1 23 5 21Q12 15 12 6ZM30 21L41 24L37 26L31 51H75L79 46L88 53L83 56Q80 84 74 90Q70 96 57 96Q57 91 43 88V85L60 87Q67 88 69 83Q73 75 76 54H30L26 58L19 52L24 48ZM32 33H68L74 26L83 34L81 36H32ZM4 69H52L58 62L67 70L65 72H6Z"/>
+  <path id="pl-yi" d="M4 48H79L86 39L97 49L95 52H6Z"/>
+  <path id="pl-feng" d="M24 4L35 6L31 9V42H24ZM7 22H38L43 16L51 23L49 25H9ZM3 41H42L47 35L55 42L53 44H5ZM24 48L35 50L31 53V80L24 82ZM6 61H38L43 55L51 62L49 64H8ZM2 84L55 74L56 76L9 92L7 95ZM51 29H86L91 22L98 30L96 32H52ZM75 5L86 7L82 10V86Q82 95 70 96Q70 91 56 88V86L72 87Q75 87 75 84ZM54 43Q73 56 67 64Q62 68 60 60Q59 51 52 44Z"/>
+  <path id="pl-hao" d="M22 4L33 7L29 10L16 57Q38 65 44 77Q46 85 40 83Q38 82 35 78Q26 65 8 59Q16 34 22 4ZM2 33L48 27V30L7 40L5 43ZM36 24L46 27L42 30Q39 79 4 96L2 94Q32 74 36 24ZM45 13H82L87 8L97 16L91 18L71 38L68 37L82 16H47ZM64 34L75 36L71 40V86Q71 94 59 96Q59 91 46 88V86L61 87Q64 87 64 84ZM42 52H84L90 45L98 53L96 55H44Z"/>
+  <g id="pl-mailType"><use href="#pl-xin"/><use href="#pl-jian" x="118"/></g>
+  <g id="pl-diaryType"><use href="#pl-ri"/><use href="#pl-ji" x="118"/></g>
+  <g id="pl-hintType"><use href="#pl-qing"/><use href="#pl-chu" x="122"/><use href="#pl-chai" x="244"/><use href="#pl-xin" x="366"/></g>
+  <g id="pl-writeType"><use href="#pl-xie"/><use href="#pl-yi" x="119"/><use href="#pl-feng" x="238"/></g>
+  <g id="pl-sealType"><use href="#pl-feng"/><use href="#pl-hao" x="119"/></g>
+  <filter id="pl-deckle" x="-3%" y="-4%" width="106%" height="108%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".26 .53" numOctaves="3" seed="7" result="tooth"/>
+    <feDisplacementMap in="SourceGraphic" in2="tooth" scale="1.65" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="pl-crease" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.35"/></filter>
+  <filter id="pl-printed" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".56 .78" numOctaves="3" seed="6" result="tooth"/>
+    <feDisplacementMap in="SourceGraphic" in2="tooth" scale="1.45" xChannelSelector="R" yChannelSelector="G" result="bleed"/>
+    <feColorMatrix in="tooth" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .85 .65 .4 0 -.1" result="absorption"/>
+    <feComposite in="bleed" in2="absorption" operator="in"/>
+  </filter>
+  <filter id="pl-dryInk" x="-10%" y="-15%" width="120%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".35 .64" numOctaves="3" seed="37" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.1" xChannelSelector="G" yChannelSelector="B" result="print"/>
+    <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 1.3 .7 0 -.95" result="gaps"/>
+    <feComposite in="print" in2="gaps" operator="in" result="ink"/>
+    <feDropShadow in="ink" dx="0" dy=".8" stdDeviation=".24" flood-color="#fffef9" flood-opacity=".95"/>
+  </filter>
+  <linearGradient id="pl-flap" x1=".25" y1="0" x2=".48" y2="1">
+    <stop stop-color="#fffdf6"/><stop offset=".42" stop-color="#fdf9f1"/><stop offset=".93" stop-color="#f8f3e9"/><stop offset="1" stop-color="#f3ebdc"/>
+  </linearGradient>
+  <linearGradient id="pl-leftFold" x1="0" y1=".53" x2="1" y2=".6">
+    <stop stop-color="#eae2d4"/><stop offset=".018" stop-color="#f7f1e7"/><stop offset=".36" stop-color="#f5eee3"/><stop offset=".9" stop-color="#e8dfce"/>
+  </linearGradient>
+  <linearGradient id="pl-rightFold" x1="1" y1=".5" x2="0" y2=".32">
+    <stop stop-color="#e0d6c5"/><stop offset=".02" stop-color="#f1ebdf"/><stop offset=".4" stop-color="#efe8db"/><stop offset="1" stop-color="#dfd4c2"/>
+  </linearGradient>
+  <linearGradient id="pl-frontFold" x1=".37" y1="0" x2=".48" y2="1">
+    <stop stop-color="#e6dccb"/><stop offset=".28" stop-color="#f5efe3"/><stop offset=".76" stop-color="#fbf7ee"/><stop offset=".98" stop-color="#f9f4e9"/><stop offset="1" stop-color="#ede5d8"/>
+  </linearGradient>
+  <path id="pl-upperLip" d="M0 3Q0 0 4 0H396Q400 0 400 3L218 144Q201 156 183 144Z"/>
+  <path id="pl-lowerLip" d="M1 249L172 124Q200 103 228 124L399 249"/>
+  <path id="pl-perforations" d="M0 0H56V70H0Z"/>
+  <mask id="pl-perforated" maskUnits="userSpaceOnUse" x="-2" y="-2" width="60" height="74">
+    <use href="#pl-perforations" fill="white"/>
+    <use href="#pl-perforations" stroke="black" stroke-width="3.25" stroke-linecap="round" stroke-dasharray=".03 4.6367" fill="none"/>
+  </mask>
+  <radialGradient id="pl-waxOuter" cx=".32" cy=".18" r=".83">
+    <stop stop-color="#a45c61"/><stop offset=".28" stop-color="#843842"/><stop offset=".56" stop-color="var(--burgundy)"/><stop offset=".85" stop-color="#5d1f2c"/><stop offset="1" stop-color="#431923"/>
+  </radialGradient>
+  <radialGradient id="pl-waxFace" cx=".6" cy=".68" r=".7">
+    <stop stop-color="#833843"/><stop offset=".67" stop-color="var(--burgundy)"/><stop offset=".93" stop-color="#5e222e"/><stop offset="1" stop-color="#461923"/>
+  </radialGradient>
+  <linearGradient id="pl-relief" x1=".18" y1="0" x2=".8" y2="1">
+    <stop stop-color="#cf9690"/><stop offset=".28" stop-color="#aa6266"/><stop offset=".72" stop-color="#843944"/><stop offset="1" stop-color="#a9575b"/>
+  </linearGradient>
+  <linearGradient id="pl-rim" x1=".1" y1="0" x2=".79" y2="1">
+    <stop stop-color="#e9b6a4"/><stop offset=".2" stop-color="#ae686b"/><stop offset=".48" stop-color="#7c333f"/><stop offset=".83" stop-color="#501c28"/><stop offset="1" stop-color="#8f414d"/>
+  </linearGradient>
+  <linearGradient id="pl-brass" x1="0" y1="0" x2="1" y2=".18">
+    <stop stop-color="#7d6749"/><stop offset=".22" stop-color="#ceb989"/><stop offset=".35" stop-color="#8f7046"/><stop offset=".56" stop-color="#e5d7b2"/><stop offset=".86" stop-color="#a58552"/><stop offset="1" stop-color="#756246"/>
+  </linearGradient>
+  <filter id="pl-melt" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation=".9"/></filter>
+  <filter id="pl-waxGrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="3" seed="37" result="wax"/>
+    <feColorMatrix in="wax" values=".8 .8 .8 0 -.68 .8 .8 .8 0 -.68 .8 .8 .8 0 -.68 0 0 0 0 .13"/>
+    <feComposite operator="in" in2="SourceGraphic"/>
+  </filter>
+  <linearGradient id="pl-petal" x1=".4" y1="0" x2=".55" y2="1"><stop stop-color="#d7bfb5"/><stop offset=".47" stop-color="var(--dusty-rose)"/><stop offset="1" stop-color="#a1817b"/></linearGradient>
+  <path id="pl-waxShape" d="M46 3C56 2 58 5 66 5C76 6 77 11 81 15C86 21 93 20 94 30C94 37 99 43 97 51C96 58 99 62 94 69C89 75 88 82 81 84C76 86 72 94 63 94C54 94 52 99 43 97C37 96 31 93 24 92C17 90 17 84 12 81C6 77 8 69 5 63C1 56 4 50 3 44C2 38 6 34 7 30C9 22 15 23 19 16C24 9 29 12 35 7C38 4 41 4 46 3Z"/>
+  <g id="pl-roseMark" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 76Q55 66 49 52M50 67Q44 56 31 57Q36 70 50 67ZM51 63Q56 51 70 53Q65 66 51 63ZM50 67L37 60M52 63L64 56M48 72Q54 67 60 70"/>
+    <path d="M49 54C37 53 33 45 32 37C42 37 51 44 55 50C59 43 60 36 71 34C70 45 62 55 49 54ZM37 37C34 33 38 28 43 30C46 25 52 24 55 28C62 26 68 30 66 35M44 40C38 32 47 28 55 32C61 35 57 41 50 44M57 39C59 34 63 32 66 32M47 39C43 33 52 32 54 36C55 40 50 40 49 37M37 42Q40 47 46 48M62 45L66 40M44 51L50 53"/>
+  </g>
+  <symbol id="pl-seal" viewBox="0 0 100 100">
+    <use href="#pl-waxShape" fill="#411824" transform="translate(.4 1.55)"/>
+    <use href="#pl-waxShape" fill="url(#pl-waxOuter)" stroke="#55212b" stroke-width=".8"/>
+    <g fill="none" stroke-linecap="round">
+      <use href="#pl-waxShape" stroke="url(#pl-rim)" stroke-width="3.3" transform="translate(2.7 2.7) scale(.946)" filter="url(#pl-melt)"/>
+      <path d="M10 64C10 72 15 76 19 80M35 90Q45 96 58 91M69 89Q85 82 89 69M92 55Q97 39 89 31M77 16Q71 10 64 10" stroke="#42111e" stroke-width="3.4" filter="url(#pl-melt)" opacity=".57"/>
+      <path d="M8 48Q5 41 10 34C11 27 18 25 20 21M24 17C28 12 34 14 38 9Q44 5 53 7M57 8Q62 9 65 9M69 10Q75 10 78 17M84 23Q90 24 90 29M12 69Q12 73 15 76" stroke="#e0a296" stroke-width="2.4" opacity=".65" filter="url(#pl-melt)"/>
+      <path d="M9 43Q8 39 11 35M15 26L19 23M23 18Q27 13 32 14M39 9Q43 6 49 7M55 7L59 8" stroke="#f6c6ae" stroke-width="1.25" opacity=".66"/>
+      <circle cx="49" cy="49" r="39" stroke="#511925" stroke-width="3.2" filter="url(#pl-melt)" opacity=".82"/>
+      <circle cx="50" cy="50" r="38.5" stroke="url(#pl-rim)" stroke-width="3.4"/>
+      <circle cx="50" cy="50" r="35.7" stroke="#471923" stroke-width="2.1"/>
+      <circle cx="50" cy="50" r="35" fill="url(#pl-waxFace)" stroke="url(#pl-relief)" stroke-width="1.6"/>
+      <circle cx="50" cy="50.8" r="31.3" stroke="#4c1723" stroke-width="1.35"/>
+      <circle cx="50" cy="49.8" r="31.3" stroke="url(#pl-relief)" stroke-width="1.25"/>
+      <path d="M17 33Q27 13 49 12M61 84Q76 79 82 66" stroke="#e9ad9c" stroke-width="1.2" opacity=".64"/>
+    </g>
+    <use href="#pl-roseMark" stroke="#421320" stroke-width="3.9" transform="translate(.85 1.9)" filter="url(#pl-melt)"/>
+    <use href="#pl-roseMark" stroke="#461322" stroke-width="3.1" transform="translate(.55 1.3)"/>
+    <use href="#pl-roseMark" stroke="url(#pl-relief)" stroke-width="2.55"/>
+    <use href="#pl-roseMark" stroke="#f3bbab" stroke-opacity=".56" stroke-width=".87" transform="translate(-.48 -.8)"/>
+    <use href="#pl-waxShape" filter="url(#pl-waxGrain)" style="mix-blend-mode:soft-light"/>
+  </symbol>
+  <g id="pl-onePetal"><path d="M0 2Q-12-8-13-20C-14-27-10-35-6-33L-3-31Q-1-36 2-33L5-31Q12-34 12-25Q14-12 0 2Z" fill="url(#pl-petal)" stroke="#a88980" stroke-opacity=".44" stroke-width=".5"/><path d="M0 0Q-3-17-8-28M0 0Q3-18 1-31M1-2Q8-16 9-26M-1-2L-11-21" fill="none" stroke="#866861" stroke-width=".65" stroke-opacity=".38"/><path d="M-5-29Q-4-24-2-20M6-28L4-21" stroke="#efe3d9" stroke-width="1.2" opacity=".5"/></g>
+  <g id="pl-cosmos"><use href="#pl-onePetal"/><use href="#pl-onePetal" transform="rotate(44) scale(.92 1.04)"/><use href="#pl-onePetal" transform="rotate(92) scale(.96 .95)"/><use href="#pl-onePetal" transform="rotate(136)"/><use href="#pl-onePetal" transform="rotate(181) scale(1 .92)"/><use href="#pl-onePetal" transform="rotate(226) scale(1.07 .97)"/><use href="#pl-onePetal" transform="rotate(270) scale(1 1.05)"/><use href="#pl-onePetal" transform="rotate(314) scale(1.1 .96)"/><circle r="9" fill="#6c6053"/><circle r="7" fill="#92806b" stroke="#c2ac87" stroke-width="3.5" stroke-dasharray="2 1.2"/><circle r="4.3" fill="#746250" stroke="var(--antique-brass)" stroke-width="3" stroke-dasharray="1.5 1.3"/><path d="M-4-1L-1-4M1 0L3-2M-1 3L-2 2" stroke="#d8c8ad" stroke-linecap="round" stroke-width="1.5"/></g>
+  <symbol id="pl-clip" viewBox="0 0 20 43">
+    <path id="pl-wire" d="M6 9V7C6 1 17 1 17 7V32C17 43 3 43 3 32V13C3 5 13 5 13 13V30C13 35 7 35 7 30V11" stroke="#7b684c" stroke-width="2.25" fill="none" stroke-linecap="round"/>
+    <path d="M6 9V7C6 1 17 1 17 7V32C17 43 3 43 3 32V13C3 5 13 5 13 13V30C13 35 7 35 7 30V11" stroke="url(#pl-brass)" stroke-width="1.75" fill="none" stroke-linecap="round"/>
+    <path d="M6 6Q8 1 13 3M2.7 15V29M12.45 14V25M16.65 8V22" stroke="#fff6da" stroke-width=".6" opacity=".83" fill="none"/>
+  </symbol>
+  <symbol id="pl-quill" viewBox="0 0 26 26"><g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35" fill="none"><path d="M3 24L18 8M6 20C5 11 11 3 23 2L21 9L16 11L20 11C17 17 12 19 6 20ZM4 24H21"/></g></symbol>
+  <g id="pl-blade">
+    <path d="M0 0C-9-8-6-19-3-25L0-33C1-25 9-17 5-8Q4-3 0 0Z" fill="currentColor" stroke="#746e5d" stroke-width=".45"/>
+    <path d="M0 0C-4-13 1-23 0-32Q1-23 4-19C0-17 3-10 0 0" fill="#d2cbb5" opacity=".56"/>
+    <path d="M0 2Q-1-19 0-30M0-6L-4-12M0-9L4-15M0-14L-4-21M0-18L2-22M0-4L3-8" fill="none" stroke="#665f51" stroke-width=".5" opacity=".78"/>
+  </g>
+  <symbol id="pl-flowerArt" viewBox="0 0 110 96">
+    <g stroke="#756e5a" fill="none" stroke-linecap="round">
+      <path d="M54 100Q52 76 42 33M51 79Q51 50 77 41" stroke-width="1.5"/>
+      <path d="M52 85L32 67M50 72L42 55M53 89Q62 72 79 68M57 61L68 56M44 73Q38 65 37 57" stroke-width="1"/>
+      <path d="M53 92L47 62M53 77Q54 56 71 46" stroke="#bdb699" stroke-width=".7"/>
+    </g>
+    <g color="#979680">
+      <use href="#pl-blade" transform="translate(36 71) rotate(-60) scale(.52 .74)"/>
+      <use href="#pl-blade" transform="translate(41 74) rotate(-26) scale(.61 .73)"/>
+      <use href="#pl-blade" transform="translate(47 80) rotate(-84) scale(.49 .74)"/>
+      <use href="#pl-blade" transform="translate(65 75) rotate(64) scale(.62 .78)"/>
+      <use href="#pl-blade" transform="translate(61 78) rotate(20) scale(.6 .68)"/>
+      <use href="#pl-blade" transform="translate(68 56) rotate(77) scale(.39 .48)"/>
+      <use href="#pl-blade" transform="translate(55 85) rotate(81) scale(.45 .64)"/>
+    </g>
+    <use href="#pl-cosmos" transform="translate(42 34) rotate(-16) scale(.71 .64)"/>
+    <use href="#pl-cosmos" transform="translate(77 40) rotate(32) scale(.37 .32)"/>
+    <path d="M52 71Q54 36 68 19" stroke="#77735f" stroke-width=".8" fill="none"/>
+    <path d="M66 23Q63 15 72 13Q74 21 66 23" fill="url(#pl-petal)" stroke="#a08177" stroke-width=".65"/>
+    <path d="M65 24L64 17L67 21L71 20Z" fill="#8c8771"/>
+  </symbol>
+  <g id="pl-pine" fill="#67685b">
+    <path d="M0 0L-.6-19L-1-1M0-26L-2-20L-1-20L-3.3-16L-1.8-16.7L-4.2-12.2L-2-13L-5-8L-3-9L-6-4L-3-5L-5-2L0-4.6L5-2L3.2-5L6.1-4L2.8-9.4L4.4-8L2-13.1L4.3-12L1.4-17L3.3-16L1-21L2-20Z"/>
+  </g>
+  <linearGradient id="pl-ridge" x2="0" y2="1"><stop stop-color="#a09a8d"/><stop offset="1" stop-color="#efe9df" stop-opacity=".25"/></linearGradient>
+  <linearGradient id="pl-wash" x2="0" y2="1"><stop stop-color="#f4efe6" stop-opacity="0"/><stop offset="1" stop-color="#f4efe6"/></linearGradient>
+  <symbol id="pl-skyArt" viewBox="0 0 110 96">
+    <circle cx="69" cy="35" r="16.5" fill="#c4a29a"/>
+    <path d="M0 40L9 38L19 42L24 41L31 39L37 41L48 36L52 34L62 38L67 37L79 43L84 42L87 43L99 36L110 33V74H0Z" fill="#d5cdbf"/>
+    <path d="M0 48L12 44L19 46L23 45L35 42L47 46L51 46L62 52L77 44L81 45L94 39L98 40L110 36V61H0Z" fill="url(#pl-ridge)" opacity=".85"/>
+    <path d="M0 46L8 47L11 46L20 50L30 49L46 55L52 54L63 58L79 53L82 51L88 52L99 47L110 48V71H0Z" fill="url(#pl-ridge)"/>
+    <path d="M0 58L23 56L59 67L74 68L98 79L0 88Z" fill="#a8a595"/>
+    <path d="M0 54L14 57L31 55L47 57L55 61L69 57L80 58L106 48L110 43V74H0Z" fill="url(#pl-wash)"/>
+    <path d="M110 52L99 53L88 59L80 60L66 67L47 69L29 73L18 79H110Z" fill="#a39f8e"/>
+    <path d="M0 68Q18 70 27 75T58 78L70 85L95 86L110 90V100H0Z" fill="#898978"/>
+    <g fill="none" stroke="#faf5ea" opacity=".84" stroke-linecap="round">
+      <path d="M6 59L44 59M61 53H94M48 56H75M34 64H78M45 65H58M25 72H72M64 75H96M68 77H99M81 80H89M61 82H84" stroke-width=".8"/>
+      <path d="M1 62L60 62.5M36 70H67M40 75H80M57 79H110" stroke-width="1.4"/>
+    </g>
+    <path d="M0 82L18 84L39 89L59 91L82 86L91 83L110 74V97H0Z" fill="#737466"/>
+    <g opacity=".92">
+      <use href="#pl-pine" transform="translate(1 87) scale(.78 1.43)"/><use href="#pl-pine" transform="translate(7 87) scale(.58 .92)"/>
+      <use href="#pl-pine" transform="translate(13 90) scale(1 1.3)"/><use href="#pl-pine" transform="translate(19 90) scale(.87 1.09)"/>
+      <use href="#pl-pine" transform="translate(25 92) scale(.67 .88)"/><use href="#pl-pine" transform="translate(29 92) scale(.5 .7)"/>
+      <use href="#pl-pine" transform="translate(35 95) scale(.8 1.12)"/><use href="#pl-pine" transform="translate(41 95) scale(.7 .8)"/>
+      <use href="#pl-pine" transform="translate(48 96) scale(.58 .74)"/><use href="#pl-pine" transform="translate(55 97) scale(.56 .68)"/>
+      <use href="#pl-pine" transform="translate(60 97) scale(.52 .55)"/><use href="#pl-pine" transform="translate(69 94) scale(.41 .55)"/>
+      <use href="#pl-pine" transform="translate(73 92) scale(.37 .52)"/><use href="#pl-pine" transform="translate(77 91) scale(.54 .74)"/>
+      <use href="#pl-pine" transform="translate(83 90) scale(.42 .59)"/><use href="#pl-pine" transform="translate(88 88) scale(.58 .9)"/>
+      <use href="#pl-pine" transform="translate(93 87) scale(.64 .75)"/><use href="#pl-pine" transform="translate(101 85) scale(.74 1.19)"/>
+      <use href="#pl-pine" transform="translate(108 86) scale(.82 1.45)"/>
+    </g>
+    <path d="M21 19q5-1 8 3q1-5 7-6M34 28q3-1 5 2q1-4 6-5M12 29q3-1 5 2q1-3 4-4" fill="none" stroke="#675c4f" stroke-linecap="round" stroke-width="1.1"/>
+  </symbol>
+  <symbol id="pl-sprigArt" viewBox="0 0 110 96">
+    <g stroke="#776c56" fill="none" stroke-linecap="round">
+      <path d="M32 100C40 71 67 48 76 25" stroke-width="1.65"/>
+      <path d="M44 75Q38 57 31 44M50 65Q65 57 82 59M60 52Q54 40 55 29M67 41L80 35M36 89Q51 74 69 73M38 84Q37 72 28 65" stroke-width="1.05"/>
+      <path d="M41 68Q43 56 41 46M47 70L55 52M64 60L75 49M58 77L63 68M67 42L67 29M77 36L85 28" stroke-width=".8"/>
+    </g>
+    <g color="#8e927f">
+      <use href="#pl-blade" transform="translate(42 71) rotate(-49) scale(.84 .98)"/>
+      <use href="#pl-blade" transform="translate(40 63) rotate(-14) scale(.81 1.02)"/>
+      <use href="#pl-blade" transform="translate(36 82) rotate(-54) scale(.93 .92)"/>
+      <use href="#pl-blade" transform="translate(50 67) rotate(87) scale(.87 1.06)"/>
+      <use href="#pl-blade" transform="translate(59 51) rotate(-22) scale(.83 .91)"/>
+      <use href="#pl-blade" transform="translate(68 42) rotate(78) scale(.73 .91)"/>
+      <use href="#pl-blade" transform="translate(72 34) rotate(34) scale(.84 1.03)"/>
+    </g>
+    <g color="#acae98">
+      <use href="#pl-blade" transform="translate(40 87) rotate(84) scale(.78 .97)"/>
+      <use href="#pl-blade" transform="translate(59 60) rotate(64) scale(.7 .85)"/>
+      <use href="#pl-blade" transform="translate(61 49) rotate(-6) scale(.61 .83)"/>
+      <use href="#pl-blade" transform="translate(68 35) rotate(-12) scale(.74 .83)"/>
+      <use href="#pl-blade" transform="translate(48 68) rotate(-5) scale(.5 .67)"/>
+    </g>
+    <g fill="url(#pl-petal)" stroke="#96786b" stroke-width=".5">
+      <ellipse cx="29" cy="41" rx="3.4" ry="4.8" transform="rotate(-36 29 41)"/><ellipse cx="24" cy="46" rx="3" ry="4" transform="rotate(-58 24 46)"/>
+      <ellipse cx="85" cy="58" rx="4.5" ry="3.4"/><ellipse cx="89" cy="53" rx="3.5" ry="2.6"/><ellipse cx="86" cy="65" rx="3.6" ry="2.9"/>
+      <ellipse cx="85" cy="26" rx="2.9" ry="3.6" transform="rotate(36 85 26)"/>
+    </g>
+    <path d="M29 46L34 50L32 43M77 59L82 57L82 60M82 30L82 27L85 29" fill="#746d56"/>
+  </symbol>
+  <symbol id="pl-mini" viewBox="0 0 80 54"><rect x="1" y="2" width="78" height="50" rx="2" fill="#e5dfd5" stroke="#b9ae9e"/><path d="M1 51L40 21L79 51" fill="#f2ede4" stroke="#c9bfb1"/><path d="M1 3L37 31Q40 34 43 31L79 3" fill="var(--cotton)" stroke="#beb3a3"/><use href="#pl-seal" x="31" y="21" width="18" height="18"/></symbol>
+</defs>
+</svg>
+      <div class="desk paper" aria-hidden="true"></div>
+      <main class="app">
+        <header><h1>信件</h1><time class="today" id="plToday"></time></header>
+        <section class="hero" aria-label="信件">
+          <button class="env paper" id="plEnvelope" type="button" aria-label="轻触拆信" aria-haspopup="dialog" aria-expanded="false">
+      <span class="back"><span class="lining"></span></span>
+      <span class="insert paper"></span>
+      <svg class="pocket" viewBox="0 0 400 252" preserveAspectRatio="none" aria-hidden="true">
+        <g filter="url(#pl-deckle)" stroke-linejoin="round">
+          <path d="M0 3L207 140L2 251Q0 251 0 246Z" fill="url(#pl-leftFold)" stroke="#b5a58e" stroke-width=".95"/>
+          <path d="M400 3L193 140L398 251Q400 251 400 246Z" fill="url(#pl-rightFold)" stroke="#b3a48f" stroke-width=".95"/>
+          <path d="M1 5L196 136M399 5L204 136M1 8V246M399 9V246" fill="none" stroke="#fffdf7" stroke-opacity=".92" stroke-width="1.3"/>
+          <use href="#pl-lowerLip" transform="translate(0 -1)" fill="none" stroke="#806444" stroke-opacity=".2" stroke-width="5.8" filter="url(#pl-crease)"/>
+          <path d="M1 249L172 124Q200 103 228 124L399 249Q399 252 394 252H5Q1 252 1 249Z" fill="url(#pl-frontFold)" stroke="#bfae97" stroke-width="1.1"/>
+          <use href="#pl-lowerLip" transform="translate(0 1.55)" fill="none" stroke="#fffef9" stroke-width="1.5"/>
+          <path d="M4 250H396" stroke="#fffdf7" opacity=".87"/>
+        </g>
+      </svg>
+      <span class="topfold">
+        <svg class="lip" viewBox="0 0 400 252" preserveAspectRatio="none" aria-hidden="true">
+          <g filter="url(#pl-deckle)">
+            <use href="#pl-upperLip" fill="url(#pl-flap)" stroke="#bba98e" stroke-width="1.05"/>
+            <path d="M2 1.4H398M3 3.3L184 142.7Q200 153.9 217 142.7L397 3.3" fill="none" stroke="#fffefb" stroke-width="1.7"/>
+            <path d="M6 3.4L184 141Q200 152 217 141L394 3.4" fill="none" stroke="#a5906e" stroke-opacity=".12" stroke-width="2.3" filter="url(#pl-crease)"/>
+          </g>
+        </svg>
+        <svg class="lip inner" viewBox="0 0 400 252" preserveAspectRatio="none" aria-hidden="true">
+          <use href="#pl-upperLip" fill="#eee8de" stroke="#c5baaa"/>
+          <path d="M12 3H388L211 135Q200 144 189 135Z" fill="#e1d9cc" stroke="var(--cotton)" stroke-width="3"/>
+          <path d="M22 6L193 132Q200 137 207 132L378 6" fill="none" stroke="var(--antique-brass)" stroke-dasharray="2 3"/>
+        </svg>
+        <span class="flap-fiber paper"></span>
+        <svg class="stamp" viewBox="0 0 146 93" aria-hidden="true">
+          <g class="postage" transform="translate(84 4) rotate(4 28 35)">
+            <g mask="url(#pl-perforated)">
+              <use href="#pl-perforations" fill="#fdf9ef"/>
+              <rect x="3.5" y="3.5" width="49" height="63" fill="#e2d9c9" stroke="#96876f" stroke-width=".8"/>
+              <rect x="5.5" y="5.5" width="45" height="59" fill="none" stroke="#fff9e8" stroke-width="1.1"/>
+              <rect x="8" y="8" width="40" height="54" rx="19.5" fill="#f7f2e7" stroke="#a29176" stroke-width=".9"/>
+              <path d="M17 13H39M14 16H42M12 19H44M11 22H45M10 25H46M10 28H46M10 31H46M10 34H46M10 37H46M10 40H46M10 43H46M11 46H45M12 49H44M13 52H43M16 55H40M19 58H37" stroke="#a39880" stroke-width=".5" opacity=".5"/>
+              <g filter="url(#pl-printed)">
+                <path d="M24 59Q34 45 27 27M29 50Q17 48 15 38Q25 39 29 50M30 45Q32 35 42 35Q39 44 30 45" fill="#938f77" stroke="#736b58" stroke-width="1.2"/>
+                <use href="#pl-cosmos" transform="translate(27 26) rotate(-18) scale(.415 .385)"/>
+              </g>
+              <path d="M8 11H14M11 8V14M42 11H48M45 8V14" stroke="#998462"/>
+              <text x="43" y="61" text-anchor="middle" fill="#695744" font-size="13" font-family="Georgia,serif" font-style="italic">5</text>
+              <use href="#pl-perforations" filter="url(#pl-waxGrain)" style="mix-blend-mode:multiply"/>
+            </g>
+          </g>
+          <g class="postmark" transform="rotate(-12 66 53)" stroke="#675b4e" stroke-width="1.3" fill="none" filter="url(#pl-dryInk)">
+            <circle cx="67" cy="53" r="29.5"/><circle cx="67" cy="53" r="25.2" stroke-width=".85"/>
+            <path d="M44 46H90M44 60H90M3 36Q13 30 24 36T45 36M0 43Q12 37 23 43T43 43M-2 50Q8 44 19 50T41 50M0 57Q10 51 21 57T41 57"/>
+            <path d="M67 31L68.5 35L73 35L69.5 38L71 42L67 39.5L63 42L64.5 38L61 35L65.5 35Z" fill="#675b4e" stroke="none"/>
+            <path d="M52 66Q67 79 82 66" stroke-dasharray="1.6 2.2" stroke-width="2"/>
+            <text x="67" y="56.7" id="pl-postdate" font-size="10.3" font-family="Georgia,serif" text-anchor="middle" fill="#594a39" stroke="none"/>
+          </g>
+        </svg>
+      </span>
+      <span class="wax"><svg class="half-a" viewBox="0 0 100 100" aria-hidden="true"><use href="#pl-seal"/></svg><svg class="half-b" viewBox="0 0 100 100" aria-hidden="true"><use href="#pl-seal"/></svg></span>
+    </button>
+          <button type="button" class="hint" id="plHint"><span class="type"><span>轻触拆信</span><svg width="4.66em" viewBox="0 0 466 100" aria-hidden="true"><use href="#pl-hintType"/></svg></span></button>
+        </section>
+        <div class="pl-compose" id="plCompose"><div class="s-section">
       <div class="s-section-title">写信给 Zephyr</div>
       <div class="s-card" style="padding:14px 16px;">
         <input id="letterTitle" type="text" placeholder="标题（可以不写）" style="width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:15px;font-family:inherit;padding:2px 0;">
@@ -3239,7 +4196,27 @@
         <button id="letterZephyrBtn" onclick="letterByZephyr()" style="width:100%;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;margin-top:10px;">请 Zephyr 写一封信给我</button>
       </div>
     </div>
-    <div id="letterList"></div>
+    </div>
+        <div class="pl-list" id="letterList"></div>
+        <button class="write paper" id="plWriteBtn" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><use href="#pl-quill"/></svg>
+    <span class="type"><span>写一封</span><svg width="3.38em" viewBox="0 0 338 100" aria-hidden="true"><use href="#pl-writeType"/></svg></span>
+  </button>
+      </main>
+      <div class="layer" id="plLayer" aria-hidden="true">
+  <div class="shade" id="plShade"></div>
+  <section class="sheet paper" id="plSheet" role="dialog" aria-modal="true" aria-labelledby="pageTitle">
+    <button class="close" type="button" id="plClose" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <time class="sheet-date" id="plPageDate"></time>
+    <h3 id="plPageTitle"></h3>
+    <div class="reading" id="plReading">
+      <div class="ruled" id="plEntry" tabindex="0"></div>
+      <svg class="page-art" id="plPageArt" viewBox="0 0 110 96" aria-hidden="true"><use id="plArtUse" href="#pl-flowerArt"/></svg>
+    </div>
+    
+  </section>
+</div>
+    </div>
   </div>
 </div>
 
@@ -4246,7 +5223,215 @@
     <div class="settings-topbar-title">信笺</div>
   </div>
   <div class="settings-body">
-    <div class="s-section">
+    <div class="pcp" id="pcPostcards">
+      <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="pc-sky" x2=".16" y2="1">
+    <stop stop-color="#425b74"/><stop offset=".38" stop-color="#8199af"/><stop offset=".68" stop-color="#c3c9c8"/><stop offset="1" stop-color="#e1d8be"/>
+  </linearGradient>
+  <radialGradient id="pc-aureole"><stop stop-color="#fff3cd" stop-opacity=".5"/><stop offset=".68" stop-color="#f1e2c1" stop-opacity=".14"/><stop offset="1" stop-color="#f2dbba" stop-opacity="0"/></radialGradient>
+  <linearGradient id="pc-moon" x2=".4" y2="1"><stop stop-color="#fff5d7"/><stop offset="1" stop-color="#e9dabc"/></linearGradient>
+  <linearGradient id="pc-stone"><stop stop-color="#e9d6b3"/><stop offset=".25" stop-color="#d2bc9b"/><stop offset=".63" stop-color="#a59886"/><stop offset=".67" stop-color="#817b74"/><stop offset="1" stop-color="#726d66"/></linearGradient>
+  <linearGradient id="pc-spire"><stop stop-color="#697987"/><stop offset=".36" stop-color="#48596a"/><stop offset=".4" stop-color="#344458"/><stop offset="1" stop-color="#25374a"/></linearGradient>
+  <linearGradient id="pc-lake" x2="0" y2="1"><stop stop-color="#c5c9bd"/><stop offset=".6" stop-color="#8199a1"/><stop offset="1" stop-color="#415d69"/></linearGradient>
+  <linearGradient id="pc-petal" x2=".7" y2="1"><stop stop-color="#f7d4c0"/><stop offset=".5" stop-color="#d9a093"/><stop offset="1" stop-color="#985357"/></linearGradient>
+  <linearGradient id="pc-leaf" x2=".32" y2="1"><stop stop-color="#899179"/><stop offset=".52" stop-color="#536652"/><stop offset="1" stop-color="#263f39"/></linearGradient>
+  <pattern id="pc-masonry" width="35" height="19" patternUnits="userSpaceOnUse">
+    <path d="M0 0h35M0 9h35M10 0v9m18 0v10" fill="none" stroke="#584e45" stroke-width="1" opacity=".47"/><path d="M2 10h10M20 1h10" stroke="#f6e8c8" opacity=".6"/>
+  </pattern>
+  <pattern id="pc-engrave" width="6" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path d="M0 0V7" stroke="#302e30" opacity=".54" stroke-width="1.45"/></pattern>
+  <pattern id="pc-waterlines" width="166" height="29" patternUnits="userSpaceOnUse"><path d="M4 3h32m7 0h63m14 2h35M32 10h71m-25 4h59M0 18h40m12 3h12m16 1h18m12 0h56M25 27h73" fill="none" stroke="#f7edd3" stroke-width="1.5" opacity=".58"/><path d="M12 15h38m18-9h15m40 12h37M33 24h44" stroke="#4c6566" opacity=".46"/></pattern>
+  <pattern id="pc-roof-lines" width="25" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h25" stroke="#a5a9a6" stroke-width="1.4" opacity=".56"/></pattern>
+  <g id="pc-star" fill="#fff1cf"><path d="M0-8Q.8-.7 6 0 1 .5 0 8-.8.7-6 0-1-.6 0-8Z"/></g>
+  <g id="pc-bird" fill="#36485a"><path d="M-35-12Q-15-13 0-2 14-24 37-23 16-18 1 6-17-8-35-12Z"/></g>
+  <g id="pc-cloud" fill="currentColor"><path d="M0 37q37-8 64-8 24-17 54-14 23-19 57-11 37 4 52 14 57-2 76 8 36 1 91 9l-155-1 41 4-125-2-51 4z"/><path d="M-28 44l200-2-49 4zm181 6 89-4 53 4zm99-8 166-2-94 4z"/></g>
+  <g id="pc-pine"><path fill="currentColor" d="M0-119l-5 26 3-2-8 18 5-3-10 20 7-3-10 21 8-4-14 19 12-4-15 19 13-5-15 15 27-5v12h4V-7l27 7-17-17 12 4-15-19 12 5-12-20 9 3L7-66l7 5L5-82l4 4-6-17 2 1Z"/><path d="M0-92v86M0-66l-7 9m7 8-13 11m13 5-19 15m19 4 13 6" fill="none" stroke="#b0a888" stroke-width="1.3" opacity=".36"/></g>
+  <g id="pc-grove"><use href="#pc-pine" transform="translate(0 4) scale(.67)"/><use href="#pc-pine" transform="translate(24 0) scale(1 1.15)"/><use href="#pc-pine" transform="translate(55 4) scale(.8)"/><use href="#pc-pine" transform="translate(78 -8) scale(.9 1.25)"/><use href="#pc-pine" transform="translate(100 0) scale(.64 .72)"/><use href="#pc-pine" transform="translate(124 1) scale(.8 .95)"/></g>
+  <g id="pc-lancet"><path d="M-6 0v-21q0-6 6-12 6 6 6 12V0Z" fill="#414955" stroke="#756651" stroke-width="2"/><path d="M-3-3v-17l3-8 3 8v17Z" fill="#f4d6a0"/><path d="M0-28v26M-5-16h10" stroke="#645b52" stroke-width="1.5"/><path d="M-9 1H9" stroke="#ecdbb9" stroke-width="2"/></g>
+  <g id="pc-tower">
+    <path d="M-35 0v-175h70V0Z" fill="url(#pc-stone)" stroke="#505059" stroke-width="2.5"/>
+    <path d="M-35 0v-175h70V0Z" fill="url(#pc-masonry)" opacity=".76"/>
+    <path d="M9 0v-174h26V0" fill="url(#pc-engrave)"/>
+    <path d="M-35-124h70m-70 4h70m-70-48h70m-70 3h70" fill="none" stroke="#514f4d" stroke-width="2.4"/>
+    <path d="M-32-165v40m60-40v40m-48-41v43m37-43v43" stroke="#f6e0ba" stroke-width="2"/>
+    <use href="#pc-lancet" transform="translate(-10 -130) scale(.8)"/><use href="#pc-lancet" transform="translate(9 -130) scale(.8)"/>
+    <use href="#pc-lancet" transform="translate(-5 -65) scale(.83 1.25)"/><use href="#pc-lancet" transform="translate(21 -70) scale(.56 .95)"/>
+    <path d="M-39-171l-5-12 9 2v-8h9v9h9v-10h10v10H5v-10h10v10h11v-10h10v9l8-2-5 12Z" fill="#beab8e" stroke="#4f5051" stroke-width="2.2"/>
+    <path d="M-40-177H40M-37-170h74" stroke="#f5deb2" stroke-width="2"/>
+    <path d="M0-317Q-14-213-43-183L0-188 43-183Q16-211 0-317Z" fill="url(#pc-spire)" stroke="#2e3d4a" stroke-width="2.4"/>
+    <path d="M0-317Q-14-213-43-183L0-188 43-183Q16-211 0-317Z" fill="url(#pc-roof-lines)"/>
+    <path d="M0-301q-7 89-23 114m23-114q5 86 20 114M0-311v121" fill="none" stroke="#a8a297" stroke-width="1.4"/>
+    <path d="M0-337v28m-5 1H5" stroke="#354150" stroke-width="2.8"/><circle cy="-316" r="4" fill="#b5a27b" stroke="#49505a" stroke-width="1.8"/>
+  </g>
+  <g id="pc-leaflet">
+    <path d="M0 0Q-12-14-9-23l2 2-1-7 4 1 1-7 2 1 6-10 4 15 2-2v8l2-2-2 10 2-2Q10-4 0 0Z" fill="url(#pc-leaf)" stroke="#2f423b" stroke-width="1.5"/>
+    <path d="M0 1 5-39M1-6l-7-10m8 2-7-9m8 1-4-7M1-8l9-9m-8 1 7-9m-6 2 4-6" stroke="#c3b487" opacity=".65" stroke-width="1.1" fill="none"/>
+  </g>
+  <g id="pc-sprig">
+    <path d="M0 2Q0-34 13-79" stroke="#455441" fill="none" stroke-width="3"/>
+    <use href="#pc-leaflet" transform="translate(1 -9) rotate(-68) scale(1.15)"/><use href="#pc-leaflet" transform="translate(1 -15) rotate(62) scale(1.16)"/>
+    <use href="#pc-leaflet" transform="translate(5 -36) rotate(-48)"/><use href="#pc-leaflet" transform="translate(6 -39) rotate(43)"/>
+    <use href="#pc-leaflet" transform="translate(11 -62) rotate(8) scale(.84)"/>
+  </g>
+  <g id="pc-rose" stroke-linejoin="round">
+    <path d="M-16-21q0-10 12-9 10-5 16 2 15-3 17 12 11 4 7 17 4 13-9 18-2 14-17 14-9 6-21-1-13 2-17-11-14-4-10-17-6-16 8-20 2-11 14-5Z" fill="url(#pc-petal)" stroke="#804f4c" stroke-width="1.8"/>
+    <path d="M-34-10q-6 15 9 23-2-13 9-16-12-4-11-14m45-7Q33-15 20-7q12 1 13 10m-60 20q-1-12 13-12 6 16 21 19-21 7-34-7Z" fill="#edbdab" stroke="#995959" stroke-width="1.4"/>
+    <path d="M6 30Q15 15 5 13q18 1 23-9 4 13-9 20-6 5-13 6M-20-12q-2-14 14-13 13-4 21 6-15-6-22 5Z" fill="#d39187" stroke="#975855" stroke-width="1.4"/>
+    <path d="M-22 8q-3-14 9-19 6-13 19-8 16-1 17 11 6 11-6 19-4 11-19 9Q-19 19-22 8Z" fill="#ba696b" stroke="#91484f" stroke-width="1.6"/>
+    <path d="M-23-5Q-8-4-7 5 5 17 18 9 7 23-5 17-24 14-23-5ZM-10-13Q-1-28 18-14q9 6 2 15Q16-12 2-7Zm-7 2Q-23 1-9 5l4-13Z" fill="#f2bdad" stroke="#9b5555" stroke-width="1.4"/>
+    <path d="M-6 3Q-11-11 0-11q12-2 15 6Q21 7 6 9L-6 3Z" fill="#91464f"/>
+    <path d="M-5-8q1 14 14 10Q4 9-2 5q-10-4-3-13m6 0q14-5 12 9Q11-6 1-5Z" fill="#eaa799"/><path d="M1-1q1-4 5-1" stroke="#e4a18b" fill="none" stroke-width="2"/>
+    <path d="M-29 16q4 5 9 6m-3 2 6 3M-17-20l-2 5m35 39 5-5m6-31-2 5M-31-8l2 6" fill="none" stroke="#934f50" stroke-width="1"/>
+  </g>
+  <g id="pc-rosebud"><path d="M0 8q-19-20-10-30 5-9 13-5 15-1 10 16L8 3Z" fill="url(#pc-petal)" stroke="#8c4e4f" stroke-width="2"/><path d="M-10-17q10 0 13 18 0-14 9-22" stroke="#925254" stroke-width="2" fill="none"/><path d="M0 18q1-10-12-26L0 1l13-14L6 3 3 17Z" fill="#445942"/></g>
+  <g id="pc-ramble">
+    <path d="M-3 14Q18-35 3-65T35-130Q71-174 56-210T94-297M3-66q-1-39-32-62m65-6q50 14 69-37M53-209q-33-40-7-76" fill="none" stroke="#293d37" stroke-width="6"/>
+    <path d="M1 8Q21-34 5-67T36-128Q73-175 58-210T95-297" fill="none" stroke="#a39765" stroke-width="2"/>
+    <use href="#pc-sprig" transform="translate(1 -8) rotate(-37)"/><use href="#pc-sprig" transform="translate(8 -22) rotate(50) scale(1.15)"/>
+    <use href="#pc-sprig" transform="translate(7 -77) rotate(-39) scale(.93)"/><use href="#pc-sprig" transform="translate(26 -110) rotate(67) scale(.87)"/>
+    <use href="#pc-sprig" transform="translate(44 -142) rotate(-33)"/><use href="#pc-sprig" transform="translate(61 -171) rotate(36) scale(.93)"/>
+    <use href="#pc-sprig" transform="translate(56 -213) rotate(-19) scale(.7)"/><use href="#pc-sprig" transform="translate(67 -259) rotate(35) scale(.75)"/>
+    <use href="#pc-rosebud" transform="translate(96 -298) rotate(22) scale(.9)"/><use href="#pc-rosebud" transform="translate(-31 -136) rotate(-35) scale(.83)"/>
+    <use href="#pc-rose" transform="translate(45 -205) rotate(-32) scale(.76)"/><use href="#pc-rose" transform="translate(94 -158) rotate(28) scale(.56)"/>
+    <use href="#pc-rose" transform="translate(13 -92) rotate(21) scale(.96)"/><use href="#pc-rose" transform="translate(45 -54) rotate(-26) scale(.7)"/><use href="#pc-rose" transform="translate(-11 -24) rotate(-12) scale(.82)"/>
+  </g>
+  <g id="pc-castle-scene">
+    <rect width="960" height="624" fill="url(#pc-sky)"/>
+    <circle cx="324" cy="191" r="279" fill="url(#pc-aureole)"/>
+    <g id="pc-constellation"/>
+    <circle cx="324" cy="192" r="134" fill="url(#pc-moon)" stroke="#f6e8c9" stroke-width="3"/>
+    <path d="M235 141q13-31 43-38l-12 15 18 6-11 4-24 2 11 4-1 12-24 9-5-8Zm110-70 20 16 24 2 22 26-19 2-12 17-13-14-19 7-13-27 18-7Zm-5 158 15-21 29 12 6 17 34 3-13 16-34-5-20 19-23-11Z" fill="#b9ab91" opacity=".13"/>
+    <g color="#ede3ce" opacity=".41"><use href="#pc-cloud" transform="translate(-111 128) scale(.94 .62)"/><use href="#pc-cloud" transform="translate(733 89) scale(.82 .45)"/><use href="#pc-cloud" transform="translate(29 249) scale(1.02 .42)"/></g>
+    <g color="#f3ead6" opacity=".52"><use href="#pc-cloud" transform="translate(-118 210) scale(1.12 .85)"/><use href="#pc-cloud" transform="translate(684 188) scale(1.18 .57)"/><use href="#pc-cloud" transform="translate(355 138) scale(.61 .35)"/></g>
+    <g fill="none" stroke="#f1e8ce" opacity=".6" stroke-width="1.5"><path d="M1 181h223m-118-4h65M13 264h282m-122 5h182M719 223h190m-49-96h100M445 151h83M84 83h93M0 95h62"/></g>
+    <use href="#pc-bird" transform="translate(161 185) scale(.54) rotate(9)"/><use href="#pc-bird" transform="translate(210 163) scale(.34) rotate(-9)"/><use href="#pc-bird" transform="translate(126 215) scale(.29) rotate(8)"/>
+    <path d="M0 274 52 303 109 287 135 294 185 266 196 269 238 242 257 249 276 274 325 305 360 298 429 257 483 278 524 268 622 316 704 292 791 254 832 267 889 223 938 247 960 236V465H0Z" fill="#89969c"/>
+    <path d="M129 314 238 242l-17 26 15-5-32 28-16-4-20 16Zm112-66 30 28 19 11-28-7-9-16-16 11Zm580 35 68-60-12 24-17 7-16 21Zm69-55 37 18-18 4Z" fill="#e0dac9" opacity=".76"/>
+    <path d="M0 310 83 331 139 310 175 327 201 321 234 339 271 332 361 355 417 326 474 318 588 343 691 311 831 335 960 262V483H0Z" fill="#6f8389"/>
+    <path d="M0 306 95 343 191 354 244 376 334 391 442 366 538 390 676 346 818 365 960 301V473H0Z" fill="#546e76"/>
+    <path d="M0 386q124-13 201 9t192 3q99-12 216 3v223H0Z" fill="url(#pc-lake)"/>
+    <path d="M0 391q124-13 201 9t192 3q99-12 216 3v223H0Z" fill="url(#pc-waterlines)"/>
+    <path d="M204 402h135l-26 4H179zm8 16h147l-16 3H209zm-14 14h108l-20 3h-99zm37 6h141l-19 2H233zm-50 21h99l-15 3h-94zm12 8h167l-53 3H192zm18 20h134l-51 5h-91zm28 24h85l-21 3h-71z" fill="#fff0c9" opacity=".7"/>
+    <g color="#3e5960"><use href="#pc-grove" transform="translate(-23 399) scale(1.1 .86)"/><use href="#pc-grove" transform="translate(92 405) scale(.7 .49)"/><use href="#pc-grove" transform="translate(165 406) scale(.5 .28)"/><use href="#pc-grove" transform="translate(325 408) scale(.65 .49)"/><use href="#pc-grove" transform="translate(766 379) scale(1.25 1.23)"/></g>
+    <path d="M348 443 381 401 407 381 465 364 545 363 603 338 754 348 801 376 887 357 960 338V624H248l54-65 57-32 48-39Z" fill="#505a52"/>
+    <path d="M319 556 434 405 495 375 462 431 483 428 432 463 423 494 391 526Zm295-152 51-36 87 8 62 45-95-7-16-22Z" fill="#877e6d"/>
+    <path d="M278 603 456 374 506 381 401 537Zm396-242 110 39 73 44-124 20Z" fill="url(#pc-engrave)"/>
+    <g stroke-linejoin="round">
+      <use href="#pc-tower" transform="translate(493 357) scale(.66 .79)"/>
+      <use href="#pc-tower" transform="translate(649 363) scale(.76 .83)"/>
+      <path d="M526 289V176l48-57 50 57v113Z" fill="#867e72" stroke="#414759" stroke-width="3"/>
+      <path d="M533 168h88v83h-88Z" fill="url(#pc-masonry)"/>
+      <use href="#pc-tower" transform="translate(565 366) scale(1.05 1.025)"/>
+      <path d="M565 22v26" stroke="#504937" stroke-width="2.5"/><path d="M566 23q18-5 26 2t31 0q-7 11-23 9l-9 7q-13-10-25-4Z" fill="#8f4c4c" stroke="#633739" stroke-width="1.5"/>
+      <path d="M467 377V263l42-35h117l64 37v114Z" fill="#cfb896" stroke="#504d48" stroke-width="3"/>
+      <path d="M597 267h93v108h-93Z" fill="#948979"/><path d="M467 267h223v108H467Z" fill="url(#pc-masonry)"/>
+      <path d="M459 267l42-57h129l65 57Z" fill="url(#pc-spire)" stroke="#3c4147" stroke-width="3"/>
+      <path d="M459 267l42-57h129l65 57Z" fill="url(#pc-roof-lines)"/><path d="M497 265l35-55m70 55-12-55m53 55-37-55M462 267h232" stroke="#aea692" stroke-width="2"/>
+      <path d="M514 363V256l43-53 43 53v107Z" fill="#d9c6a3" stroke="#665a4a" stroke-width="2"/><path d="M514 363V256l43-53 43 53v107Z" fill="url(#pc-masonry)"/>
+      <path d="M508 259l49-62 50 62" stroke="#394856" fill="none" stroke-width="7"/><path d="M511 262l46-58 44 56" stroke="#d8c6a3" fill="none" stroke-width="2"/>
+      <circle cx="557" cy="255" r="16" fill="#736555" stroke="#a8916d" stroke-width="4"/><circle cx="557" cy="255" r="12" fill="#dbc99f"/><path d="M557 241v28m-14-14h28m-24-10 20 20m0-20-20 20" stroke="#72624d" stroke-width="2"/><circle cx="557" cy="255" r="5" fill="#645746"/>
+      <use href="#pc-lancet" transform="translate(537 315) scale(1.05)"/><use href="#pc-lancet" transform="translate(557 315) scale(1.05)"/><use href="#pc-lancet" transform="translate(577 315) scale(1.05)"/>
+      <use href="#pc-tower" transform="translate(437 393) scale(.71 .71)"/><use href="#pc-tower" transform="translate(705 390) scale(.85 .76)"/>
+      <use href="#pc-tower" transform="translate(619 378) scale(.53 .63)"/><use href="#pc-tower" transform="translate(483 401) scale(.53 .58)"/>
+      <path d="M389 434v-83h14v-12h12v12h18v-12h13v12h17v-12h14v12h20v-12h12v12h16v-12h12v12h20v-12h12v12h19v-12h13v12h18v-12h13v12h16v-12h14v12h21v-12h14v12h18v-12h14v12h16v83Z" fill="#bcaa8b" stroke="#635b4c" stroke-width="2"/>
+      <path d="M389 364h356v69H389Z" fill="url(#pc-masonry)"/><path d="M389 358h356m-355 6h355" stroke="#705e4f" stroke-width="3"/>
+      <path d="M500 434v-66l40-45 40 45v66Z" fill="#d5c19e" stroke="#6c5f4f" stroke-width="3"/><path d="M510 434v-62l30-38 30 38v62Z" fill="url(#pc-masonry)"/>
+      <path d="M521 434v-34q0-21 19-31 19 10 19 31v34Z" fill="#3e403f" stroke="#998568" stroke-width="6"/>
+      <path d="M331 466q110-10 214-39l-1-13q-90 24-218 33Z" fill="#b4a284" stroke="#635f55" stroke-width="2"/>
+      <path d="M336 459q113-9 204-36" stroke="#796c57" stroke-width="3" fill="none"/>
+    </g>
+    <g color="#2f4946"><use href="#pc-grove" transform="translate(329 436) scale(.52 .68)"/><use href="#pc-grove" transform="translate(744 426) scale(1.28 1.12)"/><use href="#pc-pine" transform="translate(794 404) scale(1.1 1.45)"/><use href="#pc-grove" transform="translate(884 401) scale(1.2 1.72)"/></g>
+    <use href="#pc-ramble" transform="translate(414 446) rotate(-5) scale(.53)"/><use href="#pc-ramble" transform="translate(653 442) rotate(-17) scale(.68)"/><use href="#pc-ramble" transform="translate(747 438) rotate(9) scale(-.51 .48)"/>
+    <path d="M0 417q111 7 169 91t197 59q93-3 172-55 118-96 217-83 105-69 205-77v272H0Z" fill="#314840"/>
+    <path d="M0 496 87 513 168 582 291 600 414 570 486 574 618 479 719 462 873 406 960 391V624H0Z" fill="url(#pc-engrave)"/>
+    <use href="#pc-ramble" transform="translate(-6 572) rotate(1) scale(1.02)"/><use href="#pc-ramble" transform="translate(80 635) rotate(41) scale(.79)"/>
+    <use href="#pc-ramble" transform="translate(256 655) rotate(82) scale(.79)"/><use href="#pc-ramble" transform="translate(945 526) rotate(5) scale(-1.04 1.04)"/>
+    <use href="#pc-ramble" transform="translate(872 634) rotate(-25) scale(-1.03 1.03)"/><use href="#pc-ramble" transform="translate(650 660) rotate(-63) scale(-.9 .9)"/>
+    <use href="#pc-sprig" transform="translate(11 350) rotate(15) scale(1.2)"/><use href="#pc-rose" transform="translate(27 333) rotate(18) scale(.91)"/>
+    <use href="#pc-rose" transform="translate(72 395) rotate(-21) scale(1.17)"/><use href="#pc-rose" transform="translate(122 433) rotate(16) scale(.73)"/>
+    <use href="#pc-rose" transform="translate(926 322) rotate(19) scale(1.05)"/><use href="#pc-rose" transform="translate(818 407) rotate(-21) scale(.95)"/>
+    <use href="#pc-rose" transform="translate(54 592) rotate(-14) scale(1.49)"/><use href="#pc-rose" transform="translate(169 597) rotate(22) scale(1.01)"/>
+    <use href="#pc-rose" transform="translate(789 592) rotate(4) scale(1.28)"/><use href="#pc-rose" transform="translate(927 571) rotate(30) scale(1.4)"/>
+  </g>
+  <linearGradient id="pc-country-sky" x2="0" y2="1"><stop stop-color="#9eabb0"/><stop offset=".45" stop-color="#e8ccaa"/><stop offset=".72" stop-color="#f4daa7"/><stop offset="1" stop-color="#c69467"/></linearGradient>
+  <linearGradient id="pc-pasture" x2=".17" y2="1"><stop stop-color="#b6a35e"/><stop offset="1" stop-color="#72663a"/></linearGradient>
+  <g id="pc-cypress"><path d="M-3 0v-21Q-33-39-3-169l5-12Q27-49 12-29L3-20V0Z" fill="#414e3d" stroke="#3f4530" stroke-width="2"/><path d="M-6-30q-14-11 5-133L0-50Z" fill="#78805a"/><path d="M0-13v-105m-2 48-8-11m9 19 7-11" stroke="#393f32" stroke-width="2"/></g>
+  <g id="pc-villa"><path d="M0 0V-80l48-32h107l45 32V0Z" fill="#dcb98a" stroke="#705647" stroke-width="3"/><path d="M0 0h81v-80l-40-31-41 31Z" fill="#f4ddb1"/><path d="M-8-77l49-41h116l52 41H78l-37-31Z" fill="#945842" stroke="#6e4d3a" stroke-width="3"/><path d="M58-113h95l42 32H93Z" fill="url(#pc-roof-lines)"/><path d="M8 0h65v-77H8Z" fill="url(#pc-masonry)" opacity=".4"/><path d="M30 0v-31q10-12 20 0V0ZM14-64h14v16H14ZM53-64h14v16H53ZM101-62h14v19h-14ZM136-62h14v19h-14ZM169-62h14v19h-14ZM101-27h14v19h-14ZM136-27h14v19h-14ZM169-27h14v19h-14Z" fill="#4e5144"/></g>
+  <g id="pc-country-scene">
+    <rect width="960" height="624" fill="url(#pc-country-sky)"/><circle cx="268" cy="207" r="180" fill="url(#pc-aureole)"/><circle cx="268" cy="207" r="83" fill="#fff1c7"/>
+    <g color="#fff3d8" opacity=".68"><use href="#pc-cloud" transform="translate(-43 98) scale(1.06 .9)"/><use href="#pc-cloud" transform="translate(412 164) scale(1 .64)"/><use href="#pc-cloud" transform="translate(660 76) scale(1.2 .6)"/></g>
+    <use href="#pc-bird" transform="translate(369 99) rotate(-14) scale(.67)"/><use href="#pc-bird" transform="translate(423 74) scale(.43)"/><use href="#pc-bird" transform="translate(454 121) scale(.35)"/>
+    <path d="M0 277 120 215 169 220 288 283 387 241 426 251 485 217 542 246 653 211 714 213 766 189 863 212 960 166V433H0Z" fill="#988a75"/>
+    <path d="M0 256q145 3 260 55 177-85 316-32 165-61 384-38v192H0Z" fill="#787d60"/>
+    <path d="M0 319q248-75 499 18 168-88 461-51v338H0Z" fill="#c4ad71"/>
+    <path d="M0 347q217-30 461 11t499-56v322H0Z" fill="url(#pc-pasture)"/>
+    <use href="#pc-cypress" transform="translate(478 329) scale(.92)"/><use href="#pc-cypress" transform="translate(515 327) scale(.69)"/><use href="#pc-cypress" transform="translate(771 328) scale(1.2)"/><use href="#pc-cypress" transform="translate(815 342) scale(.9)"/>
+    <use href="#pc-villa" transform="translate(646 329) scale(.67)"/><use href="#pc-villa" transform="translate(515 342) scale(.93)"/>
+    <path d="M0 397q412-81 624-54 141-23 336-1v42q-182-45-437-22T0 429Z" fill="#69724b"/>
+    <path d="M0 467q396-102 960-96v253H0Z" fill="#c79852"/><path d="M0 505q422-98 960-116v235H0Z" fill="url(#pc-engrave)"/>
+    <path d="M623 341q118 19-31 42-175 28-81 58 115 28-20 61T359 624H138q44-83 239-127t94-58q-109-30 99-60 142-20 40-38Z" fill="#e3bf88"/>
+    <path d="M0 442q231-36 442-51L0 489Zm960-35q-331 38-362 97 132-49 362-55Z" fill="#897744"/>
+    <use href="#pc-cypress" transform="translate(94 443) scale(1.8)"/><use href="#pc-cypress" transform="translate(166 425) scale(1.27)"/><use href="#pc-cypress" transform="translate(251 400) scale(.73)"/>
+    <path d="M0 440q189 30 290 169 138-92 332-102 149-26 338-79v196H0Z" fill="#65613b"/><g id="pc-wildflowers"/>
+  </g>
+  <linearGradient id="pc-coast-sky" x2=".1" y2="1"><stop stop-color="#718e99"/><stop offset=".54" stop-color="#d1d5c6"/><stop offset="1" stop-color="#f4d3ae"/></linearGradient>
+  <linearGradient id="pc-sea" x2="0" y2="1"><stop stop-color="#7b9a98"/><stop offset=".4" stop-color="#476e74"/><stop offset="1" stop-color="#213f50"/></linearGradient>
+  <g id="pc-coast-scene">
+    <rect width="960" height="624" fill="url(#pc-coast-sky)"/>
+    <circle cx="671" cy="224" r="103" fill="#f5e5be" opacity=".92"/>
+    <g color="#f7edd5" opacity=".78"><use href="#pc-cloud" transform="translate(-112 82) scale(1.36 1.4)"/><use href="#pc-cloud" transform="translate(443 182) scale(1.58 .82)"/><use href="#pc-cloud" transform="translate(746 88) scale(.95 .77)"/><use href="#pc-cloud" transform="translate(10 245) scale(1.3 .79)"/></g>
+    <path d="M0 324 70 291 134 302 206 276 289 320 416 345 504 341 629 360 741 339 835 319 905 308 960 316V404H0Z" fill="#93a39c"/>
+    <path d="M590 366 685 345 720 354 879 337 960 298v94H590Z" fill="#657f83"/>
+    <path d="M0 361h960v263H0Z" fill="url(#pc-sea)"/><path d="M0 361h960v263H0Z" fill="url(#pc-waterlines)"/>
+    <path d="M541 381h241l-17 3H546Zm62 17h215l-69 4H582Zm-51 15h208l-17 5H532Zm20 26h241l-143 6zm13 39 152-6-29 8H552Zm12 30 229-10-107 12Z" fill="#fae4b7" opacity=".74"/>
+    <use href="#pc-bird" transform="translate(467 133) scale(.96) rotate(14)"/><use href="#pc-bird" transform="translate(545 93) scale(.6) rotate(-12)"/><use href="#pc-bird" transform="translate(590 159) scale(.43) rotate(19)"/>
+    <path d="M0 362 146 309 187 287 310 303 382 363 477 392 512 454 616 506 650 554 738 580 749 624H0Z" fill="#504e44"/>
+    <path d="M0 351 128 314 194 273 296 306 338 339 414 371 468 391 356 376 272 356 145 396 0 477Z" fill="#79805d"/>
+    <path d="M305 356 413 385 449 440 487 453 507 507 563 525 624 563 486 533 354 421 291 411ZM92 397 243 372 188 435 141 511 0 550Z" fill="#9a8467"/>
+    <path d="M151 374 192 458 303 350 366 371 434 492 573 529 610 581 304 554 102 467Z" fill="url(#pc-engrave)"/>
+    <use href="#pc-villa" transform="translate(96 330) scale(.67)"/>
+    <path d="M223 313 243 139H293L314 313Z" fill="#f5e4c2" stroke="#4b5050" stroke-width="3"/>
+    <path d="M243 139h50l21 174h-24l-13-174Z" fill="#958b7c"/><path d="M235 209l4-33h59l4 33Zm-8 71 4-32h75l4 32Z" fill="#9a4f42"/>
+    <path d="M224 144h87v-12h-87ZM236 123V93l32-25 32 25v30Z" fill="#3e4a4b" stroke="#354345" stroke-width="3"/><path d="M243 100h50v25h-50Z" fill="#ffe4a2"/><path d="M254 99v26m25-26v26m-10-26v26m-49-12h94m-90 0v22m12-22v22m72-22v22m-10-22v22m-30-68V45" fill="none" stroke="#334348" stroke-width="3.5"/>
+    <path d="M262 227v-12q6-8 12 0v12Zm0-56v-12q6-8 12 0v12Zm-5 145v-24q11-10 22 0v24Z" fill="#374549"/>
+    <path d="M772 451q27 11 70 0l-8 11h-49Z" fill="#503f35"/><path d="M805 448v-69l-31 65Zm8-56 25 53-25-1Z" fill="#f5e8ca"/>
+    <path d="M0 486q114-33 269-5 160 52 197 143H0Z" fill="#374c41"/><use href="#pc-ramble" transform="translate(40 639) rotate(12) scale(.8)"/><use href="#pc-ramble" transform="translate(200 652) rotate(53) scale(.68)"/>
+    <path d="M607 572q122-21 202-7t151-5m-281 43q110-28 203-13t78-6M486 457l79 14 70-5" stroke="#e6e3cf" stroke-width="4" fill="none" opacity=".73"/>
+  </g>
+  <linearGradient id="pc-wax-rim" x2=".45" y2="1"><stop stop-color="#ac5c4c"/><stop offset=".18" stop-color="#9b4038"/><stop offset=".58" stop-color="#702521"/><stop offset="1" stop-color="#4c1719"/></linearGradient>
+  <radialGradient id="pc-wax-core" cx=".35" cy=".23" r=".78"><stop stop-color="#ae5144"/><stop offset=".8" stop-color="#81302b"/><stop offset="1" stop-color="#66201f"/></radialGradient>
+  <g id="pc-wax-seal">
+    <path d="M47 4Q61 0 72 10L84 18Q93 23 93 36L97 50Q97 65 88 74 83 90 63 92 53 100 40 95L25 90Q13 88 11 76 1 67 5 52 1 39 9 26 13 14 28 11 35 3 47 4Z" fill="url(#pc-wax-rim)" stroke="#64211e" stroke-width="1.5"/>
+    <path d="M8 53Q5 23 26 16L44 8Q62 3 77 16M24 84Q12 81 10 66" stroke="#db8770" stroke-width="2.3" fill="none" opacity=".73" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="38" fill="#5d1c1c"/><circle cx="50" cy="51.5" r="36.6" fill="url(#pc-wax-core)" stroke="#bb6352" stroke-width="2.2"/>
+    <circle cx="50" cy="50" r="31" stroke="#5f201e" stroke-width="1.5" fill="none"/><circle cx="50" cy="51.5" r="30" fill="none" stroke="#cc7561" stroke-width="1.2"/>
+    <g id="pc-wax-flower" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" fill="none" stroke-linecap="round">
+      <path d="M39 73Q56 59 52 41M47 64Q63 66 69 52 57 48 48 61M49 57Q49 45 34 44 35 57 49 57M52 44Q37 40 43 27 47 32 53 33 58 25 64 27 66 41 52 44Z"/>
+      <path d="M48 28q9-8 14 1m-7 9q-1-6 7-8M39 71q-7 0-10-6"/>
+    </g>
+    <use href="#pc-wax-flower" color="#591916" transform="translate(0 -1)"/><use href="#pc-wax-flower" color="#d78770" transform="translate(0 1.4)"/>
+  </g>
+  <g id="pc-envelope" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><rect x="2" y="4.5" width="20" height="15" rx="1" fill="#f8efdd"/><path d="m2 5 10 8 10-8M2 19l7-8m13 8-7-8"/></g>
+  <g id="pc-quill" stroke="currentColor" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22Q9 11 20 3M6 17Q4 9 11 5l1 3 1-4q3-2 9-3l-2 8-5 2 3 1q-3 5-12 5ZM10 21h11"/></g>
+  <g id="pc-flip-icon" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V5h16v9M1 14q0 5 11 5t11-5M8 16l4 3-4 3"/></g>
+</defs>
+</svg>
+      <main class="page">
+        <header><div class="heading"><h1>明信片</h1><svg viewBox="0 0 48 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M1 10q5-2 10 0t9 0M3 15q4-2 9 0t8 0M6 20q3-2 7 0t7 0"/><rect x="21" y="6" width="25" height="17" rx="1"/><path d="m21 6 12.5 10L46 6M21 23l9-10m16 10-9-10"/></g></svg></div><time id="pcToday"></time></header>
+        <section class="showcase" aria-label="选中的明信片">
+          <button type="button" class="hero" id="pcHero"><span class="turner" id="pcTurner"></span></button>
+          <div class="meta"><div class="people"><span id="pcSender"></span><svg viewBox="0 0 32 12" aria-hidden="true"><path d="M1 6h29m-6-4 6 4-6 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span id="pcReceiver"></span></div><time id="pcDeparted"></time></div>
+          <button class="route" id="pcRoute" type="button" aria-expanded="false" hidden><span class="rail"><span class="rail-fill"></span><svg class="traveler" viewBox="0 0 24 24" aria-hidden="true"><use href="#pc-envelope"/></svg></span>
+      <span class="waypoints" id="pcWaypoints"></span>
+      <span class="journey-hint" id="pcJourneyHint"><svg viewBox="0 0 20 22" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.3"><path d="M3 2h14M3 20h14M5 2q0 7 5 9-5 2-5 9M15 2q0 7-5 9 5 2 5 9M7 6h6m-6 11h6"/><path d="M8 7h4l-2 2Z" fill="currentColor"/></g></svg><span id="pcEta"></span><svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>
+      <span class="more" id="pcMore"></span></button>
+          <button class="flip-hint" type="button" id="pcFlipHint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pc-flip-icon"/></svg><span id="pcFlipText">轻触翻面</span></button>
+        </section>
+        <div class="archive">
+          <section class="collection"><div class="row-title"><h2>在途</h2><span class="count" id="pcOutCount"></span></div><div class="thumbs" id="pcOutgoing"></div></section>
+          <section class="collection"><div class="row-title"><h2>已到达</h2><span class="count" id="pcInCount"></span></div><div class="thumbs" id="pcReceived"></div></section>
+        </div>
+        <div class="pc-compose" id="pcCompose"><div class="s-section">
       <div class="s-section-title">寄一张明信片给他</div>
       <div class="s-card" style="padding:14px 16px;">
         <div style="display:flex;gap:8px;">
@@ -4260,9 +5445,9 @@
         <button onclick="sendMyPostcard()" style="width:100%;margin-top:10px;padding:12px;border-radius:999px;background:var(--accent);border:none;color:#fff;font-size:13.5px;cursor:pointer;">寄出去</button>
       </div>
     </div>
-    <div class="s-section">
-      <div class="s-section-title">明信片</div>
-      <div id="postcardList"></div>
+    </div>
+        <footer><button class="write stock" id="pcWriteBtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pc-quill"/></svg>写一张</button></footer>
+      </main>
     </div>
   </div>
 </div>
@@ -7593,53 +8778,76 @@ function journalDateLabel(ts){
   if(sameDay(d, y)) return '昨天';
   return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
 }
+// ══ 纸信（2026-12-28 Lumi 点头装入）：信封日记纸质版 + 明信片路程版，接真数据 z_letters / z_journal / z_postcards ══
+function plPad(n){ return String(n).padStart(2,'0'); }
+function plFullDate(ts){ const d=new Date(ts); return d.getFullYear()+'.'+plPad(d.getMonth()+1)+'.'+plPad(d.getDate()); }
+function plShortDate(ts){ const d=new Date(ts); return plPad(d.getMonth()+1)+'.'+plPad(d.getDate()); }
+function plSetToday(id){ const el=document.getElementById(id); if(el) el.textContent=plFullDate(Date.now()); }
+function openPaperSheet(prefix, title, ts, text, art, img, actions){
+  const layer=document.getElementById(prefix+'Layer'); if(!layer) return;
+  document.getElementById(prefix+'PageTitle').textContent=title;
+  document.getElementById(prefix+'PageDate').textContent=plFullDate(ts);
+  const entry=document.getElementById(prefix+'Entry');
+  entry.textContent=text||'';
+  entry.scrollTop=0;
+  const old=entry.parentNode.querySelector('.pl-sheet-img'); if(old) old.remove();
+  if(img){ const im=document.createElement('img'); im.className='pl-sheet-img'; im.src=img; im.style.cssText='width:100%;border-radius:4px;margin-top:14px;display:block;'; entry.after(im); }
+  const artEl=document.getElementById(prefix+'PageArt'), use=document.getElementById(prefix+'ArtUse');
+  if(artEl&&use){ artEl.style.display=art?'':'none'; if(art) use.setAttribute('href','#'+prefix+'-'+art); }
+  const oldAct=layer.querySelector('.pl-actions'); if(oldAct) oldAct.remove();
+  if(actions&&actions.length){
+    const bar=document.createElement('div'); bar.className='pl-actions';
+    actions.forEach(a=>{ const b=document.createElement('button'); b.type='button'; b.textContent=a[0]; b.onclick=()=>a[1](); bar.appendChild(b); });
+    document.getElementById(prefix+'Sheet').appendChild(bar);
+  }
+  layer.setAttribute('aria-hidden','false');
+  requestAnimationFrame(()=>layer.classList.add('show'));
+}
+function closePaperSheet(prefix){
+  const layer=document.getElementById(prefix+'Layer'); if(!layer) return;
+  layer.classList.remove('show'); layer.setAttribute('aria-hidden','true');
+  const env=document.getElementById('plEnvelope'); if(env) setTimeout(()=>env.classList.remove('open'),260);
+}
+function initPaperSheets(){
+  ['pl','jl'].forEach(prefix=>{
+    const close=document.getElementById(prefix+'Close'), shade=document.getElementById(prefix+'Shade');
+    if(close) close.onclick=()=>closePaperSheet(prefix);
+    if(shade) shade.onclick=()=>closePaperSheet(prefix);
+  });
+  const wb=document.getElementById('plWriteBtn');
+  if(wb) wb.onclick=()=>{ const c=document.getElementById('plCompose'); if(c){ c.classList.toggle('open'); if(c.classList.contains('open')) c.scrollIntoView({behavior:'smooth',block:'center'}); } };
+  const pb=document.getElementById('pcWriteBtn');
+  if(pb) pb.onclick=()=>{ const c=document.getElementById('pcCompose'); if(c){ c.classList.toggle('open'); if(c.classList.contains('open')) c.scrollIntoView({behavior:'smooth',block:'center'}); } };
+}
+
 function renderJournal(){
+  plSetToday('jlToday');
   const wrap = document.getElementById('journalList');
   if(!wrap) return;
   const list = loadJournal().slice().sort((a,b)=>b.ts-a.ts);
+  const count=document.getElementById('jlCount'); if(count) count.textContent=String(list.length).padStart(2,'0');
   wrap.innerHTML = '';
   if(!list.length){
-    wrap.innerHTML = '<div style="text-align:center;color:var(--text-pale);font-size:13px;padding:24px 0;">还没有日记。哪天 Zephyr 想写了，这里就会有第一篇 ~</div>';
+    wrap.innerHTML = '<div class="pl-empty" style="width:100%;">还没有日记。哪天 Zephyr 想写了，这里就会有第一篇。</div>';
     return;
   }
-  let lastLabel = '';
-  list.forEach(en=>{
-    const label = journalDateLabel(en.ts);
-    if(label !== lastLabel){
-      lastLabel = label;
-      const h = document.createElement('div');
-      h.style.cssText = 'font-size:12px;color:var(--text-pale);margin:16px 2px 8px;';
-      h.textContent = label;
-      wrap.appendChild(h);
-    }
-    const card = document.createElement('div');
-    card.className = 's-card';
-    card.style.cssText = 'padding:14px 16px;margin-bottom:10px;';
-    const txt = document.createElement('div');
-    txt.style.cssText = 'font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word;';
-    txt.textContent = en.text;
-    const foot = document.createElement('div');
-    foot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:10px;';
-    const d = new Date(en.ts);
-    const time = document.createElement('span');
-    time.style.cssText = 'font-size:11px;color:var(--text-pale);';
-    time.textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-    const del = document.createElement('button');
-    del.textContent = '删除';
-    del.style.cssText = 'background:none;border:none;color:#e0657a;font-size:12px;cursor:pointer;padding:2px 4px;';
-    del.onclick = ()=>{ storeJournal(loadJournal().filter(x=>x.id!==en.id)); renderJournal(); showToast('已删除这篇日记'); };
-    foot.appendChild(time); foot.appendChild(del);
-    card.appendChild(txt);
-    if(en.img){
-      const im = document.createElement('img');
-      im.src = en.img;
-      im.style.cssText = 'width:100%;border-radius:12px;margin-top:10px;display:block;';
-      card.appendChild(im);
-    }
-    card.appendChild(foot);
+  const arts=['flowerArt','skyArt','sprigArt'];
+  const stocks=['#fdf9f1','#faf6ed','#fbf9f0'];
+  list.forEach((en,index)=>{
+    const card=document.createElement('button');
+    card.type='button'; card.className='note';
+    card.style.setProperty('--stock',stocks[index%3]);
+    card.setAttribute('aria-label','日记 '+plFullDate(en.ts));
+    const detail = index%3===1 ? '<svg class="clip" viewBox="0 0 20 43" aria-hidden="true"><use href="#jl-clip"/></svg>' : '<span class="tape paper"></span>';
+    card.innerHTML = detail+'<span class="note-content paper"><time class="note-date">'+plShortDate(en.ts)+'</time>'
+      +'<svg class="art" viewBox="0 0 110 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#jl-'+arts[index%3]+'"/></svg></span>';
+    card.onclick=()=>openPaperSheet('jl','日记',en.ts,en.text,arts[index%3],en.img||null,[
+      ['删除这篇',()=>{ storeJournal(loadJournal().filter(x=>x.id!==en.id)); closePaperSheet('jl'); renderJournal(); showToast('已删除这篇日记'); }]
+    ]);
     wrap.appendChild(card);
   });
 }
+
 let journalWriting = false;
 async function writeJournal(){
   if(journalWriting) return;
@@ -7841,81 +9049,64 @@ function letterDateStr(ts){
   const d = new Date(ts);
   return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
+function openPaperLetter(l, fromHero){
+  if(l.from==='zephyr' && !l.read){
+    const all=loadLetters(); const t=all.find(x=>x.id===l.id);
+    if(t){ t.read=true; storeLetters(all); }
+    updateLettersBadge();
+  }
+  const show=()=>openPaperSheet('pl', l.title||'信件', l.ts, l.body, null, null, [
+    ...(l.draft?[['继续写',()=>{ closePaperSheet('pl'); const c=document.getElementById('plCompose'); if(c)c.classList.add('open'); editDraft(l.id); }]]:[]),
+    ['删除这封',()=>{ storeLetters(loadLetters().filter(x=>x.id!==l.id)); closePaperSheet('pl'); renderLetters(); showToast('已删除这封信'); }]
+  ]);
+  if(fromHero){
+    const env=document.getElementById('plEnvelope');
+    if(env && !env.classList.contains('open')){ env.classList.add('open'); setTimeout(show,950); return; }
+  }
+  show();
+}
 function renderLetters(){
   updateLettersBadge();
+  plSetToday('plToday');
+  const pd=document.getElementById('pl-postdate'); if(pd) pd.textContent=plFullDate(Date.now()).slice(2);
   const wrap = document.getElementById('letterList');
   if(!wrap) return;
   const list = loadLetters();
-  wrap.innerHTML = '';
-  const groups = [
-    ['收件箱 · Zephyr 写给你的', list.filter(l=>l.from==='zephyr' && !l.draft)],
-    ['我写的', list.filter(l=>l.from==='lumi' && !l.draft)],
+  const heroLetter = list.filter(l=>l.from==='zephyr'&&!l.draft&&!l.read).sort((a,b)=>b.ts-a.ts)[0]
+    || list.filter(l=>!l.draft).sort((a,b)=>b.ts-a.ts)[0] || null;
+  const env=document.getElementById('plEnvelope'), hint=document.getElementById('plHint');
+  if(env) env.onclick=()=>{ if(heroLetter) openPaperLetter(heroLetter,true); else showToast('还没有信，写一封给他吧'); };
+  if(hint){
+    hint.onclick=()=>{ if(heroLetter) openPaperLetter(heroLetter,true); };
+    const t=hint.querySelector('span'); if(t) t.textContent=heroLetter?(heroLetter.from==='zephyr'&&!heroLetter.read?'他来信了 · 轻触拆信':'轻触拆信'):'还没有信';
+  }
+  wrap.innerHTML='';
+  const groups=[
+    ['收件箱 · Zephyr 写给你的', list.filter(l=>l.from==='zephyr'&&!l.draft)],
+    ['我写的', list.filter(l=>l.from==='lumi'&&!l.draft)],
     ['草稿箱', list.filter(l=>l.draft)],
   ];
-  let any = false;
-  groups.forEach(([label, items])=>{
+  let any=false;
+  groups.forEach(([label,items])=>{
     if(!items.length) return;
-    any = true;
-    const head = document.createElement('div');
-    head.style.cssText = 'font-size:12px;color:var(--text-pale);margin:16px 2px 8px;';
-    head.textContent = label + ' · ' + items.length;
+    any=true;
+    const head=document.createElement('div'); head.className='pl-group';
+    head.textContent=label+' · '+items.length;
     wrap.appendChild(head);
     items.slice().sort((a,b)=>b.ts-a.ts).forEach(l=>{
-      const card = document.createElement('div');
-      card.className = 's-card';
-      card.style.cssText = 'padding:13px 16px;margin-bottom:10px;cursor:pointer;';
-      const top = document.createElement('div');
-      top.style.cssText = 'display:flex;align-items:center;gap:8px;';
-      if(l.from==='zephyr' && !l.read && !l.draft){
-        const dot = document.createElement('span');
-        dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;';
-        top.appendChild(dot);
-      }
-      const title = document.createElement('div');
-      title.style.cssText = 'flex:1;font-size:14px;color:var(--text);' + (!l.read && l.from==='zephyr' ? 'font-weight:700;' : '');
-      title.textContent = l.title || '（无标题）';
-      const date = document.createElement('span');
-      date.style.cssText = 'font-size:11px;color:var(--text-pale);flex-shrink:0;';
-      date.textContent = letterDateStr(l.ts);
-      top.appendChild(title); top.appendChild(date);
-      card.appendChild(top);
-      if(openLetters.has(l.id)){
-        const body = document.createElement('div');
-        body.style.cssText = 'font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word;margin-top:10px;';
-        body.textContent = l.body;
-        card.appendChild(body);
-        const foot = document.createElement('div');
-        foot.style.cssText = 'display:flex;gap:8px;margin-top:12px;';
-        const mkBtn = (label2, fn, danger)=>{
-          const b = document.createElement('button');
-          b.textContent = label2;
-          b.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-radius:8px;color:' + (danger ? '#e0657a' : 'var(--text)') + ';font-size:12px;cursor:pointer;padding:5px 10px;';
-          b.onclick = (e)=>{ e.stopPropagation(); fn(); };
-          return b;
-        };
-        if(l.draft) foot.appendChild(mkBtn('继续写', ()=>editDraft(l.id)));
-        foot.appendChild(mkBtn('删除', ()=>{ openLetters.delete(l.id); storeLetters(loadLetters().filter(x=>x.id!==l.id)); renderLetters(); showToast('已删除这封信'); }, true));
-        card.appendChild(foot);
-      }
-      card.onclick = ()=>{
-        if(openLetters.has(l.id)) openLetters.delete(l.id); else openLetters.add(l.id);
-        if(l.from==='zephyr' && !l.read){
-          const all = loadLetters();
-          const t = all.find(x=>x.id===l.id);
-          if(t){ t.read = true; storeLetters(all); }
-        }
-        renderLetters();
-      };
-      wrap.appendChild(card);
+      const row=document.createElement('button');
+      row.type='button'; row.className='pl-row paper';
+      row.innerHTML=(l.from==='zephyr'&&!l.read&&!l.draft?'<span class="pl-dot"></span>':'')
+        +'<span class="pl-t"></span><span class="pl-d">'+plFullDate(l.ts)+'</span>';
+      row.querySelector('.pl-t').textContent=l.title||'（无标题）';
+      if(l.from==='zephyr'&&!l.read) row.querySelector('.pl-t').style.fontWeight='700';
+      row.onclick=()=>openPaperLetter(l,false);
+      wrap.appendChild(row);
     });
   });
-  if(!any){
-    const empty = document.createElement('div');
-    empty.style.cssText = 'text-align:center;color:var(--text-pale);font-size:13px;padding:24px 0;';
-    empty.textContent = '还没有信。第一封信，想写给谁呢 ~';
-    wrap.appendChild(empty);
-  }
+  if(!any) wrap.innerHTML='<div class="pl-empty">还没有信。第一封信，想写给谁呢。</div>';
 }
+
 function readCompose(){
   return { title: document.getElementById('letterTitle').value.trim(), body: document.getElementById('letterBody').value.trim() };
 }
@@ -22863,34 +24054,116 @@ async function syncPostcards(){
   }catch(e){}
 }
 function postcardArrived(p){ return Date.now() >= (p.arriveTs || 0); }
-function renderPostcards(){
-  const wrap = document.getElementById('postcardList'); if(!wrap) return;
-  const sel = document.getElementById('pcCity');
-  if(sel && !sel.options.length) sel.innerHTML = POSTCARD_CITIES.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
-  const list = loadPostcards().slice().sort((a,b)=>b.sentTs-a.sentTs);
-  if(!list.length){ wrap.innerHTML = '<div style="text-align:center;color:var(--text-pale);font-size:13px;padding:18px 0;line-height:1.8;">还没有明信片。<br>他去旅行时会给你寄，路上要走几天才到；你也可以先给他寄一张。</div>'; return; }
-  wrap.innerHTML = list.map(p => {
-    const city = POSTCARD_CITIES.find(c => c.name === p.city) || POSTCARD_CITIES[0];
-    const home = POSTCARD_CITIES[0];
-    const total = Math.max(1, (p.arriveTs || p.sentTs) - p.sentTs);
-    const prog = Math.min(1, Math.max(0, (Date.now() - p.sentTs) / total));
-    const px = city.x + (home.x - city.x) * prog, py = city.y + (home.y - city.y) * prog;
-    const arrived = postcardArrived(p);
-    const daysLeft = Math.ceil(((p.arriveTs || 0) - Date.now()) / 86400000);
-    return '<div class="s-card" style="padding:14px 16px;margin-bottom:12px;">'
-      + '<div style="position:relative;height:120px;border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface));overflow:hidden;margin-bottom:10px;">'
-      + '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;"><path d="M' + city.x + ' ' + city.y + ' Q ' + ((city.x+home.x)/2) + ' ' + (Math.min(city.y,home.y)-18) + ' ' + home.x + ' ' + home.y + '" fill="none" stroke="var(--accent)" stroke-width="0.7" stroke-dasharray="2 2" opacity="0.65"/></svg>'
-      + '<span style="position:absolute;left:' + city.x + '%;top:' + city.y + '%;transform:translate(-50%,-50%);font-size:11px;color:var(--text-dim);">● ' + escapeHtml(p.city || '') + '</span>'
-      + '<span style="position:absolute;left:' + home.x + '%;top:' + home.y + '%;transform:translate(-50%,-50%);font-size:11px;color:var(--text-dim);">⌂ 家</span>'
-      + (arrived ? '' : '<span style="position:absolute;left:' + px + '%;top:' + py + '%;transform:translate(-50%,-50%);font-size:15px;">✉</span>')
-      + '</div>'
-      + '<div style="font-size:12px;color:var(--text-pale);">' + (p.from === 'zephyr' ? 'Zephyr 从' + escapeHtml(p.city || '远方') + '寄来' : '你寄给 Zephyr · 从' + escapeHtml(p.city || '')) + ' · ' + fmtDay(p.sentTs) + ' 寄出 · ' + fmtDay(p.arriveTs) + ' 到达</div>'
-      + (arrived
-        ? '<div style="font-size:14.5px;line-height:1.85;margin-top:7px;white-space:pre-wrap;">' + escapeHtml(p.text || '') + '</div>'
-        : '<div style="font-size:13px;color:var(--text-dim);margin-top:7px;line-height:1.7;">还在路上，预计还有 ' + daysLeft + ' 天到。到了那天才能打开看全文。</div>')
-      + '</div>';
-  }).join('');
+let pcSelectedId = null;
+let pcFlipped = false;
+const PC_SCENES = ['castle-scene','country-scene','coast-scene'];
+const PC_STATIONS = [['寄出地','松林驿站','青石巷','家门口'],['寄出地','山径驿站','梧桐街','家门口'],['寄出地','白帆驿站','灯塔路','家门口']];
+function pcArtOf(p){
+  const s=String(p.city||'')+String(p.id||'');
+  let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  return h%3;
 }
+function pcFace(p, small){
+  const art=pcArtOf(p), arrived=postcardArrived(p);
+  return '<span class="front stock"><span class="art" aria-hidden="true"><svg viewBox="0 0 960 624" preserveAspectRatio="xMidYMid slice"><use href="#pc-'+PC_SCENES[art]+'"/></svg></span>'
+    + (arrived ? (small?'':pcArrivalMark(p.arriveTs))
+      : '<span class="sleeve stock"><svg class="wax" aria-hidden="true" viewBox="0 0 100 100"><use href="#pc-wax-seal"/></svg>'+(small?'':'<span class="sleeve-text">途中 · 未到</span>')+'</span>')
+    + '</span>';
+}
+function pcArrivalMark(ts){
+  const date=plFullDate(ts);
+  return '<svg viewBox="0 0 162 102" class="arrival-mark" aria-label="到达 '+date+'">'
+    +'<circle class="mark-base" cx="110" cy="51" r="47" fill="none"/>'
+    +'<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="110" cy="51" r="46"/><circle cx="110" cy="51" r="41" stroke-width="1.2"/><path d="M71 38h78M71 63h78M0 33q14-8 29 0t32 0M0 43q14-8 29 0t32 0M0 53q14-8 29 0t32 0M0 63q14-8 29 0t32 0"/></g>'
+    +'<g fill="currentColor" text-anchor="middle"><text x="110" y="32" font-size="18" font-family="serif" letter-spacing="2">到达</text><text x="110" y="56" font-family="Georgia,serif" font-weight="bold" font-size="14">'+date+'</text><path d="m110 68 2.4 5 5.6.8-4 4 .9 5.5-4.9-2.6-5 2.6 1-5.5-4-4 5.5-.8Z"/></g></svg>';
+}
+function pcBack(p){
+  const art=pcArtOf(p);
+  const from=p.from==='zephyr'?'Zephyr':'糯糯', to=p.from==='zephyr'?'糯糯':'Zephyr';
+  const back=document.createElement('span');
+  back.className='back stock';
+  back.innerHTML='<span class="correspondence"><span class="note"></span><span class="signature"><span></span><small>'+plFullDate(p.sentTs)+'</small></span></span>'
+    +'<span class="address"><span class="postage"><svg viewBox="0 0 960 624" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#pc-'+PC_SCENES[art]+'"/></svg></span>'
+    +pcArrivalMark(p.arriveTs)
+    +'<span class="recipient"><span></span> <small>收</small></span><span class="address-line"></span>'
+    +'<span class="zip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>';
+  back.querySelector('.note').textContent=p.text||'';
+  back.querySelector('.signature span').textContent=from;
+  back.querySelector('.recipient span').textContent=to;
+  return back;
+}
+function renderPostcards(){
+  const sel=document.getElementById('pcCity');
+  if(sel && !sel.options.length) sel.innerHTML=POSTCARD_CITIES.map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join('');
+  const today=document.getElementById('pcToday');
+  if(today){ const d=new Date(); today.textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日'; }
+  const list=loadPostcards().slice().sort((a,b)=>b.sentTs-a.sentTs);
+  const hero=document.getElementById('pcHero'), turner=document.getElementById('pcTurner');
+  const route=document.getElementById('pcRoute'), flip=document.getElementById('pcFlipHint');
+  const outBox=document.getElementById('pcOutgoing'), inBox=document.getElementById('pcReceived');
+  if(!hero||!turner||!outBox||!inBox) return;
+  const pending=list.filter(p=>!postcardArrived(p));
+  const arrived=list.filter(p=>postcardArrived(p));
+  document.getElementById('pcOutCount').textContent=String(pending.length).padStart(2,'0');
+  document.getElementById('pcInCount').textContent=String(arrived.length).padStart(2,'0');
+  let sel2=list.find(p=>p.id===pcSelectedId) || pending[0] || arrived[0] || null;
+  if(sel2) pcSelectedId=sel2.id;
+  const mkThumbs=(cards,box,emptyText)=>{
+    box.innerHTML='';
+    if(!cards.length){ box.innerHTML='<p class="empty">'+emptyText+'</p>'; return; }
+    cards.forEach(p=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='thumb';
+      b.setAttribute('aria-pressed',String(sel2&&p.id===sel2.id));
+      b.setAttribute('aria-label',(p.from==='zephyr'?'Zephyr':'你')+'从'+(p.city||'')+'寄出的明信片，'+(postcardArrived(p)?'已到达':'途中未到'));
+      b.innerHTML=pcFace(p,true);
+      b.onclick=()=>{ pcSelectedId=p.id; pcFlipped=false; renderPostcards(); hero.scrollIntoView({behavior:'smooth',block:'center'}); };
+      box.appendChild(b);
+    });
+  };
+  mkThumbs(pending,outBox,'所有明信片都已抵达。');
+  mkThumbs(arrived,inBox,'还没有明信片抵达。');
+  if(!sel2){
+    turner.innerHTML='<span class="front stock"><span class="art" aria-hidden="true"><svg viewBox="0 0 960 624" preserveAspectRatio="xMidYMid slice"><use href="#pc-castle-scene"/></svg></span></span>';
+    document.getElementById('pcSender').textContent='还没有明信片';
+    document.getElementById('pcReceiver').textContent='';
+    document.getElementById('pcDeparted').textContent='';
+    route.hidden=true; flip.hidden=true;
+    hero.onclick=()=>showToast('还没有明信片，写一张给他吧');
+    return;
+  }
+  const isArrived=postcardArrived(sel2);
+  turner.innerHTML=pcFace(sel2,false);
+  if(isArrived) turner.appendChild(pcBack(sel2));
+  hero.classList.toggle('flipped', isArrived&&pcFlipped);
+  document.getElementById('pcSender').textContent=sel2.from==='zephyr'?'Zephyr':'糯糯';
+  document.getElementById('pcReceiver').textContent=sel2.from==='zephyr'?'糯糯':'Zephyr';
+  const sd=new Date(sel2.sentTs);
+  document.getElementById('pcDeparted').textContent=(sd.getMonth()+1)+' 月 '+sd.getDate()+' 日自'+(sel2.city||'远方')+'寄出';
+  flip.hidden=!isArrived;
+  document.getElementById('pcFlipText').textContent=pcFlipped?'轻触翻回正面':'轻触翻面看内容';
+  hero.onclick=()=>{
+    if(isArrived){ pcFlipped=!pcFlipped; renderPostcards(); }
+    else showToast('还在路上，到了才能翻开看');
+  };
+  flip.onclick=()=>{ if(isArrived){ pcFlipped=!pcFlipped; renderPostcards(); } };
+  route.hidden=isArrived;
+  if(!isArrived){
+    const total=Math.max(1,(sel2.arriveTs||sel2.sentTs)-sel2.sentTs);
+    const prog=Math.min(1,Math.max(0,(Date.now()-sel2.sentTs)/total));
+    const stage=Math.min(2,Math.floor(prog*3));
+    route.style.setProperty('--progress',(prog*100)+'%');
+    const stages=['寄出','中转','派送中','到达'];
+    const stations=PC_STATIONS[pcArtOf(sel2)].slice(); stations[0]=sel2.city||'寄出地';
+    document.getElementById('pcWaypoints').innerHTML=stages.map((name,i)=>
+      '<span class="waypoint'+(i<=stage?' done':'')+(i===stage?' current':'')+'"><span class="dot-holder"><span class="dot"></span></span><span class="step-name">'+name+'</span><span class="place">'+escapeHtml(stations[i])+'</span></span>').join('');
+    const daysLeft=Math.ceil(((sel2.arriveTs||0)-Date.now())/86400000);
+    const ad=new Date(sel2.arriveTs);
+    document.getElementById('pcEta').textContent='预计 '+(ad.getMonth()+1)+' 月 '+ad.getDate()+' 日到达 · 还差 '+daysLeft+' 天';
+    route.onclick=()=>{ route.classList.toggle('expanded'); route.setAttribute('aria-expanded',String(route.classList.contains('expanded'))); };
+  }
+}
+
 async function sendMyPostcard(){
   const cityEl = document.getElementById('pcCity'), textEl = document.getElementById('pcText'), daysEl = document.getElementById('pcDays');
   const text = textEl ? textEl.value.trim() : '';
@@ -23193,6 +24466,7 @@ _bootStep('initEnZhSel', initEnZhSel);
 _bootStep('initTtsEmotionSel', initTtsEmotionSel);
 _bootStep('initFourFeatures', initFourFeatures);
 _bootStep('initPodcast', initPodcast);
+_bootStep('initPaperSheets', initPaperSheets); // 纸信：信封/日记纸质版 + 明信片路程版的关闭与写一封/写一张开关
 _bootStep('initLock', initLock); // 必须放在初始化区：锁屏状态是后段才声明的 const，提前调用会让整个脚本在启动时崩掉
 _bootStep('applyHomeLight', applyHomeLight); _bootStep('refreshHomeLightBtn', refreshHomeLightBtn); setInterval(applyHomeLight, 60000); // 首页时光：开局上一次，之后每分钟跟着钟走
 _bootStep('refreshDustBtn', refreshDustBtn);
@@ -23208,7 +24482,7 @@ _bootStep('bindPlaceZoom', bindPlaceZoom); // 客厅 2.5D 试点：点景推镜�
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 _bootStep('refreshWeatherSnapshot', refreshWeatherSnapshot); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261226-noshard1';
+const APP_VERSION = '20261228-paper1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -24291,6 +25565,18 @@ html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-
  font-size:12px;font-weight:700;letter-spacing:.14em;
  color:var(--small-text-color,color-mix(in srgb,var(--accent) 58%,var(--text)));
  text-shadow:calc(var(--emboss,1)*1px) calc(var(--emboss,1)*1px) 0 color-mix(in srgb,var(--accent) calc(var(--emboss,1)*32%),transparent),calc(var(--emboss,1)*2px) calc(var(--emboss,1)*3px) calc(var(--emboss,1)*5px) color-mix(in srgb,var(--accent) calc(var(--emboss,1)*20%),transparent)}
+</style>
+<style>
+/* 纸信去果冻（2026-12-28）：全站果冻基类误伤纸面按钮，纸信页内回归纸质平面 */
+#lettersPage .plp button,#journalPage .plp button,#postcardPage .pcp button{background-image:none!important;box-shadow:none!important;text-shadow:none!important;border:0!important;transform:none!important}
+.plp .hint,.plp .note,.pcp .route,.pcp .thumb,.pcp .hero,.pcp .flip-hint{background:transparent!important}
+#lettersPage .plp .pl-row{background:linear-gradient(160deg,#fdf9f1,#f6efe2)!important;border:1px solid rgba(176,141,87,.35)!important;color:#2B2620!important}
+#lettersPage .plp button.write,#journalPage .plp button.write,#postcardPage .pcp button.write{background:linear-gradient(160deg,#fdf9f1,#f3ead9)!important;border:1px solid rgba(176,141,87,.75)!important;color:#2B2620!important;width:auto;min-width:190px;padding:0 26px;white-space:nowrap}
+.plp .pl-actions button{background:rgba(248,244,236,.9)!important;border:1px solid rgba(176,141,87,.6)!important;color:#2B2620!important}
+.plp .close{background:rgba(248,244,236,.9)!important;color:#2B2620!important}
+.plp .env{background:none!important}
+#lettersPage .plp .pl-row{--tooth:.045}
+.plp .desk{--tooth:.075}
 </style>
 </body>
 </html>
