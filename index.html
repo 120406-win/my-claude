@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261228-podcastui2">
+<meta name="zephyr-version" content="20261228-podcastui3">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -1804,7 +1804,9 @@
 #podcastPage .settings-body{padding:0}
 #podcastPage [data-pod-pane]:not([data-pod-pane~="play"]){display:none!important}
 #podcastPage .pod-nowcard,#podcastPage .pod-sect,#podcastPage #podHistory{display:none!important}
-#podcastPage .rcp-wrap{margin:0;overflow:hidden;background:#17141a}
+#podcastPage{background:#f6ecee}
+#podcastPage .settings-body{background:inherit}
+#podcastPage .rcp-wrap{margin:0;overflow:hidden;background:#f6ecee;box-sizing:border-box;min-height:100%;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
 #podcastPage .rcp-canvas{display:block;width:100%;touch-action:pan-y;cursor:pointer}
 #podcastPage .pod-nowcard{display:none}
 #podcastPage .pod-sect{font-size:14px;font-weight:700;color:var(--text);margin:18px 2px 10px}
@@ -24340,6 +24342,7 @@ function podPlay(now){
   const a = document.getElementById('podAudio');
   a.src = now.audio; a.play().catch(()=>{ showToast('这一集播不了，换一集试试'); });
   podSwitchTab('play'); renderPodNow();
+  try{ if(typeof rcpRefreshShelf==='function')rcpRefreshShelf(); if(typeof rcpMakeLabel==='function')rcpMakeLabel(); }catch(e){}
 }
 function renderPodNow(){
   const o = loadPodcast();
@@ -24399,12 +24402,27 @@ function rcpTex(CX,CY,R,K,clean){const n=R*2,o=document.createElement('canvas');
 function rcpFmt(s){if(!isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
 function rcpAudio(){return document.getElementById('podAudio');}
 function rcpRefreshShelf(){
-  const subs=loadPodcast().subs;
-  rcp.eps=subs.map((s,i)=>({vol:subs.length-i,name:s.name||'播客',author:s.author||'',artwork:s.artwork||'',feedUrl:s.feedUrl,img:null}));
+  // 架子数据源：订阅节目 + 当前在播 + 听过历史（按节目名去重），她没订阅但在播/听过的也要上架
+  const o=loadPodcast(),list=[],seen=new Set();
+  o.subs.forEach((s,i)=>{const name=s.name||'播客';if(seen.has(name))return;seen.add(name);
+    list.push({name,author:s.author||'',artwork:s.artwork||'',feedUrl:s.feedUrl||'',kind:'sub',subIdx:i,img:null});});
+  const now=podState.now||o.now;
+  const addEp=h=>{if(!h||!h.showName||seen.has(h.showName))return;seen.add(h.showName);
+    list.push({name:h.showName,author:'',artwork:h.artwork||'',feedUrl:'',kind:'hist',img:null,
+      ep:{showName:h.showName,title:h.title,audio:h.audio,artwork:h.artwork||'',by:h.by||'her'}});};
+  addEp(now);o.history.forEach(addEp);
+  list.forEach((e,i)=>{e.vol=list.length-i;});
+  rcp.eps=list;
   rcp.eps.forEach(e=>{if(e.artwork){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{e.img=im;};im.src=e.artwork;}});
   rcp.lift=rcp.eps.map(()=>0);
-  const now=podState.now||loadPodcast().now;
   rcp.ep=now?rcp.eps.findIndex(e=>e.name===now.showName):-1;
+}
+function rcpRemoveShelf(i){
+  const e=rcp.eps[i];if(!e)return;
+  if(e.kind==='sub'){removePodSub(e.subIdx);return;}
+  const o=loadPodcast();o.history=o.history.filter(h=>h.showName!==e.name);
+  if(o.now&&o.now.showName===e.name&&!(podState.now&&podState.now.showName===e.name))o.now=null;
+  storePodcast(o);renderPodNow();rcpRefreshShelf();
 }
 function rcpCard(g,i,x,y){
   const e=rcp.eps[i],up=rcp.ep===i?14:0,cx=x+79,cy=y+97-up;
@@ -24513,13 +24531,15 @@ function rcpRecolor(){
 }
 function rcpTheme(){
   rcp.dark=!rcp.dark;
-  try{localStorage.setItem('rt',rcp.dark?'dark':'light');}catch(e){}
+  try{localStorage.setItem('rt2',rcp.dark?'dark':'light');}catch(e){}
   rcp.INK=rcp.dark?'#d4bdc6':'#151214';
   rcp.src=rcp.dark?(rcp.nite||(rcp.nite=rcpRecolor())):rcp.img;
   if(rcp.build)rcp.build();rcp.cur=null;rcpMakeLabel();
   if(rcp.sheet)rcp.sheet.style.filter=rcp.dark?'invert(.92) hue-rotate(180deg)':'none';
   const wrap=document.querySelector('#podcastPage .rcp-wrap');
   if(wrap)wrap.style.background=rcp.dark?'#17141a':'#f6ecee';
+  const page=document.getElementById('podcastPage');
+  if(page)page.style.background=rcp.dark?'#17141a':'#f6ecee';
 }
 function rcpMakeLabel(){
   const now=podState.now||loadPodcast().now;
@@ -24537,6 +24557,7 @@ function rcpMakeLabel(){
 async function rcpPick(i){
   const e=rcp.eps[i];if(!e)return;
   rcp.ep=i;
+  if(!e.feedUrl&&e.ep){podPlay(e.ep);rcpMakeLabel();return;}
   try{
     const out=await backendFetch('/podcast/feed',{feedUrl:e.feedUrl,limit:40});
     const eps=out.episodes||[];
@@ -24611,7 +24632,7 @@ function rcpList(open){
     b.style.borderBottom='0';row.appendChild(b);
     const del=document.createElement('button');del.textContent='删除';
     del.style.cssText='flex:none;border:1px dashed #d9b8c0;border-radius:8px;background:#fff;color:#151214;font:14px serif;padding:6px 10px;cursor:pointer;';
-    del.onclick=()=>{removePodSub(i);rcpList(true);};
+    del.onclick=()=>{rcpRemoveShelf(i);rcpList(true);};
     row.appendChild(del);sheet.appendChild(row);
   });
   const hist=loadPodcast().history;
@@ -24635,8 +24656,8 @@ function initRcp(){
       rcp.strip=document.createElement('canvas');rcp.strip.width=4;rcp.strip.height=44;
       rcp.strip.getContext('2d').drawImage(rcp.src,170,1276,4,6,0,0,4,44);};
     rcp.build();
-    let saved;try{saved=localStorage.getItem('rt');}catch(e){}
-    if(saved!=='light')rcpTheme();
+    let saved;try{saved=localStorage.getItem('rt2');}catch(e){}
+    if(saved==='dark')rcpTheme();
     rcpMakeLabel();
     rcp.ready=true;rcp.intro=performance.now();
     requestAnimationFrame(function f(n){
@@ -24778,7 +24799,7 @@ _bootStep('bindPlaceZoom', bindPlaceZoom); // 客厅 2.5D 试点：点景推镜�
 document.addEventListener('touchstart', function(){}, { passive:true }); // iOS 上要先有这句，按钮的 :active 按压回弹才肯触发
 _bootStep('refreshWeatherSnapshot', refreshWeatherSnapshot); // 天气快照超过半小时就后台悄悄刷新，让 Zephyr 知道糯糯那边的天气
 // PWA：注册 Service Worker + 版本检测（防跳回旧版：SW 更新不走 HTTP 缓存，发现新版自动刷新一次）
-const APP_VERSION = '20261228-podcastui2';
+const APP_VERSION = '20261228-podcastui3';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
