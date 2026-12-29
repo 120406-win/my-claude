@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261229-loungesuite1">
+<meta name="zephyr-version" content="20261230-separate1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -24511,7 +24511,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261229-loungesuite1';
+const APP_VERSION = '20261230-separate1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -25610,7 +25610,7 @@ html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-
 <div id="jrsPark" hidden>
 <div id="jrsApp" class="quilt">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="jrs-art"></defs></svg>
-<header><div id="jrs-trim"></div><nav aria-label="主页面" role="tablist"></nav></header>
+<header><div id="jrs-trim"></div></header>
 <main id="jrs-lounge"></main>
 <main id="jrs-moments" hidden></main>
 <main id="jrs-treasures" hidden></main>
@@ -25658,7 +25658,7 @@ html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-
  repeating-linear-gradient(-45deg,#fff8,transparent 5px,#e4b9cf21 36px,#c292ac38 41px,#fff9 42.43px),#fff6f8}
 #jrsApp{max-width:430px;min-height:100%;margin:auto;overflow:clip;position:relative;box-shadow:0 0 50px #57314e30;background-color:#fff7f9;isolation:isolate}
 #jrsApp:before{content:"";z-index:-1;position:absolute;inset:0;background:linear-gradient(#fffdf9a6,#fff6f93b 60%,#fffbfc99)}
-#jrsApp header{position:sticky;top:0;z-index:20;isolation:isolate;padding:16px 13px 8px;background:linear-gradient(#fffbfa 20%,#fff4f8f2 76%,#fff5fa00)}
+#jrsApp header{position:relative;z-index:20;isolation:isolate;padding:17px 0 0;background:linear-gradient(#fffbfa 20%,#fff4f8f2 76%,#fff5fa00)}
 #jrsApp #jrs-trim{position:absolute;inset:0 0 auto;height:17px;overflow:hidden;filter:drop-shadow(0 2px 1.3px #40253440)}
 #jrsApp nav,#jrsApp .subnav{display:grid;position:relative;grid-template-columns:1.16fr .93fr .93fr 1.09fr;border:1px solid #b79cadda!important;box-shadow:inset 0 1px 2px #fff,0 2px 1px #fff,0 3px 10px #86647730,0 0 0 2px #fff9!important;background:linear-gradient(176deg,#fffffff0 7%,#fff9fbfa 46%,#f3e2eef5 100%)!important;border-radius:28px!important;padding:4px!important}
 #jrsApp nav button,#jrsApp .subnav button{display:flex;align-items:center;justify-content:center;gap:5px;font:600 15px/1 var(--serif);height:38px;position:relative;border-radius:24px!important;color:#433545!important}
@@ -26062,7 +26062,6 @@ const heading=(name,en)=>`<h2 class="heading">${bow(32)}${name}<i>${en}</i>${spa
 const hint=t=>`<div class="hint center">${icon('orbit')}${t}</div>`
 const primary=(name,label,extra='')=>`<button class="primary wide" ${extra}>${icon(name)}${label}</button>`
 const pages=['lounge','moments','treasures','world']
-$('nav').innerHTML=['Lounge','片刻','珍藏','世界书'].map((t,i)=>`<button role="tab" aria-selected="${!i}" aria-controls="jrs-${pages[i]}" data-page="${i}">${icon(['sofa','heart','gem','book'][i])}${t}</button>`).join('')
 const sizeSet=()=>jrsRoot.style.setProperty('--scale',(jrsRoot.clientWidth||390)/390)
 sizeSet()
 window.addEventListener('resize',sizeSet)
@@ -26560,7 +26559,7 @@ function activate(key,keepScroll){
  const i=map[key];if(i==null)return
  if(key==='collect')sub=0;if(key==='discover')sub=1;if(key==='interests')sub=2;if(key==='explore')sub=3
  refreshDb();refreshLounge();moments();renderTreasures();entries()
- $$('nav button').forEach((b,j)=>{b.setAttribute('aria-selected',i===j);$('#jrs-'+pages[j]).hidden=i!==j})
+ pages.forEach((pg,j)=>{$('#jrs-'+pg).hidden=i!==j})
  sizeSet()
  if(!keepScroll){const body=jrsRoot.closest('.settings-body');if(body)body.scrollTop=0}
 }
