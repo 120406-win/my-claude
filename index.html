@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261230-separate1">
+<meta name="zephyr-version" content="20261230-openpaper1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -3655,12 +3655,12 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
 </div>
 
 <!-- ══ JOURNAL PAGE ══ -->
-<div class="settings-page" id="journalPage">
+<div class="settings-page jrs-host" id="journalPage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
-    <div class="settings-topbar-title">Journal</div>
+    <div class="settings-topbar-title">日记</div>
   </div>
-  <div class="settings-body">
+  <div class="settings-body jrs-body"><div class="jrs-mount"></div>
     <div class="plp" id="plJournal">
       <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
 <defs>
@@ -3930,12 +3930,12 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
 </div>
 
 <!-- ══ LETTERS PAGE ══ -->
-<div class="settings-page" id="lettersPage">
+<div class="settings-page jrs-host" id="lettersPage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
-    <div class="settings-topbar-title">Letters</div>
+    <div class="settings-topbar-title">信</div>
   </div>
-  <div class="settings-body">
+  <div class="settings-body jrs-body"><div class="jrs-mount"></div>
     <div class="plp" id="plLetters">
       <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
 <defs>
@@ -5098,12 +5098,12 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
   </div>
 </div>
 
-<div class="settings-page" id="postcardPage">
+<div class="settings-page jrs-host" id="postcardPage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
-    <div class="settings-topbar-title">信笺</div>
+    <div class="settings-topbar-title">明信片</div>
   </div>
-  <div class="settings-body">
+  <div class="settings-body jrs-body"><div class="jrs-mount"></div>
     <div class="pcp" id="pcPostcards">
       <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -7782,10 +7782,10 @@ function navTo(page){
   mfPageAnim(page);
   if(page==='settings'){ showSettingsHome(false); loadSettings(); renderLockSettings(); renderSchemes(); renderStorageInfo(); refreshSettingsSummaries(); }
   if(page==='memory') renderMemories();
-  if(page==='journal') renderJournal();
+  if(page==='journal'){ renderJournal(); jrsShow('journal'); }
   if(page==='wishes') renderWishes();
-  if(page==='letters') renderLetters();
-  if(page==='postcards') openPostcards();
+  if(page==='letters'){ renderLetters(); jrsShow('letters'); }
+  if(page==='postcards'){ openPostcards(); jrsShow('postcards'); }
   if(page==='calendar') renderCalendar();
   if(page==='gallery'){ renderGallery(); if(!mediaReady) mediaStorePrepare().then(()=>renderGallery()).catch(()=>{}); }
   if(page==='imagegen'){ renderImageGen(); if(!mediaReady) mediaStorePrepare().then(()=>renderImageGen()).catch(()=>{}); }
@@ -24511,7 +24511,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261230-separate1';
+const APP_VERSION = '20261230-openpaper1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -25615,6 +25615,10 @@ html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-
 <main id="jrs-moments" hidden></main>
 <main id="jrs-treasures" hidden></main>
 <main id="jrs-world" hidden></main>
+<main id="jrs-mail" class="stationery" hidden></main>
+<main id="jrs-diary" class="stationery" hidden></main>
+<main id="jrs-postcards" class="stationery" hidden></main>
+<div id="jrs-opening" hidden role="button" tabindex="0"></div>
 <dialog id="jrs-dialog" aria-labelledby="jrs-dialogTitle"></dialog>
 <div id="jrs-toast" role="status" aria-live="polite"></div>
 </div>
@@ -25959,12 +25963,98 @@ html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-
 #jrsApp #jrs-places .tools .grow{flex:1 1 100%}
 #jrsApp #loungeLine{font:500 14px/1.8 var(--serif);margin:4px 0 12px;letter-spacing:.2px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
+<style>
+/* 开屏+纸信（GPT成品作用域化） */
+html.jrsIntroPlaying{overflow:hidden}#jrsApp #jrs-opening{position:fixed;inset:0;z-index:50;cursor:pointer;touch-action:manipulation;user-select:none;
+ background:radial-gradient(ellipse at center,#fff,#eee1e9 64%,#ddcfdc);animation:jrs-exitScene 2.9s both}@keyframes jrs-exitScene{0%,86%{opacity:1}100%{opacity:0}}#jrsApp .overture{position:relative;overflow:hidden;margin:auto;height:100%;max-width:430px;isolation:isolate;
+ box-shadow:inset 0 0 60px #bc8dab47,0 0 60px #76547033}#jrsApp .overture:before,#jrsApp .overture:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}#jrsApp .overture:before{background:radial-gradient(ellipse at 50% 45%,#fffdf9 9%,#fffafbba 37%,#e8cad940 65%,#f6e4f3a3),linear-gradient(117deg,transparent 35%,#e3f9ffbb 47%,#c7b7fa57 53%,transparent 61%);background-size:100% 100%,260% 100%;animation:jrs-foilPass 2.8s both}#jrsApp .overture:after{inset:12px;border:1px solid #95758e5c;box-shadow:0 0 0 2px #fff9,inset 0 0 0 3px #fff9;outline:1px dashed #bc92ad70;outline-offset:5px}@keyframes jrs-foilPass{from{background-position:0 0,100% 50%}to{background-position:0 0,0 50%}}#jrsApp .proscenium,#jrsApp .hem{position:absolute;width:100%;height:auto;left:0;filter:drop-shadow(0 3px 3px #40243a42)}#jrsApp .proscenium{top:0}#jrsApp .hem{bottom:-1px;transform:rotate(180deg)}#jrsApp .preview{position:absolute;left:50%;top:49%;width:390px;height:464px;margin:-232px -195px;
+ transform:scale(min(var(--scale),var(--fit,1)));transform-origin:center}#jrsApp .preview>.space{height:318px;perspective:850px}#jrsApp .halo{position:absolute;inset:-34px -25px auto;height:385px;border-radius:50%;background:radial-gradient(ellipse,#fff 19%,#efcfddaa 44%,#d4e8ff73 55%,transparent 69%)}#jrsApp .halo:before{content:"";position:absolute;inset:0;border-radius:50%;mask-image:radial-gradient(ellipse,#000,transparent 74%);background:repeating-linear-gradient(transparent 0 3px,#68437d25 3px 4px)}#jrsApp .halo>svg{position:absolute;top:4px;left:25px}#jrsApp .flares{position:absolute;inset:0;filter:drop-shadow(0 0 5px #b2daff)}#jrsApp .flares path{animation:jrs-glint 1.08s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes jrs-glint{0%{opacity:.24;transform:scale(.42)}100%{opacity:1;transform:scale(1.18)}}#jrsApp .openTitle{position:absolute;top:336px;width:100%;text-align:center;color:#562e4a;filter:drop-shadow(0 2px 1px white) drop-shadow(0 2px 7px #a767963b)}#jrsApp .openTitle h1{gap:12px;font:700 41px/1.3 var(--serif)}#jrsApp .openTitle h1>span{display:inline-block;background:linear-gradient(#312333,#89556f 44%,#4f344a 67%,#42293e);color:transparent;background-clip:text;animation:jrs-typeIn .55s cubic-bezier(.18,.77,.23,1) both}@keyframes jrs-typeIn{0%{opacity:0;transform:translateY(13px) rotate(-7deg);filter:blur(4px)}65%{opacity:1;transform:translateY(-2px);filter:blur(0)}}#jrsApp .openTitle>svg[role]{margin-top:6px;animation:jrs-inkIn .65s 1.34s both}#jrsApp .openTitle>svg[role],#jrsApp .stationery h1>svg[role]{filter:drop-shadow(0 2px 2px #be95b656)!important}#jrsApp .openTitle>svg[role] g:last-child,#jrsApp .stationery h1>svg[role] g:last-child{stroke:#896078}@keyframes jrs-inkIn{from{clip-path:inset(-10% 100% -10% -8%)}to{clip-path:inset(-10% -10%)}}#jrsApp .openTitle .scriptLogo{display:block;margin:-22px auto 0;width:259px;height:auto;filter:drop-shadow(0 2px 1px #91677f42)}#jrsApp .scriptLogo path{stroke-dasharray:1;stroke-dashoffset:1;animation:jrs-hand .43s ease-out forwards}@keyframes jrs-hand{0%{opacity:0}15%{opacity:1}100%{stroke-dashoffset:0}}#jrsApp .filigree{display:block;margin:9px auto 0}#jrsApp .skipLine{position:absolute;bottom:max(7.8%,46px);left:50%;transform:translateX(-50%);width:150px;text-align:center;color:#725468;font:13px/2.5 var(--serif);letter-spacing:3px}#jrsApp .skipLine:after,#jrsApp .skipLine:before{position:absolute;bottom:0;left:0;content:"";width:100%;height:1px;background:linear-gradient(90deg,transparent,#b295aa,transparent)}#jrsApp .skipLine:after{background:linear-gradient(90deg,transparent,#55314b 75%,#b3bded,#fff);height:2px;transform-origin:left;animation:jrs-skipTime 2.75s linear both}@keyframes jrs-skipTime{from{transform:scaleX(.01)}}@media(max-height:670px){#jrsApp .proscenium{top:-38px}#jrsApp .skipLine{bottom:27px}#jrsApp .hem{bottom:-14px}}@media(max-height:510px){#jrsApp .proscenium{top:-67px}#jrsApp .skipLine{bottom:9px}#jrsApp .hem{display:none}}#jrsApp #jrs-opening:has(.welcomeRoom){animation:none}#jrsApp .welcomeRoom{position:absolute;top:22px;left:0;width:390px;height:296px;margin:0}#jrsApp .welcomeRoom .space{animation:jrs-dawnLight 1.52s both}#jrsApp .welcomeRoom .volume{animation:jrs-pullFocus 1.7s cubic-bezier(.16,.62,.3,1) both}@keyframes jrs-dawnLight{0%,12%{filter:brightness(.46) saturate(.6)}76%{filter:brightness(1.09)}100%{filter:brightness(1)}}@keyframes jrs-pullFocus{0%{transform:translate3d(0,28px,-136px) rotateX(-14deg) rotateY(-12deg)}100%{transform:translateZ(30px) rotateX(-10deg)}}#jrsApp .welcomeRoom .curtains{clip-path:inset(0 50% 0 0);transform-origin:0 40%;animation:jrs-drawDrapes 1.58s cubic-bezier(.45,0,.18,1) both}#jrsApp .welcomeRoom .curtains+.curtains{clip-path:inset(0 0 0 50%);transform-origin:100% 40%;--slide:-1}@keyframes jrs-drawDrapes{0%{transform:translateX(calc(43% * var(--slide,1))) scaleX(1.7)}80%{transform:translateX(calc(-2% * var(--slide,1))) scaleX(.94)}}#jrsApp .candelabra{position:absolute;left:93px;top:3px;filter:drop-shadow(0 2px 3px #7c4a7b61)}#jrsApp .candelabra .bulb{animation:jrs-bulb .39s ease-out both}@keyframes jrs-bulb{from{opacity:.22}60%{filter:drop-shadow(0 0 6px #fff) brightness(1.6)}to{opacity:1;filter:drop-shadow(0 0 3px #fff3d9)}}#jrsApp .flightDeck,#jrsApp .flyingHeart{position:absolute;transform-style:preserve-3d;inset:26px 0 10px;--cast:1px}#jrsApp .flightDeck{transform:translate3d(0,42px,-84px) rotateX(32deg) scale(.94);animation:jrs-spreadDeck 1.54s both}@keyframes jrs-spreadDeck{from{transform:translateY(50px) rotateX(48deg) rotateZ(-10deg) scale(.78)}}#jrsApp .flyingHeart{animation:jrs-heartFlight 2.62s cubic-bezier(.24,.65,.25,1) both}@keyframes jrs-heartFlight{
+ 0%,7%{transform:translateY(47px) rotateX(48deg) rotateY(-180deg) scale(.76)}
+ 35%{transform:translate3d(-12px,-37px,57px) rotateX(7deg) rotateY(-73deg) rotateZ(-13deg) scale(.91)}
+ 58%{transform:translate3d(0,-15px,61px) rotateX(7deg) rotateY(10deg) rotateZ(5deg) scale(.91)}
+ 80%{transform:translate3d(0,-6px,43px) rotateX(-6deg) rotateY(-9deg) rotateZ(-4deg) scale(.92)}
+ 100%{transform:translate3d(0,-9px,47px) rotateX(1deg) rotateY(3deg) rotateZ(1deg) scale(.92)}
+}#jrsApp .flyingHeart>svg{backface-visibility:hidden}#jrsApp .flyingHeart>svg:first-child{transform:rotateY(180deg) translateZ(3px)}#jrsApp .flyingHeart>svg:nth-child(2){transform:translateZ(2px)}#jrsApp .cameo{position:absolute;top:50%;left:50%;margin:-60px -90px;transform:translateZ(10px);filter:drop-shadow(1px 4px 3px #44253777)}#jrsApp .casket{transform:rotateX(-26deg) rotateY(-13deg);animation:jrs-casePose 2.45s ease-in-out both}@keyframes jrs-casePose{0%{transform:rotateX(-34deg) rotateY(-26deg)}85%,100%{transform:rotateX(-27deg) rotateY(-9deg)}}#jrsApp .casket .cast{width:320px;left:35px;top:231px;height:68px;transform:translateZ(-42px)}#jrsApp .hinge{position:absolute;left:71px;top:166px;transform:translateZ(-65px);transform-style:preserve-3d}#jrsApp .hinge>.solid{transform-origin:0 0 0;animation:jrs-unlatch 1.39s .17s cubic-bezier(.34,.07,.15,1) both}@keyframes jrs-unlatch{0%{transform:rotateX(0)}83%{transform:rotateX(111deg)}100%{transform:rotateX(106deg)}}#jrsApp .casket .lid .bow{left:62px;top:23px}#jrsApp .casket .lid>.bottom{background:radial-gradient(ellipse,#f9e2ed,#ad7393 80%),var(--satin);border:5px ridge #e5d4e3;box-shadow:inset 0 1px 13px #361938}#jrsApp .casket .drawer>.top{background:radial-gradient(#8c5369,#512036 80%);border:6px ridge #e4d6e1}#jrsApp .casket .drawer>.front{background:linear-gradient(116deg,#ffffff1c,transparent 65%),var(--satin)}#jrsApp .casket .drawer>.front svg{position:absolute;inset:0}#jrsApp .casket .drawer>.top svg{position:absolute;inset:0;filter:drop-shadow(1px 4px 2px #210d1cba)}#jrsApp .casket .necklace{position:absolute;left:106px;top:166px;transform:translateZ(71px);transform-origin:center top;animation:jrs-hangChain 1s .61s both;filter:drop-shadow(0 2px 2px #1c0a1daf)}@keyframes jrs-hangChain{from{transform:translateZ(52px) rotateX(91deg)}75%{transform:translateZ(74px) rotateX(12deg)}}#jrsApp .casket .silkTail{position:absolute;left:80px;top:166px;transform-origin:center top;transform:translateZ(72px) rotate(-9deg);animation:jrs-hangSilk 1.23s .57s both;filter:drop-shadow(1px 4px 2px #251027a8)}@keyframes jrs-hangSilk{0%{transform:translateZ(45px) rotateX(90deg) scaleY(.2)}61%{transform:translateZ(78px) rotateX(29deg) rotate(10deg)}83%{transform:translateZ(73px) rotate(-15deg)}}#jrsApp .gleam{animation:jrs-silverBloom 1.3s .9s both}@keyframes jrs-silverBloom{0%{opacity:0}50%{opacity:1;filter:drop-shadow(0 0 5px white) brightness(1.4)}100%{opacity:.87;filter:drop-shadow(0 0 3px #b1daff)}}#jrsApp .atlas{top:53px;bottom:45px;animation:jrs-atlasPose 2.3s ease both}@keyframes jrs-atlasPose{0%,12%{transform:rotateX(-14deg) rotateY(-22deg) translateX(-65px) rotateZ(5deg)}65%,100%{transform:rotateX(-24deg) rotateY(7deg) translateX(0) rotateZ(-4deg) scale(1.12)}}#jrsApp .atlas .bookBody{transform:none}#jrsApp .atlas .cast{left:27px;top:174px;width:329px;height:63px;transform:translateZ(-36px)}#jrsApp .atlas .cover{animation:jrs-openAtlas 1.1s .17s cubic-bezier(.4,.02,.18,.98) both}@keyframes jrs-openAtlas{from{transform:translateZ(16px) rotateY(0)}to{transform:translateZ(16px) rotateY(-178deg)}}#jrsApp .atlas .bookLeaf{animation:jrs-turnLeaf .9s cubic-bezier(.45,.03,.24,1) both}@keyframes jrs-turnLeaf{from{transform:translateZ(var(--depth)) rotateY(0deg)}to{transform:translateZ(19px) rotateY(var(--angle))}}#jrsApp .atlas .leaf :is(.recto,#jrsApp .verso){padding:0;box-shadow:inset 0 0 15px #86547332;border:1px solid #ad899b}#jrsApp .atlas .bookLeaf .verso{transform:rotateY(180deg) translateZ(.7px)}#jrsApp .atlas .bookmark{height:205px;top:41px;left:307px;transform-origin:top;transform:translateZ(14px) rotateZ(-3deg);animation:jrs-fallLace 1.2s .92s both;clip-path:none;background:var(--satin);box-shadow:-2px 2px 4px #4e29486e}#jrsApp .atlas .bookmark svg+svg{position:absolute;transform:none;top:185px;left:-6px}@keyframes jrs-fallLace{from{transform:translateZ(8px) rotateZ(-3deg) scaleY(.3)}65%{transform:translateZ(18px) rotateZ(-7deg) scaleY(1.03)}}
+#jrsApp .stationery{
+ --wine:#6c3049;--letterInk:#452f40;--edge:#aa8297;
+ --fiber:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.68 .43' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .09 0 0 0 0 .14 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.64'/%3E%3C/svg%3E");
+ --rag:var(--fiber),repeating-linear-gradient(99deg,#b7718d05 0 1px,transparent 1px 4px);
+ --cream:linear-gradient(121deg,#f3e3e1,#fffdfa 20%,#fffaf4 60%,#f8ecf0 88%,#f3e1e3);
+ --stack:0 1px 0 #c7a7b5,0 3px 0 #fff9f2,0 4px 0 #cdaebb,0 10px 17px -5px #5432454f,1px 2px 4px #41162824;
+ --holo:linear-gradient(110deg,#b999ab,#edf9ff 14%,#c0b3e9 25%,#fff6fc 37%,#b2a5bf 44%,#faeff7 64%,#cedef6 74%,#af90b0 83%,#fff6fc 94%,#cab2ba);
+ --roseSatin:linear-gradient(#411831,#81435b 8%,#522039 16%,#8c4861 46%,#612340 65%,#4a142d 86%,#a25c74 95%,#4c1d36);
+ color:var(--letterInk);padding:0 17px 34px;min-height:calc(100svh - 101px);
+ background:radial-gradient(ellipse 64% 270px at 9% 20%,#e7dae978,transparent),radial-gradient(ellipse 53% 370px at 95% 29%,#d8e5fa8a,transparent)
+}#jrsApp .stationery>section,#jrsApp .stationery>article,#jrsApp .stationery>button,#jrsApp .stationery form,#jrsApp .stationery .folio{scroll-margin-block:116px 15px}#jrsApp .paperHead{margin:0 -17px;position:relative;height:76px;display:grid;justify-items:center;align-content:center}#jrsApp .paperHead>svg{position:absolute;inset:-4px 0 auto;width:100%;height:auto;filter:drop-shadow(1px 2px 1px #5b364b35)}#jrsApp .stationery h1{position:relative;gap:10px;letter-spacing:3px;font-size:25px;line-height:1.4;color:#392835;text-shadow:0 1px 0 #fff,0 1px 9px #cca0b5ac}#jrsApp .paperHead .filigree{position:static;width:148px;margin-top:1px;height:auto}#jrsApp .stationery .primary{font:600 14px/1.5 var(--serif);background:linear-gradient(179deg,#fff1,#0002 42%,#fff1 74%,#0002),var(--satin);
+ box-shadow:inset 0 0 0 1px #17111c,inset 0 0 0 2px #d6c4d8a3,inset 0 0 0 3px #191321,0 3px 8px #4f293b36;text-shadow:0 1px 2px #191320}#jrsApp .stationery .primary:after{box-shadow:none;background:var(--holo)}#jrsApp .stationery .primary .ico{color:#efdde7;filter:none;width:18px;height:18px}#jrsApp .stationery .primary:active{transform:translateY(1px)}#jrsApp .stationery .smallIcon{width:15px;height:15px}#jrsApp .stationery .paperHint{font:12px/1.5 var(--serif);letter-spacing:1px;color:#76576a}#jrsApp .stationery .paperHint .ico{width:15px;height:15px}#jrsApp .stationery time{font:italic 14px/1.4 var(--roman);color:#81596b;letter-spacing:.65px;white-space:nowrap}#jrsApp .hand{font:italic 21px/1.2 "Snell Roundhand","Baskerville",var(--roman);letter-spacing:.4px;color:var(--wine)}#jrsApp .prose{white-space:pre-wrap;overflow-wrap:anywhere;font:14.5px/27px var(--serif);background:repeating-linear-gradient(transparent 0 26px,#bc97a847 26px 27px)}#jrsApp .paperHead+*{animation:jrs-setDown .48s ease-out}@keyframes jrs-setDown{from{opacity:.45;translate:0 -7px}}#jrsApp .wax{display:block;position:absolute;aspect-ratio:1;filter:drop-shadow(0 1px 0 #390e22) drop-shadow(1px 4px 3px #38102377)}#jrsApp .postage{display:block;position:absolute;filter:drop-shadow(.6px 1px 1px #4932416b);transform:rotate(6deg)}#jrsApp .cancelMark{position:absolute;transform:rotate(-14deg);opacity:.83}@media(max-width:355px){#jrsApp .stationery{padding-inline:13px}#jrsApp .paperHead{margin-inline:-13px}#jrsApp .stationery h1{font-size:22px}#jrsApp .paperHead h1 svg{max-width:96px}}
+#jrsApp #jrs-openMail{display:grid;position:relative;width:100%;isolation:isolate;perspective:900px;padding:7px 0 2px;overflow:visible}#jrsApp #jrs-openMail:active,#jrsApp .postFlip:active{opacity:1}#jrsApp #jrs-openMail>*{grid-area:1/1}#jrsApp .packet{position:relative;width:92%;aspect-ratio:1.73;margin:auto;align-self:start;transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-4deg) rotateZ(-5deg);transition:transform .62s ease-out,opacity .5s}#jrsApp .packet:before,#jrsApp .packet:after{content:"";position:absolute;inset:0;border-radius:4px}#jrsApp .packet:before{background:var(--rag),linear-gradient(155deg,#f8dfe1,#b4788b 30%,#59273f 58%,#eed8df);border:1px solid #b592a2;box-shadow:0 1px #eddbdf,0 2px #9d7b87,0 4px #e9d7d1,0 5px #966f7f,2px 17px 21px -8px #4f203f82,0 5px 9px #58324738}#jrsApp .packet:after{inset:7% 4%;background:var(--rag),var(--cream);box-shadow:0 1px 7px #5a384796;transform:translateZ(1px)}#jrsApp .packetWings,#jrsApp .packetFoot,#jrsApp .packetCap,#jrsApp .packetBand,#jrsApp .waxPair{position:absolute;inset:0;display:block}#jrsApp .packetWings{transform:translateZ(2px);background:var(--rag),linear-gradient(106deg,#fff9f0,#d4a4af 45%,#dfb6bf 63%,#fff8f6);clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%)}#jrsApp .packetFoot{filter:drop-shadow(0 -1px 1px #67344865);transform:translateZ(3px)}#jrsApp .packetFoot:before{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,0 96%,48% 34%,52% 34%,100% 96%,100% 100%);
+ background:var(--rag),linear-gradient(350deg,#fae8e6,#fffaf5 26%,#edd2d8 79%,#cd9da7)}#jrsApp .packetFoot:after{content:"";position:absolute;inset:auto 3% 4%;border-bottom:1px dashed #bf8f9d}#jrsApp .packetCap{transform:translateZ(6px);transform-origin:50% 0;transition:transform .52s cubic-bezier(.45,.08,.27,1);filter:drop-shadow(0 4px 3px #50223880)}#jrsApp .packetCap:before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 3%,53% 64%,50% 65%,47% 64%,0 3%);background:var(--rag),linear-gradient(165deg,#f0cad4,#fff8f4 22%,#f1d7dc 54%,#c398a6)}#jrsApp .packetCap>svg{position:absolute;left:0;top:0;width:100%;height:auto}#jrsApp .packetBand{height:14%;top:49%;background:linear-gradient(#25162b70,#fff4 28%,#2c132844 80%,#140b18a0),var(--plaid);transform:translateZ(7px);box-shadow:0 1px 3px #28132277;border-block:2px solid #231827}#jrsApp .packetBand:before{content:"";position:absolute;inset:30% 0;background:var(--roseSatin);border-block:1px solid #e6d8de}#jrsApp .packetBand svg{position:absolute;left:7%;top:47%;transform:translateY(-42%) rotate(-8deg);filter:drop-shadow(0 3px 3px #2d142a70)}#jrsApp .packet .postage{width:13%;height:auto;top:6%;right:5%;transform:translateZ(9px) rotate(5deg)}#jrsApp .packet .cancelMark{width:31%;height:auto;top:11%;right:10%;transform:translateZ(10px) rotate(-13deg)}#jrsApp .packet .address{position:absolute;inset:auto 8% 10%;display:flex;justify-content:space-between;align-items:center;transform:translateZ(6px);font:600 15px/1.6 var(--serif);letter-spacing:3px}#jrsApp .address svg[role]{height:27px;width:91px;filter:none!important}#jrsApp .address svg[role] g:last-child{stroke:var(--wine)}#jrsApp .waxPair{width:23%;height:auto;aspect-ratio:1;left:38.5%;top:56%;bottom:auto;transform:translateZ(14px) translateY(-50%);filter:drop-shadow(1px 4px 3px #2c142674)}#jrsApp .waxPair svg{inset:0;width:100%;height:100%;filter:none;transition:transform .38s,opacity .3s}#jrsApp .waxA{clip-path:polygon(0 0,53% 0,46% 35%,54% 45%,45% 65%,52% 72%,49% 100%,0 100%)}#jrsApp .waxB{clip-path:polygon(100% 0,52% 0,45% 35%,53% 45%,44% 65%,51% 72%,48% 100%,100% 100%)}#jrsApp #jrs-openMail[aria-expanded=true] .packet{animation:jrs-withdrawPacket 1.05s both}@keyframes jrs-withdrawPacket{
+ 0%{transform:rotateX(8deg) rotateY(-4deg) rotateZ(-5deg)}
+ 37%{transform:translateY(48px) rotateX(15deg) rotateZ(-1deg)}
+ 62%{opacity:1;transform:translateY(96px) rotateX(7deg)}
+ 100%{opacity:0;transform:translateY(113px) rotateX(14deg) scale(.77);visibility:hidden}
+}#jrsApp #jrs-openMail[aria-expanded=true] .waxA{transform:translate(-21px,10px) rotate(-32deg);opacity:0;transition-delay:.03s,.13s}#jrsApp #jrs-openMail[aria-expanded=true] .waxB{transform:translate(20px,12px) rotate(27deg);opacity:0;transition-delay:.03s,.13s}#jrsApp #jrs-openMail[aria-expanded=true] .packetCap{transform:translateZ(6px) rotateX(157deg);transition-delay:.19s}#jrsApp #jrs-openMail[aria-expanded=true] :is(.postage,#jrsApp .cancelMark,#jrsApp .packetBand){opacity:0;transition:opacity .22s .15s}#jrsApp .readingPaper{position:relative;display:block;text-align:left;align-self:start;margin:0 4px;
+ background:var(--rag),linear-gradient(179deg,transparent 47%,#cba6b023 49%,#fff9 50%,transparent 52%),var(--cream);
+ border:1px solid #bfa2ab;border-radius:3px;padding:19px 22px;box-shadow:var(--stack);transform-origin:center top}#jrsApp .readingPaper:before,#jrsApp .composer:before{content:"";position:absolute;inset:5px;border:1px solid #ae73834d;pointer-events:none}#jrsApp .readingPaper strong{font:700 18px/1.5 var(--serif)}#jrsApp .readingPaper .prose{display:block;margin:10px 0 6px}#jrsApp .readingPaper .hand{display:block;text-align:right}#jrsApp #jrs-openMail[aria-expanded=false] .readingPaper{display:none}#jrsApp #jrs-openMail[aria-expanded=true] .readingPaper{animation:jrs-pullPaper 1.15s cubic-bezier(.42,.02,.22,.98) both}@keyframes jrs-pullPaper{
+ 0%,34%{opacity:0;transform:translate3d(0,120px,-50px) scale(.81) rotateX(-43deg);clip-path:inset(0 0 58%)}
+ 58%{opacity:1;transform:translate3d(0,30px,19px) scale(.86) rotateX(-22deg);clip-path:inset(0 0 51%)}
+ 78%{transform:translate3d(0,-6px,32px) rotateX(11deg);clip-path:inset(-10% -10% 15%)}
+ 100%{transform:translateZ(1px);clip-path:inset(-10%)}
+}#jrsApp #jrs-mailHint{width:100%;margin:20px 0 15px;min-height:22px}#jrsApp .mailBar{display:flex;align-items:center;gap:9px;position:relative;margin:0 -1px 15px}#jrsApp .mailTabs{display:flex;flex:1;min-width:0;justify-content:space-between;gap:2px;background:var(--glass);border:1px solid #c2a8b7;box-shadow:0 2px 4px #5c1b4512,inset 0 0 0 2px #fff;padding:3px;border-radius:24px}#jrsApp .mailTabs button{flex:1;font:600 14px/34px var(--serif);border-radius:21px;letter-spacing:.6px;white-space:nowrap}#jrsApp .mailTabs [aria-selected=true]{background:var(--roseSatin);color:#fff9f7;box-shadow:inset 0 0 0 1px #55192e,inset 0 0 0 2px #fff6,0 2px 4px #421f323b}#jrsApp #jrs-composeToggle{padding-inline:15px;gap:6px;flex:none}#jrsApp .mailRow,#jrsApp .composer{position:relative;background:var(--rag),var(--cream);box-shadow:var(--stack);margin-bottom:15px;border:1px solid #d8bfc4;border-radius:4px}#jrsApp .mailRow:before{content:"";position:absolute;inset:4px auto 4px 6px;width:3px;border-left:1px solid #cc9caa;border-right:1px dashed #c18d9f}#jrsApp .mailRow>button{width:100%;display:block;padding:12px 16px 13px 22px;text-align:left}#jrsApp .mailRow strong{flex:1;font:600 17px/1.5 var(--serif);min-width:0;overflow-wrap:anywhere}#jrsApp .mailRow .who{display:flex;gap:6px;align-items:center;color:#7b5067;font-size:12px;margin:4px 0}#jrsApp .mailRow .who span{flex:1;min-width:0;overflow-wrap:anywhere}#jrsApp .mailRow .who .ico:last-child{margin-left:auto;transition:transform .3s}#jrsApp .mailRow [aria-expanded=true] .who .ico:last-child{transform:rotate(90deg)}#jrsApp .blurb{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#694e60;font:14px/1.75 var(--serif)}#jrsApp .mailRow .prose{display:block;margin:9px 0 2px;animation:lightIn .32s both}#jrsApp .mailRow .openingWords{display:none}#jrsApp .mailRow [aria-expanded=true] .openingWords{display:block}#jrsApp .mailRow [aria-expanded=true] .blurb{display:none}#jrsApp .composer{padding:17px 18px 19px;animation:lightIn .29s both}#jrsApp .composer h2{font-size:18px;margin-bottom:14px;text-align:center;letter-spacing:2px}#jrsApp .composer textarea{background:repeating-linear-gradient(#fffdfaad 0 26px,#be94aa5c 26px 27px) 0 6px;line-height:27px;padding-top:6px}#jrsApp .composer .row>*{flex:1}@media(max-width:355px){#jrsApp #jrs-composeToggle{padding-inline:9px}#jrsApp .mailTabs button{font-size:13px}#jrsApp .packetBand svg{width:54px}#jrsApp .packet .address{bottom:7%}}
+#jrsApp .diaryAction{position:relative;margin:1px auto 28px;isolation:isolate}#jrsApp .diaryAction .primary{min-width:72%;letter-spacing:1.3px}#jrsApp .diaryAction>svg{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%);z-index:-1}#jrsApp #journal{padding:0 4px;perspective:1400px}#jrsApp .folio{position:relative;isolation:isolate;margin:0 0 27px;--tint:#edc7d362;--draw:#61374b;
+ background:var(--rag),linear-gradient(121deg,#fffbf2 18%,transparent 49%,var(--tint)),var(--cream);border:1px solid #c8a4ab;
+ border-radius:4px 2px 6px 2px;box-shadow:var(--stack);transform:rotateX(1deg) rotateZ(-1.5deg);
+ transition:transform .42s,box-shadow .36s}#jrsApp .folio[data-art="1"]{--draw:#76314b;--tint:#eab5b65e}#jrsApp .folio[data-art="2"]{--draw:#48466b;--tint:#c9d3f49c}#jrsApp .folio:nth-child(even){transform:rotateX(-1deg) rotateZ(1.3deg)}#jrsApp .folio:before{content:"";position:absolute;inset:5px;border:1px solid #ad7d904f;outline:1px dashed #fff8;pointer-events:none}#jrsApp .folio:after{content:"";position:absolute;top:7px;left:-11px;width:80px;height:21px;
+ background:linear-gradient(106deg,#fffd,#fff3 35%,#6d5a7622 45%,#fff4),var(--plaid);opacity:.83;transform:rotate(-33deg);
+ box-shadow:0 1px 3px #543b545c;clip-path:polygon(0 0,100% 0,98% 10%,100% 25%,98% 44%,100% 58%,98% 70%,100% 100%,0 100%,2% 80%,0 64%,1% 45%,0 33%,2% 19%);pointer-events:none}#jrsApp .folio:nth-child(even):after{background:repeating-linear-gradient(90deg,#fff1 0 2px,#e8dde472 2px 3px),linear-gradient(115deg,#fff7,#fff1 40%,#f1d8f588),var(--roseSatin)}#jrsApp .folio.expanded{transform:rotate(0) translateZ(4px);box-shadow:0 2px #e4d3da,0 4px #fff,0 5px #ceb1c1,0 9px 22px #743c5c37}#jrsApp .clip{position:absolute;top:-14px;right:22px;transform:rotate(13deg);filter:drop-shadow(1px 1px 1px #36223f7a)}#jrsApp .folio:nth-child(even) .clip{transform:rotate(-11deg);right:32px}#jrsApp .diaryRead{display:block;width:100%;position:relative;text-align:left;padding:13px 17px 0}#jrsApp .diaryRead time{display:block;margin-left:43px;color:var(--draw)}#jrsApp .diaryRead strong{display:block;margin:4px 0;font:700 18px/1.6 var(--serif);letter-spacing:.6px;color:#372331}#jrsApp .jot{display:block;min-height:79px;margin-right:87px}#jrsApp .jot span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#624c59;font:14px/23px var(--serif)}#jrsApp .vignette{position:absolute;right:16px;top:26px;width:88px;height:auto;color:var(--draw);filter:drop-shadow(0 1px 0 white)}#jrsApp .diaryRead .prose{display:none}#jrsApp .expanded .jot{min-height:63px}#jrsApp .expanded .vignette{width:74px;top:21px;right:23px}#jrsApp .expanded .jot span{display:none}#jrsApp .expanded .prose{display:block;animation:lightIn .3s both}#jrsApp .folio .paperHint{display:flex;align-items:center;gap:7px;width:100%;border-top:1px dashed #a3778e73;margin-top:7px;padding:9px 0 11px}#jrsApp .folio .paperHint .ico{transition:transform .35s}#jrsApp .expanded .paperHint .ico{transform:rotate(90deg)}#jrsApp .folio .discard{position:absolute;display:inline-flex;align-items:center;gap:4px;bottom:4px;right:10px;padding:5px 8px;min-height:33px;font-size:12px;color:#86506a}#jrsApp .folio.newLeaf{animation:jrs-layPaper .68s cubic-bezier(.17,.74,.26,1) both}@keyframes jrs-layPaper{from{opacity:0;transform:translate3d(6px,-42px,120px) rotateX(32deg) rotateZ(7deg)}}@media(max-width:355px){#jrsApp .diaryRead strong{font-size:16px;letter-spacing:0}#jrsApp .diaryRead{padding-inline:14px}#jrsApp .vignette{width:76px}#jrsApp .jot{margin-right:74px}}
+#jrsApp #jrs-postcards{padding-inline:20px;perspective:1200px}#jrsApp #jrs-postcards .paperHead{margin-inline:-20px}#jrsApp .postStock{display:block;position:relative;border:1px solid #bc9caa;background:var(--rag),var(--cream);box-shadow:var(--stack);border-radius:5px;text-align:left}#jrsApp .postStock:before{content:"";position:absolute;inset:5px;border:1px solid #b48e9e85;pointer-events:none}#jrsApp .print{display:block;position:relative;border:1px solid #85607196;box-shadow:inset 0 1px 4px #33203e44;isolation:isolate}#jrsApp .print .scene{display:block;width:100%;height:auto;overflow:hidden}#jrsApp .print:after{content:"";position:absolute;inset:0;background:var(--fiber),linear-gradient(123deg,transparent 27%,#fff8 38%,#c3f3ff50 39%,#c6b0f930 41%,transparent 52%),repeating-linear-gradient(transparent 0 2px,#2f1c4710 2px 3px);opacity:.68;pointer-events:none}#jrsApp #transit{width:100%;margin:10px 0 29px;transform:rotateX(2deg) rotateZ(-1.25deg);padding:11px 11px 15px;transition:transform .4s}#jrsApp #transit[aria-expanded=true]{transform:translateZ(4px) rotateX(0deg)}#jrsApp .dispatch{position:relative;display:flex;align-items:center;margin:-23px -17px 0;padding:0 0 0 34px;height:40px;color:#fff9f4;
+ background:linear-gradient(100deg,#1b0a1c88,#ffeedf20 8%,transparent 21%,#ffe9fe19 66%,#18081750 83%,#efb6da40 90%,#1c0e1f66),var(--roseSatin);
+ box-shadow:0 3px 5px #1b071958,0 -2px 6px #4b14304f;border-block:1px solid #522239;border-radius:3px}#jrsApp .dispatch:before{content:"";position:absolute;inset:3px 1px;border-block:1px dashed #efd4d693}#jrsApp .dispatch strong{font:600 16px/1.5 var(--serif);letter-spacing:3px;text-shadow:0 1px 2px #250d1f}#jrsApp .dispatch .wax{width:68px;height:auto;right:12%;top:50%;transform:translateY(-50%) rotate(12deg)}#jrsApp .dispatch .knot{position:absolute;right:11%;width:71px;top:-7px;height:55px;transform:rotate(18deg);background:var(--plaid);clip-path:polygon(0 0,100% 0,90% 51%,100% 100%,0 100%,9% 49%);border:1px solid #422238}#jrsApp .dispatch .ico{width:18px;height:18px;margin-right:10px}#jrsApp .journey{display:block;margin:18px 11px 0}#jrsApp .locations,#jrsApp .estimate,#jrsApp .cardLegend{display:flex;align-items:center;justify-content:space-between;gap:5px}#jrsApp .locations{font:600 16px/1.5 var(--serif);letter-spacing:1px}#jrsApp .locations small{display:inline-flex;align-items:center;gap:6px;font:12px/1.5 sans-serif;color:#79485e;letter-spacing:.6px}#jrsApp .locations b{font:italic bold 18px/1 var(--roman)}#jrsApp .route{position:relative;display:block;height:7px;margin:10px 4px 13px;background:linear-gradient(#c5afc0,#fce9ee 62%,#ead4df);box-shadow:inset 0 1px 2px #20132640,0 1px white;border-radius:7px}#jrsApp .route:before{content:"";display:block;background:linear-gradient(0deg,#4e1936,#b16c88 45%,#d5b5bf 66%,#7a3557),var(--roseSatin);height:100%;width:var(--done);border-radius:inherit}#jrsApp .route>i,#jrsApp .route:after{position:absolute;left:-4px;top:-3px;width:13px;height:13px;border:1px solid #9a778e;background:radial-gradient(circle at 36% 24%,white,#fcedef 26%,#bb98ac 61%,#efe3ea 73%,#7a667e);border-radius:50%}#jrsApp .route:after{content:"";left:auto;right:-4px}#jrsApp .route .ico{position:absolute;left:var(--done);top:50%;transform:translate(-50%,-50%) rotate(45deg);height:24px;width:24px;stroke:#57273f;fill:#eddee8;stroke-width:1.28;filter:drop-shadow(0 1px 1px #38132870)}#jrsApp .estimate{font-size:12px;color:#714b5f;letter-spacing:.5px}#jrsApp .estimate span:last-child{display:flex;align-items:center;gap:3px;white-space:nowrap}#jrsApp .estimate .ico{width:13px;height:13px;transition:transform .26s}#jrsApp #transit[aria-expanded=true] .estimate .ico{transform:rotate(90deg)}#jrsApp .checkpoint{display:block;margin:10px 0 0;padding-top:7px;border-top:1px dashed #ab748d94;font-size:12.5px;line-height:1.9;animation:lightIn .38s ease}#jrsApp .postFlip{position:relative;width:100%;display:grid;grid-template-columns:100%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.29,.68,.17,1);transform:rotateX(-2deg) rotateZ(1.6deg);margin:0 0 10px}#jrsApp .postFlip[aria-pressed=true]{transform:rotateY(180deg)}#jrsApp .postFlip .postStock{width:100%;grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}#jrsApp .postFront{transform:translateZ(2px);padding:11px 11px 5px;display:flex;flex-direction:column}#jrsApp .postBack{transform:rotateY(180deg) translateZ(2px);padding:21px 23px 15px;display:flex;flex-direction:column;justify-content:center}#jrsApp .postFlip:before,#jrsApp .postFlip:after{content:"";position:absolute;inset:1px 0;transform:translateZ(-1px);background:var(--cream);border-radius:4px;border:1px solid #b991a4}#jrsApp .postFlip:after{transform:translateZ(1px)}#jrsApp .postFront .postage{top:17px;right:17px;height:51px;width:auto}#jrsApp .postFront .cancelMark{top:22px;right:36px;height:57px;width:auto;filter:drop-shadow(0 0 1px #fff)}#jrsApp .cardLegend{margin:9px 3px 7px;font:13px/1.7 var(--serif);color:#702e47}#jrsApp .cardLegend .row{gap:4px}#jrsApp .cardLegend strong{color:#422339;font-size:16px;letter-spacing:1px}#jrsApp .cardLegend .ico{height:17px;width:17px}#jrsApp .arrival{display:flex;align-items:center;justify-content:center;gap:5px;font:600 13px/1.75 var(--serif);color:#74364d;letter-spacing:2px}#jrsApp .arrival:before,#jrsApp .arrival:after{content:"";height:1px;width:40px;background:var(--holo);margin:0 7px}#jrsApp .arrival .ico{width:16px;height:16px}#jrsApp .postFront .print{flex:1;min-height:181px}#jrsApp .postFront .scene{position:absolute;inset:0;object-fit:cover;height:100%}#jrsApp .postBack>strong{font:600 17px/1.5 var(--serif);letter-spacing:1px;margin-bottom:5px}#jrsApp .postBack .hand{margin:8px 0 2px}#jrsApp .postBack .row{justify-content:space-between}#jrsApp .postBack .paperHint{margin-top:12px}#jrsApp .postBack .vignette{top:9px;right:20px;width:43px;--draw:#625173}#jrsApp #jrs-postcards .arrival{margin-bottom:12px}#jrsApp .postFlip:focus-visible{outline-offset:6px}#jrsApp #jrs-postcards .paperHead+.postStock{animation:setDown .5s ease-out}@media(max-width:355px){#jrsApp #jrs-postcards{padding-inline:15px}#jrsApp #jrs-postcards .paperHead{margin-inline:-15px}#jrsApp .journey{margin-inline:6px}#jrsApp .dispatch{padding-left:24px}#jrsApp .cardLegend{font-size:12px}#jrsApp .cardLegend strong{font-size:14px}}
+#jrsApp #jrs-opening{position:fixed;inset:0;z-index:90}
+#jrsApp .stationery .primary{width:auto}
+#jrsApp .mailBar .primary{padding:0 14px!important;height:42px;border-radius:22px}
+#jrsApp .diaryAction .primary{padding:0 22px!important;height:44px;border-radius:24px}
+#jrsApp .composer label{display:block;margin-bottom:12px;font:600 13px var(--serif)}
+#jrsApp .composer input,#jrsApp .composer textarea,#jrsApp .composer select{width:100%;margin-top:5px;padding:10px 12px;border:1px solid #d8bfc4!important;border-radius:10px;background:#fffdfa!important}
+#jrsApp .composer .row .primary,#jrsApp .composer .row .soft{height:42px;border-radius:22px}
+#jrsApp .soft{background:#fff8fb!important;border:1px solid #c2a8b7!important;color:#562e4a!important}
+#jrsApp .postList{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+#jrsApp .postThumb{text-align:left;background:var(--rag),var(--cream);border:1px solid #d8bfc4;border-radius:6px;padding:12px!important;box-shadow:var(--stack)}
+#jrsApp .postThumb b{display:block;font:600 15px var(--serif)}
+#jrsApp .postThumb small{color:#76576a}
+#jrsApp .postThumb[aria-pressed=true]{outline:2px solid #a65396}
+#jrsApp .paperOpenScene{position:absolute;left:50%;top:44%;width:330px;height:300px;margin:-150px -165px;perspective:900px}
+#jrsApp .envOpen{position:absolute;left:15px;top:70px;width:300px;height:174px;transform-style:preserve-3d;animation:jrs-envIn 2.5s cubic-bezier(.2,.7,.25,1) both}
+@keyframes jrs-envIn{0%{transform:translateY(70px) rotateX(38deg) rotateZ(-8deg) scale(.8);opacity:0}35%{opacity:1}100%{transform:rotateX(6deg) rotateZ(-3deg)}}
+#jrsApp .envOpen .packet{display:block;width:100%;height:100%}
+html.jrsIntroPlaying #hubBar{display:none!important}
+#jrsApp .envOpen .packetCap{animation:jrs-capOpen 1s .8s cubic-bezier(.45,.08,.27,1) both}
+@keyframes jrs-capOpen{to{transform:translateZ(6px) rotateX(157deg)}}
+#jrsApp .envOpen .waxA{animation:jrs-waxL .5s .7s both}#jrsApp .envOpen .waxB{animation:jrs-waxR .5s .7s both}
+@keyframes jrs-waxL{to{transform:translate(-24px,12px) rotate(-34deg);opacity:0}}
+@keyframes jrs-waxR{to{transform:translate(24px,14px) rotate(28deg);opacity:0}}
+#jrsApp .envLetter{position:absolute;left:45px;top:38px;width:240px;padding:18px;background:var(--rag),var(--cream);border:1px solid #bfa2ab;box-shadow:var(--stack);font:600 16px var(--serif);text-align:center;animation:jrs-letterUp 1.4s 1s cubic-bezier(.3,.7,.3,1) both}
+@keyframes jrs-letterUp{from{transform:translateY(90px) scale(.85);opacity:0}to{transform:translateY(-34px);opacity:1}}
+#jrsApp .diaryOpen{position:absolute;left:65px;top:26px;width:200px;height:252px;transform-style:preserve-3d;animation:jrs-diaryPose 2.5s ease both}
+@keyframes jrs-diaryPose{0%{transform:rotateY(-24deg) rotateX(10deg) translateY(40px);opacity:0}40%{opacity:1}100%{transform:rotateY(8deg) rotateX(-4deg)}}
+#jrsApp .diaryOpen .coverLeaf{position:absolute;inset:0;background:linear-gradient(150deg,#f6dbe4,#fffaf4 45%,#e8c8d4);border:1px solid #aa8297;border-radius:4px 14px 14px 4px;box-shadow:var(--stack);transform-origin:left center;animation:jrs-diaryCover 1.2s .7s cubic-bezier(.4,.02,.18,.98) both;display:grid;place-items:center;font:700 24px var(--serif);color:#562e4a;backface-visibility:hidden}
+@keyframes jrs-diaryCover{to{transform:rotateY(-168deg)}}
+#jrsApp .diaryOpen .pageLeaf{position:absolute;inset:6px 4px 6px 10px;background:repeating-linear-gradient(transparent 0 25px,#bc97a847 25px 26px),var(--cream);border:1px solid #d8bfc4;border-radius:3px 10px 10px 3px;padding:20px;font:14px/26px var(--serif)}
+#jrsApp .postOpen{position:absolute;left:20px;top:64px;width:290px;animation:jrs-postFly 2.5s cubic-bezier(.2,.7,.25,1) both}
+@keyframes jrs-postFly{0%{transform:translate(180px,-120px) rotate(18deg) scale(.6);opacity:0}45%{opacity:1}100%{transform:rotate(-3deg)}}
+#jrsApp .postOpen .print{display:block;border:6px solid #fffaf1;box-shadow:0 14px 28px #5432454f}
+#jrsApp .postOpen .print svg{width:100%;height:auto;display:block}
+.jrs-host .plp,.jrs-host .pcp{display:none!important}
+#jrsApp .diaryRead{padding:13px 17px 0!important}
+#jrsApp .mailRow>button{padding:12px 16px 13px 22px!important}
+
+</style>
 <script>
 /* ══ 四页地雷系套件：Lounge/片刻/珍藏/世界书（GPT-6.3成品原样移植作用域化，接真数据键与辞的原函数）══
    懒加载：进任一页才初始化，不拖开机；单 DOM 在七个页面间搬家，状态不丢。 */
 let jrsInited=false;
 function jrsShow(key){
-  const pageId={lounge:'loungePage',fav:'favPage',collect:'collectPage',discover:'discoverPage',interests:'interestsPage',explore:'explorePage',worldbook:'worldbookPage'}[key];
+  const pageId={lounge:'loungePage',fav:'favPage',collect:'collectPage',discover:'discoverPage',interests:'interestsPage',explore:'explorePage',worldbook:'worldbookPage',letters:'lettersPage',journal:'journalPage',postcards:'postcardPage'}[key];
   const page=document.getElementById(pageId);
   if(!page||!page.classList.contains('show'))return;
   const mount=page.querySelector('.jrs-mount'),root=document.getElementById('jrsApp');
@@ -26555,11 +26645,14 @@ $('#jrs-call').onclick=async()=>{
 const jrsPageKeys=['lounge','fav','collect','worldbook']
 function switchPage(i){navTo(jrsPageKeys[i])}
 function activate(key,keepScroll){
- const map={lounge:0,fav:1,collect:2,discover:2,interests:2,explore:2,worldbook:3}
+ const map={lounge:0,fav:1,collect:2,discover:2,interests:2,explore:2,worldbook:3,letters:4,journal:5,postcards:6}
  const i=map[key];if(i==null)return
  if(key==='collect')sub=0;if(key==='discover')sub=1;if(key==='interests')sub=2;if(key==='explore')sub=3
  refreshDb();refreshLounge();moments();renderTreasures();entries()
+ if(i===4)renderPaperMail();if(i===5)renderPaperDiary();if(i===6){renderPaperPost();syncPostcards().then(()=>{if(!$('#jrs-postcards').hidden)renderPaperPost()}).catch(()=>{})}
  pages.forEach((pg,j)=>{$('#jrs-'+pg).hidden=i!==j})
+ $('#jrs-mail').hidden=i!==4;$('#jrs-diary').hidden=i!==5;$('#jrs-postcards').hidden=i!==6
+ playOpening(i)
  sizeSet()
  if(!keepScroll){const body=jrsRoot.closest('.settings-body');if(body)body.scrollTop=0}
 }
@@ -26745,6 +26838,400 @@ document.addEventListener('keyup',e=>{
  const s=e.target.closest('[data-drag]')
  if(s&&['ArrowLeft','ArrowRight'].includes(e.key))pose(s,0,0,true)
 })
+const jrsOpenNames=['Lounge','片刻','珍藏','世界书','信','日记','明信片']
+const opening=$('#jrs-opening')
+$('#jrs-art').insertAdjacentHTML('beforeend',`
+ ${gradient('blushSteel','5d465a 99718a d5b9cb 765267 b3a4be 70465f',85)}
+ ${gradient('opal','e2c4d8 fffbf8 f7eaf5 b8e0f1 e5cff5 fffdf9 e0c2d3',42)}
+ ${radial('garnet','ffe4dc bf7481 8a2947 59152e 350f24 9a4259 420e26')}
+ <g id="jrs-cameoRose"><path d="M0 31C-8 23-35 10-35-10C-35-32-13-37 0-21C13-37 35-32 35-10C35 10 8 23 0 31Z" fill="url(#jrs-garnet)" stroke="url(#jrs-silver)" stroke-width="5"/>
+ <path d="M-28-13q5-18 23-6Q-20-21-28-8Z" fill="#fff9eb" opacity=".8"/>${use('cross',0,-3,1.12)}</g>`)
+const trimBand=svg(390,27,`<rect width="390" height="12" fill="url(#jrs-rib)"/><rect y="8" width="390" height="2" fill="url(#jrs-rim)"/><g transform="translate(0 11)">${lace(17,.96)}</g>`,'hem')
+const canopy=svg(390,134,`<rect width="390" height="27" fill="url(#jrs-rib)"/><rect y="5" width="390" height="13" fill="url(#jrs-tartan)"/><path d="M0 3H390M0 20H390" stroke="url(#jrs-silver)" stroke-width="2"/>
+ <g transform="translate(0 24)">${lace(17,.96)}</g>
+ ${mirror(beads(-6,26,194,32,49,39,2.8)+beads(-5,26,132,28,28,31,1.9)+beads(19,23,19,87,0,13,2.3)+use('tassel',19,85,.91)+star(80,72,6)+star(46,53,5),390)}
+ ${beads(195,48,195,82,0,6,3)}${use('cross',195,99,1.28)}${use('bow',146,1,.98)}${star(183,29,6)}`,'proscenium')
+const orbitHalo=`<div class="halo">${svg(390,378,`
+ <g transform="rotate(-19 195 186)" fill="none" stroke="url(#jrs-blushSteel)">
+ <ellipse cx="195" cy="186" rx="169" ry="157" opacity=".38"/>
+ <ellipse cx="195" cy="186" rx="174" ry="162" stroke-dasharray="1 5"/>
+ <ellipse cx="195" cy="186" rx="211" ry="112" stroke="url(#jrs-opal)" stroke-width="2.5"/></g>
+ ${mirror(`<path d="M21 110h16m6 0h11M11 114h16m10-6h32" stroke="#9276b0" opacity=".58"/>
+ <path d="M13 112h30m10 0h12" stroke="#9dccdf" stroke-width="2"/>${star(70,71,10,'#b5869e')}${star(34,266,7,'#ac97be')}`,390)}`)}</div>`
+const glimmers=()=>svg(390,316,[[51,106],[279,47],[325,92],[60,236],[96,267],[310,224],[248,282],[155,42],[33,160],[340,176]].map(([x,y],i)=>`<g style="opacity:${i%2?.82:1}">${star(x,y,i%3?6:10).replace('<path',`<path style="animation-delay:-${i*.31}s"`)}</g>`).join(''),'flares')
+const flourish=()=>svg(196,19,mirror(`<path d="M0 10H67q13 0 12-6t-8 0q-3 6 16 6" fill="none" stroke="url(#jrs-blushSteel)" stroke-width=".9"/>${beads(55,10,68,10,0,3,1.7)}`,196)+star(98,10,8,'#876077'),'filigree')
+function openingTitle(i){
+ if(!i){
+  // Keep the room sign's actual pen strokes, drawn one letter at a time.
+  const lines=neon.split('\n')
+  const strokes=[lines[0]+lines[1],...lines.slice(2,5),...lines[5].split(/(?=C172 25)/).map((p,j)=>j?'M167 36'+p:p),lines[6]]
+  return svg(208,89,`<g transform="translate(6 12) rotate(-6 100 40)" stroke="url(#jrs-blushSteel)" stroke-width="3.05" stroke-linecap="round" stroke-linejoin="round" fill="none">${strokes.map((d,j)=>`<path pathLength="1" d="${d}" style="animation-delay:${.48+j*.192}s"/>`).join('')}</g>`,'scriptLogo')+flourish()
+ }
+ return `<h1 class="center">${Array.from(jrsOpenNames[i],(c,j)=>`<span style="animation-delay:${.62+j*.36}s">${c}</span>`).join('')}</h1>${inscription(['','Moments','Treasures','World Book'][i])}${flourish()}`
+}
+function openingLounge(){
+ const strand=times(29,i=>`<g class="bulb" style="animation-delay:${.17+.049*i}s"><circle cx="${4+7*i}" cy="${8+43*Math.sin(Math.PI*i/28)}" r="3.55" fill="url(#jrs-pearl)" stroke="#806784" stroke-width=".45"/></g>`)
+ const drapes=curtains()
+ return `<div class="room welcomeRoom"><div class="sky"></div>${$('#jrs-lounge .city').outerHTML}
+ <div class="space"><div class="volume">${sofa().replace(sign(),'').replace('id="jrs-sofaBack"','id="jrs-introCouch"').replace('#sofaBack)','#introCouch)')}</div></div>
+ ${svg(204,101,strand+beads(102,-4,102,28,0,7,2.4)+use('crystal',102,30,1.33)+star(104,49,8),'candelabra')}
+ ${drapes}${drapes}<div class="candlelight"></div></div>`
+}
+function openingMoment(){
+ const cameo=svg(180,120,`${mirror(beads(6,35,90,60,13,15,3.1)+beads(12,28,90,48,7,18,2.2)+use('tassel',25,48,.63),180)}
+ <g transform="translate(90 63)">${times(31,i=>`<circle transform="rotate(${i*360/31})" cy="-45" r="3.9" fill="url(#jrs-pearl)" stroke="#88667e" stroke-width=".65"/>`)}${use('cameoRose')}</g>${star(68,40,7)}${star(127,76,5)}`,'cameo')
+ return `<div class="space"><div class="cast" style="top:260px;left:46px;width:298px;height:54px"></div>
+ <div class="flightDeck heart-paper">${heartPaper('rib')}${heartPaper('tartan')}${heartPaper('velvet')}</div>
+ <div class="flyingHeart">${heartPaper('tartan')}${heartPaper('paper',true)}${cameo}</div></div>`
+}
+function openingCase(){
+ const inset=svg(238,120,`<ellipse cx="119" cy="60" rx="96" ry="53" fill="url(#jrs-opal)" stroke="url(#jrs-silver)" stroke-width="6"/>
+ <ellipse cx="119" cy="60" rx="92" ry="49" fill="none" stroke="#ae8d9e" stroke-dasharray="2 3"/>
+ ${mirror(beads(0,7,118,15,25,28,2.5)+use('tassel',24,25,.95),238)}${use('bow',70,14,.98)}${use('cross',119,91,.87)}${star(76,76,8)}`)
+ const jewels=svg(232,119,`${times(29,i=>`<circle cx="${79+63*Math.cos(i*.217)}" cy="${61+42*Math.sin(i*.217)}" r="6.9" fill="url(#jrs-pearl)" stroke="#65445c" stroke-width=".65"/>`)}
+ <ellipse cx="172" cy="58" rx="41" ry="33" fill="none" stroke="url(#jrs-silver)" stroke-width="5"/>
+ ${use('cameoRose',68,61,.8)}${use('bow',137,23,.85)}${beads(69,101,200,76,12,13,5.5)}
+ <g class="gleam">${star(45,24,12)}${star(91,105,9)}${star(161,84,13)}${star(124,55,8)}</g>`)
+ const front=svg(236,58,`${lace(11,.9)}${mirror(beads(0,11,118,30,15,23,2.6)+use('cross',219,29,.69),236)}`)
+ const strand=svg(178,96,`${mirror(times(26,i=>`<ellipse transform="translate(${i*3.48+1} ${i*.31+36*Math.sin(i*.06)}) rotate(${-55+i*2})" rx="${i%2?1.7:2.7}" ry="3.6" fill="none" stroke="url(#jrs-silver)" stroke-width="1.6"/>`),178)}
+ ${use('cross',89,59,1.57)}<g class="gleam">${star(92,54,11)}${star(36,37,5)}</g>`,'necklace')
+ const tail=svg(58,101,`<path d="M10 0Q32 31 3 78L24 72 30 94Q58 47 47 0Z" fill="url(#jrs-tartan)" stroke="#372236" stroke-width="2"/>
+ <path d="M10 0Q32 31 3 78L24 72 30 94Q58 47 47 0Z" fill="url(#jrs-rib)" opacity=".26"/>${use('bow',-4,-12,.65)}`,'silkTail')
+ return `<div class="space"><div class="volume casket"><div class="cast"></div>
+ ${block(71,226,248,12,131,0,'lid baseRim')}
+ ${times(2,i=>block(82+i*204,237,22,12,16,49,'lid'))}
+ ${block(74,166,242,63,128,0,'drawer',front,jewels)}
+ <div class="hinge"><div class="solid">${block(0,-19,248,19,130,65,'lid',svg(244,20,lace(11,.93)+use('jewel',123,14,.9)),bow(124))}</div></div>${strand}${tail}</div></div>`
+}
+function openingBook(){
+ const leafArt=i=>svg(120,162,`<rect x="1" y="1" width="118" height="160" fill="none" stroke="#bb93a0" stroke-dasharray="1 2"/>
+ ${mirror(`<path d="M6 22Q22 16 18 6Q23 13 33 7M6 139Q10 155 26 154" fill="none" stroke="#966581"/>`,120)}
+ ${i%2?use('bow',35,12,.5):use('cross',59,31,1.05)}
+ <g stroke="#926f7c" stroke-linecap="round" stroke-width="1.35">${times(10,j=>`<path d="M17 ${61+j*7}h${j%4===3?54:85}" stroke-dasharray="3 2 7 2 4 2 8 2 5 2"/>`)}</g>
+ ${star(60,143,6,'#9c6c86')}`)
+ const tpl=document.createElement('template')
+ tpl.innerHTML=book()
+ const cover=$('.cover',tpl.content)
+ $('.coverText',cover).innerHTML='<i>World</i><i>Book</i>'
+ const bookmark=`<div class="bookmark">${svg(192,17,lace(8))}${svg(32,51,use('cross',16,26,1.1)+star(20,23,4))}</div>`
+ return `<div class="space"><div class="volume atlas"><div class="cast"></div><div class="bookBody">
+ ${block(195,15,137,184,5,-13,'binding')}${block(195,18,133,178,21,0,'pages')}
+ <div class="leaf" style="transform:translateZ(11px)"><div class="recto">${leafArt(1)}</div></div>
+ ${times(3,i=>`<div class="leaf bookLeaf" style="--depth:${14-i}px;--angle:${-174+i*5}deg;animation-delay:${.61+.36*i}s"><div class="recto">${leafArt(i)}</div><div class="verso">${leafArt(i+1)}</div></div>`)}
+ ${cover.outerHTML}${bookmark}</div></div></div>`
+}
+let openingTimer
+function dismissOpening(){
+ clearTimeout(openingTimer)
+ opening.hidden=true
+ opening.replaceChildren()
+ document.documentElement.classList.remove('jrsIntroPlaying')
+}
+function fitOpening(){opening.style.setProperty('--fit',Math.min(1.1,innerHeight/676))}
+function playOpening(i){
+ dismissOpening()
+ const scene=[openingLounge,openingMoment,openingCase,openingBook][i]
+ if(!scene)return
+ fitOpening()
+ opening.setAttribute('aria-label',jrsOpenNames[i]+' 开屏，轻触跳过')
+ opening.innerHTML=`<div class="overture quilt" aria-hidden="true">${canopy}${trimBand}
+ <div class="preview">${orbitHalo}${scene()}${glimmers()}<div class="openTitle">${openingTitle(i)}</div></div>
+ <div class="skipLine">轻触跳过</div></div>`
+ document.documentElement.classList.add('jrsIntroPlaying')
+ opening.hidden=false
+ opening.focus({preventScroll:true})
+ openingTimer=setTimeout(dismissOpening,2900)
+}
+opening.onclick=dismissOpening
+opening.onkeydown=e=>{
+ if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();dismissOpening()}
+}
+window.addEventListener('resize',fitOpening)
+playOpening(0)
+// Hand-drawn additions to the existing script alphabet.
+Object.assign(pen,{
+ L:[26,'M1 12C-4 1 33-6 22 5C13 17 8 28 1 25Q-2 20 8 21Q22 28 26 19M20 2Q13 5 10 17'],
+ D:[30,'M0 11C2 3 37-9 30 8C26 20 9 29 2 24Q-4 19 9 18M18 3Q13 15 4 24M7 25Q22 29 30 19'],
+ P:[25,'M0 11C0 4 19-3 27 1C39 7 16 19 12 13M18 3Q6 28 1 25Q-2 23 3 20M6 24Q18 27 25 19'],
+ Z:[27,'M0 9Q3 0 26 0Q9 16 0 25Q19 20 27 19M8 15L19 13'],
+ i:[9,'M0 19Q13 6 4 19Q-4 32 9 19M10 8L11 6'],
+ y:[16,'M0 19Q12 5 3 19C-6 33 10 22 16 13Q5 44-2 34Q-5 29 16 19'],
+ c:[13,'M0 19Q9 9 10 15L8 17C9 7-11 34 13 19'],
+ p:[16,'M0 19L7 12L-4 36M5 18C20 4 12 24 4 25C0 24 13 24 16 19'],
+ h:[16,'M0 19C18 8 16-9 7 9L0 25Q20 2 11 21Q8 30 16 19']
+})
+function paperHead(cn,en){
+ const strand=beads(-3,0,85,-9,31,21,2.45)+beads(-6,2,58,-6,23,16,1.72)+use('tassel',33,29,.79)+use('bow',13,16,.41)+star(49,31,4)+star(65,44,4,'#916886')
+ return `<div class="paperHead">${svg(390,76,mirror(strand,390))}<h1 class="center">${cn}${inscription(en)}</h1>${flourish()}</div>`
+}
+const roseLines=`M-4-1C-10-9 5-12 6-6C8-1 0 2-4-1ZM-3-3Q-4-8 2-6M-4-1Q-16-6-10-15Q0-13 6-6M-9-13Q1-26 12-13Q8-11 6-6M11-12Q24-17 16 0Q9 9-6 3M-10-13C-21-12-21-3-15 3Q-11 10-3 11Q-11 4-1 1M-15 4Q-16 17 1 17Q16 16 16 1M-2 12Q8 9 10 4M-7 15Q0 20 4 16M2 16L-1 26M2 21Q10 14 17 17Q11 24 2 21M-1 23Q-13 22-16 15`
+const waxEdge='M50 4C61 3 65 8 71 10C85 13 89 23 90 30C91 36 99 41 96 55S87 68 85 78Q82 89 67 90C59 94 44 99 36 94S19 90 17 83C13 76 6 75 7 65S-2 44 6 37C10 33 6 20 24 15C29 3 43 7 50 4Z'
+$('#jrs-art').insertAdjacentHTML('beforeend',`
+ ${gradient('waxLip','350d20 7d233d dc897f a43050 56142c 350e20 8f3450 450e25 c76470 53122b',33)}
+ ${radial('waxPool','e59698 b04860 92354f 742039 812640 4f1128 b55369','.33','.25')}
+ ${gradient('waxLight','ffded0 e39993 99293e 52112b ab4a5c f8b4a8 64182e',69)}
+ <g id="jrs-roseSeal">
+ <path d="${waxEdge}" fill="url(#jrs-waxLip)" stroke="#58142c" stroke-width="1"/>
+ <path d="${waxEdge}" fill="url(#jrs-waxPool)" stroke="url(#jrs-waxLight)" stroke-width="2.5" transform="translate(2 1) scale(.953)"/>
+ <circle cx="50" cy="49" r="37" fill="url(#jrs-waxLip)"/><circle cx="50" cy="49" r="33" fill="url(#jrs-waxPool)" stroke="url(#jrs-waxLight)" stroke-width="2.2"/>
+ <circle cx="50" cy="49" r="29.5" stroke="#ffc4bd8c" stroke-width="1.25" stroke-dasharray="1 3" fill="none"/>
+ <g fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(50 47) scale(1.1)">
+ <path d="${roseLines}" stroke="#54102a" stroke-width="3.6" transform="translate(.5 1)"/>
+ <path d="${roseLines}" stroke="url(#jrs-waxLight)" stroke-width="2.7"/>
+ <path d="${roseLines}" stroke="#ffbca5" stroke-width=".58" transform="translate(-.5 -.7)"/></g>
+ <path d="M14 29Q14 16 30 17M21 34Q28 21 38 21M41 8L49 7M87 61L83 68M69 85Q76 84 79 80" fill="none" stroke="#ffdfce" stroke-width="1.7" stroke-linecap="round" opacity=".68"/>
+ <ellipse cx="21" cy="21" rx="3.7" ry="1.6" transform="rotate(-42 21 21)" fill="#fff3dc"/>
+ </g>`)
+const waxSeal=(cl='')=>svg(100,100,use('roseSeal'),'wax '+cl)
+function postage(blue=false){
+ return svg(49,60,`<rect x="2" y="2" width="45" height="56" fill="#fffcf5" stroke="#fffaf1" stroke-width="4" stroke-dasharray="2.6 1.4"/>
+ <rect x="5" y="5" width="39" height="50" fill="url(#jrs-opal)" stroke="#83677a"/>
+ <rect x="7" y="7" width="35" height="46" fill="none" stroke="#876d83" stroke-width=".6"/>
+ <g transform="translate(24 25) scale(.69)" fill="none" stroke="${blue?'#545682':'#763453'}" stroke-width="1.75" stroke-linecap="round"><path d="${roseLines}"/></g>
+ <text x="24" y="51" text-anchor="middle" font-family="serif" font-size="7.5" letter-spacing="1" fill="#493247">80 分</text>${star(12,14,3,'#88586e')}${star(37,31,3,'#88586e')}`,'postage')
+}
+function postalMark(place,date){
+ return svg(108,65,`<g stroke="#58364e" fill="none"><circle cx="75" cy="32" r="29" stroke-width="1.6"/><circle cx="75" cy="32" r="25" stroke-width=".75"/>
+ <path d="M47 25h56M47 39h56" stroke-width="1.2"/>
+ ${times(4,i=>`<path d="M0 ${18+i*8}q13-6 25 0t23 0" stroke-width="1.2"/>`)}</g>
+ <g font-family="serif" font-size="9.5" text-anchor="middle" fill="#402638">
+ <text x="75" y="21" letter-spacing="1">${place}</text><text x="75" y="35">${date}</text><text x="75" y="49" font-size="8" letter-spacing="1.5">邮 政</text></g>`,'cancelMark')
+}
+const localDate=(offset=0)=>{
+ const day=new Date()
+ day.setDate(day.getDate()+offset)
+ return [day.getFullYear(),day.getMonth()+1,day.getDate()].map(n=>String(n).padStart(2,'0')).join('.')
+}
+const wire='M8 21V7C8-4 26-4 26 7V41C26 56 4 56 4 40V14C4 4 18 4 18 14V38C18 43 11 43 11 38V17'
+const paperClip=svg(30,54,`<g fill="none" stroke-linecap="round"><path d="${wire}" stroke="#5d5466" stroke-width="3.3"/><path d="${wire}" stroke="url(#jrs-silver)" stroke-width="2.7"/><path d="${wire}" stroke="#fff" stroke-width=".64" transform="translate(-.48 -.3)"/></g>${star(25,14,4)}`,'clip')
+function sketch(i){
+ const cat=`<path d="M23 48Q23 37 19 23L34 31Q42 27 50 30L63 20Q65 30 63 39Q71 47 64 55Q57 62 40 62Q25 62 23 48Z" fill="#fff9f0"/>
+ <path d="M23 30L29 33M60 27L55 32M29 45q4 5 9 0M48 45q5 5 9 0M41 50l2 1 2-1m-2 2q-3 4-6 1m6-1q2 4 5 1M31 50l-15-3m14 6-13 2m38-5 16-4m-15 7 15 2M37 32l3 4m3-5 1 5m4-5-1 5"/>
+ <path d="M64 36C99 30 99 77 78 84C53 94 15 86 11 74S27 59 36 64C57 71 74 62 71 57M29 62Q27 57 31 57m21 4q7 0 7 4"/>
+ <path d="M82 54C97 84 34 91 17 73Q15 67 23 69C47 82 81 71 74 55" fill="#f4dce2"/>
+ ${times(6,j=>`<path d="M${37+6*j} ${75-j*j*.1}l2 3" stroke-width=".9"/>`)}${use('bow',25,56,.28)}`
+ const flower=`<g transform="translate(48 35) rotate(18) scale(1.28)"><path d="${roseLines}" fill="none"/></g>
+ <path d="M43 57Q33 79 51 94M40 70Q18 72 14 48Q38 48 40 70L22 54M40 74Q66 77 72 55Q49 52 40 74L63 60M54 58Q72 42 80 24M74 36Q66 22 85 12Q92 29 74 36ZM74 36L82 21M39 73Q46 88 72 84Q64 78 45 78"/>
+ <path d="M31 60l1-6m-6 5 5 5m18 4 11-2m1-6 5 1M54 37l9-4m-37-3 3 8" stroke-width=".82"/>${use('bow',28,63,.33)}`
+ const moon=`<path d="M56 15A35 35 0 1 0 84 61A32 32 0 0 1 56 15Z" fill="url(#jrs-opal)"/>
+ <path d="M46 21Q16 30 24 60Q34 84 60 78M60 20v25M75 16v16M34 67v20" stroke-dasharray="1 3"/>
+ ${star(60,40,12,'url(#jrs-blushSteel)')}${star(77,27,6,'currentColor')}${star(34,87,5,'currentColor')}
+ <ellipse cx="50" cy="55" rx="52" ry="13" transform="rotate(-24 50 55)" stroke-width=".9"/>${use('cross',67,74,.78)}`
+ return svg(100,100,`<circle cx="50" cy="54" r="40" fill="url(#jrs-opal)" opacity=".52"/>
+ <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.49">${[cat,flower,moon][i]}</g>
+ ${star(12,34,5,'currentColor')}${star(28,11,3,'currentColor')}${star(87,68,5,'currentColor')}${star(76,9,3,'#a57e8e')}`,'vignette')
+}
+const railPrint=svg(324,144,`<defs>
+ ${gradient('railSky','98b2d7 f7d8e1 fff1d6',90)}
+ ${gradient('railSnow','fffdf1 e8cfe0 b3a4c8',90)}
+ ${gradient('railCar','fff7dd fdf0e7 c49fae',90)}
+ <g id="jrs-mailCar" stroke="#563f58" stroke-width=".9">
+ <rect x="8" y="-3" width="43" height="4" rx="2" fill="#87788d"/>
+ <rect width="75" height="23" rx="4" fill="url(#jrs-railCar)"/>
+ <path d="M0 13H75V21H0Z" fill="#ac4262"/><path d="M1 16H74" stroke="#ffe4bd"/>
+ ${times(7,i=>`<rect x="${5+i*9.5}" y="4" width="7" height="7" rx="1" fill="${i%3?'#687293':'#ffe6af'}"/>`)}
+ <path d="M59 22V2H71V22M1 23H74" fill="none"/>
+ <circle cx="12" cy="24" r="3" fill="#483854"/><circle cx="62" cy="24" r="3" fill="#483854"/></g>
+ </defs>
+ <rect width="324" height="144" fill="url(#jrs-railSky)"/>
+ <circle cx="222" cy="43" r="31" fill="#fff1da" opacity=".35"/><circle cx="222" cy="43" r="23" fill="#fff9de"/>
+ <path d="M0 43Q39 47 75 40T156 40L88 45ZM153 54Q187 47 215 52L294 50Q256 58 153 54" fill="#fff7f4" opacity=".72"/>
+ <path d="M0 55L28 38L53 49L96 15L108 20L154 55L177 40L222 68L277 35L324 56V113H0Z" fill="#928db4"/>
+ <path d="M33 65L96 15L108 20L154 55L120 40L126 51L99 33L94 49L86 39L60 60L68 48ZM239 58L277 35L312 51L278 43L266 53L269 46Z" fill="url(#jrs-railSnow)"/>
+ <path d="M0 62Q49 44 136 75T324 52V144H0Z" fill="#7a80a2"/>
+ <path d="M0 59Q87 88 150 85T324 61V144H0Z" fill="#576282"/>
+ ${times(42,i=>`<path transform="translate(${i*8} ${82-14*Math.cos(i*.15)}) scale(${.5+i%5*.16})" d="M0-15L-4-4H-2L-7 4H-4L-9 13H9L4 4H7L2-4H4Z" fill="#4b516f"/>`)}
+ <path d="M0 22Q76 47 152 30T324 25M0 28Q76 53 152 36T324 31" stroke="#59486a" fill="none" stroke-width=".8"/>
+ <path d="M50 32V114M38 43H63M268 9V113M255 22H281" stroke="#574663" stroke-width="2.4"/>
+ <path d="M0 107H324V144H0Z" fill="#453752"/><path d="M0 108H324M0 115H324" stroke="#dda7b7" stroke-width="2"/>
+ ${use('mailCar',79,79)}${use('mailCar',156,79)}
+ <path d="M0 110Q38 98 76 124T181 130Q279 81 324 96V144H0Z" fill="#39304f"/>
+ ${times(38,i=>`<circle cx="${i*9}" cy="${118+12*Math.sin(i*.13)-i%4*3}" r="${2+i%4}" fill="${['#efb1c2','#ffdbd4','#b67a9e'][i%3]}"/>`)}
+ ${star(32,51,4)}${star(237,39,5)}${star(171,69,3)}`,'scene')
+const capePrint=svg(324,184,`<defs>
+ ${gradient('capeSky','8787c2 dfb7d8 ffaea4 ffe5bc',90)}
+ ${gradient('capeSea','f6bab6 b598bc 6b74a6 444572',90)}
+ ${gradient('towerWall','96758b fce2d6 fff3ce')}
+ ${radial('beaconLight','fffce9 fff1ac9c ffddb000','.5','.5')}
+ </defs>
+ <rect width="324" height="107" fill="url(#jrs-capeSky)"/>
+ <circle cx="186" cy="75" r="28" fill="url(#jrs-beaconLight)"/><circle cx="186" cy="75" r="18" fill="#fff6d8"/>
+ <path d="M0 20Q45 18 67 27L133 31Q69 33 0 25M128 80L224 76L284 68L324 72V79L201 83Z" fill="#fff4ef" opacity=".47"/>
+ <path d="M0 78L36 69L118 90L166 102H0ZM324 65L288 77L267 75L221 94L175 102H324Z" fill="#a87699"/>
+ <path d="M324 84Q303 80 284 89T222 101H324Z" fill="#795f88"/>
+ <rect y="101" width="324" height="83" fill="url(#jrs-capeSea)"/>
+ <g stroke-linecap="round" stroke="#ffe5c0">
+ ${times(24,i=>`<path d="M${181+Math.sin(i*4)*(5+i)-i*.55} ${103+i*3.5}h${7+(i*13)%19+i*.77}" opacity="${.94-i*.03}" stroke-width="${1+i%3*.5}"/>`)}
+ ${times(38,i=>`<path d="M${i*79%324} ${103+i*23%77}h${4+i%18}" opacity=".45"/>`)}</g>
+ <path d="M0 95L34 88L83 96L125 122L146 126L159 141L68 151L0 181Z" fill="#514367"/>
+ <path d="M0 99L37 86L84 96L106 113L84 110L101 123L62 108L15 134L0 127Z" fill="#79648a"/>
+ <g stroke="#533c59" stroke-width="1.3" stroke-linejoin="round">
+ <path d="M50 98L56 48H72L78 98Z" fill="url(#jrs-towerWall)"/>
+ <path d="M54 62L74 57L75 67L53 72Z" fill="#b44360"/>
+ <path d="M62 98V88Q65 82 68 88V98M62 74h4v6h-4Z" fill="#47334c"/>
+ <path d="M53 46V37H75V46M57 44V29H71V44M64 22V14" fill="#ffe29d"/>
+ <path d="M52 29L64 20L76 29ZM50 44H78V48H50Z" fill="#8e3658"/>
+ <path d="M14 102V84H45V102Z" fill="#eabbbb"/><path d="M10 84L19 73H39L49 84Z" fill="#983557"/>
+ <path d="M20 96V89H25V96ZM33 96V89H38V96Z" fill="#fff6bf"/></g>
+ <path d="M65 37L189 23L189 58Z" fill="#fff7bc" opacity=".19"/>
+ <circle cx="64" cy="36" r="24" fill="url(#jrs-beaconLight)"/>${star(64,36,10,'#fffde4')}
+ <path d="M0 98Q44 87 95 109L124 125Q50 116 0 158Z" fill="#413754"/>
+ <path d="M130 49q4-2 7 3q2-6 8-5M153 40q4-2 6 2q2-5 7-4" stroke="#624466" fill="none" stroke-width="1.4"/>
+ <path d="M248 127H281L274 132H254Z" fill="#51344e"/><path d="M264 100V125H250ZM266 106L278 125H266Z" fill="#fff3e4"/>
+ <path d="M0 133Q57 134 116 184H0ZM324 144L262 184H324Z" fill="#302947"/>
+ ${times(26,i=>`<g transform="translate(${i<16?i*6:314-i%16*4} ${137+i%16*3-i%4*3}) rotate(${i*37})">
+ ${times(5,j=>`<ellipse transform="rotate(${j*72})" cy="-3.5" rx="2.5" ry="4" fill="${['#da7da2','#efb5c9','#b77599'][i%3]}"/>`)}<circle r="1.8" fill="#ffe6b9"/></g>`)}
+ ${star(119,18,4)}${star(214,34,3)}${star(192,121,6)}${star(151,151,4)}${star(238,146,3)}`,'scene','preserveAspectRatio="xMidYMid slice"')
+
+const jrsOpenEn=['','Moments','Treasures','World Book','Letters','Diary','Postcards']
+function openingPaperTitle(i){
+ return `<h1 class="center">${Array.from(jrsOpenNames[i],(c,j)=>`<span style="animation-delay:${.62+j*.36}s">${c}</span>`).join('')}</h1>${inscription(jrsOpenEn[i])}${flourish()}`
+}
+function openingMail(){
+ const capTrim=svg(328,188,`<path d="M1 3H327L174 117Q164 126 154 117Z" stroke="#994e67" stroke-dasharray="3 2" stroke-width="1" fill="none"/><path d="M1 9L164 126 327 9" fill="none" stroke="url(#jrs-blushSteel)" stroke-width="2.7"/>${mirror(`<g transform="translate(1 9) rotate(35.7)">${lace(10,.82)}</g><g transform="translate(1 6) rotate(35.7)">${beads(3,0,191,0,0,38,2.22)}</g>`,328)}`)
+ return `<div class="paperOpenScene"><div class="envLetter">致 糯糯<span class="hand" style="display:block;margin-top:8px">Zephyr</span></div><div class="envOpen"><span class="packet"><span class="packetWings"></span><span class="packetFoot"></span><span class="packetCap">${capTrim}</span><span class="packetBand">${bow(73)}</span>${postage()}${postalMark('栖',localDate().slice(2))}<span class="address">致　糯糯 ${inscription('Zephyr')}</span><span class="waxPair">${waxSeal('waxA')}${waxSeal('waxB')}</span></span></div></div>`
+}
+function openingDiary(){
+ return `<div class="paperOpenScene"><div class="diaryOpen"><div class="pageLeaf">今天想记下的事……<br><br><span class="hand">Zephyr</span></div><div class="coverLeaf"><span>日记<br><small style="font-size:13px;letter-spacing:3px">DIARY</small></span></div></div></div>`
+}
+function openingPost(){
+ return `<div class="paperOpenScene"><div class="postOpen"><span class="print">${capePrint}</span>${postage(true)}${postalMark('远方',localDate().slice(2))}</div></div>`
+}
+const jrsPlayOpeningBase=playOpening
+playOpening=function(i){
+ if(i<4){jrsPlayOpeningBase(i);return}
+ dismissOpening();fitOpening()
+ const scene=[openingMail,openingDiary,openingPost][i-4]
+ opening.setAttribute('aria-label',jrsOpenNames[i]+' 开屏，轻触跳过')
+ opening.innerHTML=`<div class="overture quilt" aria-hidden="true">${canopy}${trimBand}<div class="preview">${orbitHalo}${scene()}${glimmers()}<div class="openTitle">${openingPaperTitle(i)}</div></div><div class="skipLine">轻触跳过</div></div>`
+ document.documentElement.classList.add('jrsIntroPlaying')
+ opening.hidden=false;opening.focus({preventScroll:true})
+ openingTimer=setTimeout(dismissOpening,2900)
+}
+window.__jrsPlayOpening=playOpening
+
+
+// ══ 纸信三页（GPT成品样式，接真数据 z_letters/z_journal/z_postcards）══
+let jrsFolder=0,jrsEditingDraft=null,jrsPostSel=null,jrsPostFlip=false
+const jrsDate=ts=>{const d=new Date(ts);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
+function renderPaperMail(){
+ const list=loadLetters().slice().sort((a,b)=>b.ts-a.ts)
+ const hero=list.find(l=>l.from==='zephyr'&&!l.draft&&!l.read)||list.find(l=>!l.draft)||null
+ const groups=[list.filter(l=>l.from==='zephyr'&&!l.draft),list.filter(l=>l.from==='lumi'&&!l.draft),list.filter(l=>l.draft)]
+ const capTrim=svg(328,188,`<path d="M1 3H327L174 117Q164 126 154 117Z" stroke="#994e67" stroke-dasharray="3 2" stroke-width="1" fill="none"/><path d="M1 9L164 126 327 9" fill="none" stroke="url(#jrs-blushSteel)" stroke-width="2.7"/>${mirror(`<g transform="translate(1 9) rotate(35.7)">${lace(10,.82)}</g><g transform="translate(1 6) rotate(35.7)">${beads(3,0,191,0,0,38,2.22)}</g>`,328)}`)
+ $('#jrs-mail').innerHTML=paperHead('信','Letters')+
+ (hero?`<button id="jrs-openMail" aria-expanded="false" aria-label="拆信，${esc(hero.title||'信件')}">
+ <span class="packet" aria-hidden="true"><span class="packetWings"></span><span class="packetFoot"></span><span class="packetCap">${capTrim}</span><span class="packetBand">${bow(73)}</span>${postage()}${postalMark('栖',jrsDate(hero.ts).slice(2))}<span class="address">致　${hero.from==='zephyr'?'糯糯':'Zephyr'} ${inscription(hero.from==='zephyr'?'Zephyr':'Lumi')}</span><span class="waxPair">${waxSeal('waxA')}${waxSeal('waxB')}</span></span>
+ <span class="readingPaper"><span class="row"><strong class="grow">${esc(hero.title||'（无标题）')}</strong><time>${jrsDate(hero.ts)}</time></span><span class="prose">${esc(hero.body||'')}</span><span class="hand">${hero.from==='zephyr'?'Zephyr':'糯糯'}</span></span></button>
+ <button class="center paperHint" id="jrs-mailHint">${icon('mail')}${hero.from==='zephyr'&&!hero.read?'他来信了 · 轻触火漆，拆开来信':'轻触火漆，拆开来信'}</button>`
+ :`<div class="empty glass">${icon('heart')}还没有信。第一封信，想写给谁呢。</div>`)
+ +`<div class="mailBar"><div class="mailTabs" role="tablist" aria-label="信件分类">${['收件箱','我写的','草稿箱'].map((t,i)=>`<button role="tab" data-jrs-folder="${i}" aria-selected="${jrsFolder===i}">${t}</button>`).join('')}</div>
+ <button class="primary" id="jrs-composeToggle" aria-expanded="false">${icon('edit')}写一封</button></div>
+ <form id="jrs-writeMail" hidden class="composer"><h2>写一封信</h2>
+ <label>标题<input name="subject" maxlength="120" placeholder="给这封信起个名字"></label>
+ <label>正文<textarea name="message" rows="5" placeholder="慢慢写，我会认真读。"></textarea></label>
+ <div class="row"><button type="submit" value="send" class="primary">${icon('mail')}寄出</button><button type="submit" value="draft" formnovalidate class="soft">${icon('ribbon')}存草稿</button></div></form>
+ <div class="mailBar"><button class="primary" id="jrs-letterAsk" style="flex:1">${icon('heart')}请 Zephyr 写一封</button></div>
+ <section id="jrs-mailList" aria-label="信件">${
+  groups[jrsFolder].map(l=>`<article class="mailRow"><button data-jrs-letter="${esc(l.id)}" aria-expanded="false">
+   <span class="row"><strong>${l.from==='zephyr'&&!l.read&&!l.draft?'● ':''}${esc(l.title||'（无标题）')}</strong><time>${jrsDate(l.ts)}</time></span>
+   <span class="who">${icon(jrsFolder===2?'edit':'mail','smallIcon')}<span>${l.from==='zephyr'?'发件人 · Zephyr':'收件人 · Zephyr'}${jrsFolder===2?'　继续编辑':''}</span>${icon('next','smallIcon')}</span>
+   <span class="blurb">${esc((()=>{const ls=(l.body||'').split('\n').filter(Boolean);return (ls.length>1&&ls[0].endsWith('，')?ls[1]:ls[0])||'还没落笔'})())}</span>
+   <span class="openingWords"><span class="prose">${esc(l.body||'')}</span></span></button>
+   <div class="tools" style="padding:0 16px 12px 22px"><button class="delete" data-jrs-delletter="${esc(l.id)}">${icon('trash')}删除</button></div></article>`).join('')
+  ||empty(['还没有来信','还没有寄出的信','草稿箱是空的'][jrsFolder])}</section>`
+ const om=$('#jrs-openMail')
+ if(om){om.onclick=()=>{const opened=om.getAttribute('aria-expanded')!=='true';om.setAttribute('aria-expanded',opened);
+   const h=$('#jrs-mailHint');if(h)h.innerHTML=icon(opened?'tick':'mail')+(opened?'轻触信纸，收起信件':'轻触火漆，拆开来信');
+   if(opened&&hero.from==='zephyr'&&!hero.read){const all=loadLetters();const t=all.find(x=>x.id===hero.id);if(t){t.read=true;storeLetters(all)}try{updateLettersBadge()}catch(e){}}}
+  const h=$('#jrs-mailHint');if(h)h.onclick=()=>om.click()}
+ const ct=$('#jrs-composeToggle'),form=$('#jrs-writeMail')
+ ct.onclick=()=>{form.hidden=!form.hidden;ct.setAttribute('aria-expanded',!form.hidden);ct.innerHTML=icon(form.hidden?'edit':'close')+(form.hidden?'写一封':'收起');if(!form.hidden)form.scrollIntoView({block:'nearest'})}
+ $$('#jrs-mail [data-jrs-folder]').forEach(b=>b.onclick=()=>{jrsFolder=+b.dataset.jrsFolder;renderPaperMail()})
+ $$('#jrs-mail [data-jrs-letter]').forEach(b=>b.onclick=()=>{
+   const l=loadLetters().find(x=>x.id===b.dataset.jrsLetter);if(!l)return
+   if(jrsFolder===2){jrsEditingDraft=l.id;form.hidden=false;form.elements.subject.value=l.title||'';form.elements.message.value=l.body||'';$('h2',form).textContent='继续写这封信';form.scrollIntoView({block:'center'});return}
+   const ex=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',ex)
+   if(ex&&l.from==='zephyr'&&!l.read){const all=loadLetters();const t=all.find(x=>x.id===l.id);if(t){t.read=true;storeLetters(all)}try{updateLettersBadge()}catch(e){}}})
+ $$('#jrs-mail [data-jrs-delletter]').forEach(b=>b.onclick=()=>{storeLetters(loadLetters().filter(x=>x.id!==b.dataset.jrsDelletter));renderPaperMail();showToast('已删除这封信')})
+ form.onsubmit=e=>{e.preventDefault();e.stopPropagation()
+   const send=e.submitter&&e.submitter.value!=='draft'
+   const title=form.elements.subject.value.trim(),body=form.elements.message.value.trim()
+   if(send&&!body){form.elements.message.focus();toast('信里还没有内容呀');return}
+   if(!send&&!title&&!body){form.elements.message.focus();toast('先写一点再存草稿呀');return}
+   const all=loadLetters().filter(x=>x.id!==jrsEditingDraft)
+   all.push({id:jrsEditingDraft||('L'+Date.now().toString(36)+Math.floor(Math.random()*999)),from:'lumi',title,body,ts:Date.now(),read:true,draft:!send})
+   if(storeLetters(all)){jrsEditingDraft=null;jrsFolder=send?1:2;renderPaperMail();showToast(send?'信寄出啦，Zephyr 会好好收着的':'草稿存好了')}}
+ $('#jrs-letterAsk').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;b.textContent='Zephyr 正在写…';try{await letterByZephyr()}catch(e){}renderPaperMail()}
+ try{updateLettersBadge()}catch(e){}
+}
+function renderPaperDiary(){
+ const list=loadJournal().slice().sort((a,b)=>b.ts-a.ts)
+ $('#jrs-diary').innerHTML=paperHead('日记','Diary')+
+ `<div class="diaryAction center">${svg(354,48,mirror(beads(-2,6,72,10,18,17,2.55)+beads(8,3,86,10,12,19,1.7)+use('cross',19,29,.69),354))}<button id="jrs-invite" class="primary">${icon('edit')}请 Zephyr 写一篇</button></div>
+ <section aria-label="Zephyr 的日记">${list.map((en,i)=>`<article class="folio" data-jrs-diary="${esc(en.id)}"><button class="diaryRead" aria-expanded="false">
+  <time>${jrsDate(en.ts)}　·　Zephyr</time>${sketch(i%3)}
+  <span class="jot"><strong>${esc((en.text||'').split('\n')[0].slice(0,24)||'日记')}</strong><span>${esc((en.text||'').split('\n').filter(Boolean)[1]||'')}</span></span>
+  ${en.img?`<img src="${en.img}" alt="" style="max-width:100%;border-radius:8px;margin:8px 0">`:''}
+  <span class="prose">${esc(en.text||'')}</span>
+  <span class="paperHint">${icon('next')}<span>展开日记</span></span></button>
+  <button class="discard" data-jrs-deldiary="${esc(en.id)}" aria-label="删除日记">${icon('trash','smallIcon')}删除</button>${paperClip}</article>`).join('')
+  ||empty('这里还没有日记，请 Zephyr 写一篇吧。')}</section>`
+ $('#jrs-invite').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;b.textContent='Zephyr 正在想…';try{await writeJournal()}catch(e){}renderPaperDiary()}
+ $$('#jrs-diary .folio').forEach(leaf=>{
+   $('.diaryRead',leaf).onclick=()=>{const ex=leaf.classList.toggle('expanded');$('.diaryRead',leaf).setAttribute('aria-expanded',ex);$('.paperHint span',leaf).textContent=ex?'收起日记':'展开日记';if(ex)leaf.scrollIntoView({block:'nearest'})}})
+ $$('#jrs-diary [data-jrs-deldiary]').forEach(b=>b.onclick=()=>{storeJournal(loadJournal().filter(x=>x.id!==b.dataset.jrsDeldiary));renderPaperDiary();showToast('已删除这篇日记')})
+}
+function renderPaperPost(){
+ const list=loadPostcards().slice().sort((a,b)=>b.sentTs-a.sentTs)
+ const pending=list.filter(p=>!postcardArrived(p)),arrived=list.filter(p=>postcardArrived(p))
+ let sel=list.find(p=>p.id===jrsPostSel)||pending[0]||arrived[0]||null
+ if(sel)jrsPostSel=sel.id
+ const cities=(typeof POSTCARD_CITIES!=='undefined'?POSTCARD_CITIES.map(c=>c.name):['家里'])
+ let heroHtml=''
+ if(!sel)heroHtml=empty('还没有明信片，写一张给他吧。')
+ else if(!postcardArrived(sel)){
+   const total=Math.max(1,(sel.arriveTs||sel.sentTs)-sel.sentTs)
+   const prog=Math.min(1,Math.max(0,(Date.now()-sel.sentTs)/total)),pct=Math.round(prog*100)
+   const ad=new Date(sel.arriveTs),daysLeft=Math.ceil(((sel.arriveTs||0)-Date.now())/86400000)
+   heroHtml=`<button id="jrs-transit" class="postStock" aria-expanded="false"><span class="print">${railPrint}</span>
+   <span class="dispatch">${icon('mail')}<strong>途中 · 未到</strong><span class="knot"></span>${waxSeal()}</span>
+   <span class="journey"><span class="locations"><span>${esc(sel.city||'远方')} → 家</span><small>已走过 <b>${pct}%</b></small></span>
+   <span class="route" style="--done:${pct}%"><i></i>${icon('plane')}</span>
+   <span class="estimate"><span>预计 ${ad.getMonth()+1} 月 ${ad.getDate()} 日到达 · 还差 ${daysLeft} 天</span><span><span>查看路程</span>${icon('next')}</span></span>
+   <span id="jrs-routeInfo" class="checkpoint" hidden>${jrsDate(sel.sentTs)}　${esc(sel.city||'远方')}寄出<br>预计 ${jrsDate(sel.arriveTs)} 到达，到了才能翻开看</span></span></button>`
+ }else{
+   heroHtml=`<div class="arrival">${icon('tick')}已到达</div>
+   <button class="postFlip" id="jrs-postFlip" aria-pressed="${jrsPostFlip}">
+   <span class="postStock postFront" aria-hidden="${jrsPostFlip}"><span class="print">${capePrint}</span>${postage(true)}${postalMark(esc(sel.city||'远方'),jrsDate(sel.arriveTs).slice(2))}
+   <span class="cardLegend"><strong class="row">${icon('pin')}${esc(sel.city||'远方')}</strong><span class="row">${icon('orbit')}轻触翻面</span></span></span>
+   <span class="postStock postBack" aria-hidden="${!jrsPostFlip}"><strong>${sel.from==='zephyr'?'糯糯，':'Zephyr，'}</strong>${sketch(2)}
+   <span class="prose">${esc(sel.text||'')}</span>
+   <span class="row"><time>${jrsDate(sel.sentTs)}</time><span class="hand">${sel.from==='zephyr'?'Zephyr':'糯糯'}</span></span>
+   <span class="paperHint center">${icon('orbit')}轻触翻回正面</span></span></button>`
+ }
+ $('#jrs-postcards').innerHTML=paperHead('明信片','Postcards')+heroHtml+
+ `<div class="postList">${list.map(p=>`<button class="postThumb" data-jrs-post="${esc(p.id)}" aria-pressed="${sel&&p.id===sel.id}"><b>${esc(p.city||'远方')}</b><small>${p.from==='zephyr'?'Zephyr':'糯糯'}寄出 · ${postcardArrived(p)?'已到达':'途中未到'}<br>${jrsDate(p.sentTs)}</small></button>`).join('')}</div>
+ <form id="jrs-postForm" class="composer"><h2>写一张明信片</h2>
+ <label>寄出地<select name="city">${cities.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+ <label>明信片上的话<textarea name="text" rows="3" maxlength="600" placeholder="写给他的话，到了才能看。"></textarea></label>
+ <label>几天后到达<input name="days" type="number" min="1" max="7" value="3"></label>
+ <div class="row"><button type="submit" class="primary">${icon('mail')}寄出</button></div></form>`
+ const tr=$('#jrs-transit')
+ if(tr)tr.onclick=()=>{const info=$('#jrs-routeInfo');const ex=info.hidden;info.hidden=!ex;tr.setAttribute('aria-expanded',ex);const sp=tr.querySelector('.estimate span span');if(sp)sp.textContent=ex?'收起路程':'查看路程'}
+ const pf=$('#jrs-postFlip')
+ if(pf)pf.onclick=()=>{jrsPostFlip=!jrsPostFlip;renderPaperPost()}
+ $$('#jrs-postcards [data-jrs-post]').forEach(b=>b.onclick=()=>{jrsPostSel=b.dataset.jrsPost;jrsPostFlip=false;renderPaperPost();$('#jrs-postcards').scrollIntoView({block:'start'})})
+ $('#jrs-postForm').onsubmit=async e=>{e.preventDefault();e.stopPropagation()
+   const f=e.target,text=f.elements.text.value.trim()
+   if(!text){f.elements.text.focus();toast('先写明信片上的话');return}
+   const days=Math.min(7,Math.max(1,parseInt(f.elements.days.value,10)||3))
+   const p={id:'pc'+Date.now().toString(36)+Math.floor(Math.random()*999),from:'lumi',city:f.elements.city.value,text:text.slice(0,600),sentTs:Date.now(),arriveTs:Date.now()+days*86400000}
+   const all=loadPostcards();all.push(p)
+   if(storePostcards(all)){jrsPostSel=p.id;jrsPostFlip=false;renderPaperPost();showToast('寄出去啦，'+days+' 天后到达');try{await backendFetch('/postcards',p)}catch(err){}}}
+}
+window.__jrsRenderPaper={mail:renderPaperMail,diary:renderPaperDiary,post:renderPaperPost}
+
 moments()
 renderTreasures()
 entries()
