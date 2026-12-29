@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261229-tarot1">
+<meta name="zephyr-version" content="20261229-podintro1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -7935,7 +7935,7 @@ function navTo(page){
   if(page==='studio') renderStudioProjects();
   if(page==='dreams') renderDreams();
   if(page==='music') renderMusic();
-  if(page==='podcast') renderPodcast();
+  if(page==='podcast'){ renderPodcast(); try{ if(rcp.ready) rcp.intro=performance.now(); }catch(e){} } // 开屏按原型：进入播客页才开始播（开机初始化时播会过期看不见）
   if(page==='watchlist') renderWatchlist();
   if(page==='cinema'){ renderCinema(); renderFilmNotes(); }
   if(page==='reading') renderReading();
@@ -24856,7 +24856,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261229-tarot1';
+const APP_VERSION = '20261229-podintro1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
