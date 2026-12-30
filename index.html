@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261231-wishdreamnote1">
+<meta name="zephyr-version" content="20261231-diaryopen1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -24517,7 +24517,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261231-wishdreamnote1';
+const APP_VERSION = '20261231-diaryopen1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -26122,6 +26122,19 @@ html.jrsIntroPlaying #hubBar{display:none!important}
 #jrsApp .diaryOpen .coverLeaf{position:absolute;inset:0;background:linear-gradient(150deg,#f6dbe4,#fffaf4 45%,#e8c8d4);border:1px solid #aa8297;border-radius:4px 14px 14px 4px;box-shadow:var(--stack);transform-origin:left center;animation:jrs-diaryCover 1.2s .7s cubic-bezier(.4,.02,.18,.98) both;display:grid;place-items:center;font:700 24px var(--serif);color:#562e4a;backface-visibility:hidden}
 @keyframes jrs-diaryCover{to{transform:rotateY(-168deg)}}
 #jrsApp .diaryOpen .pageLeaf{position:absolute;inset:6px 4px 6px 10px;background:repeating-linear-gradient(transparent 0 25px,#bc97a847 25px 26px),var(--cream);border:1px solid #d8bfc4;border-radius:3px 10px 10px 3px;padding:20px;font:14px/26px var(--serif)}
+#jrsApp .openTitle .inscBig{display:block;margin:0 auto;animation:jrs-inkIn .8s .55s both}
+#jrsApp .openTitle .inscBig svg{width:100%;height:auto;display:block}
+#jrsApp .skipLine{font:italic 13px/2.5 var(--roman);letter-spacing:2.5px}
+#jrsApp .diaryOpen{left:88px;top:14px;width:214px;height:272px;perspective:900px}
+#jrsApp .diaryOpen .pageLeaf{inset:8px 2px 8px 14px;border-radius:3px 12px 12px 3px;padding:26px 22px;box-shadow:inset 6px 0 12px #b98aa655,var(--stack)}
+#jrsApp .diaryOpen .pageLeaf .vignette{position:static;display:block;width:104px;margin:34px auto 0;color:#61374b}#jrsApp .diaryOpen .pageLeaf .hand{display:block;margin-top:26px;text-align:right;font-size:24px}
+#jrsApp .diaryOpen .coverLeaf{animation:jrs-diaryCover 1.15s 1.45s cubic-bezier(.4,.02,.18,.98) both;background:linear-gradient(155deg,#3a2a3d,#1d1424 55%,#2c1e33);border:1px solid #0f0a16;border-radius:5px 16px 16px 5px;box-shadow:inset 0 0 0 2px #d8c3d866,inset 10px 0 18px #0009,0 18px 34px #3d203f59;display:block;overflow:hidden}
+#jrsApp .diaryOpen .coverLeaf:before{content:"";position:absolute;inset:12px;border:1px solid #e7d3df99;outline:1px dashed #ffffff55;outline-offset:4px;border-radius:3px 11px 11px 3px}
+#jrsApp .diaryOpen .coverLeaf:after{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#000a,#ffffff2e 55%,#0007);border-right:1px solid #e7d3df66}
+#jrsApp .diaryOpen .coverArt{position:absolute;inset:0;display:grid;place-items:center}
+#jrsApp .diaryOpen .coverArt svg{overflow:visible;filter:drop-shadow(0 3px 4px #000a)}
+#jrsApp .diaryOpen .coverBand{position:absolute;right:26px;top:0;bottom:0;width:17px;background:linear-gradient(90deg,#120c1a,#3d2b47 45%,#171020);border-inline:1px solid #e7d3df88;box-shadow:2px 0 6px #0008}
+#jrsApp .diaryOpen .coverLace{position:absolute;left:0;right:0;bottom:16px;text-align:center}
 #jrsApp .postOpen{position:absolute;left:20px;top:64px;width:290px;animation:jrs-postFly 2.5s cubic-bezier(.2,.7,.25,1) both}
 @keyframes jrs-postFly{0%{transform:translate(180px,-120px) rotate(18deg) scale(.6);opacity:0}45%{opacity:1}100%{transform:rotate(-3deg)}}
 #jrsApp .postOpen .print{display:block;border:6px solid #fffaf1;box-shadow:0 14px 28px #5432454f}
@@ -26954,6 +26967,7 @@ const orbitHalo=`<div class="halo">${svg(390,378,`
  <path d="M13 112h30m10 0h12" stroke="#9dccdf" stroke-width="2"/>${star(70,71,10,'#b5869e')}${star(34,266,7,'#ac97be')}`,390)}`)}</div>`
 const glimmers=()=>svg(390,316,[[51,106],[279,47],[325,92],[60,236],[96,267],[310,224],[248,282],[155,42],[33,160],[340,176]].map(([x,y],i)=>`<g style="opacity:${i%2?.82:1}">${star(x,y,i%3?6:10).replace('<path',`<path style="animation-delay:-${i*.31}s"`)}</g>`).join(''),'flares')
 const flourish=()=>svg(196,19,mirror(`<path d="M0 10H67q13 0 12-6t-8 0q-3 6 16 6" fill="none" stroke="url(#jrs-blushSteel)" stroke-width=".9"/>${beads(55,10,68,10,0,3,1.7)}`,196)+star(98,10,8,'#876077'),'filigree')
+function openingScript(en){const w=Math.min(302,Math.max(168,en.length*33));return `<span class="inscBig" style="width:${w}px">${inscription(en)}</span>${flourish()}`}
 function openingTitle(i){
  if(!i){
   // Keep the room sign's actual pen strokes, drawn one letter at a time.
@@ -26961,7 +26975,7 @@ function openingTitle(i){
   const strokes=[lines[0]+lines[1],...lines.slice(2,5),...lines[5].split(/(?=C172 25)/).map((p,j)=>j?'M167 36'+p:p),lines[6]]
   return svg(208,89,`<g transform="translate(6 12) rotate(-6 100 40)" stroke="url(#jrs-blushSteel)" stroke-width="3.05" stroke-linecap="round" stroke-linejoin="round" fill="none">${strokes.map((d,j)=>`<path pathLength="1" d="${d}" style="animation-delay:${.48+j*.192}s"/>`).join('')}</g>`,'scriptLogo')+flourish()
  }
- return `<h1 class="center">${Array.from(jrsOpenNames[i],(c,j)=>`<span style="animation-delay:${.62+j*.36}s">${c}</span>`).join('')}</h1>${inscription(['','Moments','Treasures','World Book'][i])}${flourish()}`
+ return openingScript(['','Moments','Treasures','World Book'][i])
 }
 function openingLounge(){
  const strand=times(29,i=>`<g class="bulb" style="animation-delay:${.17+.049*i}s"><circle cx="${4+7*i}" cy="${8+43*Math.sin(Math.PI*i/28)}" r="3.55" fill="url(#jrs-pearl)" stroke="#806784" stroke-width=".45"/></g>`)
@@ -27030,7 +27044,7 @@ function playOpening(i){
  opening.setAttribute('aria-label',jrsOpenNames[i]+' 开屏，轻触跳过')
  opening.innerHTML=`<div class="overture quilt" aria-hidden="true">${canopy}${trimBand}
  <div class="preview">${orbitHalo}${scene()}${glimmers()}<div class="openTitle">${openingTitle(i)}</div></div>
- <div class="skipLine">轻触跳过</div></div>`
+ <div class="skipLine">tap to skip</div></div>`
  document.documentElement.classList.add('jrsIntroPlaying')
  opening.hidden=false
  opening.focus({preventScroll:true})
@@ -27085,14 +27099,14 @@ function postage(blue=false){
  <rect x="5" y="5" width="39" height="50" fill="url(#jrs-opal)" stroke="#83677a"/>
  <rect x="7" y="7" width="35" height="46" fill="none" stroke="#876d83" stroke-width=".6"/>
  <g transform="translate(24 25) scale(.69)" fill="none" stroke="${blue?'#545682':'#763453'}" stroke-width="1.75" stroke-linecap="round"><path d="${roseLines}"/></g>
- <text x="24" y="51" text-anchor="middle" font-family="serif" font-size="7.5" letter-spacing="1" fill="#493247">80 分</text>${star(12,14,3,'#88586e')}${star(37,31,3,'#88586e')}`,'postage')
+ <text x="24" y="51" text-anchor="middle" font-family="serif" font-size="7.5" letter-spacing="1" fill="#493247">80</text>${star(12,14,3,'#88586e')}${star(37,31,3,'#88586e')}`,'postage')
 }
 function postalMark(place,date){
  return svg(108,65,`<g stroke="#58364e" fill="none"><circle cx="75" cy="32" r="29" stroke-width="1.6"/><circle cx="75" cy="32" r="25" stroke-width=".75"/>
  <path d="M47 25h56M47 39h56" stroke-width="1.2"/>
  ${times(4,i=>`<path d="M0 ${18+i*8}q13-6 25 0t23 0" stroke-width="1.2"/>`)}</g>
  <g font-family="serif" font-size="9.5" text-anchor="middle" fill="#402638">
- <text x="75" y="21" letter-spacing="1">${place}</text><text x="75" y="35">${date}</text><text x="75" y="49" font-size="8" letter-spacing="1.5">邮 政</text></g>`,'cancelMark')
+ <text x="75" y="21" letter-spacing="1">${place}</text><text x="75" y="35">${date}</text><text x="75" y="49" font-size="8" letter-spacing="1.5">POST</text></g>`,'cancelMark')
 }
 const localDate=(offset=0)=>{
  const day=new Date()
@@ -27181,18 +27195,19 @@ const capePrint=svg(324,184,`<defs>
  ${star(119,18,4)}${star(214,34,3)}${star(192,121,6)}${star(151,151,4)}${star(238,146,3)}`,'scene','preserveAspectRatio="xMidYMid slice"')
 
 const jrsOpenEn=['','Moments','Treasures','World Book','Letters','Diary','Postcards','Time Capsule','Calendar','Wishes','Dreams','Notes']
-function openingPaperTitle(i){
- return `<h1 class="center">${Array.from(jrsOpenNames[i],(c,j)=>`<span style="animation-delay:${.62+j*.36}s">${c}</span>`).join('')}</h1>${inscription(jrsOpenEn[i])}${flourish()}`
-}
+function openingPaperTitle(i){return openingScript(jrsOpenEn[i])}
 function openingMail(){
  const capTrim=svg(328,188,`<path d="M1 3H327L174 117Q164 126 154 117Z" stroke="#994e67" stroke-dasharray="3 2" stroke-width="1" fill="none"/><path d="M1 9L164 126 327 9" fill="none" stroke="url(#jrs-blushSteel)" stroke-width="2.7"/>${mirror(`<g transform="translate(1 9) rotate(35.7)">${lace(10,.82)}</g><g transform="translate(1 6) rotate(35.7)">${beads(3,0,191,0,0,38,2.22)}</g>`,328)}`)
- return `<div class="paperOpenScene"><div class="envLetter">致 糯糯<span class="hand" style="display:block;margin-top:8px">Zephyr</span></div><div class="envOpen"><span class="packet"><span class="packetWings"></span><span class="packetFoot"></span><span class="packetCap">${capTrim}</span><span class="packetBand">${bow(73)}</span>${postage()}${postalMark('栖',localDate().slice(2))}<span class="address">致　糯糯 ${inscription('Zephyr')}</span><span class="waxPair">${waxSeal('waxA')}${waxSeal('waxB')}</span></span></div></div>`
+ return `<div class="paperOpenScene"><div class="envLetter">For Lumi<span class="hand" style="display:block;margin-top:8px">Zephyr</span></div><div class="envOpen"><span class="packet"><span class="packetWings"></span><span class="packetFoot"></span><span class="packetCap">${capTrim}</span><span class="packetBand">${bow(73)}</span>${postage()}${postalMark('HOME',localDate().slice(2))}<span class="address">For Lumi ${inscription('Zephyr')}</span><span class="waxPair">${waxSeal('waxA')}${waxSeal('waxB')}</span></span></div></div>`
 }
 function openingDiary(){
- return `<div class="paperOpenScene"><div class="diaryOpen"><div class="pageLeaf">今天想记下的事……<br><br><span class="hand">Zephyr</span></div><div class="coverLeaf"><span>日记<br><small style="font-size:13px;letter-spacing:3px">DIARY</small></span></div></div></div>`
+ const art=svg(190,240,`${mirror(beads(8,18,95,34,20,15,2.6)+beads(14,26,95,52,16,12,1.8)+use('tassel',30,58,.8),190)}
+ <g transform="translate(95 118)">${use('cameoRose',0,0,1.25)}</g>
+ ${use('bow',62,52,.72)}${use('cross',95,196,1.05)}${star(48,150,6)}${star(142,150,6)}${star(95,42,7)}`)
+ return `<div class="paperOpenScene"><div class="diaryOpen"><div class="pageLeaf">${sketch(0)}<span class="hand">Zephyr</span></div><div class="coverLeaf"><span class="coverBand"></span><span class="coverArt">${art}</span><span class="coverLace">${svg(190,20,lace(8,.8))}</span></div></div></div>`
 }
 function openingPost(){
- return `<div class="paperOpenScene"><div class="postOpen"><span class="print">${capePrint}</span>${postage(true)}${postalMark('远方',localDate().slice(2))}</div></div>`
+ return `<div class="paperOpenScene"><div class="postOpen"><span class="print">${capePrint}</span>${postage(true)}${postalMark('AWAY',localDate().slice(2))}</div></div>`
 }
 const jrsPlayOpeningBase=playOpening
 playOpening=function(i){
@@ -27200,7 +27215,7 @@ playOpening=function(i){
  dismissOpening();fitOpening()
  const scene=i<7?[openingMail,openingDiary,openingPost][i-4]:((window.__jrsCapsuleCal&&window.__jrsCapsuleCal.scenes[i])||(window.__jrsKeepsake&&window.__jrsKeepsake.scenes[i]))
  opening.setAttribute('aria-label',jrsOpenNames[i]+' 开屏，轻触跳过')
- opening.innerHTML=`<div class="overture quilt" aria-hidden="true">${canopy}${trimBand}<div class="preview">${orbitHalo}${scene()}${glimmers()}<div class="openTitle">${openingPaperTitle(i)}</div></div><div class="skipLine">轻触跳过</div></div>`
+ opening.innerHTML=`<div class="overture quilt" aria-hidden="true">${canopy}${trimBand}<div class="preview">${orbitHalo}${scene()}${glimmers()}<div class="openTitle">${openingPaperTitle(i)}</div></div><div class="skipLine">tap to skip</div></div>`
  document.documentElement.classList.add('jrsIntroPlaying')
  opening.hidden=false;opening.focus({preventScroll:true})
  openingTimer=setTimeout(dismissOpening,2900)
@@ -27264,7 +27279,7 @@ function renderPaperMail(){
 }
 function renderPaperDiary(){
  const list=loadJournal().slice().sort((a,b)=>b.ts-a.ts)
- $('#jrs-diary').innerHTML=paperHead('日记','Diary')+
+ $('#jrs-diary').innerHTML=paperHead('','Diary')+
  `<div class="diaryAction center">${svg(354,48,mirror(beads(-2,6,72,10,18,17,2.55)+beads(8,3,86,10,12,19,1.7)+use('cross',19,29,.69),354))}<button id="jrs-invite" class="primary">${icon('edit')}请 Zephyr 写一篇</button></div>
  <section aria-label="Zephyr 的日记">${list.map((en,i)=>`<article class="folio" data-jrs-diary="${esc(en.id)}"><button class="diaryRead" aria-expanded="false">
   <time>${jrsDate(en.ts)}　·　Zephyr</time>${sketch(i%3)}
@@ -28007,7 +28022,7 @@ function openingLeaf(offset){
   return `<span${i?'':` style="grid-column:${m.start+1}"`}>${i+1}${!offset&&pin>=0?`<i style="animation-delay:${1.42+pin*.24}s">${pearlPin}</i>`:''}</span>`
  })
  return `<div class="miniMonth">
- <b>${m.year} 年 ${m.month} 月</b><div>${weekNames.map(w=>`<em>${w}</em>`).join('')}${cells}</div></div>`
+ <b>${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m.month-1]} ${m.year}</b><div>${['S','M','T','W','T','F','S'].map(w=>`<em>${w}</em>`).join('')}${cells}</div></div>`
 }
 jrsOpeningScenes[8]=()=>`<div class="space dateScene stationery">
  <div class="tearOff">
