@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261231-diaryopen1">
+<meta name="zephyr-version" content="20261231-flickerfix1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -24517,7 +24517,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261231-diaryopen1';
+const APP_VERSION = '20261231-flickerfix1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -25614,6 +25614,18 @@ html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-
 .plp .desk{--tooth:.075}
 </style>
 <div id="jrsPark" hidden>
+<style id="jrs-flicker-fix">
+/* iOS 闪烁修复：3D层去滤镜动画、星芒降频、固定背景改滚动 */
+#jrsApp{background-attachment:scroll!important}
+#jrsApp .space,#jrsApp .volume,#jrsApp .solid,#jrsApp .sheet,#jrsApp .casing,#jrsApp .capLid,#jrsApp .tearOff,#jrsApp .turnMonth,#jrsApp .monthPile{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#jrsApp .welcomeRoom .space{animation:none!important;filter:none!important}
+#jrsApp .flares{filter:none!important}
+#jrsApp .flares path{animation-duration:3.2s!important}
+@keyframes jrs-glint{0%{opacity:.55;transform:scale(.8)}100%{opacity:.95;transform:scale(1)}}
+#jrsApp .capGleam{animation-duration:3.6s!important}
+#jrsApp .preview,#jrsApp .displayStage,#jrsApp .capStudio{-webkit-transform:translateZ(0);transform:translateZ(0)}
+#jrsApp .halo:before{animation:none!important}
+</style>
 <div id="jrsApp" class="quilt">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="jrs-art"></defs></svg>
 <header><div id="jrs-trim"></div></header>
