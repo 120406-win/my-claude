@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261230-openpaper1">
+<meta name="zephyr-version" content="20261230-capsulecal1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -4252,11 +4252,12 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
 </div>
 
 <!-- ══ CALENDAR PAGE ══ -->
-<div class="settings-page" id="calendarPage">
+<div class="settings-page jrs-host" id="calendarPage">
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
     <div class="settings-topbar-title">Calendar</div>
   </div>
+  <div class="settings-body jrs-body jrs-mountWrap"><div class="jrs-mount"></div></div>
   <div class="settings-body">
     <div class="s-section">
       <div class="s-section-title">纪念日倒数</div>
@@ -5430,7 +5431,7 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
 </div>
 
 <!-- ══ 时间胶囊 · 奶油时光胶囊：独立 3D 陶瓷罐悬浮 + 可换背景（同 music）══ -->
-<div class="settings-page" id="capsulePage" data-tc-tab="home">
+<div class="settings-page jrs-host" id="capsulePage" data-tc-tab="home">
   <div class="tc-bg" id="tcBg"></div>
   <div class="settings-topbar">
     <button class="back-btn" onclick="goBack()" aria-label="返回"><span class="star-line"></span><svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,252,240,.30)" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2.6l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8z"/></svg></button>
@@ -5439,6 +5440,7 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
       <button type="button" class="tc-chip" onclick="tcOpenCustom()">自定义</button>
     </div>
   </div>
+  <div class="settings-body jrs-body jrs-mountWrap"><div class="jrs-mount"></div></div>
   <div class="tc-nav" id="tcNav">
     <button type="button" class="tc-navbtn on" data-tc-nav="home" onclick="tcSwitchTab('home')">首页</button>
     <button type="button" class="tc-navbtn" data-tc-nav="sealed" onclick="tcSwitchTab('sealed')">封存中</button>
@@ -7124,6 +7126,7 @@ const PAGE_BG_PAGES = [
   { key:'imagegen', label:'生图页' },
   { key:'sticker', label:'表情包' },
   { key:'calendar', label:'Calendar' },
+  { key:'capsule', label:'时间胶囊' },
   { key:'worldbook', label:'世界书' },
   { key:'rings', label:'共振' },
   { key:'weather', label:'Weather' },
@@ -7137,7 +7140,7 @@ const PAGE_BG_PAGES = [
   { key:'place', label:'World 地点' }
 ];
 /* 功能页 id -> 背景 key（页内「自定义」与设置→页面背景同源；脉/他的记忆走场景切换、music/时间胶囊已有自己的自定义，不在此列） */
-const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', postcardPage:'postcards', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav', podcastPage:'podcast', worldPage:'world', worldPlacePage:'place' };
+const PAGE_BG_EL = { memoryPage:'memory', wallPage:'wall', worksPage:'works', studioPage:'studio', cinemaPage:'cinema', watchlistPage:'watchlist', lettersPage:'letters', postcardPage:'postcards', journalPage:'journal', wishesPage:'wishes', dreamsPage:'dreams', notePage:'note', collectPage:'collect', discoverPage:'discover', interestsPage:'interests', explorePage:'explore', galleryPage:'gallery', imageGenPage:'imagegen', stickerPage:'sticker', calendarPage:'calendar', capsulePage:'capsule', worldbookPage:'worldbook', ringsPage:'rings', weatherPage:'weather', readingPage:'reading', readerPage:'reader', gamesPage:'games', loungePage:'lounge', favPage:'fav', podcastPage:'podcast', worldPage:'world', worldPlacePage:'place' };
 let pageBgTarget = 'home';
 function loadPageBgs(){
   try{ const o = JSON.parse(localStorage.getItem('z_pageBgs') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
@@ -7786,7 +7789,7 @@ function navTo(page){
   if(page==='wishes') renderWishes();
   if(page==='letters'){ renderLetters(); jrsShow('letters'); }
   if(page==='postcards'){ openPostcards(); jrsShow('postcards'); }
-  if(page==='calendar') renderCalendar();
+  if(page==='calendar'){ renderCalendar(); jrsShow('calendar'); }
   if(page==='gallery'){ renderGallery(); if(!mediaReady) mediaStorePrepare().then(()=>renderGallery()).catch(()=>{}); }
   if(page==='imagegen'){ renderImageGen(); if(!mediaReady) mediaStorePrepare().then(()=>renderImageGen()).catch(()=>{}); }
   if(page==='weather') renderWeather();
@@ -7798,7 +7801,7 @@ function navTo(page){
   if(page==='cinema'){ renderCinema(); renderFilmNotes(); }
   if(page==='reading') renderReading();
   if(page==='wall') renderWall();
-  if(page==='capsule'){ renderCapsules(); if(!mediaReady) mediaStorePrepare().then(()=>renderCapsules()).catch(()=>{}); }
+  if(page==='capsule'){ renderCapsules(); jrsShow('capsule'); if(!mediaReady) mediaStorePrepare().then(()=>{renderCapsules(); if(window.__jrsCapsuleCal){window.__jrsCapsuleCal.syncCapsules();window.__jrsCapsuleCal.renderJrsCapsules();}}).catch(()=>{}); }
   if(page==='collect') renderCollections();
   if(page==='discover') renderDiscoveries();
   if(page==='interests') renderInterests();
@@ -24511,7 +24514,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261230-openpaper1';
+const APP_VERSION = '20261230-capsulecal1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
@@ -25618,11 +25621,58 @@ html.theme-bg-on.chat-cold .input-bar{background:rgba(247,247,248,.62);backdrop-
 <main id="jrs-mail" class="stationery" hidden></main>
 <main id="jrs-diary" class="stationery" hidden></main>
 <main id="jrs-postcards" class="stationery" hidden></main>
+<main id="jrs-capsule" class="stationery" hidden></main>
+<main id="jrs-calendar" class="stationery" hidden></main>
 <div id="jrs-opening" hidden role="button" tabindex="0"></div>
 <dialog id="jrs-dialog" aria-labelledby="jrs-dialogTitle"></dialog>
 <div id="jrs-toast" role="status" aria-live="polite"></div>
 </div>
 </div>
+<style>
+/* 时间胶囊+Calendar 样式（成品作用域化） */
+#jrsApp #jrs-capsule .paperHead h1 svg{width:min(36vw,149px)}#jrsApp #jrs-capsule .paperHead h1{font-size:clamp(19px,5.9vw,24px);gap:7px;letter-spacing:2px}#jrsApp .capStudio{position:relative;margin:0 -17px;aspect-ratio:390/318;isolation:isolate;pointer-events:none;overflow-x:clip}#jrsApp .capStudio .set{height:318px}#jrsApp .capStudio .halo{top:-38px;mask-image:radial-gradient(ellipse,#000 48%,transparent 71%)}#jrsApp .capStudio .halo svg{transform:scale(.91)}#jrsApp .capScene{pointer-events:none}#jrsApp .capScene svg{position:absolute;inset:0}#jrsApp .capPlate{transform:translateZ(-12px);filter:drop-shadow(1px 7px 5px #56273e48)}#jrsApp .casing,#jrsApp .capLid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 56%}#jrsApp .casing{transform:rotateX(-3deg) rotateY(-5deg)}#jrsApp .capStudio .casing{animation:jrs-caseSettle .72s cubic-bezier(.18,.85,.24,1) both}@keyframes jrs-caseSettle{from{transform:translate3d(1px,-6px,-44px) rotateY(31deg) rotateZ(3deg)}}#jrsApp .hareEar{transform-origin:150px 98px;transform:translateZ(-13px) rotate(-5deg)}#jrsApp .hareEar.rightEar{transform-origin:240px 98px;transform:translateZ(-13px) rotate(7deg)}#jrsApp .capLid{transform-origin:50% 179px -35px}#jrsApp .capLid .capKnot{transform:translateZ(26px);filter:drop-shadow(2px 3px 1.7px #50203865)}#jrsApp .capFace{transform:translateZ(19px)}#jrsApp .capChains{transform:translateZ(13px);filter:drop-shadow(0 1.6px 1px #411b3359)}#jrsApp .capGleam{transform:translateZ(24px);animation:glint 1.8s ease-in-out infinite alternate}#jrsApp .capGlow{position:absolute;left:74px;top:150px;width:242px;height:63px;border-radius:50%;opacity:0;transform:translateZ(21px);
+ background:radial-gradient(ellipse,#fff 5%,#fffef1dd 28%,#c2e9ff80 41%,#d19eeb40 53%,transparent 72%);filter:blur(2px)}#jrsApp .capScene .released{transform:translateZ(38px);opacity:0}#jrsApp .preview .capScene .casing{animation:jrs-capArrive 2.9s both}@keyframes jrs-capArrive{
+ 0%{transform:translate3d(0,35px,-260px) rotateY(-34deg) rotateZ(-6deg);opacity:0}
+ 21%{opacity:1}38%{transform:translateY(-4px) rotateY(5deg)}
+ 78%,100%{transform:translateY(1px) rotateY(-4deg)}}#jrsApp .preview .capPlate{animation:jrs-inkPlate .68s both}@keyframes jrs-inkPlate{from{opacity:0;transform:translateY(-8px) scale(.64)}}#jrsApp .preview .capLid{animation:jrs-liftCap 2.9s ease-in-out both}@keyframes jrs-liftCap{0%,26%,91%,100%{transform:none}47%,69%{transform:translateY(-11px) rotateX(8deg) rotateZ(-1deg)}}#jrsApp .preview .hareEar{animation:jrs-earSway 1.7s .35s ease-in-out}#jrsApp .preview .rightEar{animation-name:jrs-earTilt;animation-delay:.41s}@keyframes jrs-earSway{27%{transform:translateZ(-13px) rotate(-15deg)}50%{transform:translateZ(-13px) rotate(4deg)}78%{transform:translateZ(-13px) rotate(-9deg)}}@keyframes jrs-earTilt{25%{transform:translateZ(-13px) rotate(16deg)}55%{transform:translateZ(-13px) rotate(-2deg)}80%{transform:translateZ(-13px) rotate(10deg)}}#jrsApp .preview .capGlow{animation:jrs-seamLight 2.9s both}@keyframes jrs-seamLight{0%,28%,88%,100%{opacity:0;scale:.7 .25}48%,67%{opacity:1;scale:1.15 1.1}}#jrsApp .preview .released{animation:jrs-releaseStars 1.52s .93s ease-out}@keyframes jrs-releaseStars{0%{opacity:0;translate:0 9px}30%,60%{opacity:1}100%{opacity:0;translate:0 -57px}}@media(prefers-reduced-motion:reduce){#jrsApp #opening:has(.capScene,#jrsApp .dateScene){animation-duration:2.9s!important}
+}@media(max-width:355px){#jrsApp .capStudio{margin-inline:-13px}}
+#jrsApp .capTabs{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:18px;position:relative;z-index:1;
+ background:linear-gradient(175deg,#fffcfc,#fff8fb 42%,#eedee9) padding-box,var(--metal) border-box;border:1px solid transparent;
+ box-shadow:inset 0 0 0 1px white,0 3px 10px #69334e22}#jrsApp .capTabs button{min-height:35px;gap:4px;font:600 14px var(--serif);border-radius:14px}#jrsApp .capTabs .ico,#jrsApp #jrs-shapeSwitch .ico{width:16px;height:16px}#jrsApp .capTabs [aria-selected=true]{background:linear-gradient(#fff2,transparent 47%,#0002),var(--satin);color:#fff;
+ box-shadow:inset 0 0 0 1px #211825,inset 0 0 0 2px #dfcfe2aa,0 2px 5px #5c355348}#jrsApp .capTabs [aria-selected=true] .ico{color:#f3dbe3}#jrsApp #jrs-shapeSwitch{margin:13px 0 17px;gap:0;position:relative;z-index:1}#jrsApp #jrs-shapeSwitch>svg{flex:1;min-width:0;max-width:92px;height:auto}#jrsApp #jrs-shapeSwitch>svg:last-child{transform:scaleX(-1)}#jrsApp #jrs-shapeSwitch button{min-height:36px;gap:6px;padding:6px 13px;border:1px solid #b89ba9;
+ background:linear-gradient(#fff,#f8ebf2 50%,#f2dde9 55%,#faf4fb);font:600 13px/1.3 var(--serif);box-shadow:inset 0 0 0 1px #fff,0 3px 6px #67345123}#jrsApp #jrs-shapeSwitch span{font-weight:400;letter-spacing:1px;border-left:1px solid #c29db2;padding-left:9px;color:var(--wine)}#jrsApp .capStudio:not([hidden])+#jrs-shapeSwitch{margin-top:6px}#jrsApp .capCard{position:relative;border:1px solid transparent;border-radius:12px;background:var(--rag) padding-box,var(--cream) padding-box,var(--holo) border-box;
+ box-shadow:var(--stack);margin-bottom:18px}#jrsApp .capCard:before{content:"";position:absolute;inset:5px;pointer-events:none;border-radius:8px;border:1px dashed #905a724f}#jrsApp #jrs-capSummary{text-align:center;padding:22px 12px 15px;font:14px/1.7 var(--serif);margin-top:24px}#jrsApp #jrs-capSummary>.bow{position:absolute;left:50%;top:-15px;transform:translateX(-50%);filter:drop-shadow(1px 2px 1px #53223b40)}#jrsApp .capNumbers{margin:13px auto 6px;display:grid;grid-template-columns:1fr 1.25fr;padding:9px 0;position:relative}#jrsApp .capNumbers:before,#jrsApp .capNumbers:after{content:"";position:absolute;inset:0 1% auto;height:1px;background:linear-gradient(90deg,transparent,#be98ad,#e3d7f2,#ad87a1,transparent)}#jrsApp .capNumbers:after{top:auto;bottom:0}#jrsApp .capNumbers span{display:block;font-size:12px;color:#745768;letter-spacing:1px}#jrsApp .capNumbers>div+div{border-left:1px solid #d7bbc875}#jrsApp .capNumbers b,#jrsApp .capDays b{font:italic bold 30px/1.1 var(--roman);color:var(--wine);margin-right:5px;text-shadow:1px 2px white}#jrsApp #jrs-capSummary .paperHint{overflow-wrap:anywhere;letter-spacing:.25px}#jrsApp #jrs-capSummary time{margin-right:6px}#jrsApp .capItem{padding:15px 18px 8px}#jrsApp .capRead{text-align:left;width:100%;display:block}#jrsApp .capItem strong,#jrsApp .dateEvent strong{font:700 16.5px/1.55 var(--serif);overflow-wrap:anywhere}#jrsApp .capSeal{display:grid;place-items:center;flex:none;width:43px;height:43px;border:3px solid transparent;border-radius:50%;background:var(--roseSatin) padding-box,var(--metal) border-box;
+ color:#fffbfa;box-shadow:0 2px 4px #55314542,inset 0 0 0 2px #491832,inset 0 0 0 3px #cd9aad}#jrsApp .capSeal .ico{width:19px}#jrsApp .capDates{margin:11px 0 3px;border-block:1px solid #ae7c9338;display:flex;gap:5px;justify-content:space-between;font:12px/2.9 var(--serif);color:#755365}#jrsApp .capDates time{font-size:14px;letter-spacing:.3px;margin-left:5px}#jrsApp .capDays{gap:6px;font:13px var(--serif);color:#704159;min-height:38px;justify-content:flex-start;width:100%}#jrsApp .capDays b{font-size:23px;margin:0}#jrsApp .capItem .prose{display:block;padding:6px 0 10px}#jrsApp .dateRemove{font-size:12px;min-height:36px;color:#80576a;gap:4px;flex:none;padding-inline:5px}#jrsApp .capItem .dateRemove{position:absolute;right:15px;bottom:9px}#jrsApp .dateRemove .ico,#jrsApp .capDays .ico{width:15px;height:15px}#jrsApp #jrs-sealForm h2,#jrsApp #jrs-eventForm h2{gap:8px}#jrsApp #jrs-sealForm label,#jrsApp #jrs-eventForm label{font:600 14px/1.5 var(--serif)}#jrsApp #jrs-sealForm .paperHint{margin:-2px 0 12px;letter-spacing:.3px}@media(max-width:355px){#jrsApp .capTabs button{font-size:13px;gap:3px}#jrsApp .capTabs .ico{width:14px}#jrsApp .capDates time{font-size:13px;margin-left:3px}#jrsApp #jrs-capSummary{font-size:13px}
+}
+#jrsApp .calendarBinding,#jrsApp .calendarLace,#jrsApp .plaidMarker{position:absolute;height:auto;pointer-events:none}#jrsApp .calendarBinding{width:101%;left:-.5%;top:0;transform:translateY(-30%);filter:drop-shadow(0 2px 1px #4525384d)}#jrsApp .calendarLace{width:100%;bottom:0;left:0;transform:translateY(69%);filter:drop-shadow(0 2px 1px #43283a46)}#jrsApp .plaidMarker{width:12%;top:0;right:-5.5%;filter:drop-shadow(1px 3px 2px #3525364d)}#jrsApp .preview .dateScene{background:none;padding:0;min-height:0}#jrsApp .tearOff{position:absolute;left:61px;top:47px;width:268px;height:227px;transform-style:preserve-3d;
+ transform:rotateX(-8deg) rotateY(-9deg) rotateZ(-4deg);animation:jrs-setCalendar 2.9s ease-in-out both}@keyframes jrs-setCalendar{
+ 0%{transform:translate3d(0,25px,-125px) rotateX(-22deg) rotateY(-29deg) rotateZ(-12deg);opacity:0}
+ 18%{opacity:1}46%{transform:rotateX(-5deg) rotateY(8deg) rotateZ(2deg)}
+ 76%,100%{transform:rotateX(-6deg) rotateY(-7deg) rotateZ(-3deg)}}#jrsApp .tearOff .calendarBinding{transform:translate3d(0,-30%,11px)}#jrsApp .tearOff .calendarLace{animation:jrs-dropLace .64s 1.19s both;transform-origin:center top}#jrsApp .tearOff .plaidMarker{top:-3px;right:-18px;width:46px;transform-origin:top;transform:translateZ(14px);animation:jrs-dropMarker .95s 1.12s both}@keyframes jrs-dropLace{from{opacity:0;transform:translateY(48%) rotateX(-100deg)}}@keyframes jrs-dropMarker{0%{opacity:0;transform:translateZ(14px) rotateX(89deg) rotateZ(-16deg)}52%{opacity:1;transform:translateZ(14px) rotateX(-26deg) rotateZ(6deg)}78%{transform:translateZ(14px) rotateX(16deg) rotateZ(-4deg)}}#jrsApp .miniMonth,#jrsApp .turnMonth,#jrsApp .blankMonth{position:absolute;inset:0}#jrsApp .miniMonth,#jrsApp .blankMonth{background:var(--rag),var(--cream);border:1px solid #b899a9;backface-visibility:hidden;border-radius:3px}#jrsApp .tearOff>.miniMonth{box-shadow:0 2px #fff,0 3px #997788,0 5px #f8efe8,0 6px #b597a4,0 9px #fcf8f1,0 10px #865d75,2px 21px 22px -5px #4023376b}#jrsApp .miniMonth{padding:23px 15px 15px;text-align:center;color:#522e47}#jrsApp .miniMonth b{font:700 18px/1.6 var(--serif);letter-spacing:1.7px}#jrsApp .miniMonth>div{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid #906a8645}#jrsApp .miniMonth em{background:var(--roseSatin);font:12px/21px var(--serif);color:white}#jrsApp .miniMonth span{font:15px/23px var(--roman);border:solid #a979963b;border-width:0 1px 1px 0;position:relative}#jrsApp .miniMonth i{position:absolute;right:-4px;bottom:-2px;width:12px;height:12px;display:block;animation:jrs-placePearl .49s both}#jrsApp .miniMonth .pearlPin{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px #4824599c)}@keyframes jrs-placePearl{
+ 0%{opacity:0;transform:translate3d(16px,-84px,40px) scale(1.6)}
+ 54%{opacity:1;filter:drop-shadow(0 0 5px white) drop-shadow(0 0 7px #a78fea);transform:translateY(0) scale(1)}
+ 72%{transform:translateY(-5px) scale(1.2)}100%{transform:translateY(0);filter:drop-shadow(0 0 3px #bdddfc)}}#jrsApp .turnMonth{transform-style:preserve-3d;transform-origin:50% 7%;animation:jrs-turnMonth .75s cubic-bezier(.43,.09,.36,.98) both}#jrsApp .blankMonth{transform:rotateX(180deg);background:var(--rag),linear-gradient(#fffaf1,#e2cbd3 48%,#fff1e9 95%,#b38d9e);box-shadow:0 4px 11px #49253745}@keyframes jrs-turnMonth{
+ 0%{transform:translateZ(calc(var(--sheet) * 3px)) rotateX(0)}
+ 46%{transform:translateZ(10px) rotateX(79deg) skewX(-3deg)}
+ 74%{opacity:1}
+ 100%{transform:translateZ(4px) rotateX(169deg) skewX(2deg);opacity:0}}
+#jrsApp #jrs-calendar .paperHead h1{font-size:clamp(18px,5.6vw,23px);gap:9px;letter-spacing:1px}#jrsApp #jrs-calendar .paperHead h1 svg{width:min(27vw,112px)}#jrsApp .monthPile{position:relative;margin:10px 4px 31px;padding:23px 12px 19px;transform-style:preserve-3d;transform:perspective(1200px) rotateX(1.1deg);
+ background:var(--rag),var(--cream);border:1px solid #bea1ae;border-radius:4px 4px 7px 7px;box-shadow:inset 0 0 0 3px #fffbf4,var(--stack)}#jrsApp .monthPile:before{position:absolute;content:"";inset:2px -1px -3px;pointer-events:none;transform:translateZ(-6px) rotateZ(-1.8deg);background:var(--rag),linear-gradient(115deg,#eedbd5,#fff8f2,#d5b6cb);
+ box-shadow:var(--stack);border:1px solid #bba2b3;border-radius:4px}#jrsApp .monthPile:after{position:absolute;content:"";inset:6px;border:1px solid transparent;border-image:var(--holo) 1;pointer-events:none;
+ background:repeating-linear-gradient(transparent 0 3px,#8b80b944 3px 4px) left/3px 100% no-repeat,
+ linear-gradient(transparent 12%,#cedcf9aa 28%,#b9aff55c 39%,transparent 73%) right/3px 100% no-repeat}#jrsApp .monthPile .calendarBinding{transform:translate3d(0,-30%,6px)}#jrsApp .monthPile .plaidMarker{width:30px;right:-18px;transform:translateZ(9px) rotate(-4deg)}#jrsApp .monthPile .calendarLace{transform:translate3d(0,69%,3px)}#jrsApp .monthMoves,#jrsApp .agendaTop{justify-content:space-between}#jrsApp .monthMoves{position:relative;padding:2px 4px 6px}#jrsApp .monthMoves button{min-height:35px;font:600 14px/1.5 var(--serif);color:#59364d;gap:4px;padding:0 6px}#jrsApp .monthMoves .ico{width:16px;height:16px}#jrsApp .monthMoves [data-step="-1"] .ico{transform:rotate(180deg)}#jrsApp .monthMoves #jrs-toToday{min-height:29px;font-size:13px;border:1px solid #c8a7b7;box-shadow:0 1px 4px #82556e2b,inset 0 0 0 1px white;
+ background:linear-gradient(157deg,#fffbff,#f0dae5 72%,#ead8e4);border-radius:24px;letter-spacing:1px;padding:0 14px}#jrsApp .monthMoves .pearlPin{width:13px}#jrsApp .monthWeek,#jrsApp .monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}#jrsApp .monthWeek{position:relative;background:var(--roseSatin);text-align:center;box-shadow:0 1px 2px #6f4660a1;border-radius:4px;
+ color:#fffdf9;font:600 13px/29px var(--serif);text-shadow:0 1px 1px #4f132c}#jrsApp .monthWeek:before,#jrsApp .monthWeek:after{content:"";position:absolute;inset:2px 0 auto;height:1px;background:var(--holo);opacity:.8}#jrsApp .monthWeek:after{top:auto;bottom:2px}#jrsApp .monthGrid{border-left:1px solid #bf90a640;background:linear-gradient(116deg,#fff9f544,#fffefa66 32%,#f2e5f766 67%,#fffcf633);position:relative}#jrsApp .monthGrid>*{min-height:47px;border-right:1px solid #bf90a640;border-bottom:1px solid #bf90a64d}#jrsApp .monthGrid>i{background:repeating-linear-gradient(135deg,transparent 0 4px,#bc98af13 4px 5px)}#jrsApp .monthGrid button{position:relative;display:grid;justify-items:center;align-content:start;padding-top:3px;color:#3e293b;font:18px/30px var(--roman)}#jrsApp .monthGrid button:nth-child(7n),#jrsApp .monthGrid button:nth-child(7n+6){color:#8a3f5e;background:linear-gradient(120deg,#f9e2e62b,#e4bdc838)}#jrsApp .monthGrid button span{position:relative;display:block;width:31px;height:31px;border-radius:50%;border:1px solid transparent}#jrsApp .monthGrid [aria-pressed=true] span{color:#fff;background:var(--satin) padding-box,var(--metal) border-box;box-shadow:0 2px 5px #3d234251,inset 0 0 0 1.5px #d9c5d7}#jrsApp .monthGrid [aria-current=date] span{font-weight:700;color:#5d1a3b;background:radial-gradient(circle at 35% 23%,white 2%,#fff6ee 18%,#efd4db 51%,#cca2b8 79%,#faeaf0) padding-box,var(--metal) border-box;
+ box-shadow:inset 0 0 0 1px #fff8fa99,0 2px 4px #67406757}#jrsApp .monthGrid [aria-current=date][aria-pressed=true] span{outline:1.5px solid #67324c;outline-offset:1px}#jrsApp .monthGrid .pearlPin{position:absolute;width:11px;height:11px;top:2px;left:calc(50% + 8px);filter:drop-shadow(.5px .7px .6px #63506b88)}#jrsApp .eventMark{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:12px;height:10px;filter:drop-shadow(0 1px .5px #60273a42)}#jrsApp .agendaTop{margin-bottom:12px}#jrsApp .agendaTop h2{font-size:18px;letter-spacing:1px;gap:6px}#jrsApp .agendaTop h2 small{font:13px/1.4 var(--serif);color:#84536b;letter-spacing:0}#jrsApp .agendaTop .primary{min-height:37px;padding:7px 14px;gap:4px;letter-spacing:0}#jrsApp #jrs-agenda .dateEvent{padding:13px 10px 13px 14px;gap:10px;align-items:flex-start}#jrsApp .dateEvent time{display:block;text-align:center;min-width:49px;font-weight:bold;font-size:16px;letter-spacing:.3px;border-right:1px solid #d8b9c9;padding:3px 8px 5px 0}#jrsApp .dateEvent time.allDay{font:14px/1.6 var(--serif);letter-spacing:1px}#jrsApp .dateEvent .grow{padding-block:2px}#jrsApp .dateEvent strong{display:block}#jrsApp .dateEvent p{font:13.5px/1.7 var(--serif);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;color:#744e62}#jrsApp #jrs-agenda .empty{background:var(--rag),var(--cream);box-shadow:var(--stack);padding:17px 8px}#jrsApp #jrs-eventForm input[type=time]{width:100%;min-height:41px}#jrsApp #jrs-eventForm .row{gap:12px}#jrsApp #jrs-eventForm .soft{max-width:94px}@media(max-width:355px){#jrsApp .monthPile{padding-inline:9px}#jrsApp .monthGrid button{font-size:17px}#jrsApp .agendaTop h2{font-size:16px;gap:4px;letter-spacing:0}#jrsApp .agendaTop h2 .bow{width:28px}#jrsApp .agendaTop .primary{font-size:13px;padding-inline:10px}
+}
+#capsulePage .tc-topbtns{display:none!important}
+#capsulePage.jrs-host>*:not(.settings-topbar):not(.jrs-mountWrap),#calendarPage.jrs-host>*:not(.settings-topbar):not(.jrs-mountWrap){display:none!important}
+#jrsApp .capTabs button[aria-selected=true]{background:linear-gradient(180deg,#ffffff33,#0003 65%),var(--satin)!important;color:#fff8fe!important}
+#jrsApp .composer input,#jrsApp .composer textarea{width:100%;margin-top:5px;padding:10px 12px;border:1px solid #d8bfc4!important;border-radius:10px;background:#fffdfa!important}
+#jrsApp .composer label{display:block;margin-bottom:12px}
+#jrsApp .soft{background:#fff8fb!important;border:1px solid #c2a8b7!important;color:#562e4a!important;padding:8px 14px!important;border-radius:20px!important}
+
+</style>
 <style>
 /* 四页地雷系套件样式（成品原样作用域化） */
 #jrsApp{
@@ -26054,7 +26104,7 @@ html.jrsIntroPlaying #hubBar{display:none!important}
    懒加载：进任一页才初始化，不拖开机；单 DOM 在七个页面间搬家，状态不丢。 */
 let jrsInited=false;
 function jrsShow(key){
-  const pageId={lounge:'loungePage',fav:'favPage',collect:'collectPage',discover:'discoverPage',interests:'interestsPage',explore:'explorePage',worldbook:'worldbookPage',letters:'lettersPage',journal:'journalPage',postcards:'postcardPage'}[key];
+  const pageId={lounge:'loungePage',fav:'favPage',collect:'collectPage',discover:'discoverPage',interests:'interestsPage',explore:'explorePage',worldbook:'worldbookPage',letters:'lettersPage',journal:'journalPage',postcards:'postcardPage',capsule:'capsulePage',calendar:'calendarPage'}[key];
   const page=document.getElementById(pageId);
   if(!page||!page.classList.contains('show'))return;
   const mount=page.querySelector('.jrs-mount'),root=document.getElementById('jrsApp');
@@ -26073,6 +26123,11 @@ const $=(s,root=jrsRoot)=>root.querySelector(s), $$=(s,root=jrsRoot)=>Array.from
 const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const icons={
+ capsule:'M4 15.5a5 5 0 0 1 1.46-3.54l6.5-6.5a5 5 0 1 1 7.08 7.08l-6.5 6.5A5 5 0 0 1 4 15.5ZM8.7 8.7l7.1 7.1',
+ calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4',
+ lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14v3',
+ change:'M3 10a9.2 9.2 0 0 1 16.5-3L21 9m0-5v5h-5M21 14a9.2 9.2 0 0 1-16.5 3L3 15m0 5v-5h5',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v6l4 2',
  sofa:'M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M5 18v2m14-2v2M3 15v-1a2.2 2.2 0 1 1 3-2v2h12v-2a2.2 2.2 0 1 1 3 2v2q0 2-2 2H5q-2 0-2-2zM12 7v4',
  heart:'M12 20.8C9 18 2 13.7 2 8.6 2 3.2 8 1 12 6.1 16 1 22 3.2 22 8.6c0 5.1-7 9.4-10 12.2Z',
  gem:'M2 9 7 3.5h10L22 9 12 21ZM2 9h20M12 3.5 8 9l4 12 4-12z',
@@ -26645,13 +26700,15 @@ $('#jrs-call').onclick=async()=>{
 const jrsPageKeys=['lounge','fav','collect','worldbook']
 function switchPage(i){navTo(jrsPageKeys[i])}
 function activate(key,keepScroll){
- const map={lounge:0,fav:1,collect:2,discover:2,interests:2,explore:2,worldbook:3,letters:4,journal:5,postcards:6}
+ const map={lounge:0,fav:1,collect:2,discover:2,interests:2,explore:2,worldbook:3,letters:4,journal:5,postcards:6,capsule:7,calendar:8}
  const i=map[key];if(i==null)return
  if(key==='collect')sub=0;if(key==='discover')sub=1;if(key==='interests')sub=2;if(key==='explore')sub=3
  refreshDb();refreshLounge();moments();renderTreasures();entries()
  if(i===4)renderPaperMail();if(i===5)renderPaperDiary();if(i===6){renderPaperPost();syncPostcards().then(()=>{if(!$('#jrs-postcards').hidden)renderPaperPost()}).catch(()=>{})}
  pages.forEach((pg,j)=>{$('#jrs-'+pg).hidden=i!==j})
- $('#jrs-mail').hidden=i!==4;$('#jrs-diary').hidden=i!==5;$('#jrs-postcards').hidden=i!==6
+ $('#jrs-mail').hidden=i!==4;$('#jrs-diary').hidden=i!==5;$('#jrs-postcards').hidden=i!==6;$('#jrs-capsule').hidden=i!==7;$('#jrs-calendar').hidden=i!==8
+ if(i===7&&window.__jrsCapsuleCal){window.__jrsCapsuleCal.syncCapsules();window.__jrsCapsuleCal.renderJrsCapsules()}
+ if(i===8&&window.__jrsCapsuleCal){window.__jrsCapsuleCal.syncEvents();window.__jrsCapsuleCal.drawCalendar()}
  playOpening(i)
  sizeSet()
  if(!keepScroll){const body=jrsRoot.closest('.settings-body');if(body)body.scrollTop=0}
@@ -26838,7 +26895,7 @@ document.addEventListener('keyup',e=>{
  const s=e.target.closest('[data-drag]')
  if(s&&['ArrowLeft','ArrowRight'].includes(e.key))pose(s,0,0,true)
 })
-const jrsOpenNames=['Lounge','片刻','珍藏','世界书','信','日记','明信片']
+const jrsOpenNames=['Lounge','片刻','珍藏','世界书','信','日记','明信片','时间胶囊','Calendar']
 const opening=$('#jrs-opening')
 $('#jrs-art').insertAdjacentHTML('beforeend',`
  ${gradient('blushSteel','5d465a 99718a d5b9cb 765267 b3a4be 70465f',85)}
@@ -26950,6 +27007,9 @@ window.addEventListener('resize',fitOpening)
 playOpening(0)
 // Hand-drawn additions to the existing script alphabet.
 Object.assign(pen,{
+ T:[24,'M2 4Q12 0 22 4M12 3C10 12 8 20 12 25Q16 28 20 22'],
+ m:[24,'M0 25L5 13Q10 8 12 19Q15 8 20 14L22 25'],
+ C:[24,'M20 6Q10-2 4 8Q0 20 10 25Q18 27 22 20'],
  L:[26,'M1 12C-4 1 33-6 22 5C13 17 8 28 1 25Q-2 20 8 21Q22 28 26 19M20 2Q13 5 10 17'],
  D:[30,'M0 11C2 3 37-9 30 8C26 20 9 29 2 24Q-4 19 9 18M18 3Q13 15 4 24M7 25Q22 29 30 19'],
  P:[25,'M0 11C0 4 19-3 27 1C39 7 16 19 12 13M18 3Q6 28 1 25Q-2 23 3 20M6 24Q18 27 25 19'],
@@ -27083,7 +27143,7 @@ const capePrint=svg(324,184,`<defs>
  ${times(5,j=>`<ellipse transform="rotate(${j*72})" cy="-3.5" rx="2.5" ry="4" fill="${['#da7da2','#efb5c9','#b77599'][i%3]}"/>`)}<circle r="1.8" fill="#ffe6b9"/></g>`)}
  ${star(119,18,4)}${star(214,34,3)}${star(192,121,6)}${star(151,151,4)}${star(238,146,3)}`,'scene','preserveAspectRatio="xMidYMid slice"')
 
-const jrsOpenEn=['','Moments','Treasures','World Book','Letters','Diary','Postcards']
+const jrsOpenEn=['','Moments','Treasures','World Book','Letters','Diary','Postcards','Time Capsule','Calendar']
 function openingPaperTitle(i){
  return `<h1 class="center">${Array.from(jrsOpenNames[i],(c,j)=>`<span style="animation-delay:${.62+j*.36}s">${c}</span>`).join('')}</h1>${inscription(jrsOpenEn[i])}${flourish()}`
 }
@@ -27101,7 +27161,7 @@ const jrsPlayOpeningBase=playOpening
 playOpening=function(i){
  if(i<4){jrsPlayOpeningBase(i);return}
  dismissOpening();fitOpening()
- const scene=[openingMail,openingDiary,openingPost][i-4]
+ const scene=i<7?[openingMail,openingDiary,openingPost][i-4]:(window.__jrsCapsuleCal&&window.__jrsCapsuleCal.scenes[i])
  opening.setAttribute('aria-label',jrsOpenNames[i]+' 开屏，轻触跳过')
  opening.innerHTML=`<div class="overture quilt" aria-hidden="true">${canopy}${trimBand}<div class="preview">${orbitHalo}${scene()}${glimmers()}<div class="openTitle">${openingPaperTitle(i)}</div></div><div class="skipLine">轻触跳过</div></div>`
  document.documentElement.classList.add('jrsIntroPlaying')
@@ -27231,6 +27291,399 @@ function renderPaperPost(){
    if(storePostcards(all)){jrsPostSel=p.id;jrsPostFlip=false;renderPaperPost();showToast('寄出去啦，'+days+' 天后到达');try{await backendFetch('/postcards',p)}catch(err){}}}
 }
 window.__jrsRenderPaper={mail:renderPaperMail,diary:renderPaperDiary,post:renderPaperPost}
+
+// ══ 时间胶囊+Calendar（GPT成品作用域化，接真数据 z_capsules/z_events/z_anniversaries）══
+const jrsOpeningScenes={}
+const dateKey=(offset=0)=>localDate(offset).replaceAll('.','-')
+const dotted=key=>String(key).replaceAll('-','.')
+const daysLeft=(key,today=dateKey())=>(Date.parse(key)-Date.parse(today))/86400000
+const capKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function syncCapsules(){
+ db.capsules=loadCapsules().map(c=>({id:c.id,title:c.title||'无题',body:c.content||'',img:c.img||null,by:c.by,sealed:capKey(c.createdTs||c.openTs),due:capKey(c.openTs),opened:!!c.opened}))
+ db.glassCapsule=localStorage.getItem('z_capsuleGlass')==='1'
+}
+function syncEvents(){
+ const ev=loadEvents().map(e=>({id:e.id,date:capKey(e.ts),title:e.title,time:e.time||'',note:e.note||''}))
+ const an=loadAnniversaries().map(a=>({id:'anniv:'+a.id,date:a.date,title:a.title+(a.yearly?'（纪念日·每年）':'（纪念日）'),time:'',note:'',anniv:true}))
+ db.events=ev.concat(an)
+}
+$('#jrs-art').insertAdjacentHTML('beforeend',`
+ ${radial('milkEnamel','ffffff fffefa fff8f7 fceced edcfda c390a8 a9728e fbeaf4','.37','.29')}
+ ${radial('roseEnamel','fffdfa fceaea f6d7df edc5d0 ca90a7 9c6686 f4d6e1','.43','.19')}
+ ${radial('shellEar','fff0ed f4cdd2 eab2c5 c487a0 a4708b','.51','.63')}
+ ${radial('frostCab','fffffd f4f5ff ddd9f0 a7b0ce 82759e 544168 d7ebfc','.42','.36')}
+ ${gradient('winery','351328 843651 d594a2 672337 491329 9b5872 53142b 2f1129',8)}
+ ${gradient('lunar','49405c e6e4f7 989ab8 f9ffff d8c4ea 655d76 312f49 c0c6e2 ffffff 959ab1 403451',5)}
+ <radialGradient id="jrs-softBlush"><stop stop-color="#ee9aa9"/><stop offset="1" stop-color="#f4a2b0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="jrs-capGlint" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <pattern id="jrs-capsuleScan" width="5" height="3.6" patternUnits="userSpaceOnUse"><path d="M0 0h5" stroke="#8074ad" stroke-width=".7"/></pattern>
+ <g id="jrs-rabbitEar">
+ <path d="M-18 3C-26-20-33-85-13-91C8-99 22-62 19 0Z" fill="url(#jrs-milkEnamel)" stroke="#b894a6"/>
+ <path d="M-10-6C-20-46-20-77-10-78C3-81 11-29 10-5Z" fill="url(#jrs-shellEar)" stroke="#c78da2"/>
+ <path d="M-21-49Q-26-85-13-87M-16-38Q-14-15-8-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M6-77Q21-48 15-12" stroke="url(#jrs-opal)" stroke-width="2" fill="none"/></g>
+ <g id="jrs-timeGlass">
+ <path d="M-21-31Q-22-13-4-2V2Q-22 12-21 31H21Q22 12 4 2V-2Q22-13 21-31Z" fill="url(#jrs-opal)" fill-opacity=".86" stroke="url(#jrs-lunar)" stroke-width="2.8"/>
+ <path d="M-16-20Q-10-7 0-4Q11-9 16-20Q6-16-16-20ZM-18 28Q-12 23 0 18Q14 22 18 28Z" fill="url(#jrs-winery)"/>
+ <path d="M0-5V19" stroke="#8b4967" stroke-width="1.8" stroke-dasharray="1 3"/>
+ <path d="M-15-26Q-14-17-9-14M-14 23Q-13 17-9 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+ ${[-32,32].map(y=>`<rect x="-27" y="${y-3.5}" width="54" height="7" rx="3" fill="url(#jrs-rim)" stroke="#625369"/>`).join('')}</g>`)
+const capLayer=(content,cl='')=>svg(390,318,content,cl)
+const capPlate=capLayer(`
+ <ellipse cx="195" cy="287" rx="139" ry="28" fill="url(#jrs-lunar)" stroke="#67526e"/>
+ <path d="M56 281V288A139 26 0 0 0 334 288V281Z" fill="url(#jrs-silver)"/>
+ <ellipse cx="195" cy="281" rx="139" ry="26" fill="url(#jrs-opal)" stroke="#fff" stroke-width="2"/>
+ <ellipse cx="195" cy="281" rx="125" ry="21" fill="url(#jrs-rib)" stroke="url(#jrs-silver)" stroke-width="2"/>
+ <ellipse cx="195" cy="281" rx="116" ry="18" fill="url(#jrs-tartan)" stroke="#eadbe6"/>
+ <ellipse cx="195" cy="281" rx="106" ry="16" fill="url(#jrs-obsidian)" stroke="url(#jrs-opal)" stroke-width="2"/>
+ ${times(33,i=>{const t=i*Math.PI/32;return `<circle cx="${195-132*Math.cos(t)}" cy="${282+22*Math.sin(t)}" r="2.45" fill="url(#jrs-pearl)" stroke="#806577" stroke-width=".4"/>`})}
+ ${star(68,291,7)}${star(298,299,4)}`,'capPlate')
+function rabbitLid(){
+ const ear=right=>capLayer(`<g transform="translate(${right?240:150} 101) scale(${right?-1:1} 1)">${use('rabbitEar')}
+ ${right?'':`<path d="M-23-55C-47-50-31-32-18-43" stroke="#48334b" stroke-width="4.5" fill="none"/>
+ <path d="M-23-55C-47-50-31-32-18-43" stroke="url(#jrs-silver)" stroke-width="3.6" fill="none"/>
+ ${use('tassel',-31,-42,.85)}${beads(-23,-61,-21,-73,0,2,3)}${star(-28,-43,4)}`}</g>`,'hareEar'+(right?' rightEar':''))
+ const lid=capLayer(`
+ <path d="M95 169C93 93 146 68 195 68C253 68 295 100 295 169V177Q195 204 95 177Z" fill="url(#jrs-milkEnamel)" stroke="#a57694" stroke-width="1.2"/>
+ <path d="M99 165C96 120 132 73 188 73Q112 90 104 166ZM234 80Q288 98 291 167Q285 107 234 80" fill="url(#jrs-opal)"/>
+ <path d="M118 124C126 98 156 78 184 80Q141 93 128 123Q119 133 118 124" fill="url(#jrs-capGlint)"/>
+ <ellipse cx="144" cy="100" rx="13" ry="4" transform="rotate(-34 144 100)" fill="white" opacity=".88"/>
+ <path d="M95 169Q195 196 295 169V178Q195 206 95 178Z" fill="url(#jrs-silver)" stroke="#88667e" stroke-width=".6"/>
+ <path d="M96 171Q195 198 294 171" stroke="url(#jrs-opal)" stroke-width="2" fill="none"/>`)
+ const face=capLayer(`${mirror(`<ellipse cx="143" cy="153" rx="22" ry="12" fill="url(#jrs-softBlush)" opacity=".76"/>
+ <path d="M134 153l3-4m3 5 3-4m3 5 3-4" stroke="#c98796" stroke-width="1.25" stroke-linecap="round"/>
+ <ellipse cx="161" cy="137" rx="5.2" ry="6.8" fill="url(#jrs-obsidian)" stroke="#40273b" stroke-width="1.25"/>
+ <circle cx="159.5" cy="134.6" r="1.8" fill="#fff"/>`,390)}
+ <path d="M195 148q-6 8-10 1M195 148q6 8 10 1" fill="none" stroke="#554052" stroke-width="2.1" stroke-linecap="round"/>
+ <path d="M190 144q0-3 5-2 5-1 5 2l-5 5Z" fill="url(#jrs-winery)"/>`,'capFace')
+ const knot=capLayer(`<g transform="translate(260 88) rotate(16)">
+ <path d="M0 6Q26 11 49 37l-16-3-3 9Q22 23 0 15M-8 3L-48 24l14 1 1 9L2 6" fill="url(#jrs-tartan)" stroke="#362539"/>
+ ${use('bow',-41,-24,.82)}<circle r="6.8" fill="url(#jrs-pearl)" stroke="url(#jrs-silver)" stroke-width="2"/></g>
+ ${beads(274,103,305,101,14,12,2.1)}${use('tassel',304,102,.88)}${star(305,133,5)}`,'capKnot')
+ return `<div class="capLid">${ear(false)}${ear(true)}${lid}${face}${knot}</div>`
+}
+function rabbitShell(){
+ const base=capLayer(`
+ <path d="M95 176Q195 149 295 176V194C295 259 257 291 195 291S95 257 95 194Z" fill="url(#jrs-roseEnamel)" stroke="#956d88" stroke-width="1.1"/>
+ <path d="M102 198Q106 265 169 281Q119 263 117 201M286 198Q276 277 214 285Q268 267 274 198" fill="url(#jrs-capGlint)" opacity=".84"/>
+ <ellipse cx="195" cy="177" rx="100" ry="14" fill="url(#jrs-opal)" stroke="url(#jrs-rim)" stroke-width="4"/>
+ <ellipse cx="195" cy="176" rx="92" ry="11" fill="#fffef5" stroke="#ded3eb" stroke-width="2"/>
+ <path d="M96 179Q195 207 294 179V198Q195 230 96 198Z" fill="url(#jrs-rib)"/>
+ <path d="M97 185Q195 213 293 185V194Q195 224 97 194Z" fill="url(#jrs-tartan)"/>
+ <path d="M97 180Q195 208 293 180" stroke="url(#jrs-silver)" stroke-width="4" fill="none"/>
+ ${times(10,i=>{const t=(i-4.5)/5;return `<g transform="translate(${195+t*96} ${212-t*t*15}) rotate(${-t*16})">${use('lace',-9.85,0,.82)}</g>`})}`)
+ const front=capLayer(`${mirror(beads(100,198,195,214,24,19,3.1)+beads(106,203,190,221,31,23,1.65),390)}
+ <circle cx="195" cy="217" r="20" fill="url(#jrs-obsidian)" stroke="url(#jrs-silver)" stroke-width="4"/>
+ <circle cx="195" cy="217" r="15.6" fill="url(#jrs-garnet)" stroke="#d7bdcf" stroke-width=".9"/>
+ ${use('timeGlass',195,217,.34)}${use('tassel',195,238,.75)}
+ ${star(179,205,5)}${star(210,230,3)}`,'capChains')
+ return base+front+rabbitLid()+`<div class="capGlow"></div>`+capLayer(
+ [[101,183],[113,172],[274,189],[289,179],[87,177],[308,173]].map(([x,y],i)=>star(x,y,i%2?5:9)+beads(x+6,y+7,x+16,y-5,0,1,2.8)).join(''),'released')
+}
+function glassShell(){
+ const chamber='M111 114C111 54 149 30 195 30S279 54 279 114V204C279 249 242 290 195 290S111 249 111 204Z'
+ const crystal=capLayer(`
+ <path d="${chamber}" fill="url(#jrs-frostCab)" stroke="url(#jrs-lunar)" stroke-width="6"/>
+ <path d="${chamber}" fill="url(#jrs-capsuleScan)" stroke="#fff" stroke-width="1.2"/>
+ <ellipse cx="195" cy="227" rx="77" ry="21" fill="url(#jrs-rim)" stroke="#fff" stroke-width="2"/>
+ <ellipse cx="195" cy="224" rx="62" ry="14" fill="url(#jrs-obsidian)" stroke="url(#jrs-opal)" stroke-width="2"/>
+ <ellipse cx="195" cy="222" rx="47" ry="8" fill="url(#jrs-opal)"/>
+ <path d="M116 87Q126 31 195 31T274 87Q195 113 116 87M111 233Q195 258 279 233Q262 290 195 290T111 233" fill="url(#jrs-lunar)" stroke="#554258"/>
+ <path d="M135 61Q194 20 256 61Q198 43 135 61" fill="url(#jrs-capGlint)"/>
+ <ellipse cx="195" cy="31" rx="31" ry="7" fill="url(#jrs-obsidian)" stroke="url(#jrs-silver)" stroke-width="4"/>
+ <circle cx="195" cy="22" r="11" fill="url(#jrs-pearl)" stroke="url(#jrs-lunar)" stroke-width="2"/>
+ ${[79,228].map(y=>`<g transform="translate(0 ${y})">
+ <path d="M107 0Q195 22 283 0V17Q195 40 107 17Z" fill="url(#jrs-winery)" stroke="#382439" stroke-width="2"/>
+ <path d="M106 0Q195 22 284 0M106 17Q195 39 284 17" stroke="url(#jrs-silver)" stroke-width="6" stroke-linecap="round" fill="none"/>
+ ${times(15,i=>`<circle cx="${118+i*11}" cy="${19-(7-i)**2*.166}" r="2.35" fill="url(#jrs-pearl)"/>`)}</g>`).join('')}
+ <path d="M154 110L128 221Q195 248 262 221L236 110" fill="url(#jrs-capGlint)" opacity=".6"/>
+ <g transform="rotate(-27 195 166)"><ellipse cx="195" cy="166" rx="95" ry="36" fill="none" stroke="#7978a6" stroke-dasharray="2 4"/>
+ <ellipse cx="195" cy="166" rx="86" ry="31" fill="none" stroke="#fff" stroke-width="2"/></g>
+ ${times(19,i=>star(139+(i*37)%118,119+(i*17)%91,i%3+1.5,i%2?'white':'#9795c5'))}`)
+ const middle=capLayer(`<g transform="translate(195 164) rotate(14)">${use('timeGlass',0,0,1.34)}</g>
+ <ellipse transform="rotate(-27 195 166)" cx="195" cy="166" rx="108" ry="33" fill="none" stroke="url(#jrs-lunar)" stroke-width="2.5"/>
+ <circle cx="141" cy="219" r="6" fill="url(#jrs-pearl)"/>${star(246,111,7)}`,'capChains')
+ const outer=capLayer(`
+ <path d="M122 103L148 109Q134 151 136 225L125 223Q116 162 122 103M242 223L263 114L267 127L251 222Z" fill="url(#jrs-capGlint)" opacity=".86"/>
+ <path d="M125 120V194M261 213V178" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+ <g transform="translate(264 74) rotate(20)">${use('bow',-37,-23,.76)}</g>
+ ${beads(244,88,295,95,22,14,2.65)}${use('tassel',294,92,1.14)}
+ ${mirror(beads(123,245,195,257,9,16,2.35),390)}
+ ${use('cameoRose',195,257,.47)}${star(187,250,6)}${star(129,103,6)}`,'capFace')
+ return crystal+middle+outer
+}
+function capsuleScene(glass=false){
+ return `<div class="space capScene" aria-hidden="true">${capPlate}<div class="casing">
+ ${glass?glassShell():rabbitShell()}
+ ${capLayer(star(99,103,6)+star(118,252,8)+star(273,233,6)+star(275,77,6),'capGleam')}</div></div>`
+}
+jrsOpeningScenes[7]=()=>capsuleScene()
+
+const capsulePage=$('#jrs-capsule')
+syncCapsules()
+const capPanels=['jrs-capSummary','jrs-sealedCaps','jrs-sealForm','jrs-openedCaps']
+const switchStrand=svg(92,25,`<path d="M3 10H92" stroke="url(#jrs-blushSteel)"/>${beads(14,10,92,10,10,17,2.45)}${star(8,10,6,'#855775')}${star(67,17,4)}`)
+capsulePage.innerHTML=paperHead('时间胶囊','Time Capsule')+`
+ <div class="capTabs" role="tablist" aria-label="时间胶囊">
+ ${['首页','封存中','封一颗','已打开'].map((name,i)=>`<button class="center" role="tab" aria-controls="${capPanels[i]}" data-cap-tab="${i}">${icon(['capsule','lock','edit','key'][i])}${name}</button>`).join('')}</div>
+ <div class="capStudio" role="img"><div class="set">${orbitHalo}<div id="jrs-capObject"></div>${glimmers()}</div></div>
+ <div id="jrs-shapeSwitch" class="center">${switchStrand}<button type="button" class="soft">${icon('change')}切换形态<span></span></button>${switchStrand}</div>
+ <section id="jrs-capSummary" role="tabpanel" class="capCard"></section>
+ <section id="jrs-sealedCaps" role="tabpanel" hidden></section>
+ <form id="jrs-sealForm" class="composer" hidden>
+ <h2 class="center">${bow(34)}写给未来</h2>
+ <label>标题<input name="title" required maxlength="100" placeholder="给未来的我们，留个小小的暗号"></label>
+ <label>正文<textarea name="body" rows="4" required placeholder="那天的你，会在哪里读到这几行字呢？"></textarea></label>
+ <label>打开日期<input name="due" type="date" max="9999-12-31" required></label>
+ <p class="paperHint center">${icon('clock')}从明天起选一天。到那天，才可以读。</p>
+ ${primary('lock','封存胶囊')}</form>
+ <section id="jrs-openedCaps" role="tabpanel" hidden></section>`
+const sealForm=$('#jrs-sealForm')
+function showCapPanel(index){
+ $$('.capTabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===index))
+ capPanels.forEach((id,i)=>$('#'+id).hidden=i!==index)
+ $('.capStudio').hidden=index!==0
+}
+function displayCase(){
+ const name=db.glassCapsule?'铬银玻璃舱':'奶白兔盒'
+ $('#jrs-capObject').innerHTML=capsuleScene(db.glassCapsule)
+ $('.capStudio').setAttribute('aria-label',name)
+ $('#jrs-shapeSwitch span').textContent=name
+ $('#jrs-shapeSwitch button').setAttribute('aria-label','切换形态，当前为'+name)
+}
+$('#jrs-shapeSwitch button').onclick=()=>{
+ db.glassCapsule=!db.glassCapsule;localStorage.setItem('z_capsuleGlass',db.glassCapsule?'1':'0')
+ displayCase()
+ save('已换成'+$('#jrs-shapeSwitch span').textContent)
+}
+const readCaps=new Set()
+function capsuleCard(item,today){
+ const index=db.capsules.indexOf(item),left=daysLeft(item.due,today)
+ const locked=left>0,expanded=!locked&&readCaps.has(item)
+ const foot=locked?`${icon('clock')}还差 <b>${left}</b> 天`:icon('key')+(expanded?'收起正文':'读一读')
+ return `<article class="capItem capCard">
+ <button class="capRead" data-read-cap="${index}" ${locked?'':`aria-expanded="${expanded}"`}>
+ <span class="row"><span class="capSeal">${icon(locked?'lock':'capsule')}</span><strong class="grow">${esc(item.title)}</strong></span>
+ <span class="capDates"><span>封存于<time>${dotted(item.sealed)}</time></span><span>打开于<time>${dotted(item.due)}</time></span></span>
+ ${expanded?`<span class="prose">${esc(item.body||'（只有标题）')}</span>${item.img?`<img src="${item.img}" style="width:100%;border-radius:10px;margin-top:8px">`:''}`:''}
+ <span class="capDays center">${foot}</span></button>
+ <button class="dateRemove center" data-drop-cap="${index}" aria-label="删除胶囊，${esc(item.title)}">${icon('trash')}删除</button></article>`
+}
+function renderJrsCapsules(){
+ const today=dateKey(),pending=[],opened=[]
+ for(const item of db.capsules)(item.due>today?pending:opened).push(item)
+ pending.sort((a,b)=>a.due.localeCompare(b.due))
+ opened.sort((a,b)=>b.due.localeCompare(a.due))
+ const nearest=pending[0]
+ $('#jrs-capSummary').innerHTML=bow(44)+`<p>把今天想说的话，留到约好的那一天。</p>
+ <div class="capNumbers"><div><span>封存中</span><b>${pending.length}</b>颗</div>
+ <div><span>${nearest?'最近一颗还要等':'已打开'}</span>${nearest?`<b>${daysLeft(nearest.due,today)}</b>天`:`<b>${opened.length}</b>颗`}</div></div>
+ <p class="paperHint">${nearest?`<time>${dotted(nearest.due)}</time>${esc(nearest.title)}`:'等你封一颗新的心愿。'}</p>`
+ $('#jrs-sealedCaps').innerHTML=pending.map(item=>capsuleCard(item,today)).join('')||empty('没有在等的胶囊，写一颗留给明天吧。')
+ $('#jrs-openedCaps').innerHTML=opened.map(item=>capsuleCard(item,today)).join('')||empty('等约好的那天到了，再来这里看看吧。')
+ sealForm.elements.due.min=dateKey(1)
+}
+capsulePage.onclick=e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ const {capTab,readCap,dropCap}=btn.dataset
+ if(capTab!==undefined)showCapPanel(+capTab)
+ if(readCap!==undefined){
+  const item=db.capsules[+readCap],today=dateKey(),left=daysLeft(item.due,today)
+  if(left>0){toast(`还差 ${left} 天。到那天，再一起打开吧。`);return}
+  if(readCaps.has(item))readCaps.delete(item)
+  else readCaps.add(item)
+  // A tap can arrive at midnight before the pending list has refreshed.
+  if(btn.closest('#jrs-sealedCaps')){
+   renderJrsCapsules()
+   showCapPanel(3)
+  }else btn.closest('article').outerHTML=capsuleCard(item,today)
+  $('#jrs-openedCaps [data-read-cap="'+readCap+'"]').focus({preventScroll:true})
+ }
+ if(dropCap!==undefined){
+  const item=db.capsules[+dropCap]
+  modal('删除这颗胶囊？',`<p>「${esc(item.title)}」删除后就找不回来了。</p>
+  <div class="center"><button class="soft" data-close>留下</button><button class="primary" id="jrs-discardCap">${icon('trash')}确认删除</button></div>`)
+  $('#jrs-discardCap').onclick=()=>{
+   readCaps.delete(item)
+   deleteCapsule(item.id);syncCapsules();dialog.close();renderJrsCapsules();save('已删除这颗胶囊')
+  }
+ }
+}
+sealForm.onsubmit=e=>{
+ e.preventDefault();e.stopPropagation()
+ const title=formText(sealForm,'title'),body=formText(sealForm,'body'),due=formText(sealForm,'due'),sealed=dateKey()
+ if(!title||!body){toast('请写好标题和正文。');return}
+ if(!(daysLeft(due,sealed)>0)){toast('选一个未来的日子吧。');return}
+ const _l=loadCapsules();_l.push({id:'c'+Date.now().toString(36)+Math.floor(Math.random()*999),title,content:body,img:null,by:'lumi',createdTs:Date.now(),openTs:new Date(due+'T09:00:00').getTime(),opened:false,openedTs:0});if(!storeCapsules(_l))return;syncCapsules()
+ sealForm.reset()
+ renderJrsCapsules();showCapPanel(1);save('封好了，等到 '+dotted(due)+' 再打开。')
+ 
+}
+displayCase()
+renderJrsCapsules()
+showCapPanel(0)
+// The month sheets and the interactive grid both start on Monday.
+const weekNames=Array.from('一二三四五六日')
+const keyPart=n=>String(n).padStart(2,'0')
+function calendarMonth(key,offset=0){
+ const [y,m]=key.split('-').map(Number)
+ const first=new Date(Date.UTC(y,m-1+offset,1))
+ const year=first.getUTCFullYear(),month=first.getUTCMonth()+1
+ return {year,month,start:(first.getUTCDay()+6)%7,count:new Date(Date.UTC(year,month,0)).getUTCDate(),
+         key:d=>`${year}-${keyPart(month)}-${keyPart(d)}`}
+}
+let selectedDay=dateKey()
+const thisMonth=calendarMonth(selectedDay),followingMonth=calendarMonth(selectedDay,1)
+const todayNumber=+selectedDay.slice(-2)
+const calendarBinding=svg(340,38,`
+ <rect x="2" y="12" width="336" height="9" rx="2" fill="url(#jrs-rib)"/>
+ <path d="M3 13H337M3 19H337" stroke="url(#jrs-silver)" stroke-width="1.3"/>
+ ${mirror(times(5,i=>`<g transform="translate(${27+i*25} 1)">
+ <ellipse cy="25" rx="5.4" ry="4.2" fill="url(#jrs-obsidian)" stroke="url(#jrs-silver)" stroke-width="1.7"/>
+ <path d="M-4 10C-7-4 4-3 3 10L1 25" stroke="#534860" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M-4 10C-7-4 4-3 3 10L1 25" stroke="url(#jrs-rim)" stroke-width="4.6" fill="none" stroke-linecap="round"/>
+ <path d="M.6 4Q3 7 0 21" stroke="#fff" fill="none" opacity=".82"/></g>`),340)}
+ ${use('bow',144,0,.52)}<circle cx="170" cy="15" r="4.1" fill="url(#jrs-pearl)"/>`,'calendarBinding')
+const calendarLace=svg(336,23,`<rect x="0" y="0" width="336" height="7" fill="url(#jrs-rib)"/>
+ <path d="M0 3H336" stroke="url(#jrs-silver)" stroke-width="1.4"/>
+ <g transform="translate(0 6)">${lace(14)}</g>${beads(2,6,334,6,0,67,1.9)}`,'calendarLace')
+const plaidMarker=svg(42,109,`
+ <path d="M11 1H33L30 78 21 66 10 77Z" fill="url(#jrs-fold)" stroke="#412a3c"/>
+ <path d="M14 1H30L27 71 21 63 13 70Z" fill="url(#jrs-tartan)"/>
+ <path d="M12 4L11 72M32 4L29 72" stroke="#ede1ec" stroke-dasharray="2 2"/>
+ ${use('bow',0,3,.42)}${beads(21,20,21,65,0,9,2.55)}
+ ${use('cross',21,81,1.07)}${star(24,80,4)}`,'plaidMarker')
+const pearlPin=svg(16,16,`<circle cx="8" cy="8" r="7.2" fill="url(#jrs-pearl)" stroke="url(#jrs-lunar)" stroke-width="1.5"/>${star(5,5,4)}`,'pearlPin')
+function openingLeaf(offset){
+ const m=calendarMonth(selectedDay,offset)
+ const marks=[4,13,24]
+ const cells=times(m.count,i=>{
+  const pin=marks.indexOf(i+1)
+  return `<span${i?'':` style="grid-column:${m.start+1}"`}>${i+1}${!offset&&pin>=0?`<i style="animation-delay:${1.42+pin*.24}s">${pearlPin}</i>`:''}</span>`
+ })
+ return `<div class="miniMonth">
+ <b>${m.year} 年 ${m.month} 月</b><div>${weekNames.map(w=>`<em>${w}</em>`).join('')}${cells}</div></div>`
+}
+jrsOpeningScenes[8]=()=>`<div class="space dateScene stationery">
+ <div class="tearOff">
+ ${openingLeaf(0)}
+ ${times(3,i=>`<div class="turnMonth" style="--sheet:${i+1};animation-delay:${.83-.29*i}s">${openingLeaf(-i-1)}<div class="blankMonth"></div></div>`)}
+ ${calendarBinding}${calendarLace}${plaidMarker}
+ </div></div>`
+const eventMark=svg(24,21,`
+ <path d="M12 19C7 15 2 12 2 7 2 1 8 0 12 5 16 0 22 1 22 7 22 12 17 15 12 19Z" fill="url(#jrs-garnet)" stroke="#69364b" stroke-width="1"/>
+ <path d="M12 20C5 16 1 12 1 7 1 0 8-1 12 4 16-1 23 0 23 7 23 12 19 16 12 20Z" fill="none" stroke="#573145" stroke-linecap="round" stroke-dasharray=".7 2.6" stroke-width="2"/>
+ <path d="M5 8Q5 4 9 5" fill="none" stroke="#fff" stroke-width="1.4"/>`,'eventMark')
+const calendarPage=$('#jrs-calendar')
+syncEvents()
+calendarPage.innerHTML=paperHead('<span id="jrs-monthName" aria-live="polite"></span>','Calendar')+`
+ <section class="monthPile" aria-labelledby="monthName">
+ <div class="row monthMoves">
+ <button class="center" data-step="-1">${icon('next')}上月</button>
+ <button class="center" id="jrs-toToday">${pearlPin}今天</button>
+ <button class="center" data-step="1">下月${icon('next')}</button></div>
+ <div class="monthWeek">${weekNames.map(n=>`<span>${n}</span>`).join('')}</div>
+ <div class="monthGrid"></div>
+ ${calendarBinding}${calendarLace}${plaidMarker}</section>
+ <section id="jrs-dayAgenda">
+ <div class="agendaTop row"><h2 class="center">${bow(34)}<span id="jrs-eventDate"></span><small></small></h2>
+ <button class="primary" id="jrs-newEvent" aria-expanded="false" aria-controls="eventForm">${icon('add')}新增事件</button></div>
+ <form id="jrs-eventForm" class="composer" hidden>
+ <h2></h2>
+ <label>标题<input name="title" maxlength="100" required placeholder="想和他一起做什么？"></label>
+ <label>时间（选填）<input type="time" name="time"></label>
+ <label>备注（选填）<textarea rows="2" name="note" placeholder="也记下约好的地方吧。"></textarea></label>
+ <div class="row"><button type="button" id="jrs-cancelEvent" class="soft">取消</button>${primary('tick','保存事件')}</div>
+ </form><div id="jrs-agenda" aria-live="polite"></div></section>`
+const eventForm=$('#jrs-eventForm')
+function eventLine(item){
+ return `<article class="row capCard dateEvent">
+ <time class="${item.time?'':'allDay'}">${esc(item.time)||'全天'}</time>
+ <div class="grow"><strong>${esc(item.title)}</strong>${item.note?`<p>${esc(item.note)}</p>`:''}</div>
+ <button class="dateRemove center" data-remove-event="${db.events.indexOf(item)}" aria-label="删除事件，${esc(item.title)}">${icon('trash')}删除</button></article>`
+}
+function drawCalendar(){
+ const m=calendarMonth(selectedDay),today=dateKey(),current=+selectedDay.slice(-2)
+ const marked=new Set(db.events.map(item=>item.date))
+ $('#jrs-monthName').textContent=`${m.year}年${m.month}月`
+ $('.monthGrid').innerHTML=times(Math.ceil((m.count+m.start)/7)*7,i=>{
+  const d=i-m.start+1
+  if(d<1||d>m.count)return '<i aria-hidden="true"></i>'
+  const day=m.key(d),now=day===today,has=marked.has(day)
+  return `<button data-date="${day}" aria-pressed="${day===selectedDay}" ${now?'aria-current="date"':''}
+   aria-label="${m.month}月${d}日，周${weekNames[i%7]}${now?'，今天':''}${has?'，有事件':''}">
+   <span>${d}</span>${now?pearlPin:''}${has?eventMark:''}</button>`
+ })
+ const shortDate=`${m.month}月${current}日`
+ $('#jrs-eventDate').textContent=shortDate
+ $('.agendaTop small').textContent='周'+weekNames[(current+m.start-1)%7]
+ $('#jrs-eventForm h2').textContent=shortDate+' · 新的约定'
+ const list=db.events.filter(item=>item.date===selectedDay).sort((a,b)=>a.time.localeCompare(b.time))
+ $('#jrs-agenda').innerHTML=list.map(eventLine).join('')||empty('这一天还空着，留给一场临时起意的散步吧。')
+}
+function showEventForm(show){
+ eventForm.hidden=!show
+ $('#jrs-newEvent').setAttribute('aria-expanded',show)
+ if(show){
+  eventForm.scrollIntoView({block:'nearest'})
+  eventForm.elements.title.focus({preventScroll:true})
+ }
+}
+$('#jrs-newEvent').onclick=()=>showEventForm(eventForm.hidden)
+$('#jrs-cancelEvent').onclick=()=>{eventForm.reset();showEventForm(false)}
+$('.monthMoves').onclick=e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ if(btn.id==='toToday')selectedDay=dateKey()
+ else{
+  const m=calendarMonth(selectedDay,+btn.dataset.step)
+  selectedDay=m.key(Math.min(m.count,+selectedDay.slice(-2)))
+ }
+ drawCalendar()
+}
+$('.monthGrid').onclick=e=>{
+ const day=e.target.closest('button')
+ if(!day)return
+ selectedDay=day.dataset.date
+ drawCalendar()
+ $('.monthGrid [aria-pressed=true]').focus({preventScroll:true})
+}
+eventForm.onsubmit=e=>{
+ e.preventDefault();e.stopPropagation()
+ const title=formText(eventForm,'title')
+ if(!title){toast('给这件事起个名字吧。');eventForm.elements.title.focus();return}
+ const _e=loadEvents();_e.push({id:'e'+Date.now().toString(36)+Math.floor(Math.random()*999),title,ts:new Date(selectedDay+'T12:00:00').getTime(),time:formText(eventForm,'time'),note:formText(eventForm,'note')});storeEvents(_e);syncEvents()
+ eventForm.reset();showEventForm(false);drawCalendar();save('记下了，到了那天见。')
+ 
+}
+$('#jrs-agenda').onclick=e=>{
+ const button=e.target.closest('[data-remove-event]')
+ if(!button)return
+ const _it=db.events[+button.dataset.removeEvent];if(_it&&_it.anniv)deleteAnniversary(_it.id.slice(6));else if(_it)storeEvents(loadEvents().filter(x=>x.id!==_it.id));syncEvents()
+ drawCalendar();save('已删除这件事')
+}
+drawCalendar()
+
+// Refresh the date-dependent pieces without rebuilding either draft form.
+let dateShown=dateKey()
+function checkDay(){
+ const today=dateKey()
+ if(dateShown===today)return
+ dateShown=today
+ renderJrsCapsules()
+ drawCalendar()
+}
+function scheduleDayCheck(){
+ const next=new Date()
+ next.setHours(24,0,0,50)
+ setTimeout(()=>{checkDay();scheduleDayCheck()},Math.max(50,next-Date.now()))
+}
+scheduleDayCheck()
+document.addEventListener('visibilitychange',checkDay)
+window.addEventListener('focus',checkDay)
+window.__jrsCapsuleCal={syncCapsules,syncEvents,renderJrsCapsules,drawCalendar,scenes:jrsOpeningScenes}
+
 
 moments()
 renderTreasures()
