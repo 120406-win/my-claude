@@ -11,7 +11,7 @@ rmSync(www, { recursive: true, force: true });
 mkdirSync(www, { recursive: true });
 
 // 必需：主页面 + 脉页（iframe 相对路径）+ World 场景图 + 图标/清单/开屏图
-const files = ['index.html', 'pulse-sea.html', 'manifest.webmanifest',
+const files = ['index.html', 'pulse-sea.html', 'starlit-tree.html', 'world-villa.html', 'world-places.html', 'version.txt', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'splash.jpg', 'splash-hero.webp'];
 let n = 0;
 for (const f of files) {
