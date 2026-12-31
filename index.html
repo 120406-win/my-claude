@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261231-imgmodels1">
+<meta name="zephyr-version" content="20261231-mengdraw1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -2765,7 +2765,7 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
       <div class="s-card">
         <div class="s-row">
           <div class="s-row-label">接口地址</div>
-          <input class="s-input" type="text" id="imgBase" placeholder="https://mengmenguu.top/v1">
+          <input class="s-input" type="text" id="imgBase" placeholder="https://mengmenguu.top/draw/">
         </div>
         <div class="s-row">
           <div class="s-row-label">密钥</div>
@@ -4332,12 +4332,8 @@ body:has(.plp .layer.show) #hubBar{display:none!important}
       <div class="s-card" style="padding:14px 16px;">
         <div style="display:flex;gap:8px;margin-bottom:10px;">
           <select id="imgPageModelSel" onchange="pickImgModel(this.value)" style="flex:1;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;min-width:0;"></select>
-          <button onclick="toggleMengmengDraw()" style="padding:11px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;white-space:nowrap;">萌友生图页</button>
         </div>
-        <div id="mengmengDrawBox" style="display:none;margin-bottom:12px;">
-          <iframe id="mengmengDrawFrame" title="萌友生图" style="width:100%;height:520px;border:1px solid var(--border);border-radius:12px;background:#fff;" loading="lazy"></iframe>
-          <button onclick="window.open('https://mengmenguu.top/draw/','_blank')" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;">打不开就点这里去萌友生图页</button>
-        </div>
+        <div style="font-size:12px;color:var(--text-pale);line-height:1.6;margin-bottom:10px;">接口地址填 https://mengmenguu.top/draw/ 也能直接用，GPT / banana / NAI 都在这页生成。</div>
         <textarea id="imgPrompt" rows="3" placeholder="想画什么…加参考图就是锁脸，脸会照着参考图来" style="width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:14px;font-family:inherit;resize:vertical;padding:2px 0;box-sizing:border-box;"></textarea>
         <div id="imgRefRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
@@ -7708,14 +7704,6 @@ function fillImgModelPick(fetched){
   row.style.display = '';
   const pageSel = document.getElementById('imgPageModelSel');
   if(pageSel){ pageSel.innerHTML = sel.innerHTML; pageSel.value = sel.value; }
-}
-function toggleMengmengDraw(){
-  const box = document.getElementById('mengmengDrawBox');
-  const fr = document.getElementById('mengmengDrawFrame');
-  if(!box) return;
-  const open = box.style.display === 'none';
-  box.style.display = open ? '' : 'none';
-  if(open && fr && !fr.src) fr.src = 'https://mengmenguu.top/draw/';
 }
 function pickImgModel(v){
   if(!v) return;
@@ -18963,18 +18951,7 @@ const LOCAL_TOOLS = [
         }
       }
       try{
-        const req = buildImgRequest(cfg, prompt, size, refs);
-        const ctrl = new AbortController();
-        const timer = setTimeout(()=>ctrl.abort(), 180000);
-        let resp;
-        try{ resp = await fetch(req.url, Object.assign({}, req.options, { signal: ctrl.signal })); }
-        finally{ clearTimeout(timer); }
-        const raw = await resp.text();
-        let json = null; try{ json = JSON.parse(raw); }catch(e){}
-        if(!resp.ok) return '没画成：' + imgErrorText(resp.status, json, raw) + '。请如实告诉糯糯这次没画出来，可以换个说法再试一次，不要假装发了图。';
-        let out = parseImgResponse(json);
-        if(!out) return '没画成：站子回了但没给图。请如实告诉糯糯，可以再试一次。';
-        out = await resolveImgOutput(out, cfg);
+        const out = await fetchGeneratedImage(cfg, prompt, size, refs);
         const stored = /^data:/.test(out) ? await compressImgDataUrl(out, 1080, 0.82) : out;
         pendingGenImages.push({ img: stored, prompt: prompt.slice(0, 200) });
         try{ pushImgHistory(stored, prompt); }catch(e){}
@@ -23196,22 +23173,115 @@ function imgApiRoot(base){
   if(!b) return '';
   return /\/v1$/.test(b) ? b : b + '/v1';
 }
-// 纯拼装（桩测覆盖）：refs 为 [{blob, name}]，有参考图走 edits 锁脸，无走 generations
+// 模型分类：萌友 draw 页同款走法——NAI 走 /v1/ai/generate-image（去价格前缀、回 ZIP），GPT/banana 走 /v1/images/*
+function imgModelKind(model){
+  const m = String(model||'').toLowerCase();
+  if(m.includes('nai-diffusion')) return 'nai';
+  if(m.includes('banana') || /gemini.*image/.test(m)) return 'banana';
+  return 'gpt';
+}
+function imgAspectOf(size){
+  const [w,h] = String(size||'1024x1024').split('x').map(Number);
+  if(!w || !h) return '1:1';
+  const opts = [[1,1],[3,4],[4,3],[9,16],[16,9],[2,3],[3,2],[21,9],[4,5],[5,4]];
+  let best = opts[0], bd = 1e9;
+  opts.forEach(o=>{ const d = Math.abs(Math.log((w/h)/(o[0]/o[1]))); if(d<bd){ bd=d; best=o; } });
+  return best[0]+':'+best[1];
+}
+function naiSizeOf(size){
+  const opts = ['832x1216','1216x832','1024x1024','1024x1536','1536x1024','1472x1472','1216x1664','1664x1216'];
+  if(opts.includes(size)) return size;
+  const [w,h] = String(size||'1024x1024').split('x').map(Number);
+  let best = opts[2], bd = 1e9;
+  opts.forEach(o=>{ const [ow,oh]=o.split('x').map(Number); const d=Math.abs(Math.log((w/h)/(ow/oh))); if(d<bd){ bd=d; best=o; } });
+  return best;
+}
+// 纯拼装（桩测覆盖）：refs 为 [{blob, name}]，有参考图走 edits 锁脸，无走 generations（NAI 除外，见 fetchGeneratedImage）
 function buildImgRequest(cfg, prompt, size, refs){
   const root = imgApiRoot(cfg.base);
   const headers = { 'Authorization': 'Bearer ' + cfg.key };
+  const kind = imgModelKind(cfg.model);
   if(refs && refs.length){
     const fd = new FormData();
     fd.append('model', cfg.model);
     fd.append('prompt', prompt);
-    fd.append('size', size);
     fd.append('n', '1');
-    refs.forEach((r,i)=>fd.append('image[]', r.blob, r.name || ('ref'+i+'.jpg')));
+    if(kind === 'gpt') fd.append('size', size);
+    refs.forEach((r,i)=>fd.append(refs.length>1 ? 'image[]' : 'image', r.blob, r.name || ('ref'+i+'.jpg')));
     return { url: root + '/images/edits', options: { method:'POST', headers, body: fd } };
   }
   headers['Content-Type'] = 'application/json';
+  const body = { model:cfg.model, prompt, n:1 };
+  if(kind === 'banana'){ body.aspect_ratio = imgAspectOf(size); body.image_size = '1K'; body.size = '1024x1024'; }
+  else body.size = size;
   return { url: root + '/images/generations',
-    options: { method:'POST', headers, body: JSON.stringify({ model:cfg.model, prompt, size, n:1 }) } };
+    options: { method:'POST', headers, body: JSON.stringify(body) } };
+}
+async function imgBlobB64(blob){
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let bin = '';
+  for(let i=0;i<buf.length;i+=0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+// NAI 返回 ZIP（图在包里），解第一张出来
+async function unzipFirstImage(buf){
+  const v = new DataView(buf), u8 = new Uint8Array(buf);
+  let off = 0;
+  while(off+30 <= buf.byteLength && v.getUint32(off,true) === 0x04034b50){
+    const method = v.getUint16(off+8,true);
+    const csize = v.getUint32(off+18,true);
+    const nlen = v.getUint16(off+26,true), elen = v.getUint16(off+28,true);
+    const name = new TextDecoder().decode(u8.slice(off+30, off+30+nlen));
+    const start = off+30+nlen+elen, data = u8.slice(start, start+csize);
+    if(/\.(png|jpe?g|webp)$/i.test(name)){
+      if(method === 0) return new Blob([data], {type:'image/png'});
+      const ds = new DecompressionStream('deflate-raw');
+      return await new Response(new Blob([data]).stream().pipeThrough(ds)).blob();
+    }
+    off = start + csize;
+  }
+  return null;
+}
+// 统一生图入口：接口地址填 https://mengmenguu.top/draw/（或 /v1、根域名）都能用，按模型自动走对接口，返回可显示的 dataURL/链接
+async function fetchGeneratedImage(cfg, prompt, size, refs){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 180000);
+  try{
+    if(imgModelKind(cfg.model) === 'nai'){
+      const [w,h] = naiSizeOf(size).split('x').map(Number);
+      const params = { width:w, height:h, steps:28, scale:5, sampler:'k_euler_ancestral',
+        n_samples:1, negative_prompt:'', ucPreset:0, qualityToggle:true, cfg_rescale:0 };
+      const refFiles = (refs||[]).slice(0,4);
+      if(refFiles.length){
+        const b64s = [];
+        for(const r of refFiles) b64s.push(r.dataUrl ? String(r.dataUrl).split(',')[1] : await imgBlobB64(r.blob));
+        params.director_reference_images = b64s;
+        params.director_reference_descriptions = b64s.map(()=>({ caption:{ base_caption:'character&style', char_captions:[] }, legacy_uc:false }));
+        params.director_reference_strength_values = b64s.map(()=>1);
+        params.director_reference_secondary_strength_values = b64s.map(()=>0);
+        params.director_reference_information_extracted = b64s.map(()=>1);
+      }
+      const resp = await fetch(imgApiRoot(cfg.base) + '/ai/generate-image', { method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key },
+        body: JSON.stringify({ input:prompt, model:String(cfg.model).replace(/^[0-9.]+/,''), action:'generate', parameters:params }),
+        signal: ctrl.signal });
+      if(!resp.ok){
+        const raw = await resp.text(); let json = null; try{ json = JSON.parse(raw); }catch(e){}
+        throw new Error(imgErrorText(resp.status, json, raw));
+      }
+      const blob = await unzipFirstImage(await resp.arrayBuffer());
+      if(!blob) throw new Error('站子回了但没给图，再试一次');
+      return await blobToDataUrl(blob);
+    }
+    const req = buildImgRequest(cfg, prompt, size, refs);
+    const resp = await fetch(req.url, Object.assign({}, req.options, { signal: ctrl.signal }));
+    const raw = await resp.text();
+    let json = null; try{ json = JSON.parse(raw); }catch(e){}
+    if(!resp.ok) throw new Error(imgErrorText(resp.status, json, raw));
+    const out = parseImgResponse(json);
+    if(!out) throw new Error('站子回了但没给图（' + raw.slice(0,120) + '）');
+    return await resolveImgOutput(out, cfg);
+  }finally{ clearTimeout(timer); }
 }
 // 纯解析（桩测覆盖）：兼容 b64_json 与 url 两种返回
 function imgB64ToDataUrl(raw){
@@ -23416,18 +23486,7 @@ async function generateImage(){
   const t0 = Date.now();
   const tick = setInterval(()=>{ imgSetStatus('生成中…已等 ' + Math.round((Date.now()-t0)/1000) + ' 秒', true); }, 5000);
   try{
-    const req = buildImgRequest(cfg, prompt, size, imgRefs);
-    const ctrl = new AbortController();
-    const timer = setTimeout(()=>ctrl.abort(), 180000);
-    let resp;
-    try{ resp = await fetch(req.url, Object.assign({}, req.options, { signal: ctrl.signal })); }
-    finally{ clearTimeout(timer); }
-    const raw = await resp.text();
-    let json = null; try{ json = JSON.parse(raw); }catch(e){}
-    if(!resp.ok) throw new Error(imgErrorText(resp.status, json, raw));
-    let out = parseImgResponse(json);
-    if(!out) throw new Error('站子回了但没给图（' + raw.slice(0,120) + '）');
-    out = await resolveImgOutput(out, cfg);
+    const out = await fetchGeneratedImage(cfg, prompt, size, imgRefs);
     imgLastResult = { dataUrl: out, prompt };
     const _ri=document.getElementById('imgResultImg'); _ri.src = out; _ri.style.display='block';
     document.getElementById('imgResultPlaceholder').style.display='none';
@@ -24560,7 +24619,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261231-imgmodels1';
+const APP_VERSION = '20261231-mengdraw1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
