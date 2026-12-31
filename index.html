@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" style="background:#08081c">
 <head>
-<meta name="zephyr-version" content="20261231-mengdraw1">
+<meta name="zephyr-version" content="20261231-imgrelay1">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -23242,6 +23242,27 @@ async function unzipFirstImage(buf){
   }
   return null;
 }
+// 生图代发：萌友 NAI 接口不给 CORS，PWA 直连被浏览器拦，改走自家后端 /img/gen 代发。
+// 生图密钥只随本次请求经后端过手。后端没配/令牌不对/旧后端没这口时抛 relayMiss，调用方退回直连；
+// 已代发出去的（带 X-Img-Relay 头）绝不重试，免得重复扣费。
+async function imgRelayFetch(url, key, payload, signal){
+  const base = (typeof backendBase === 'function') ? backendBase() : '';
+  const tok = (typeof backendTok === 'function') ? backendTok() : '';
+  if(!base || !tok){ const e = new Error('后端中转没配'); e.relayMiss = true; throw e; }
+  let resp;
+  try{
+    resp = await fetch(base + '/img/gen', { method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + tok },
+      body: JSON.stringify({ url, key, payload }), signal });
+  }catch(e){
+    if(e && e.name === 'AbortError') throw e;
+    throw new Error('后端中转连不上（多半是魔法没开），NAI 生图要经后端代发，开了魔法再试');
+  }
+  if(!resp.headers.get('x-img-relay') && (resp.status === 401 || resp.status === 404 || resp.status === 405)){
+    const e = new Error('后端中转不可用'); e.relayMiss = true; throw e;
+  }
+  return resp;
+}
 // 统一生图入口：接口地址填 https://mengmenguu.top/draw/（或 /v1、根域名）都能用，按模型自动走对接口，返回可显示的 dataURL/链接
 async function fetchGeneratedImage(cfg, prompt, size, refs){
   const ctrl = new AbortController();
@@ -23261,10 +23282,16 @@ async function fetchGeneratedImage(cfg, prompt, size, refs){
         params.director_reference_secondary_strength_values = b64s.map(()=>0);
         params.director_reference_information_extracted = b64s.map(()=>1);
       }
-      const resp = await fetch(imgApiRoot(cfg.base) + '/ai/generate-image', { method:'POST',
-        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key },
-        body: JSON.stringify({ input:prompt, model:String(cfg.model).replace(/^[0-9.]+/,''), action:'generate', parameters:params }),
-        signal: ctrl.signal });
+      const naiUrl = imgApiRoot(cfg.base) + '/ai/generate-image';
+      const naiPayload = { input:prompt, model:String(cfg.model).replace(/^[0-9.]+/,''), action:'generate', parameters:params };
+      let resp;
+      try{ resp = await imgRelayFetch(naiUrl, cfg.key, naiPayload, ctrl.signal); }
+      catch(e){
+        if(!(e && e.relayMiss)) throw e;
+        resp = await fetch(naiUrl, { method:'POST',
+          headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key },
+          body: JSON.stringify(naiPayload), signal: ctrl.signal });
+      }
       if(!resp.ok){
         const raw = await resp.text(); let json = null; try{ json = JSON.parse(raw); }catch(e){}
         throw new Error(imgErrorText(resp.status, json, raw));
@@ -23274,7 +23301,12 @@ async function fetchGeneratedImage(cfg, prompt, size, refs){
       return await blobToDataUrl(blob);
     }
     const req = buildImgRequest(cfg, prompt, size, refs);
-    const resp = await fetch(req.url, Object.assign({}, req.options, { signal: ctrl.signal }));
+    let resp;
+    try{ resp = await fetch(req.url, Object.assign({}, req.options, { signal: ctrl.signal })); }
+    catch(e){
+      if((refs && refs.length) || (e && e.name === 'AbortError')) throw e;
+      resp = await imgRelayFetch(req.url, cfg.key, JSON.parse(req.options.body), ctrl.signal);
+    }
     const raw = await resp.text();
     let json = null; try{ json = JSON.parse(raw); }catch(e){}
     if(!resp.ok) throw new Error(imgErrorText(resp.status, json, raw));
@@ -24619,7 +24651,7 @@ redo.onclick=shuffle;mode.onclick=()=>{three=!three;shuffle()};
 shuffle();
 }
 
-const APP_VERSION = '20261231-mengdraw1';
+const APP_VERSION = '20261231-imgrelay1';
 let _appUpdateChecking = false;
 async function checkAppUpdate(manual){
   if(_appUpdateChecking) return; _appUpdateChecking = true;
